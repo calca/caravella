@@ -6,7 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../sync/bluetooth_sync_factory.dart';
 import '../../../sync/invite_sheet.dart';
-import '../../../sync/multi_user_sync_page.dart';
+import '../../../sync/sync_settings_screen.dart';
 import '../../../sync/sync_history_page.dart';
 import '../../../sync/widgets/paired_devices_list.dart';
 import 'package:io_caravella_egm/sync/sync_channels_label.dart';
@@ -14,9 +14,9 @@ import 'package:io_caravella_egm/sync/sync_channels_label.dart';
 /// Per-group sync settings sub-page, reached from [GroupSettingsPage].
 ///
 /// Sharing this group needs a way to reach the other phone: Wi-Fi or
-/// Bluetooth allowed in Settings › Sync › Sync with others (the privacy
-/// switches). With both off the switch is locked off, with a button to
-/// those settings; once sharing is on, the page has a single
+/// Bluetooth allowed (the switches on the Synchronization page). With both
+/// off the switch is locked off, with **Turn on Wi-Fi sync** right here and
+/// **More options** (that page); once sharing is on, the page has a single
 /// "Invite a device" button opening [InviteSheet] (QR code and Bluetooth at
 /// once), scoped to this group, above the devices it's shared with.
 class ExpenseGroupSyncPage extends StatefulWidget {
@@ -105,10 +105,19 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
   Future<void> _openChannelSettings(SyncOrchestrator orchestrator) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => MultiUserSyncPage(orchestrator: orchestrator),
+        builder: (_) => SyncSettingsScreen(orchestrator: orchestrator),
       ),
     );
     // Back from the switches: read them again.
+    _lastCheckedOrchestrator = null;
+    await _ensureChannelsChecked(orchestrator);
+  }
+
+  /// Wi-Fi sync on from here, without leaving the page (2.6; before, a
+  /// button sent the user to the settings).
+  Future<void> _turnOnWifi(SyncOrchestrator orchestrator) async {
+    await orchestrator.setLanSyncEnabled(true);
+    LoggerService.info('Local sync enabled from a group', name: 'settings');
     _lastCheckedOrchestrator = null;
     await _ensureChannelsChecked(orchestrator);
   }
@@ -170,9 +179,7 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
                 SettingsTile(
                   icon: Icons.sync_outlined,
                   title: gloc.sync_group_enable,
-                  subtitle: canToggleOn
-                      ? gloc.sync_group_enable_desc
-                      : gloc.sync_group_needs_channel,
+                  subtitle: gloc.sync_group_enable_desc,
                   switchValue: _currentTrip.syncEnabled && canToggleOn,
                   onSwitch: !_canToggleSync(orchestrator, canToggleOn)
                       ? null
@@ -181,17 +188,9 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
                 if (orchestrator != null &&
                     !_checkingChannels &&
                     !channelsAvailable)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.md,
-                      0,
-                      AppSpacing.md,
-                      AppSpacing.md,
-                    ),
-                    child: OutlinedButton(
-                      onPressed: () => _openChannelSettings(orchestrator),
-                      child: Text(gloc.sync_group_open_settings),
-                    ),
+                  _ChannelsOffPanel(
+                    onTurnOnWifi: () => _turnOnWifi(orchestrator),
+                    onMoreOptions: () => _openChannelSettings(orchestrator),
                   ),
               ],
             ),
@@ -396,6 +395,62 @@ class _InviteAnotherRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// With Wi-Fi and Bluetooth sync both off, under the locked switch: what
+/// sharing needs, with **Turn on Wi-Fi sync** here and **More options**
+/// (the Synchronization page).
+class _ChannelsOffPanel extends StatelessWidget {
+  final VoidCallback onTurnOnWifi;
+  final VoidCallback onMoreOptions;
+
+  const _ChannelsOffPanel({
+    required this.onTurnOnWifi,
+    required this.onMoreOptions,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final gloc = gen.AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        0,
+        AppSpacing.md,
+        AppSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            BluetoothSyncFactory.isEnabled
+                ? gloc.sync_group_channels_off
+                : gloc.sync_group_channels_off_wifi,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              FilledButton(
+                onPressed: onTurnOnWifi,
+                child: Text(gloc.sync_turn_on_wifi),
+              ),
+              TextButton(
+                onPressed: onMoreOptions,
+                child: Text(gloc.sync_more_options),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

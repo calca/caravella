@@ -6,6 +6,7 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:provider/provider.dart';
@@ -29,6 +30,7 @@ import 'group_settings_page.dart';
 import '../../group/group_edit_mode.dart';
 import '../../group/pages/expense_group_other_page.dart';
 import 'expense_search_page.dart';
+import '../../../sync/sync_activity.dart';
 import '../../group/pages/expense_group_sync_page.dart';
 import '../../budget/budget_detail_sheet.dart';
 import '../../budget/budget_settings_sheet.dart';
@@ -88,6 +90,11 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
   /// The tone of the group's photo, once [PhotoTone.load] has run for it.
   String? _toneLoading;
   String? _newlyAddedExpenseId; // just added, to highlight
+
+  /// Expenses a sync just brought from another phone (new or changed):
+  /// they light up for a moment in the list.
+  Set<String> _arrivedExpenseIds = const {};
+  Timer? _arrivedTimer;
 
   /// Selected view: 0 expenses, 1 balances, 2 statistics.
   int _section = 0;
@@ -169,6 +176,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     _barFill.dispose();
     _sectionFade.dispose();
     _fabIdleTimer?.cancel();
+    _arrivedTimer?.cancel();
     super.dispose();
   }
 
@@ -195,7 +203,14 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     final revision = _groupNotifier?.revision ?? 0;
     if (revision != _seenRevision) {
       _seenRevision = revision;
-      unawaited(_reloadFromStorage());
+      // Read now: it's only set while the sync's changes are announced.
+      bool fromSync;
+      try {
+        fromSync = context.read<SyncActivity>().applyingSync;
+      } on ProviderNotFoundException {
+        fromSync = false;
+      }
+      unawaited(_reloadFromStorage(fromSync: fromSync));
     }
     final currentGroup = _groupNotifier?.currentGroup;
 
@@ -239,10 +254,31 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
 
   bool _openedRequestedExpense = false;
 
-  Future<void> _reloadFromStorage() async {
-    if (_trip == null) return;
-    final fresh = await ExpenseGroupStorageV2.getTripById(_trip!.id);
-    if (mounted && fresh != null) setState(() => _trip = fresh);
+  Future<void> _reloadFromStorage({bool fromSync = false}) async {
+    final old = _trip;
+    if (old == null) return;
+    final fresh = await ExpenseGroupStorageV2.getTripById(old.id);
+    if (!mounted || fresh == null) return;
+    final arrived = fromSync ? _changedExpenses(old, fresh) : const <String>{};
+    setState(() {
+      _trip = fresh;
+      if (arrived.isNotEmpty) _arrivedExpenseIds = arrived;
+    });
+    if (arrived.isNotEmpty) {
+      _arrivedTimer?.cancel();
+      _arrivedTimer = Timer(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _arrivedExpenseIds = const {});
+      });
+    }
+  }
+
+  /// The expenses of [fresh] that [old] didn't have, or had otherwise.
+  static Set<String> _changedExpenses(ExpenseGroup old, ExpenseGroup fresh) {
+    final before = {for (final e in old.expenses) e.id: jsonEncode(e.toJson())};
+    return {
+      for (final e in fresh.expenses)
+        if (before[e.id] != jsonEncode(e.toJson())) e.id,
+    };
   }
 
   /// Settle up ticked a payment as paid or back: shown at once, then saved
@@ -633,6 +669,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         currency: trip.currency,
         onExpenseTap: _openEditExpense,
         highlightedExpenseId: _newlyAddedExpenseId,
+        arrivedExpenseIds: _arrivedExpenseIds,
       ),
       1 => SliverToBoxAdapter(
         child: GroupBalancesView(group: trip, onPaymentsChanged: _savePayments),

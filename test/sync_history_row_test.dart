@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:caravella_core/caravella_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:io_caravella_egm/l10n/app_localization_delegates.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart';
 import 'package:io_caravella_egm/sync/sync_history_page.dart';
@@ -19,6 +20,7 @@ void main() {
   late SyncOrchestrator orchestrator;
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     tempDir = Directory.systemTemp.createTempSync(
       'sync_history_row_${DateTime.now().microsecondsSinceEpoch}',
     );
@@ -41,6 +43,9 @@ void main() {
   testWidgets('no history yet: the row says so and opens nothing', (
     tester,
   ) async {
+    // The whole page on screen: its rows are built as they scroll in.
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,

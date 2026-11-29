@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
+
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'sync_activity.dart';
 
 /// The "Shared" pill of a synced group (Home card, group page header), with
 /// a dot for how its sync is doing ([GroupSyncStatus]): filled green when it
@@ -24,6 +28,9 @@ class GroupSyncBadge extends StatefulWidget {
   /// the heart), in the text color so it doesn't shout: filled when synced,
   /// hollow when it hasn't synced for a day (or before the status is known);
   /// ochre only when the last exchange failed, the one state to act on.
+  ///
+  /// While an exchange runs ([SyncActivity.syncing]) the circle breathes
+  /// (fades in and out), unless the phone asks for less motion.
   final bool dotOnly;
 
   const GroupSyncBadge({
@@ -43,6 +50,7 @@ class _GroupSyncBadgeState extends State<GroupSyncBadge> {
   SyncOrchestrator? _orchestrator;
   StreamSubscription<SyncEvent>? _sub;
   GroupSyncStatus? _status;
+  ValueListenable<bool>? _syncing;
 
   @override
   void didChangeDependencies() {
@@ -54,6 +62,11 @@ class _GroupSyncBadgeState extends State<GroupSyncBadge> {
       orchestrator = context.watch<SyncOrchestrator?>();
     } on ProviderNotFoundException {
       orchestrator = null;
+    }
+    try {
+      _syncing = context.read<SyncActivity>().syncing;
+    } on ProviderNotFoundException {
+      _syncing = null;
     }
     if (identical(orchestrator, _orchestrator)) return;
     _sub?.cancel();
@@ -131,32 +144,44 @@ class _GroupSyncBadgeState extends State<GroupSyncBadge> {
         },
     ].join(', ');
     if (widget.dotOnly) {
-      return Semantics(
-        label: semantics,
-        excludeSemantics: true,
-        child: SizedBox(
-          width: 10,
-          height: 10,
-          child: DecoratedBox(
-            decoration: switch (status?.health) {
-              GroupSyncHealth.ok => BoxDecoration(
-                shape: BoxShape.circle,
-                color: fg,
-              ),
-              GroupSyncHealth.failed => BoxDecoration(
-                shape: BoxShape.circle,
-                color: s.warning,
-              ),
-              _ => BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: fg.withValues(alpha: 0.7),
-                  width: 1.5,
-                ),
-              ),
-            },
-          ),
+      final circle = SizedBox(
+        width: 10,
+        height: 10,
+        child: DecoratedBox(
+          decoration: switch (status?.health) {
+            GroupSyncHealth.ok => BoxDecoration(
+              shape: BoxShape.circle,
+              color: fg,
+            ),
+            GroupSyncHealth.failed => BoxDecoration(
+              shape: BoxShape.circle,
+              color: s.warning,
+            ),
+            _ => BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: fg.withValues(alpha: 0.7), width: 1.5),
+            ),
+          },
         ),
+      );
+      final syncing = _syncing;
+      if (syncing == null) {
+        return Semantics(
+          label: semantics,
+          excludeSemantics: true,
+          child: circle,
+        );
+      }
+      return ValueListenableBuilder<bool>(
+        valueListenable: syncing,
+        builder: (context, running, child) => Semantics(
+          label: running ? '$semantics, ${gloc.sync_state_syncing}' : semantics,
+          excludeSemantics: true,
+          child: running && !MediaQuery.disableAnimationsOf(context)
+              ? _Breathing(child: child!)
+              : child,
+        ),
+        child: circle,
       );
     }
     final radius = BorderRadius.circular(16);
@@ -216,4 +241,37 @@ class _GroupSyncBadgeState extends State<GroupSyncBadge> {
       ),
     );
   }
+}
+
+/// Fades [child] in and out, slowly, for as long as it's shown.
+class _Breathing extends StatefulWidget {
+  final Widget child;
+
+  const _Breathing({required this.child});
+
+  @override
+  State<_Breathing> createState() => _BreathingState();
+}
+
+class _BreathingState extends State<_Breathing>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: Tween(
+      begin: 1.0,
+      end: 0.25,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
+    child: widget.child,
+  );
 }

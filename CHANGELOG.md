@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Synchronization is one page: what's to fix, then "With other people" (the paired phones with the groups each shares, Invite a device, Join a group, and under "Groups are exchanged over" the Wi-Fi and Bluetooth switches), then "Your devices" (Google Drive, on its own page as before; Play version) and the history. Before it was three pages, with "Sync with others" and "Sync devices" easy to mix up (#812)
+- Groups page: the + also offers "Join a group" where the phone can sync, next to a new group
+- A group's sync page with Wi-Fi and Bluetooth sync both off now turns Wi-Fi sync on right there, instead of sending you to the settings
+- Home: no sync button popping in and out of the header any more. While groups sync, their circle breathes (on Home, the Groups page and the group page; not with reduced motion), and something to fix shows as an ochre dot on the settings gear. On an open group page, expenses that just arrived from another phone light up for a moment (#815)
 - Sync: taking a group off another phone ("Take off «group»") or forgetting it now reaches that phone too. Taken off, it stops sharing the group and says so once ("Pixel 9 stopped sharing “Ski” with this phone. Your copy stays here."), instead of going on sending it, which here showed a "share it again" problem. Forgotten, it forgets this phone too and says so once, instead of asking to pair again (Wi-Fi; a phone on 2.5 still asks). The group stays on both phones (#809)
 - Shared groups: archiving (or unarchiving) a group on one phone now does the same on the other phones it's shared with, at the next exchange; there its notification goes too. Before, the group stayed active on the others until someone changed it (#814)
 - Shared groups: the favorite (pin), the persistent notification and the automatic place stay each phone's own. Before, a change of the group from another phone could pin or unpin it here, or turn its notification on without showing it, and a group pinned on the other phone arrived pinned

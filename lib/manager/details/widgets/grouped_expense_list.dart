@@ -19,12 +19,17 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
   /// An expense just added: its row fades and slides in.
   final String? highlightedExpenseId;
 
+  /// Expenses a sync just brought from another phone: they light up for a
+  /// moment ([_Arrived]).
+  final Set<String> arrivedExpenseIds;
+
   const WeekGroupedExpenseSliver({
     super.key,
     required this.expenses,
     required this.currency,
     required this.onExpenseTap,
     this.highlightedExpenseId,
+    this.arrivedExpenseIds = const {},
   });
 
   /// Expenses grouped by calendar day, days and expenses newest first.
@@ -66,6 +71,7 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
         currency: currency,
         onExpenseTap: onExpenseTap,
         highlightedExpenseId: highlightedExpenseId,
+        arrivedExpenseIds: arrivedExpenseIds,
       ),
     );
   }
@@ -77,6 +83,7 @@ class _WeekSection extends StatelessWidget {
   final String currency;
   final void Function(ExpenseDetails) onExpenseTap;
   final String? highlightedExpenseId;
+  final Set<String> arrivedExpenseIds;
 
   const _WeekSection({
     required this.weekStart,
@@ -84,6 +91,7 @@ class _WeekSection extends StatelessWidget {
     required this.currency,
     required this.onExpenseTap,
     this.highlightedExpenseId,
+    this.arrivedExpenseIds = const {},
   });
 
   @override
@@ -168,10 +176,14 @@ class _WeekSection extends StatelessWidget {
                       ),
                     _maybeAnimated(
                       expenses[i].id == highlightedExpenseId,
-                      ExpenseDayRow(
-                        expense: expenses[i],
-                        currency: currency,
-                        onTap: () => onExpenseTap(expenses[i]),
+                      _Arrived(
+                        key: ValueKey(expenses[i].id),
+                        lit: arrivedExpenseIds.contains(expenses[i].id),
+                        child: ExpenseDayRow(
+                          expense: expenses[i],
+                          currency: currency,
+                          onTap: () => onExpenseTap(expenses[i]),
+                        ),
                       ),
                     ),
                   ],
@@ -201,3 +213,69 @@ Widget _maybeAnimated(bool animate, Widget child) => !animate
         ),
         child: child,
       );
+
+/// Lights a row up when [lit] turns on (an expense that came from another
+/// phone), fading back over two seconds; nothing when the phone asks for
+/// less motion.
+class _Arrived extends StatefulWidget {
+  final bool lit;
+  final Widget child;
+
+  const _Arrived({super.key, required this.lit, required this.child});
+
+  @override
+  State<_Arrived> createState() => _ArrivedState();
+}
+
+class _ArrivedState extends State<_Arrived>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2000),
+    value: 1,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.lit) _light();
+  }
+
+  @override
+  void didUpdateWidget(_Arrived old) {
+    super.didUpdateWidget(old);
+    if (widget.lit && !old.lit) _light();
+  }
+
+  void _light() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+      _fade.forward(from: 0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _fade.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = Theme.of(context).colorScheme.primaryContainer;
+    return AnimatedBuilder(
+      animation: _fade,
+      builder: (context, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          color: _fade.value >= 1
+              ? null
+              : tint.withValues(
+                  alpha: 0.6 * Curves.easeIn.transform(1 - _fade.value),
+                ),
+        ),
+        child: child,
+      ),
+      child: widget.child,
+    );
+  }
+}

@@ -3248,7 +3248,7 @@ abstract class AppLocalizations {
   /// **'LAN'**
   String get sync_channel_lan;
 
-  /// Bluetooth channel name
+  /// Switch title under "Groups are exchanged over"
   ///
   /// In en, this message translates to:
   /// **'Bluetooth'**
@@ -5651,6 +5651,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'new features to see'**
   String get whats_new_unread;
+
+  /// Synchronization page: section for groups shared with other people’s phones (Wi-Fi/Bluetooth)
+  ///
+  /// In en, this message translates to:
+  /// **'With other people'**
+  String get sync_people_title;
+
+  /// Under the section title
+  ///
+  /// In en, this message translates to:
+  /// **'Groups shared with other people’s phones'**
+  String get sync_people_description;
+
+  /// Small heading over the Wi-Fi and Bluetooth switches, inside the people section
+  ///
+  /// In en, this message translates to:
+  /// **'Groups are exchanged over'**
+  String get sync_channels_label;
+
+  /// Switch title under "Groups are exchanged over"
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi'**
+  String get sync_channel_wifi;
+
+  /// Synchronization page: section for the user’s own devices (Google Drive)
+  ///
+  /// In en, this message translates to:
+  /// **'Your devices'**
+  String get sync_own_devices_title;
+
+  /// Title of the sheet picking which group to invite a device to
+  ///
+  /// In en, this message translates to:
+  /// **'Which group do you want to share?'**
+  String get sync_invite_pick_group;
+
+  /// Hint under the people section
+  ///
+  /// In en, this message translates to:
+  /// **'Each group is shared from its own page too: ⋯ › Synchronization.'**
+  String get sync_share_from_group_hint;
+
+  /// Group sync page, when both Wi-Fi and Bluetooth sync are off
+  ///
+  /// In en, this message translates to:
+  /// **'To exchange this group you need Wi-Fi or Bluetooth sync.'**
+  String get sync_group_channels_off;
+
+  /// Same, in builds without Bluetooth
+  ///
+  /// In en, this message translates to:
+  /// **'To exchange this group you need Wi-Fi sync.'**
+  String get sync_group_channels_off_wifi;
+
+  /// Button turning Wi-Fi sync on from the group sync page
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Wi-Fi sync'**
+  String get sync_turn_on_wifi;
+
+  /// Button opening the Synchronization page
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get sync_more_options;
+
+  /// Title of the sheet behind the Groups + button: new group or join one
+  ///
+  /// In en, this message translates to:
+  /// **'Add a group'**
+  String get groups_add_title;
 }
 
 class _AppLocalizationsDelegate
