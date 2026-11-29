@@ -118,6 +118,16 @@ class SyncOrchestrator {
     // Start the sync manager first
     await _syncManager.start();
 
+    // The history saved before this session (since 2.6: it used to start
+    // empty after every restart).
+    try {
+      _history
+        ..clear()
+        ..addAll(await _syncManager.loadHistory());
+    } catch (e) {
+      LoggerService.warning('Sync history not read: $e', name: _tag);
+    }
+
     // Merge event streams
     _managerEventSub = _syncManager.events.listen(_forwardEvent);
     _lanEventSub = _lanChannel.events.listen(_forwardEvent);
@@ -904,6 +914,11 @@ class SyncOrchestrator {
       'problems': result.problems,
     });
     _problems.noteResult(result);
+    unawaited(
+      _syncManager.recordHistory(_history.first).catchError((Object e) {
+        LoggerService.warning('Sync history not saved: $e', name: _tag);
+      }),
+    );
 
     // Cap history at 100 entries
     const maxHistory = 100;

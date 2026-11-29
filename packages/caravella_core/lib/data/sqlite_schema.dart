@@ -1,4 +1,5 @@
 import 'package:sqflite/sqflite.dart';
+
 import 'sqlite_tables.dart';
 
 /// Creates the SQLite schema (tables + indexes) used by
@@ -94,6 +95,7 @@ Future<void> createSqliteSchema(Database db) async {
 
   await createExpenseTombstonesTable(db);
   await createRevokedGroupGrantsTable(db);
+  await createSyncHistoryTable(db);
 
   // Indexes for performance
   await db.execute(
@@ -160,6 +162,25 @@ Future<void> createSqliteSchema(Database db) async {
       group_id TEXT NOT NULL,
       granted_at INTEGER NOT NULL,
       PRIMARY KEY (device_id, group_id)
+    )
+  ''');
+}
+
+/// The sync history (schema v15), see [kTableSyncHistory].
+Future<void> createSyncHistoryTable(DatabaseExecutor db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS $kTableSyncHistory (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      at INTEGER NOT NULL,
+      channel TEXT NOT NULL,
+      peer_id TEXT NOT NULL,
+      peer_name TEXT,
+      applied INTEGER NOT NULL DEFAULT 0,
+      skipped INTEGER NOT NULL DEFAULT 0,
+      sent INTEGER NOT NULL DEFAULT 0,
+      errors INTEGER NOT NULL DEFAULT 0,
+      failed INTEGER NOT NULL DEFAULT 0,
+      group_ids TEXT NOT NULL DEFAULT '[]'
     )
   ''');
 }

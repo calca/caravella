@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
@@ -221,6 +222,57 @@ class SyncManager {
   Future<void> revokeGroupAccess(String deviceId, String groupId) {
     _ensureStarted();
     return _syncDao.revokeGroupAccess(deviceId, groupId);
+  }
+
+  /// Saves one history entry (see [SyncDao.insertHistoryEntry]).
+  Future<void> recordHistory(Map<String, dynamic> entry) {
+    _ensureStarted();
+    return _syncDao.insertHistoryEntry(
+      at: DateTime.parse(entry['timestamp'] as String).millisecondsSinceEpoch,
+      channel: entry['channel'] as String? ?? '',
+      peerId: entry['peerId'] as String? ?? '',
+      peerName: entry['peerName'] as String?,
+      applied: entry['applied'] as int? ?? 0,
+      skipped: entry['skipped'] as int? ?? 0,
+      sent: entry['sent'] as int? ?? 0,
+      errors: entry['errors'] as int? ?? 0,
+      failed: entry['failed'] as bool? ?? false,
+      groupIds: (entry['groupIds'] as List?)?.cast<String>() ?? const [],
+    );
+  }
+
+  /// The saved history, newest first, as the orchestrator's history
+  /// entries (without problems: those are this session's).
+  Future<List<Map<String, dynamic>>> loadHistory({int limit = 100}) async {
+    _ensureStarted();
+    final rows = await _syncDao.getHistoryEntries(limit: limit);
+    return [
+      for (final row in rows)
+        {
+          'failed': row['failed'] == 1,
+          'channel': row['channel'] as String,
+          'peerId': row['peer_id'] as String,
+          'applied': row['applied'] as int,
+          'skipped': row['skipped'] as int,
+          'sent': row['sent'] as int,
+          'errors': row['errors'] as int,
+          'timestamp': DateTime.fromMillisecondsSinceEpoch(
+            row['at'] as int,
+            isUtc: true,
+          ).toIso8601String(),
+          'groupIds': _groupIds(row['group_ids']),
+          'peerName': row['peer_name'] as String?,
+          'problems': const <SyncProblem>[],
+        },
+    ];
+  }
+
+  static List<String> _groupIds(Object? column) {
+    try {
+      return (jsonDecode(column as String) as List).cast<String>();
+    } catch (_) {
+      return const [];
+    }
   }
 
   /// When a device granted [groupId] last synced, or null.

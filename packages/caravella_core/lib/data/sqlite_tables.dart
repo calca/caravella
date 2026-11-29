@@ -32,3 +32,9 @@ const String kTablePairedDeviceGroups = 'paired_device_groups';
 /// skipped without a problem. Pairing the device again for the group
 /// removes the row.
 const String kTableRevokedGroupGrants = 'revoked_group_grants';
+
+/// The sync history the Synchronization page shows (schema v15): one row
+/// per exchange, failed ones too, so it survives a restart. Separate from
+/// [kTableSyncLog], whose rows are the "synced with that peer up to here"
+/// cursor deltas are built from: a failed exchange must not move it.
+const String kTableSyncHistory = 'sync_history';

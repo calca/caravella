@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Sync history (Settings › Synchronization › History) is kept when the app restarts: it used to start empty every time (#810)
 - Synchronization is one page: what's to fix, then "With other people" (the paired phones with the groups each shares, Invite a device, Join a group, and under "Groups are exchanged over" the Wi-Fi and Bluetooth switches), then "Your devices" (Google Drive, on its own page as before; Play version) and the history. Before it was three pages, with "Sync with others" and "Sync devices" easy to mix up (#812)
 - Groups page: the + also offers "Join a group" where the phone can sync, next to a new group
 - A group's sync page with Wi-Fi and Bluetooth sync both off now turns Wi-Fi sync on right there, instead of sending you to the settings
