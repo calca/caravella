@@ -96,8 +96,9 @@ class SqliteGroupWriter {
 
   /// The `groups` columns that are not the group's own fields: sync
   /// bookkeeping, `timestamp` (when the group was last used) and this
-  /// phone's own switches (its notification, sharing, automatic place).
+  /// phone's own switches (its pin, notification, sharing, automatic place).
   static const _notMetadata = {
+    'pinned',
     'device_id',
     'updated_at',
     'meta_updated_at',

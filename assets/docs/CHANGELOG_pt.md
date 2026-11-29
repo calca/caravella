@@ -5,6 +5,7 @@
 - **Correções**: O histórico de sincronização mostra cada troca uma só vez, com o que foi realmente enviado e recebido
 - **Correções**: O pareamento só funciona com o convite do grupo aberto, e se o outro celular esqueceu o seu, ele pede para parear de novo
 - **Correções**: A barra de status fica legível sobre uma foto clara do grupo no tema escuro
+- **Correções**: O outro telefone já não fixa nem desafixa um grupo compartilhado como favorito, nem ativa a notificação dele: o favorito é de cada telefone
 
 ## 2.5.0 (23.11.2026)
 
