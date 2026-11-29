@@ -253,9 +253,9 @@ class CaravellaAppFunctionsTest {
         assertEquals("Anna", expenses.single().getString("paidByName"))
         // The day as a LocalDate (year, month, day), in the device's zone.
         val date = expenses.single().getAppFunctionData("date")!!
-        val today = LocalDate.now()
+        val now = LocalDate.now()
         assertEquals(
-            listOf(today.year, today.monthValue, today.dayOfMonth),
+            listOf(now.year, now.monthValue, now.dayOfMonth),
             listOf(date.getInt("year"), date.getInt("month"), date.getInt("dayOfMonth")),
         )
 
