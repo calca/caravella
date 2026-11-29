@@ -7,6 +7,7 @@
 - **Correções**: A barra de status fica legível sobre uma foto clara do grupo no tema escuro
 - **Correções**: O outro telefone já não fixa nem desafixa um grupo compartilhado como favorito, nem ativa a notificação dele: o favorito é de cada telefone
 - **Correções**: A página de um grupo fecha quando outro telefone o exclui, em vez de ficar aberta
+- **Correções**: Um segundo grupo compartilhado com um telefone já pareado chega na hora, sem esperar que alguém o altere
 
 ## 2.5.0 (23.11.2026)
 

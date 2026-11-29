@@ -38,14 +38,19 @@ class SyncDao {
     int timestampMs,
     String peerId,
   ) async {
+    // Changed since, or granted since: a group shared with a device already
+    // paired (a second group's QR code, or invited again) goes in full at
+    // the next exchange, though it hasn't changed since the last one with
+    // that device.
     final rows = await db.query(
       SqliteExpenseGroupRepository.tableGroups,
       where:
-          'updated_at > ? AND deleted = 0 AND sync_enabled = 1 '
+          'deleted = 0 AND sync_enabled = 1 '
           'AND id IN (SELECT group_id FROM '
           '${SqliteExpenseGroupRepository.tablePairedDeviceGroups} '
-          'WHERE device_id = ?)',
-      whereArgs: [timestampMs, peerId],
+          'WHERE device_id = ? AND (granted_at > ? OR '
+          '${SqliteExpenseGroupRepository.tableGroups}.updated_at > ?))',
+      whereArgs: [peerId, timestampMs, timestampMs],
       orderBy: 'updated_at ASC',
     );
     LoggerService.debug(
