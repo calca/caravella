@@ -32,7 +32,7 @@ object AppFunctionsState {
     val FUNCTION_IDS: List<String> = listOf(
         CaravellaAppFunctionService.FUNCTION_ID_LIST_GROUPS,
         CaravellaAppFunctionService.FUNCTION_ID_ADD_EXPENSE,
-        CaravellaAppFunctionService.FUNCTION_ID_GET_GROUP_BALANCE,
+        CaravellaAppFunctionService.FUNCTION_ID_GET_GROUP_TOTAL,
         CaravellaAppFunctionService.FUNCTION_ID_GET_RECENT_EXPENSES,
         CaravellaAppFunctionService.FUNCTION_ID_GET_TODAY_TOTAL,
     )

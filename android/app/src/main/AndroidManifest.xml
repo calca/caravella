@@ -122,6 +122,11 @@
                 <action android:name="android.app.appfunctions.AppFunctionService" />
             </intent-filter>
         </service>
+        <!-- The app description for agents (res/xml/app_metadata.xml): the
+             domain, the call order and the constraints the functions share. -->
+        <property
+            android:name="android.app.appfunctions.app_metadata"
+            android:resource="@xml/app_metadata" />
 
         <receiver
             android:name=".HomeWidgetProvider"

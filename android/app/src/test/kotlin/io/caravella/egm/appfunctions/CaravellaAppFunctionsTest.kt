@@ -3,6 +3,7 @@ package io.caravella.egm.appfunctions
 import android.app.PendingIntent
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import androidx.appfunctions.AppFunctionAppUnknownException
 import androidx.appfunctions.AppFunctionData
 import androidx.appfunctions.AppFunctionDisabledException
 import androidx.appfunctions.AppFunctionElementNotFoundException
@@ -27,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLog
 import kotlinx.coroutines.withTimeout
+import java.time.LocalDate
 
 /**
  * Caravella's App Functions called the way an agent calls them: found by
@@ -123,13 +125,33 @@ class CaravellaAppFunctionsTest {
 
     private val returned = ExecuteAppFunctionResponse.Success.PROPERTY_RETURN_VALUE
 
+    private fun db(block: SQLiteDatabase.() -> Unit) =
+        SQLiteDatabase.openDatabase(
+            context.getDatabasePath("expense_groups.db").path, null, SQLiteDatabase.OPEN_READWRITE,
+        ).use(block)
+
+    private fun nameAndNote(expenseId: String?): Pair<String?, String?> {
+        var result: Pair<String?, String?> = null to null
+        db {
+            rawQuery("SELECT name, note FROM expenses WHERE id = ?", arrayOf(expenseId)).use {
+                assertTrue(it.moveToFirst())
+                result = it.getString(0) to it.getString(1)
+            }
+        }
+        return result
+    }
+
+    private suspend fun total(): Double =
+        call("getGroupTotal") { setString("groupId", "g1") }
+            .value().getAppFunctionData(returned)!!.getDouble("total")
+
     @Test
     fun `the five functions are found`() = runBlocking {
         val ids = manager.searchAppFunctions(
             AppFunctionSearchSpec(packageNames = setOf(context.packageName)),
         ).map { it.id.substringAfter('#') }.toSet()
         assertEquals(
-            setOf("listGroups", "addExpense", "getGroupBalance", "getRecentExpenses", "getTodayTotal"),
+            setOf("listGroups", "addExpense", "getGroupTotal", "getRecentExpenses", "getTodayTotal"),
             ids,
         )
     }
@@ -148,14 +170,16 @@ class CaravellaAppFunctionsTest {
             setString("groupId", "g1")
             setDouble("amount", 12.5)
             setString("categoryName", "transport")
-            setString("note", "Bus")
+            setString("description", "Bus")
         }.value().getAppFunctionData(returned)!!
         assertNotNull(added.getString("expenseId"))
         assertEquals(12.5, added.getDouble("amount"), 1e-9)
+        // The description is the expense's name, not also its note.
+        assertEquals("Bus" to null, nameAndNote(added.getString("expenseId")))
 
-        val total = call("getGroupBalance") { setString("groupId", "g1") }
+        val total = call("getGroupTotal") { setString("groupId", "g1") }
             .value().getAppFunctionData(returned)!!
-        assertEquals(67.0, total.getDouble("totalBalance"), 1e-9)
+        assertEquals(67.0, total.getDouble("total"), 1e-9)
     }
 
     @Test
@@ -206,9 +230,9 @@ class CaravellaAppFunctionsTest {
         val form = added.getParcelable("intentToOpen", PendingIntent::class.java)
         assertNotNull(form)
         // Nothing saved: still only the fish soup.
-        val total = call("getGroupBalance") { setString("groupId", "g1") }
+        val total = call("getGroupTotal") { setString("groupId", "g1") }
             .value().getAppFunctionData(returned)!!
-        assertEquals(54.5, total.getDouble("totalBalance"), 1e-9)
+        assertEquals(54.5, total.getDouble("total"), 1e-9)
     }
 
     @Test
@@ -227,6 +251,13 @@ class CaravellaAppFunctionsTest {
         val expenses = recent.getAppFunctionDataList("expenses")!!
         assertEquals("Fish soup", expenses.single().getString("name"))
         assertEquals("Anna", expenses.single().getString("paidByName"))
+        // The day as a LocalDate (year, month, day), in the device's zone.
+        val date = expenses.single().getAppFunctionData("date")!!
+        val today = LocalDate.now()
+        assertEquals(
+            listOf(today.year, today.monthValue, today.dayOfMonth),
+            listOf(date.getInt("year"), date.getInt("month"), date.getInt("dayOfMonth")),
+        )
 
         val today = call("getTodayTotal") { setString("groupId", "g1") }
             .value().getAppFunctionData(returned)!!
@@ -235,7 +266,92 @@ class CaravellaAppFunctionsTest {
 
     @Test
     fun `an unknown group is not found`() = runBlocking {
-        val error = call("getGroupBalance") { setString("groupId", "nope") }.error()
+        val error = call("getGroupTotal") { setString("groupId", "nope") }.error()
+        assertTrue(error.toString(), error is AppFunctionElementNotFoundException)
+    }
+
+    // Inputs come from a model: blank, odd or out of range.
+
+    @Test
+    fun `a blank group id is an invalid argument`() = runBlocking {
+        for (name in listOf("getGroupTotal", "getRecentExpenses", "getTodayTotal", "addExpense")) {
+            val error = call(name) { setString("groupId", "  ") }.error()
+            assertTrue("$name: $error", error is AppFunctionInvalidArgumentException)
+        }
+    }
+
+    @Test
+    fun `addExpense refuses a negative or non-numeric amount`() = runBlocking {
+        for (amount in listOf(-3.0, Double.NaN, Double.POSITIVE_INFINITY)) {
+            val error = call("addExpense") {
+                setString("groupId", "g1")
+                setDouble("amount", amount)
+            }.error()
+            assertTrue("$amount: $error", error is AppFunctionInvalidArgumentException)
+        }
+        assertEquals(54.5, total(), 1e-9)
+    }
+
+    @Test
+    fun `addExpense to an unknown or archived group is not found`() = runBlocking {
+        for (group in listOf("nope", "old")) {
+            val error = call("addExpense") {
+                setString("groupId", group)
+                setDouble("amount", 4.0)
+            }.error()
+            assertTrue("$group: $error", error is AppFunctionElementNotFoundException)
+        }
+    }
+
+    @Test
+    fun `blank text and an unknown category fall back to the category`() = runBlocking {
+        val id = call("addExpense") {
+            setString("groupId", "g1")
+            setDouble("amount", 3.0)
+            setString("categoryName", " ")
+            setString("description", "")
+        }.value().getAppFunctionData(returned)!!.getString("expenseId")
+        // The group's first category, and its name for the expense.
+        assertEquals("Food" to null, nameAndNote(id))
+
+        val other = call("addExpense") {
+            setString("groupId", "g1")
+            setDouble("amount", 3.0)
+            setString("categoryName", "Souvenirs")
+        }.value().getAppFunctionData(returned)!!.getString("expenseId")
+        assertEquals("Food" to null, nameAndNote(other))
+    }
+
+    @Test
+    fun `a group without participants says what is missing`() = runBlocking {
+        db { execSQL("DELETE FROM participants") }
+        val error = call("addExpense") {
+            setString("groupId", "g1")
+            setDouble("amount", 4.0)
+        }.error()
+        assertTrue(error.toString(), error is AppFunctionElementNotFoundException)
+        assertTrue(error.toString(), error.toString().contains("participant"))
+    }
+
+    @Test
+    fun `a database that can't be read is an app error, not a missing group`() = runBlocking {
+        db { execSQL("DROP TABLE expenses") }
+        for (name in listOf("listGroups", "getGroupTotal", "getRecentExpenses", "getTodayTotal")) {
+            val error = call(name) { if (name != "listGroups") setString("groupId", "g1") }.error()
+            assertTrue("$name: $error", error is AppFunctionAppUnknownException)
+        }
+        val error = call("addExpense") {
+            setString("groupId", "g1")
+            setDouble("amount", 4.0)
+        }.error()
+        assertTrue(error.toString(), error is AppFunctionAppUnknownException)
+    }
+
+    @Test
+    fun `without a database there are no groups`() = runBlocking {
+        context.deleteDatabase("expense_groups.db")
+        assertEquals(0, call("listGroups").value().getAppFunctionDataList(returned)!!.size)
+        val error = call("getGroupTotal") { setString("groupId", "g1") }.error()
         assertTrue(error.toString(), error is AppFunctionElementNotFoundException)
     }
 

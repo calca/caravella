@@ -72,54 +72,106 @@ internal object AppFunctionStorageReader {
     // ------------------------------------------------------------------
 
     /**
-     * Returns basic info about all active (non-archived) groups.
+     * Returns basic info about all active (non-archived) groups; empty when
+     * the database can't be read (for the widget, which then shows nothing).
      */
     fun getActiveGroups(context: Context): List<GroupSummary> {
-        return getActiveGroupsSqlite(context)
+        return try {
+            readActiveGroups(context)
+        } catch (e: StorageException) {
+            emptyList()
+        }
     }
 
+    // The reads below are the App Functions' ones: they tell "not found"
+    // (null, or no groups) apart from "couldn't read" ([StorageException]),
+    // so an agent isn't told a group doesn't exist when the database failed.
+
     /**
-     * Returns the total of all expense amounts for [groupId].
-     * Returns `null` when the group cannot be found.
+     * Returns all active (non-archived) groups, most recently used first;
+     * empty when the app has no database yet.
+     * @throws StorageException when the database can't be read.
      */
-    fun getTotalBalance(context: Context, groupId: String): BalanceResult? {
-        return getTotalBalanceSqlite(context, groupId)
-    }
+    fun readActiveGroups(context: Context): List<GroupSummary> =
+        if (!hasDatabase(context)) emptyList()
+        else strict("getActiveGroupsSqlite") { getActiveGroupsSqlite(context) }
+
+    /**
+     * Returns the total of all expense amounts for [groupId], or `null` when
+     * the group can't be found.
+     * @throws StorageException when the database can't be read.
+     */
+    fun getGroupTotal(context: Context, groupId: String): GroupTotalResult? =
+        if (!hasDatabase(context)) null
+        else strict("getGroupTotalSqlite") { getGroupTotalSqlite(context, groupId) }
 
     /**
      * Returns the [count] most-recent expenses for [groupId], sorted newest
-     * first.  Returns `null` when the group cannot be found.
+     * first, or `null` when the group can't be found.
+     * @throws StorageException when the database can't be read.
      */
     fun getRecentExpenses(
         context: Context,
         groupId: String,
         count: Int = 3,
-    ): RecentExpensesResult? {
-        return getRecentExpensesSqlite(context, groupId, count)
-    }
+    ): RecentExpensesResult? =
+        if (!hasDatabase(context)) null
+        else strict("getRecentExpensesSqlite") { getRecentExpensesSqlite(context, groupId, count) }
 
     /**
      * Returns the sum of all expenses whose date falls on today's local date
-     * for [groupId].  Returns `null` when the group cannot be found.
+     * for [groupId], or `null` when the group can't be found.
+     * @throws StorageException when the database can't be read.
      */
-    fun getTodayTotal(context: Context, groupId: String): TodayTotalResult? {
-        return getTodayTotalSqlite(context, groupId)
-    }
+    fun getTodayTotal(context: Context, groupId: String): TodayTotalResult? =
+        if (!hasDatabase(context)) null
+        else strict("getWidgetTotalsSqlite") {
+            getWidgetTotalsSqlite(context, groupId)?.let {
+                TodayTotalResult(it.groupId, it.groupTitle, it.todayTotal, it.currency)
+            }
+        }
 
     /**
      * Returns the sum of all expenses in the current local week for [groupId].
      * Returns `null` when the group cannot be found.
      */
     fun getWeekTotal(context: Context, groupId: String): WeekTotalResult? {
-        return getWeekTotalSqlite(context, groupId)
+        return lenient("getWeekTotal") {
+            getWidgetTotalsSqlite(context, groupId)?.let {
+                WeekTotalResult(it.groupId, it.groupTitle, it.weekTotal, it.currency)
+            }
+        }
     }
 
     /**
-     * Returns both widget totals in a single read for [groupId].
+     * Returns both widget totals in a single read for [groupId]; `null` when
+     * the group can't be found or the database can't be read.
      */
     fun getWidgetTotals(context: Context, groupId: String): WidgetTotalsResult? {
-        return getWidgetTotalsSqlite(context, groupId)
+        return lenient("getWidgetTotals") { getWidgetTotalsSqlite(context, groupId) }
     }
+
+    /** The database couldn't be opened or read. */
+    class StorageException(message: String, cause: Throwable) : Exception(message, cause)
+
+    private fun hasDatabase(context: Context): Boolean =
+        context.getDatabasePath(SQLITE_DB_NAME).exists()
+
+    private inline fun <T> strict(what: String, block: () -> T): T =
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "$what failed", e)
+            throw StorageException("$what failed", e)
+        }
+
+    private inline fun <T> lenient(what: String, block: () -> T?): T? =
+        try {
+            block()
+        } catch (e: Exception) {
+            Log.e(TAG, "$what failed", e)
+            null
+        }
 
     /**
      * Persists a new expense entry for [groupId] directly to the database
@@ -137,17 +189,21 @@ internal object AppFunctionStorageReader {
      *
      * The first participant of the group is set as `paidBy`.
      *
-     * @return [SaveExpenseResult.Success] (with the generated expense id) on
-     *         success, or [SaveExpenseResult.Failure] with an error reason.
+     * [description] becomes the expense's name (the category's when null).
+     *
+     * @return [SaveExpenseResult.Success] (with the generated expense id), or
+     *         what stopped it: the group not found, a group without a
+     *         category or participant, or a storage failure.
      */
     fun saveExpense(
         context: Context,
         groupId: String,
         amount: Double,
         categoryName: String?,
-        note: String?,
+        description: String?,
     ): SaveExpenseResult {
-        return saveExpenseSqlite(context, groupId, amount, categoryName, note)
+        if (!hasDatabase(context)) return SaveExpenseResult.GroupNotFound
+        return saveExpenseSqlite(context, groupId, amount, categoryName, description)
     }
 
     // ------------------------------------------------------------------
@@ -170,7 +226,7 @@ internal object AppFunctionStorageReader {
     }
 
     private fun getActiveGroupsSqlite(context: Context): List<GroupSummary> {
-        return try {
+        return run {
             openDbReadWrite(context).use { db ->
                 ensureGroupSummaryView(db, currentFirstDayOfWeekSqlite())
                 val cursor = db.rawQuery(
@@ -203,14 +259,11 @@ internal object AppFunctionStorageReader {
                 }
                 result
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "getActiveGroupsSqlite failed", e)
-            emptyList()
         }
     }
 
-    private fun getTotalBalanceSqlite(context: Context, groupId: String): BalanceResult? {
-        return try {
+    private fun getGroupTotalSqlite(context: Context, groupId: String): GroupTotalResult? {
+        return run {
             openDbReadWrite(context).use { db ->
                 ensureGroupSummaryView(db, currentFirstDayOfWeekSqlite())
                 val cursor = db.rawQuery(
@@ -223,17 +276,14 @@ internal object AppFunctionStorageReader {
                 )
                 cursor.use {
                     if (!it.moveToFirst()) return null
-                    BalanceResult(
+                    GroupTotalResult(
                         groupId = groupId,
                         groupTitle = it.getString(it.getColumnIndexOrThrow("group_title")),
-                        totalBalance = it.getDouble(it.getColumnIndexOrThrow("group_total")),
+                        total = it.getDouble(it.getColumnIndexOrThrow("group_total")),
                         currency = it.getString(it.getColumnIndexOrThrow("currency")),
                     )
                 }
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "getTotalBalanceSqlite failed for group $groupId", e)
-            null
         }
     }
 
@@ -242,7 +292,7 @@ internal object AppFunctionStorageReader {
         groupId: String,
         count: Int,
     ): RecentExpensesResult? {
-        return try {
+        return run {
             openDbReadWrite(context).use { db ->
                 ensureGroupSummaryView(db, currentFirstDayOfWeekSqlite())
                 ensureExpenseDetailsView(db)
@@ -275,8 +325,8 @@ internal object AppFunctionStorageReader {
                 cursor.use {
                     while (it.moveToNext()) {
                         val epochMs = it.getLong(it.getColumnIndexOrThrow("date"))
-                        // Produce an ISO-8601 UTC string compatible with Dart's DateTime.parse
-                        val dateIso = java.time.Instant.ofEpochMilli(epochMs).toString()
+                        // The day as the app shows it: in this device's time zone.
+                        val day = Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).toLocalDate()
                         val amountCol = it.getColumnIndexOrThrow("amount")
                         expenses.add(
                             ExpenseSummary(
@@ -284,7 +334,7 @@ internal object AppFunctionStorageReader {
                                 categoryName = it.getString(it.getColumnIndexOrThrow("category_name")) ?: "",
                                 amount = if (it.isNull(amountCol)) null else it.getDouble(amountCol),
                                 paidByName = it.getString(it.getColumnIndexOrThrow("paid_by_name")) ?: "",
-                                date = dateIso,
+                                date = day,
                                 note = it.getString(it.getColumnIndexOrThrow("note")),
                                 name = it.getString(it.getColumnIndexOrThrow("expense_name")),
                             )
@@ -298,44 +348,11 @@ internal object AppFunctionStorageReader {
                     expenses = expenses,
                 )
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "getRecentExpensesSqlite failed for group $groupId", e)
-            null
-        }
-    }
-
-    private fun getTodayTotalSqlite(context: Context, groupId: String): TodayTotalResult? {
-        return try {
-            val totals = getWidgetTotalsSqlite(context, groupId) ?: return null
-            TodayTotalResult(
-                groupId = totals.groupId,
-                groupTitle = totals.groupTitle,
-                todayTotal = totals.todayTotal,
-                currency = totals.currency,
-            )
-        } catch (e: Exception) {
-            Log.e(TAG, "getTodayTotalSqlite failed for group $groupId", e)
-            null
-        }
-    }
-
-    private fun getWeekTotalSqlite(context: Context, groupId: String): WeekTotalResult? {
-        return try {
-            val totals = getWidgetTotalsSqlite(context, groupId) ?: return null
-            WeekTotalResult(
-                groupId = totals.groupId,
-                groupTitle = totals.groupTitle,
-                weekTotal = totals.weekTotal,
-                currency = totals.currency,
-            )
-        } catch (e: Exception) {
-            Log.e(TAG, "getWeekTotalSqlite failed for group $groupId", e)
-            null
         }
     }
 
     private fun getWidgetTotalsSqlite(context: Context, groupId: String): WidgetTotalsResult? {
-        return try {
+        return run {
             // Write access is required the first time to create/update the shared SQL view.
             openDbReadWrite(context).use { db ->
                 ensureGroupSummaryView(db, currentFirstDayOfWeekSqlite())
@@ -375,9 +392,6 @@ internal object AppFunctionStorageReader {
                     )
                 }
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "getWidgetTotalsSqlite failed for group $groupId", e)
-            null
         }
     }
 
@@ -503,7 +517,7 @@ internal object AppFunctionStorageReader {
         groupId: String,
         amount: Double,
         categoryName: String?,
-        note: String?,
+        description: String?,
     ): SaveExpenseResult {
         return try {
             openDbReadWrite(context).use { db ->
@@ -516,7 +530,7 @@ internal object AppFunctionStorageReader {
                 )
                 val groupExists = groupCursor.use { it.moveToFirst() }
                 if (!groupExists) {
-                    return SaveExpenseResult.Failure("Group not found: $groupId")
+                    return SaveExpenseResult.GroupNotFound
                 }
 
                 // Resolve category_id
@@ -527,6 +541,7 @@ internal object AppFunctionStorageReader {
                     arrayOf(groupId), null, null, null,
                 )
                 var resolvedCategoryId: String? = null
+                var resolvedCategoryName: String? = null
                 allCategories.use { cur ->
                     // Try name match first
                     if (categoryName != null) {
@@ -534,6 +549,7 @@ internal object AppFunctionStorageReader {
                             if (cur.getString(cur.getColumnIndexOrThrow("name"))
                                     .equals(categoryName, ignoreCase = true)) {
                                 resolvedCategoryId = cur.getString(cur.getColumnIndexOrThrow("id"))
+                                resolvedCategoryName = cur.getString(cur.getColumnIndexOrThrow("name"))
                                 break
                             }
                         }
@@ -541,10 +557,11 @@ internal object AppFunctionStorageReader {
                     // Fallback to first category (reset cursor position first)
                     if (resolvedCategoryId == null && cur.moveToFirst()) {
                         resolvedCategoryId = cur.getString(cur.getColumnIndexOrThrow("id"))
+                        resolvedCategoryName = cur.getString(cur.getColumnIndexOrThrow("name"))
                     }
                 }
                 if (resolvedCategoryId == null) {
-                    return SaveExpenseResult.Failure("No categories defined for group $groupId")
+                    return SaveExpenseResult.Incomplete("The group has no category; add one in Caravella.")
                 }
 
                 // Resolve paid_by_id (first participant)
@@ -558,22 +575,21 @@ internal object AppFunctionStorageReader {
                     if (cur.moveToFirst()) cur.getString(cur.getColumnIndexOrThrow("id")) else null
                 }
                 if (paidById == null) {
-                    return SaveExpenseResult.Failure("No participants defined for group $groupId")
+                    return SaveExpenseResult.Incomplete("The group has no participant; add one in Caravella.")
                 }
 
                 // Insert the new expense row
-                // `name` stores the user-visible description; use note when available,
-                // otherwise the category name, so the expense is identifiable in the UI.
+                // `name` is what the list shows: the description when given,
+                // otherwise the category's name, so the expense is identifiable.
                 val expenseId = UUID.randomUUID().toString()
                 val values = ContentValues().apply {
                     put("id", expenseId)
                     put("group_id", groupId)
-                    put("name", note ?: categoryName ?: "Untitled Expense")
+                    put("name", description ?: resolvedCategoryName ?: "Untitled Expense")
                     put("amount", amount)
                     put("date", Instant.now().toEpochMilli())
                     put("category_id", resolvedCategoryId)
                     put("paid_by_id", paidById)
-                    if (note != null) put("note", note)
                 }
                 // As the app does on every save (SqliteGroupMapper): say who
                 // wrote the expense and move the group's updated_at, or sync
@@ -615,7 +631,7 @@ internal object AppFunctionStorageReader {
             }
         } catch (e: Exception) {
             Log.e(TAG, "saveExpenseSqlite failed for group $groupId", e)
-            SaveExpenseResult.Failure(e.message ?: "Unknown error")
+            SaveExpenseResult.StorageFailure
         }
     }
 
@@ -626,7 +642,12 @@ internal object AppFunctionStorageReader {
     /** Result of [saveExpense]. */
     sealed class SaveExpenseResult {
         data class Success(val expenseId: String) : SaveExpenseResult()
-        data class Failure(val reason: String) : SaveExpenseResult()
+        /** No active group with that id. */
+        data object GroupNotFound : SaveExpenseResult()
+        /** The group lacks what an expense needs; [reason] says what. */
+        data class Incomplete(val reason: String) : SaveExpenseResult()
+        /** The database couldn't be written. */
+        data object StorageFailure : SaveExpenseResult()
     }
 
     data class GroupSummary(
@@ -637,10 +658,10 @@ internal object AppFunctionStorageReader {
         val backgroundImagePath: String? = null,
     )
 
-    data class BalanceResult(
+    data class GroupTotalResult(
         val groupId: String,
         val groupTitle: String,
-        val totalBalance: Double,
+        val total: Double,
         val currency: String,
     )
 
@@ -650,8 +671,8 @@ internal object AppFunctionStorageReader {
         /** Expense amount; `null` for entries where no amount was recorded. */
         val amount: Double?,
         val paidByName: String,
-        /** ISO-8601 date string. */
-        val date: String,
+        /** The day, in this device's time zone. */
+        val date: LocalDate,
         val note: String?,
         val name: String?,
     )
