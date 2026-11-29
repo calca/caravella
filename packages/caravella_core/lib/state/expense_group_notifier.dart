@@ -188,8 +188,17 @@ class ExpenseGroupNotifier extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Groups deleted on this device in this session (see [wasDeletedHere]).
+  final Set<String> _deletedHere = {};
+
+  /// Whether [groupId] was deleted on this device ([notifyGroupDeleted]),
+  /// rather than by a sync from another one (which only reports it
+  /// updated): a page still showing it then knows who removed it.
+  bool wasDeletedHere(String groupId) => _deletedHere.contains(groupId);
+
   /// Tells listeners that [groupId] was deleted.
   void notifyGroupDeleted(String groupId) {
+    _deletedHere.add(groupId);
     if (!_deletedGroupIds.contains(groupId)) {
       _deletedGroupIds.add(groupId);
     }

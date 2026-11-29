@@ -2465,6 +2465,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String group_deleted_elsewhere(String title) {
+    return '“$title”已在另一台设备上删除';
+  }
+
+  @override
   String get group_save_error => '无法保存群组';
 
   @override

@@ -2538,6 +2538,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String group_deleted_elsewhere(String title) {
+    return '«$title» è stato eliminato su un altro dispositivo';
+  }
+
+  @override
   String get group_save_error => 'Impossibile salvare il gruppo';
 
   @override

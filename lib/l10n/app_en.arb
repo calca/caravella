@@ -1079,6 +1079,8 @@
   ,"group_archived_toast": "“{title}” archived"
   ,"group_unarchived_toast": "“{title}” is back from the archive"
   ,"group_deleted_toast": "“{title}” deleted"
+  ,"group_deleted_elsewhere": "“{title}” was deleted on another device"
+  ,"@group_deleted_elsewhere": {"description": "Toast when another device deleted the shared group whose page was open here; the page closes", "placeholders": {"title": {"type": "String"}}}
   ,"group_save_error": "Couldn’t save the group"
   ,"template_save_error": "Couldn’t save the template"
   ,"template_delete_error": "Couldn’t delete the template"
