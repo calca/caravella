@@ -935,6 +935,7 @@
   ,"group_archived_toast": "«{title}» archiviato"
   ,"group_unarchived_toast": "«{title}» tolto dall’archivio"
   ,"group_deleted_toast": "«{title}» eliminato"
+  ,"group_deleted_elsewhere": "«{title}» è stato eliminato su un altro dispositivo"
   ,"group_save_error": "Impossibile salvare il gruppo"
   ,"template_save_error": "Impossibile salvare il modello"
   ,"template_delete_error": "Impossibile eliminare il modello"

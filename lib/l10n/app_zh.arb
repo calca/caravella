@@ -1255,6 +1255,7 @@
   ,"group_archived_toast": "“{title}”已归档"
   ,"group_unarchived_toast": "“{title}”已移出归档"
   ,"group_deleted_toast": "“{title}”已删除"
+  ,"group_deleted_elsewhere": "“{title}”已在另一台设备上删除"
   ,"group_save_error": "无法保存群组"
   ,"template_save_error": "无法保存模板"
   ,"template_delete_error": "无法删除模板"
