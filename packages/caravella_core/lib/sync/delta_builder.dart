@@ -67,6 +67,10 @@ class DeltaBuilder {
     final changedRows = await _syncDao.getGroupsDeltaSince(lastSync, peerId);
     final deletedRows = await _syncDao.getDeletedGroupsSince(lastSync, peerId);
     final delta = await _assemble(db, changedRows, deletedRows);
+    // The groups taken off the peer here, so it stops sharing them too
+    // (2.6; older apps ignore the key).
+    final revoked = await _syncDao.getRevokedGroupIds(peerId);
+    if (revoked.isNotEmpty) delta['revoked_groups'] = revoked;
 
     LoggerService.info(
       'Delta built: ${(delta['groups'] as List).length} groups, '

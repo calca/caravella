@@ -2245,6 +2245,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String sync_group_unshared(String from, String title) {
+    return '$from 已停止与此手机共享“$title”。你的副本仍保留在这里。';
+  }
+
+  @override
+  String sync_device_forgot_you(String from) {
+    return '$from 已从其设备中移除此手机。你的群组仍按原样保留在这里。';
+  }
+
+  @override
   String get group_welcome_title => '你已加入该群组';
 
   @override

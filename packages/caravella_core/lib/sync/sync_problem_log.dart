@@ -34,6 +34,12 @@ class SyncProblemLog {
   void clearReason(SyncProblemReason reason) =>
       _problems.removeWhere((p) => p.reason == reason);
 
+  /// The problems with [peerId] are over: it was forgotten, or (with
+  /// [groupId]) that group was taken off it.
+  void clearPeer(String peerId, {String? groupId}) => _problems.removeWhere(
+    (p) => p.peerId == peerId && (groupId == null || p.groupId == groupId),
+  );
+
   void _add(SyncProblem problem) {
     _problems.removeWhere(
       (p) =>

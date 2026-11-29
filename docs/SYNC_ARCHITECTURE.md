@@ -97,6 +97,7 @@ SyncOrchestrator(
 | `sync_log` (autoincrement id, `peer_id`, `channel`, `synced_at`, `delta_sent`, `delta_recv`) | v3 | Append-only exchange log; backs both `lastSyncTime` and the sync-history UI. |
 | `paired_devices` (`device_id` PK, `device_name`, `platform`, `paired_at`, `public_key`) | v4 (`public_key` added v5) | Device identity + trust. `public_key` is nullable for pairings created before E2E encryption existed — every sync path explicitly rejects such a device rather than falling back to plaintext. |
 | `paired_device_groups` (`device_id`, `group_id`, `granted_at`, composite PK) | v5 | Per-group access grant — a second, narrower boundary on top of `paired_devices`. **Being paired grants nothing by itself** (see below). |
+| `revoked_group_grants` (`device_id`, `group_id`, `revoked_at`, composite PK) | v14 | Groups this device took off a paired device ("Take off «group»", `SyncDao.revokeGroupAccess`), kept until the device is granted the group again or forgotten. See [Taking a group off, forgetting a device](#taking-a-group-off-forgetting-a-device). |
 
 `SyncDao.isGroupSynced`/`getAllGroupSyncStatuses` compare a group's `updated_at` against the **global** max `synced_at` in `sync_log`, not a per-peer one — since a full delta exchange updates every shared group at once, one successful sync with *any* peer is treated as bringing every shared group current. Practical effect: the sync-status badge can't distinguish "synced with peer X" from "synced with peer Y."
 
@@ -111,7 +112,8 @@ SyncOrchestrator(
   "device_name": "...",
   "timestamp": 1234567890,
   "groups": [ /* full ExpenseGroup.toJson() output, each with an added "_sync" block: device_id, updated_at, sync_version, and since 2.5 meta_updated_at, expenses { id: updated_at }, deleted_expenses { id: deleted_at } */ ],
-  "deleted_groups": [ { "id": "...", "updated_at": 1234567890 } ]
+  "deleted_groups": [ { "id": "...", "updated_at": 1234567890 } ],
+  "revoked_groups": [ "..." ]  /* since 2.6, only when there are some */
 }
 ```
 
@@ -150,6 +152,15 @@ Tests: `packages/caravella_core/test/sync/expense_merge_sync_test.dart` (both ph
 4. Deleting a group this device never saw is a no-op.
 
 **Independent grant re-check** (except for Google Drive, `checkGrants: false`: see [Google Drive](#google-drive-the-users-own-devices)) (`_isGrantedInTxn`, `packages/caravella_core/lib/sync/conflict_resolver.dart:245-258`): before writing *any* upsert or deletion, `ConflictResolver` re-queries `paired_device_groups` itself, inside the same transaction — it does not trust that the sender only ever includes groups it was granted. An ungranted group is rejected and counted as an error, not silently skipped. This is defense-in-depth on top of the query-level filtering `DeltaBuilder` already does on the *sending* side, so a compromised or buggy sender can't push a group the receiver never granted.
+
+## Taking a group off, forgetting a device
+
+Both actions of `PairedDeviceSheet` (#809, 2.6) also reach the other phone, so it doesn't keep sending the group or asking to pair again:
+
+- **Take off «group»** (`SyncOrchestrator.revokeGroupAccess`): the grant goes and a row in `revoked_group_grants` stays; a Wi-Fi exchange is asked for at once (`requestLanSync`). Every delta for that device carries `revoked_groups` (`DeltaBuilder.buildDelta`), on Wi-Fi and Bluetooth. The receiver (`ConflictResolver.applyDelta`, before the groups, not for Google Drive) removes its own grant for each group the sender had granted it, keeps its copy, and reports the group in `SyncResult.unsharedGroupIds`: `SyncActivity` keeps a `SyncNotice` and `AppShell` shows a toast once ("Pixel 9 stopped sharing “Ski” with this phone. Your copy stays here."). A group still arriving from that device (it hasn't heard yet, or runs an app before 2.6, which ignores the key) is skipped without a `notShared` problem. Inviting the device to the group again (`grantGroupAccess`) removes the row.
+- **Forget this device** (`removePairedDevice`): the pairing, its grants and its revocations go; its key stays in `PeerKeyStore`. When that device next sends a delta over Wi-Fi, the 403 `not_paired` answer carries a `notice` (`LanSyncChannel._forgottenNotice`): `{forgotten: true, device_id, in_reply_to}` encrypted with that key, `in_reply_to` being the request's `timestamp` — given only when the request itself decrypts with the key, so only the device holding it gets one, and a notice can't be replayed on a later request (keys come from fixed device key pairs, so pairing again gives the same key). The device checks it (`_isForgottenNotice`) and emits `PeerForgotThisDevice`; the orchestrator forgets the peer too, clears its problems and passes the event on with the peer's name: no "pair again" problem, a toast instead ("Pixel 9 removed this phone from its devices. Your groups stay here as they are."), and `PairedDevicesList` reloads. A 2.5 phone reads the same 403 as before ("pair again"). Over Bluetooth there is no such notice: a forgotten device's handshake just fails.
+
+Tests: `packages/caravella_core/test/sync/revoke_sync_test.dart` (either side starting, a phone before 2.6, a group never shared still a problem) and `lan_two_peer_test.dart` (revoked group skipped and B told, inviting again lifts it, the notice and its checks, replayed notice refused).
 
 ## Trust model per channel
 

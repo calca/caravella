@@ -38,6 +38,10 @@ class SyncResult {
   /// subset of [groupIds]): their notification, shortcut and widget go.
   final Set<String> archivedGroupIds;
 
+  /// Groups the peer stopped sharing with this device ("Take off" there):
+  /// this exchange removed their grant here, the copy stays.
+  final Set<String> unsharedGroupIds;
+
   /// The peer's device name, when the exchange knows it.
   final String? peerName;
 
@@ -56,6 +60,7 @@ class SyncResult {
     this.groupIds = const {},
     this.newGroupIds = const {},
     this.archivedGroupIds = const {},
+    this.unsharedGroupIds = const {},
     this.peerName,
     this.problems = const [],
   });
@@ -85,6 +90,7 @@ class SyncResult {
     groupIds: groupIds,
     newGroupIds: newGroupIds,
     archivedGroupIds: archivedGroupIds,
+    unsharedGroupIds: unsharedGroupIds,
     peerName: peerName,
     problems: problems,
   );
@@ -103,6 +109,7 @@ class SyncResult {
     groupIds: {...a.groupIds, ...b.groupIds},
     newGroupIds: {...a.newGroupIds, ...b.newGroupIds},
     archivedGroupIds: {...a.archivedGroupIds, ...b.archivedGroupIds},
+    unsharedGroupIds: {...a.unsharedGroupIds, ...b.unsharedGroupIds},
     peerName: a.peerName ?? b.peerName,
     problems: [...a.problems, ...b.problems],
   );

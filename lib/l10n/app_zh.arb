@@ -1201,6 +1201,8 @@
   ,"sync_badge_stale": "过去 24 小时内未同步"
   ,"sync_group_received": "{from} 与你共享了“{title}”"
   ,"sync_group_received_anon": "有人与你共享了“{title}”"
+  ,"sync_group_unshared": "{from} 已停止与此手机共享“{title}”。你的副本仍保留在这里。"
+  ,"sync_device_forgot_you": "{from} 已从其设备中移除此手机。你的群组仍按原样保留在这里。"
   ,"group_welcome_title": "你已加入该群组"
   ,"group_welcome_body": "由 {from} 共享：{people}，{expenses}，目前共 {total}。你在这里添加的支出也会同步到其他设备。"
   ,"group_welcome_body_anon": "{people}，{expenses}，目前共 {total}。你在这里添加的支出也会同步到其他设备。"

@@ -22,7 +22,8 @@ enum AppTab { home, groups }
 /// it entirely, so the bar only appears on the two tabs.
 ///
 /// It also announces groups shared with this device by another one
-/// ([SyncActivity.takeReceived]) with a toast.
+/// ([SyncActivity.takeReceived]), and a group taken off it or this phone
+/// forgotten by another one ([SyncActivity.takeNotices]), with a toast.
 class AppShell extends StatefulWidget {
   final Widget home;
   final Widget groups;
@@ -56,6 +57,8 @@ class _AppShellState extends State<AppShell> {
   /// "Pixel 9 shared “Norway Road Trip” with you · Open", once per received
   /// group.
   Future<void> _announceReceived() async {
+    await _announceNotices();
+    if (!mounted) return;
     final received = _syncActivity?.takeReceived() ?? const [];
     for (final r in received) {
       final group = await ExpenseGroupStorageV2.getTripById(r.groupId);
@@ -75,6 +78,31 @@ class _AppShellState extends State<AppShell> {
             builder: (_) => ExpenseGroupDetailPage(trip: group),
           ),
         ),
+      );
+    }
+  }
+
+  /// "Pixel 9 stopped sharing “Ski” with this phone. Your copy stays
+  /// here." / "Pixel 9 removed this phone from its devices…", once each.
+  Future<void> _announceNotices() async {
+    final notices = _syncActivity?.takeNotices() ?? const [];
+    for (final n in notices) {
+      final group = n.groupId == null
+          ? null
+          : await ExpenseGroupStorageV2.getTripById(n.groupId!);
+      if (!mounted) return;
+      if (!n.forgotten && group == null) continue;
+      final gloc = gen.AppLocalizations.of(context);
+      final from = (n.from == null || n.from!.isEmpty)
+          ? gloc.sync_unknown_device
+          : n.from!;
+      AppToast.show(
+        context,
+        n.forgotten
+            ? gloc.sync_device_forgot_you(from)
+            : gloc.sync_group_unshared(from, group!.title),
+        type: ToastType.info,
+        icon: Icons.link_off_rounded,
       );
     }
   }

@@ -4315,6 +4315,18 @@ abstract class AppLocalizations {
   /// **'“{title}” was shared with you'**
   String sync_group_received_anon(String title);
 
+  /// Toast when the other device took this group off this one ("Take off" there); from is that device's name. The group stays on this phone
+  ///
+  /// In en, this message translates to:
+  /// **'{from} stopped sharing “{title}” with this phone. Your copy stays here.'**
+  String sync_group_unshared(String from, String title);
+
+  /// Toast when the other device forgot this one ("Forget this device" there); this phone forgets it too and keeps its groups; from is that device's name
+  ///
+  /// In en, this message translates to:
+  /// **'{from} removed this phone from its devices. Your groups stay here as they are.'**
+  String sync_device_forgot_you(String from);
+
   /// Title of the one-time card on a group received from another device
   ///
   /// In en, this message translates to:

@@ -62,6 +62,21 @@ class SyncFailed extends SyncEvent {
       'SyncFailed(error: $error${unreachable ? ', unreachable' : ''})';
 }
 
+/// The paired device [deviceId] forgot this one ("Forget this device"
+/// there, 2.6) and said so in its answer to an exchange, signed with the
+/// pairing's key: this device forgets it too, and keeps its copies of the
+/// groups. [deviceName] is the name it had here (empty until the
+/// orchestrator has looked it up).
+class PeerForgotThisDevice extends SyncEvent {
+  final String deviceId;
+  final String deviceName;
+
+  const PeerForgotThisDevice({required this.deviceId, this.deviceName = ''});
+
+  @override
+  String toString() => 'PeerForgotThisDevice(device: $deviceId)';
+}
+
 /// A pairing handshake finished, on either side and any transport: this
 /// device now trusts [deviceId] for [groupId]. Lets the invite sheet close
 /// and the group's device list reload as soon as the other phone has joined.

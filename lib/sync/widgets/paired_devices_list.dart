@@ -74,6 +74,7 @@ class _PairedDevicesListState extends State<PairedDevicesList> {
     _load();
     _events = widget.orchestrator.events.listen((event) {
       if (event is PeerPaired ||
+          event is PeerForgotThisDevice ||
           event is SyncCompleted ||
           event is SyncFailed) {
         _load();
