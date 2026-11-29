@@ -4656,6 +4656,12 @@ abstract class AppLocalizations {
   /// **'“{title}” deleted'**
   String group_deleted_toast(String title);
 
+  /// Toast when another device deleted the shared group whose page was open here; the page closes
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” was deleted on another device'**
+  String group_deleted_elsewhere(String title);
+
   /// No description provided for @group_save_error.
   ///
   /// In en, this message translates to:

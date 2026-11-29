@@ -256,9 +256,17 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
 
   Future<void> _reloadFromStorage({bool fromSync = false}) async {
     final old = _trip;
-    if (old == null) return;
+    if (old == null || _deleted) return;
     final fresh = await ExpenseGroupStorageV2.getTripById(old.id);
-    if (!mounted || fresh == null) return;
+    if (!mounted) return;
+    if (fresh == null) {
+      // Gone. Deleted here, the flow that did it closes this page; deleted
+      // by another phone (a sync), nothing would: the page stayed on a
+      // group that no longer exists, and expenses could still be added.
+      if (_groupNotifier?.wasDeletedHere(old.id) ?? false) return;
+      _closeDeletedElsewhere(old.title);
+      return;
+    }
     final arrived = fromSync ? _changedExpenses(old, fresh) : const <String>{};
     setState(() {
       _trip = fresh;
@@ -270,6 +278,26 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         if (mounted) setState(() => _arrivedExpenseIds = const {});
       });
     }
+  }
+
+  /// Closes this page, and any sheet or page open over it, saying the
+  /// group was deleted on another device.
+  void _closeDeletedElsewhere(String title) {
+    LoggerService.info(
+      'Group deleted by another device while open: closing its page',
+      name: 'ui.group',
+    );
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    AppToast.show(
+      context,
+      gen.AppLocalizations.of(context).group_deleted_elsewhere(title),
+      type: ToastType.info,
+      icon: Icons.delete_outline,
+    );
+    setState(() => _deleted = true);
+    if (route != null) navigator.popUntil((r) => r == route);
+    if (navigator.canPop()) navigator.pop(true);
   }
 
   /// The expenses of [fresh] that [old] didn't have, or had otherwise.
