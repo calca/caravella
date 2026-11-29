@@ -7,6 +7,7 @@
 - **Correzioni**: La barra di stato resta leggibile sopra una foto chiara del gruppo nel tema scuro
 - **Correzioni**: Un gruppo condiviso non viene più messo o tolto dai preferiti, né gli si accende la notifica, dall'altro telefono: il preferito resta di ciascun telefono
 - **Correzioni**: La pagina di un gruppo si chiude quando un altro telefono lo elimina, invece di restare aperta
+- **Correzioni**: Un secondo gruppo condiviso con un telefono già abbinato arriva subito, senza aspettare che qualcuno lo modifichi
 
 ## 2.5.0 (23.11.2026)
 

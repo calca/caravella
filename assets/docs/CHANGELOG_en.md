@@ -7,6 +7,7 @@
 - **Fixed**: The status bar stays readable over a bright group photo in dark theme
 - **Fixed**: A shared group no longer gets pinned, unpinned or its notification switched on by the other phone: the favorite stays each phone's own
 - **Fixed**: A group's page closes when another phone deletes the group, instead of staying open on it
+- **Fixed**: A second group shared with a phone you already sync with arrives at once, without waiting for someone to change it
 
 ## 2.5.0 (23.11.2026)
 
