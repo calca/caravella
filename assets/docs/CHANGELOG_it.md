@@ -5,6 +5,7 @@
 - **Correzioni**: La cronologia della sincronizzazione mostra ogni scambio una volta sola, con quanto è stato davvero inviato e ricevuto
 - **Correzioni**: L'abbinamento funziona solo mentre l'invito del gruppo è aperto, e se l'altro telefono ha dimenticato il tuo ti chiede di abbinarlo di nuovo
 - **Correzioni**: La barra di stato resta leggibile sopra una foto chiara del gruppo nel tema scuro
+- **Correzioni**: Un gruppo condiviso non viene più messo o tolto dai preferiti, né gli si accende la notifica, dall'altro telefono: il preferito resta di ciascun telefono
 
 ## 2.5.0 (23.11.2026)
 

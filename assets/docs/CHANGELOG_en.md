@@ -5,6 +5,7 @@
 - **Fixed**: Sync history shows each exchange once, with what was really sent and received
 - **Fixed**: Pairing works only while the group's invitation is open, and a phone that forgot yours asks you to pair again
 - **Fixed**: The status bar stays readable over a bright group photo in dark theme
+- **Fixed**: A shared group no longer gets pinned, unpinned or its notification switched on by the other phone: the favorite stays each phone's own
 
 ## 2.5.0 (23.11.2026)
 

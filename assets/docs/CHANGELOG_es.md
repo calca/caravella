@@ -5,6 +5,7 @@
 - **Correcciones**: El historial de sincronización muestra cada intercambio una sola vez, con lo que de verdad se envió y recibió
 - **Correcciones**: El emparejamiento solo funciona con la invitación del grupo abierta, y si el otro teléfono olvidó el tuyo te pide emparejarlo de nuevo
 - **Correcciones**: La barra de estado se lee bien sobre una foto clara del grupo en el tema oscuro
+- **Correcciones**: El otro teléfono ya no fija ni quita como favorito un grupo compartido, ni le activa la notificación: el favorito es de cada teléfono
 
 ## 2.5.0 (23.11.2026)
 

@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync over Wi-Fi: pairing is accepted only while the group's invitation is open on this phone (its QR code, up to 5 minutes). Before, a phone on the same network that knew the group could pair for it at any time, even long after the code had expired
 - Google Drive sync (Play builds) uploads this device's snapshot only when its groups changed, not on every cycle (every 15 minutes and each time the app goes to the background); "Sync now" says "0 sent" then
 - Group page with a photo, dark theme: the clock and icons of the status bar were white over a bright sky at the top of the photo, hard to read. They now follow how light the top of the photo is (measured with its tone, once, also for photos set before)
+- Shared groups: another phone's change could pin or unpin the group here, or switch its notification on without showing it, and a group pinned on the other phone arrived pinned (leaving two pinned). The favorite (pin), the persistent notification and the automatic place now stay each phone's own
 
 ## [2.5.0] - 2026-11-23
 
