@@ -34,6 +34,10 @@ class SyncResult {
   /// the first time (a subset of [groupIds]).
   final Set<String> newGroupIds;
 
+  /// Groups another phone archived that this exchange archived here too (a
+  /// subset of [groupIds]): their notification, shortcut and widget go.
+  final Set<String> archivedGroupIds;
+
   /// The peer's device name, when the exchange knows it.
   final String? peerName;
 
@@ -51,6 +55,7 @@ class SyncResult {
     this.sent = 0,
     this.groupIds = const {},
     this.newGroupIds = const {},
+    this.archivedGroupIds = const {},
     this.peerName,
     this.problems = const [],
   });
@@ -79,6 +84,7 @@ class SyncResult {
     sent: sent,
     groupIds: groupIds,
     newGroupIds: newGroupIds,
+    archivedGroupIds: archivedGroupIds,
     peerName: peerName,
     problems: problems,
   );
@@ -96,6 +102,7 @@ class SyncResult {
     sent: a.sent + b.sent,
     groupIds: {...a.groupIds, ...b.groupIds},
     newGroupIds: {...a.newGroupIds, ...b.newGroupIds},
+    archivedGroupIds: {...a.archivedGroupIds, ...b.archivedGroupIds},
     peerName: a.peerName ?? b.peerName,
     problems: [...a.problems, ...b.problems],
   );

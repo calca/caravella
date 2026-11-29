@@ -199,6 +199,14 @@ class ExpenseGroupNotifier extends ChangeNotifier {
     _updateShortcuts();
   }
 
+  /// Tells listeners that another phone archived [groupId] and a sync
+  /// archived it here: its notification, shortcut and widget go, as when
+  /// it's archived here.
+  Future<void> notifyGroupArchivedBySync(String groupId) async {
+    await _onNotificationCancel?.call(groupId);
+    _updateShortcuts();
+  }
+
   /// Update pin state of a group
   Future<void> updateGroupPin(String groupId, bool pinned) async {
     await ExpenseGroupStorageV2.updateGroupPin(groupId, pinned);

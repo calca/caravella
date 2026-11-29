@@ -73,6 +73,9 @@ class SyncActivity extends ChangeNotifier {
         for (final id in result.groupIds) {
           _groups.notifyGroupUpdated(id);
         }
+        for (final id in result.archivedGroupIds) {
+          unawaited(_groups.notifyGroupArchivedBySync(id));
+        }
       } finally {
         _applyingSync = false;
       }

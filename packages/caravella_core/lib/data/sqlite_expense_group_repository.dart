@@ -726,10 +726,11 @@ class SqliteExpenseGroupRepository
       final db = await database;
       await db.update(
         kTableGroups,
-        {'archived': 1, 'pinned': 0},
+        {'pinned': 0},
         where: 'id = ?',
         whereArgs: [groupId],
       );
+      await _setArchived(db, groupId, true);
     });
   }
 
@@ -737,13 +738,26 @@ class SqliteExpenseGroupRepository
   Future<StorageResult<void>> unarchiveGroup(String groupId) {
     return _guarded('unarchiveGroup', 'Failed to unarchive group', () async {
       final db = await database;
-      await db.update(
-        kTableGroups,
-        {'archived': 0},
-        where: 'id = ?',
-        whereArgs: [groupId],
-      );
+      await _setArchived(db, groupId, false);
     });
+  }
+
+  /// Archives or unarchives the group, as a change of its own fields:
+  /// `updated_at` and `meta_updated_at` move, so it syncs and the other
+  /// phones archive it too (the trip is over for everyone). Nothing moves
+  /// when it already is.
+  static Future<void> _setArchived(
+    Database db,
+    String groupId,
+    bool archived,
+  ) async {
+    final now = SyncClock.nowMs();
+    await db.update(
+      kTableGroups,
+      {'archived': archived ? 1 : 0, 'updated_at': now, 'meta_updated_at': now},
+      where: 'id = ? AND archived = ?',
+      whereArgs: [groupId, archived ? 0 : 1],
+    );
   }
 
   @override
