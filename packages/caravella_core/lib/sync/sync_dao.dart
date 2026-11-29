@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
@@ -195,6 +197,47 @@ class SyncDao {
       name: _tag,
     );
   }
+
+  /// The most entries [kTableSyncHistory] keeps.
+  static const int maxHistory = 200;
+
+  /// Adds one exchange to the sync history, dropping the oldest past
+  /// [maxHistory].
+  Future<void> insertHistoryEntry({
+    required int at,
+    required String channel,
+    required String peerId,
+    String? peerName,
+    required int applied,
+    required int skipped,
+    required int sent,
+    required int errors,
+    required bool failed,
+    required List<String> groupIds,
+  }) async {
+    await db.insert(kTableSyncHistory, {
+      'at': at,
+      'channel': channel,
+      'peer_id': peerId,
+      'peer_name': peerName,
+      'applied': applied,
+      'skipped': skipped,
+      'sent': sent,
+      'errors': errors,
+      'failed': failed ? 1 : 0,
+      'group_ids': jsonEncode(groupIds),
+    });
+    await db.delete(
+      kTableSyncHistory,
+      where:
+          'id NOT IN (SELECT id FROM $kTableSyncHistory '
+          'ORDER BY id DESC LIMIT $maxHistory)',
+    );
+  }
+
+  /// The last [limit] entries of the sync history, newest first.
+  Future<List<Map<String, Object?>>> getHistoryEntries({int limit = 100}) =>
+      db.query(kTableSyncHistory, orderBy: 'id DESC', limit: limit);
 
   /// Returns the last [limit] sync-log entries, newest first.
   Future<List<Map<String, dynamic>>> getSyncHistory({int limit = 20}) async {

@@ -8,7 +8,8 @@ import 'package:caravella_core/sync/models/sync_result.dart';
 /// that device carries the group cleanly; a whole-exchange problem (no
 /// group: not paired, the peer's error) goes when an exchange with that
 /// device goes through. The same problem again replaces the older one.
-/// Kept in memory, like the sync history.
+/// Kept in memory: this session's (the history itself is saved, without
+/// its problems).
 class SyncProblemLog {
   static const int maxProblems = 20;
 

@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+
 import '../model/expense_group.dart';
 import '../model/expense_details.dart';
 import '../model/expense_location.dart';
@@ -29,7 +31,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 14;
+  static const int _databaseVersion = 15;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -380,6 +382,13 @@ class SqliteExpenseGroupRepository
       await createRevokedGroupGrantsTable(db);
       LoggerService.info(
         'Database migration to v14 complete',
+        name: 'storage.sqlite',
+      );
+    }
+    if (oldVersion < 15) {
+      await createSyncHistoryTable(db);
+      LoggerService.info(
+        'Database migration to v15 complete',
         name: 'storage.sqlite',
       );
     }
