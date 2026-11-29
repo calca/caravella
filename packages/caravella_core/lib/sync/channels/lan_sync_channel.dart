@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:bonsoir/bonsoir.dart';
+import 'package:cryptography/cryptography.dart' show SecretKey;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shelf/shelf.dart' as shelf;
@@ -319,7 +320,10 @@ class LanSyncChannel {
           name: _tag,
         );
         return shelf.Response.forbidden(
-          jsonEncode({'error': 'not_paired'}),
+          jsonEncode({
+            'error': 'not_paired',
+            ...?await _forgottenNotice(peerId, envelope),
+          }),
           headers: {'content-type': 'application/json'},
         );
       }
@@ -831,6 +835,18 @@ class LanSyncChannel {
             );
           }
           LoggerService.info('Sync with peer $peerId completed', name: _tag);
+        } else if (httpResponse.statusCode == 403 &&
+            await _isForgottenNotice(
+              peerId,
+              peerKey,
+              responseBody,
+              localDelta['timestamp'],
+            )) {
+          LoggerService.info(
+            'Peer $peerId forgot this device — forgetting it too',
+            name: _tag,
+          );
+          _eventController.add(PeerForgotThisDevice(deviceId: peerId));
         } else {
           LoggerService.warning(
             'Sync with peer $peerId failed: HTTP ${httpResponse.statusCode}',
@@ -873,6 +889,56 @@ class LanSyncChannel {
       _eventController.add(
         SyncFailed(e.toString(), peerId: peerId, channel: _channel),
       );
+    }
+  }
+
+  /// For a device this one forgot ("Forget this device") that still sends
+  /// its deltas: a `notice` telling it so, encrypted with the key the
+  /// pairing left behind, so it can tell the notice is really from here.
+  /// It answers that very request (`in_reply_to`: the request's
+  /// `timestamp`), so it can't be replayed after pairing again. Null when
+  /// this device has no key for [peerId] or the request isn't from the
+  /// holder of that key: then nothing is said.
+  static Future<Map<String, dynamic>?> _forgottenNotice(
+    String peerId,
+    String? envelope,
+  ) async {
+    if (envelope == null) return null;
+    try {
+      final key = await PeerKeyStore.get(peerId);
+      if (key == null) return null;
+      final request = await SyncEnvelope.decrypt(key, envelope);
+      return {
+        'notice': await SyncEnvelope.encrypt(key, {
+          'forgotten': true,
+          'device_id': DeviceIdentity.instance.deviceId,
+          'in_reply_to': request['timestamp'],
+        }),
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Whether a 403 [body] from [peerId] carries a genuine "forgotten"
+  /// notice (see [_forgottenNotice]) answering the delta sent at [sentAt].
+  static Future<bool> _isForgottenNotice(
+    String peerId,
+    SecretKey key,
+    String body,
+    Object? sentAt,
+  ) async {
+    try {
+      final json = jsonDecode(body) as Map<String, dynamic>;
+      final notice = json['notice'];
+      if (json['error'] != 'not_paired' || notice is! String) return false;
+      final content = await SyncEnvelope.decrypt(key, notice);
+      return content['forgotten'] == true &&
+          content['device_id'] == peerId &&
+          sentAt != null &&
+          content['in_reply_to'] == sentAt;
+    } catch (_) {
+      return false;
     }
   }
 

@@ -25,3 +25,10 @@ const String kTablePairedDevices = 'paired_devices';
 /// establishes its identity/encryption key; this table is what actually
 /// grants it access to a given group's data.
 const String kTablePairedDeviceGroups = 'paired_device_groups';
+
+/// Groups this device took off a paired device (schema v14, "Take off
+/// «group»"): sent to that device in each delta (`revoked_groups`) so it
+/// stops sharing the group too, and what it still sends of the group is
+/// skipped without a problem. Pairing the device again for the group
+/// removes the row.
+const String kTableRevokedGroupGrants = 'revoked_group_grants';

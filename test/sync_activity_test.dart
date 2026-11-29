@@ -52,6 +52,41 @@ void main() {
     expect(groups.revision, greaterThan(before));
   });
 
+  test(
+    'a group taken off this phone, or this phone forgotten, is said once',
+    () {
+      final activity = SyncActivity(ExpenseGroupNotifier());
+      var notified = 0;
+      activity.addListener(() => notified++);
+
+      activity.handle(
+        SyncCompleted(
+          SyncResult(
+            applied: 0,
+            skipped: 0,
+            errors: 0,
+            channel: 'lan',
+            peerId: 'peer',
+            syncedAt: DateTime(2026, 11, 29),
+            unsharedGroupIds: {'ski'},
+            peerName: 'Pixel 9',
+          ),
+        ),
+      );
+      activity.handle(
+        const PeerForgotThisDevice(deviceId: 'peer', deviceName: 'Pixel 9'),
+      );
+
+      expect(notified, 2);
+      final notices = activity.takeNotices();
+      expect(notices.map((n) => (n.groupId, n.from, n.forgotten)), [
+        ('ski', 'Pixel 9', false),
+        (null, 'Pixel 9', true),
+      ]);
+      expect(activity.takeNotices(), isEmpty);
+    },
+  );
+
   test('a group archived by a sync loses its notification', () async {
     final groups = ExpenseGroupNotifier();
     final cancelled = <String>[];

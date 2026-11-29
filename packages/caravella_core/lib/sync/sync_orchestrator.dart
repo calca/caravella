@@ -635,9 +635,42 @@ class SyncOrchestrator {
       _syncManager.getPairedDevices();
 
   /// Revokes a pairing entirely, removing [deviceId] from the trusted
-  /// device list along with every group it was granted.
-  Future<void> removePairedDevice(String deviceId) =>
-      _syncManager.removePairedDevice(deviceId);
+  /// device list along with every group it was granted. Its key stays
+  /// (`PeerKeyStore`): when it next sends a delta over Wi-Fi, the answer
+  /// tells it it was forgotten, signed with that key, and it forgets this
+  /// device too (see [PeerForgotThisDevice]).
+  Future<void> removePairedDevice(String deviceId) async {
+    await _syncManager.removePairedDevice(deviceId);
+    _problems.clearPeer(deviceId);
+  }
+
+  Future<void> _forgetPeerThatForgotUs(String deviceId) async {
+    try {
+      final devices = await _syncManager.getPairedDevices();
+      final name = devices
+          .where((d) => d.deviceId == deviceId)
+          .firstOrNull
+          ?.deviceName;
+      if (name == null) return; // already forgotten here
+      await _syncManager.removePairedDevice(deviceId);
+      _problems.clearPeer(deviceId);
+      if (!_eventController.isClosed) {
+        _eventController.add(
+          PeerForgotThisDevice(
+            deviceId: deviceId,
+            deviceName: name.isEmpty ? deviceId : name,
+          ),
+        );
+      }
+    } catch (e, st) {
+      LoggerService.error(
+        'Failed to forget peer $deviceId',
+        name: _tag,
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
 
   /// How [groupId]'s sync is doing: from the last exchange that carried it
   /// in this session (time and errors), else from the sync log (time only,
@@ -696,8 +729,14 @@ class SyncOrchestrator {
 
   /// Revokes [deviceId]'s access to [groupId] specifically, leaving its
   /// other group grants (if any) and its overall pairing intact.
-  Future<void> revokeGroupAccess(String deviceId, String groupId) =>
-      _syncManager.revokeGroupAccess(deviceId, groupId);
+  ///
+  /// The device is told at the next exchange (`revoked_groups`), asked for
+  /// at once in case it's on the same Wi-Fi.
+  Future<void> revokeGroupAccess(String deviceId, String groupId) async {
+    await _syncManager.revokeGroupAccess(deviceId, groupId);
+    _problems.clearPeer(deviceId, groupId: groupId);
+    requestLanSync(delay: Duration.zero);
+  }
 
   /// Invoked when a pairing handshake completes on any transport (LAN or
   /// Bluetooth, from either side): persists the peer's identity and grants
@@ -805,6 +844,12 @@ class SyncOrchestrator {
   }
 
   void _forwardEvent(SyncEvent event) {
+    // The other phone forgot this one: forget it here too, then tell the
+    // listeners, with the name it had.
+    if (event is PeerForgotThisDevice && event.deviceName.isEmpty) {
+      unawaited(_forgetPeerThatForgotUs(event.deviceId));
+      return;
+    }
     // Record first, so listeners reading history or [problems] on the
     // event see it.
     if (event is SyncCompleted) {

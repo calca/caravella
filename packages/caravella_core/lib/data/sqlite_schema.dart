@@ -93,6 +93,7 @@ Future<void> createSqliteSchema(Database db) async {
   ''');
 
   await createExpenseTombstonesTable(db);
+  await createRevokedGroupGrantsTable(db);
 
   // Indexes for performance
   await db.execute(
@@ -158,6 +159,19 @@ Future<void> createSqliteSchema(Database db) async {
       device_id TEXT NOT NULL,
       group_id TEXT NOT NULL,
       granted_at INTEGER NOT NULL,
+      PRIMARY KEY (device_id, group_id)
+    )
+  ''');
+}
+
+/// Groups taken off a paired device (schema v14), see
+/// [kTableRevokedGroupGrants].
+Future<void> createRevokedGroupGrantsTable(DatabaseExecutor db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS $kTableRevokedGroupGrants (
+      device_id TEXT NOT NULL,
+      group_id TEXT NOT NULL,
+      revoked_at INTEGER NOT NULL,
       PRIMARY KEY (device_id, group_id)
     )
   ''');

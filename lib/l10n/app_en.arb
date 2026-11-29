@@ -991,6 +991,10 @@
   ,"@sync_group_received": {"description": "Toast when a group arrives from another device for the first time; from is that device's name", "placeholders": {"from": {"type": "String"}, "title": {"type": "String"}}}
   ,"sync_group_received_anon": "“{title}” was shared with you"
   ,"@sync_group_received_anon": {"description": "Same toast when the sending device's name is unknown", "placeholders": {"title": {"type": "String"}}}
+  ,"sync_group_unshared": "{from} stopped sharing “{title}” with this phone. Your copy stays here."
+  ,"@sync_group_unshared": {"description": "Toast when the other device took this group off this one (\"Take off\" there); from is that device's name. The group stays on this phone", "placeholders": {"from": {"type": "String"}, "title": {"type": "String"}}}
+  ,"sync_device_forgot_you": "{from} removed this phone from its devices. Your groups stay here as they are."
+  ,"@sync_device_forgot_you": {"description": "Toast when the other device forgot this one (\"Forget this device\" there); this phone forgets it too and keeps its groups; from is that device's name", "placeholders": {"from": {"type": "String"}}}
   ,"group_welcome_title": "You joined this group"
   ,"@group_welcome_title": {"description": "Title of the one-time card on a group received from another device"}
   ,"group_welcome_body": "Shared by {from}: {people}, {expenses}, {total} so far. Expenses you add here reach the other devices too."

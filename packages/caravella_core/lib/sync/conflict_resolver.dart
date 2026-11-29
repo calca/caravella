@@ -77,6 +77,7 @@ class ConflictResolver {
     final touchedGroupIds = <String>{};
     final newGroupIds = <String>{};
     final archivedGroupIds = <String>{};
+    final unsharedGroupIds = <String>{};
     final problems = <SyncProblem>[];
     // One per error: what went wrong and with which group, for the user.
     void problem(SyncProblemReason reason, [String? groupId]) {
@@ -104,6 +105,28 @@ class ConflictResolver {
 
     await db.transaction((txn) async {
       // ------------------------------------------------------------------
+      // 0. Groups the peer took off this device (2.6): stop sharing them
+      //    with it too. The copy here stays.
+      // ------------------------------------------------------------------
+      if (checkGrants && parsed['revoked_groups'] is List) {
+        for (final id
+            in (parsed['revoked_groups'] as List).whereType<String>()) {
+          final removed = await txn.delete(
+            SqliteExpenseGroupRepository.tablePairedDeviceGroups,
+            where: 'device_id = ? AND group_id = ?',
+            whereArgs: [peerId, id],
+          );
+          if (removed > 0) {
+            LoggerService.info(
+              'Peer=$peerId stopped sharing group $id with this device',
+              name: _tag,
+            );
+            unsharedGroupIds.add(id);
+          }
+        }
+      }
+
+      // ------------------------------------------------------------------
       // 1. Upsert / merge groups
       // ------------------------------------------------------------------
       for (final remoteJson in remoteGroups) {
@@ -126,6 +149,12 @@ class ConflictResolver {
           // sender only ever includes groups it was granted — a buggy or
           // compromised peer could otherwise push arbitrary groups.
           if (checkGrants && !await _isGrantedInTxn(txn, peerId, groupId)) {
+            // Taken off the peer here: it doesn't know yet (or runs an app
+            // before 2.6). Not a problem to fix.
+            if (await _isRevokedInTxn(txn, peerId, groupId)) {
+              skipped++;
+              continue;
+            }
             LoggerService.warning(
               'Rejecting group $groupId from peer=$peerId — not granted',
               name: _tag,
@@ -297,6 +326,10 @@ class ConflictResolver {
           }
 
           if (checkGrants && !await _isGrantedInTxn(txn, peerId, groupId)) {
+            if (await _isRevokedInTxn(txn, peerId, groupId)) {
+              skipped++;
+              continue;
+            }
             LoggerService.warning(
               'Rejecting deletion of $groupId from peer=$peerId — not granted',
               name: _tag,
@@ -375,6 +408,7 @@ class ConflictResolver {
       groupIds: touchedGroupIds,
       newGroupIds: newGroupIds,
       archivedGroupIds: archivedGroupIds,
+      unsharedGroupIds: unsharedGroupIds,
       peerName: parsed['device_name'] as String?,
       problems: problems,
     );
@@ -400,6 +434,23 @@ class ConflictResolver {
   ) async {
     final rows = await txn.query(
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
+      columns: ['device_id'],
+      where: 'device_id = ? AND group_id = ?',
+      whereArgs: [peerId, groupId],
+      limit: 1,
+    );
+    return rows.isNotEmpty;
+  }
+
+  /// Whether this device took [groupId] off [peerId] (see
+  /// [SyncDao.revokeGroupAccess]).
+  Future<bool> _isRevokedInTxn(
+    Transaction txn,
+    String peerId,
+    String groupId,
+  ) async {
+    final rows = await txn.query(
+      kTableRevokedGroupGrants,
       columns: ['device_id'],
       where: 'device_id = ? AND group_id = ?',
       whereArgs: [peerId, groupId],

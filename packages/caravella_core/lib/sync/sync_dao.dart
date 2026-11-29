@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
+import 'package:caravella_core/data/sqlite_tables.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/sync/models/paired_device.dart';
 import 'package:caravella_core/sync/utils/sync_clock.dart';
@@ -346,11 +347,12 @@ class SyncDao {
   /// this schema doesn't enforce `ON DELETE CASCADE` between these two
   /// tables.
   Future<void> removePairedDevice(String deviceId) async {
-    await db.delete(
+    for (final table in [
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
-      where: 'device_id = ?',
-      whereArgs: [deviceId],
-    );
+      kTableRevokedGroupGrants,
+    ]) {
+      await db.delete(table, where: 'device_id = ?', whereArgs: [deviceId]);
+    }
     await db.delete(
       SqliteExpenseGroupRepository.tablePairedDevices,
       where: 'device_id = ?',
@@ -367,6 +369,11 @@ class SyncDao {
   /// both devices when a pairing handshake (QR or Bluetooth) completes for
   /// that group.
   Future<void> grantGroupAccess(String deviceId, String groupId) async {
+    await db.delete(
+      kTableRevokedGroupGrants,
+      where: 'device_id = ? AND group_id = ?',
+      whereArgs: [deviceId, groupId],
+    );
     await db.insert(SqliteExpenseGroupRepository.tablePairedDeviceGroups, {
       'device_id': deviceId,
       'group_id': groupId,
@@ -402,17 +409,36 @@ class SyncDao {
   }
 
   /// Revokes [deviceId]'s access to [groupId] specifically, leaving its
-  /// other group grants (if any) and its overall pairing intact.
+  /// other group grants (if any) and its overall pairing intact. The
+  /// revocation is kept ([kTableRevokedGroupGrants]) until the device is
+  /// granted the group again or forgotten: each delta tells the device
+  /// (`revoked_groups`), and what it still sends of the group is skipped.
   Future<void> revokeGroupAccess(String deviceId, String groupId) async {
     await db.delete(
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
       where: 'device_id = ? AND group_id = ?',
       whereArgs: [deviceId, groupId],
     );
+    await db.insert(kTableRevokedGroupGrants, {
+      'device_id': deviceId,
+      'group_id': groupId,
+      'revoked_at': SyncClock.nowMs(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
     LoggerService.info(
       'Revoked device $deviceId access to group $groupId',
       name: _tag,
     );
+  }
+
+  /// The groups this device took off [deviceId] (see [revokeGroupAccess]).
+  Future<List<String>> getRevokedGroupIds(String deviceId) async {
+    final rows = await db.query(
+      kTableRevokedGroupGrants,
+      columns: ['group_id'],
+      where: 'device_id = ?',
+      whereArgs: [deviceId],
+    );
+    return [for (final row in rows) row['group_id'] as String];
   }
 
   /// Returns the devices granted access to [groupId], most recently paired

@@ -189,6 +189,27 @@ class _PhoneB {
           answer = {'device_id': id};
         default: // /sync/delta
           if (hang) return;
+          if (forgotA case final inReplyTo?) {
+            final delta = await SyncEnvelope.decrypt(
+              sharedKey!,
+              json['envelope'] as String,
+            );
+            request.response
+              ..statusCode = HttpStatus.forbidden
+              ..headers.contentType = ContentType.json
+              ..write(
+                jsonEncode({
+                  'error': 'not_paired',
+                  'notice': await SyncEnvelope.encrypt(sharedKey!, {
+                    'forgotten': true,
+                    'device_id': id,
+                    'in_reply_to': inReplyTo(delta['timestamp'] as int),
+                  }),
+                }),
+              );
+            await request.response.close();
+            return;
+          }
           if (refuse case (final status, final error)) {
             request.response
               ..statusCode = status
@@ -230,6 +251,32 @@ class _PhoneB {
   /// halfway), or with this HTTP error and body.
   bool hang = false;
   (int, Map<String, dynamic>)? refuse;
+
+  /// B forgot A: /sync/delta answers 403 with a "forgotten" notice whose
+  /// `in_reply_to` is this function of the request's `timestamp` (the
+  /// identity for a genuine notice).
+  int Function(int)? forgotA;
+
+  /// One delta sent by B, for a raw look at A's answer: status, body and
+  /// the delta's `timestamp`.
+  Future<(int, Map<String, dynamic>, int)> send(
+    int port, {
+    SecretKey? key,
+  }) async {
+    final db = await repo.database;
+    final mine = await DeltaBuilder(
+      syncDao: SyncDao(db),
+      repository: repo,
+    ).buildDelta(db, 'phone-a');
+    final (status, body) = await _post(port, '/sync/delta', {
+      'device_id': id,
+      'envelope': await SyncEnvelope.encrypt(key ?? sharedKey!, {
+        ...mine,
+        'device_id': id,
+      }),
+    });
+    return (status, body, mine['timestamp'] as int);
+  }
 
   Future<void> close() async {
     await _server?.close(force: true);
@@ -392,6 +439,65 @@ void main() {
     expect(await phoneB.exchange(port()), 200);
     expect((await onA('trip'))?.title, 'From A');
     expect((await phoneB.group('trip'))?.title, 'From B');
+    // A skipped B's copy without a problem to fix, and told B: B stopped
+    // sharing the group with A and kept its copy.
+    expect(orchestrator.problems, isEmpty);
+    final dao = SyncDao(await phoneB.repo.database);
+    expect(await dao.isGroupGranted('phone-a', 'trip'), isFalse);
+    final db = await phoneB.repo.database;
+    final next = await DeltaBuilder(
+      syncDao: dao,
+      repository: phoneB.repo,
+    ).buildDelta(db, 'phone-a');
+    expect(next['groups'], isEmpty);
+  });
+
+  test('sharing the group again lifts the revocation', () async {
+    await phoneB.pair(port(), 'trip');
+    await phoneB.exchange(port());
+    await later();
+    await orchestrator.revokeGroupAccess('phone-b', 'trip');
+    final aDao = SyncDao(await phoneA.database);
+    expect(await aDao.getRevokedGroupIds('phone-b'), ['trip']);
+
+    orchestrator.openInvite('trip');
+    expect(await phoneB.pair(port(), 'trip'), 200);
+
+    expect(await aDao.getRevokedGroupIds('phone-b'), isEmpty);
+    expect(await aDao.isGroupGranted('phone-b', 'trip'), isTrue);
+  });
+
+  test('a phone A forgot is told so, signed with the pairing key', () async {
+    await phoneB.pair(port(), 'trip');
+    await phoneB.exchange(port());
+    await later();
+
+    await orchestrator.removePairedDevice('phone-b');
+    final (status, body, sentAt) = await phoneB.send(port());
+
+    expect(status, HttpStatus.forbidden);
+    expect(body['error'], 'not_paired');
+    final notice = await SyncEnvelope.decrypt(
+      phoneB.sharedKey!,
+      body['notice'] as String,
+    );
+    expect(notice, {
+      'forgotten': true,
+      'device_id': 'phone-a',
+      'in_reply_to': sentAt,
+    });
+  });
+
+  test('no notice for a request A can\'t read', () async {
+    await phoneB.pair(port(), 'trip');
+    await phoneB.exchange(port());
+    await orchestrator.removePairedDevice('phone-b');
+
+    final wrong = await AesGcm.with256bits().newSecretKey();
+    final (status, body, _) = await phoneB.send(port(), key: wrong);
+
+    expect(status, HttpStatus.forbidden);
+    expect(body.containsKey('notice'), isFalse);
   });
 
   test('a group deleted on A is deleted on B', () async {
@@ -619,6 +725,34 @@ void main() {
       orchestrator.requestLanSync(delay: Duration.zero);
       final event = await failed.timeout(const Duration(seconds: 10));
       expect((event as SyncFailed).reason, SyncProblemReason.notPaired);
+    });
+
+    test('a phone that forgot this one is forgotten here too', () async {
+      await pairedWithServedB();
+      phoneB.forgotA = (sentAt) => sentAt;
+
+      final forgot = orchestrator.events.firstWhere(
+        (e) => e is PeerForgotThisDevice,
+      );
+      orchestrator.requestLanSync(delay: Duration.zero);
+      final event = await forgot.timeout(const Duration(seconds: 10));
+
+      expect((event as PeerForgotThisDevice).deviceName, 'Phone B');
+      expect(await orchestrator.getPairedDevices(), isEmpty);
+      expect(orchestrator.problems, isEmpty);
+      expect((await onA('beach'))?.title, 'Beach', reason: 'the copy stays');
+    });
+
+    test('a notice for another request is not believed', () async {
+      await pairedWithServedB();
+      phoneB.forgotA = (sentAt) => sentAt - 1; // replayed
+
+      final failed = orchestrator.events.firstWhere((e) => e is SyncFailed);
+      orchestrator.requestLanSync(delay: Duration.zero);
+      final event = await failed.timeout(const Duration(seconds: 10));
+
+      expect((event as SyncFailed).reason, SyncProblemReason.notPaired);
+      expect(await orchestrator.getPairedDevices(), hasLength(1));
     });
 
     test('any other error is the peer\'s', () async {

@@ -2312,6 +2312,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String sync_group_unshared(String from, String title) {
+    return '$from ha smesso di condividere «$title» con questo telefono. La tua copia resta qui.';
+  }
+
+  @override
+  String sync_device_forgot_you(String from) {
+    return '$from ha rimosso questo telefono dai suoi dispositivi. I tuoi gruppi restano qui così come sono.';
+  }
+
+  @override
   String get group_welcome_title => 'Ora fai parte del gruppo';
 
   @override

@@ -26,6 +26,7 @@ class SyncActivity extends ChangeNotifier {
   /// came from a phone, so they don't ask for a Wi-Fi exchange back.
   bool _applyingSync = false;
   final List<({String groupId, String? from})> _received = [];
+  final List<SyncNotice> _notices = [];
 
   SyncActivity(this._groups);
 
@@ -67,6 +68,19 @@ class SyncActivity extends ChangeNotifier {
   /// Applies one sync event (public for tests).
   @visibleForTesting
   void handle(SyncEvent event) {
+    if (event case PeerForgotThisDevice(:final deviceName)) {
+      _notices.add(SyncNotice.forgotten(from: deviceName));
+      notifyListeners();
+      return;
+    }
+    if (event case SyncCompleted(
+      :final result,
+    ) when result.unsharedGroupIds.isNotEmpty) {
+      for (final id in result.unsharedGroupIds) {
+        _notices.add(SyncNotice.unshared(groupId: id, from: result.peerName));
+      }
+      notifyListeners();
+    }
     if (event case SyncCompleted(:final result) when result.applied > 0) {
       _applyingSync = true;
       try {
@@ -103,6 +117,14 @@ class SyncActivity extends ChangeNotifier {
     return taken;
   }
 
+  /// What other phones did to the sharing with this one since the last
+  /// call (to say it once).
+  List<SyncNotice> takeNotices() {
+    final taken = List.of(_notices);
+    _notices.clear();
+    return taken;
+  }
+
   @override
   void dispose() {
     _sub?.cancel();
@@ -110,4 +132,17 @@ class SyncActivity extends ChangeNotifier {
     _lifecycle?.dispose();
     super.dispose();
   }
+}
+
+/// Something another phone did to the sharing with this one, said once by
+/// a toast: it took a group off this phone ([groupId] set), or forgot this
+/// phone. [from] is its name, when known.
+class SyncNotice {
+  final String? groupId;
+  final String? from;
+
+  const SyncNotice.unshared({required String this.groupId, this.from});
+  const SyncNotice.forgotten({this.from}) : groupId = null;
+
+  bool get forgotten => groupId == null;
 }
