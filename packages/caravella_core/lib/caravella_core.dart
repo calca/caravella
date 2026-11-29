@@ -66,6 +66,7 @@ export 'sync/crypto/sync_envelope.dart';
 export 'sync/crypto/peer_key_store.dart';
 export 'sync/utils/sync_clock.dart';
 export 'sync/utils/local_network_info.dart';
+export 'sync/models/group_offer.dart';
 export 'sync/models/sync_result.dart';
 export 'sync/models/sync_status.dart';
 export 'sync/models/sync_problem.dart';

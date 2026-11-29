@@ -12,7 +12,7 @@ For where this fits in the wider codebase, see [caravella_core reference § Stor
 
 ## Backend 1: SQLite (default) — `SqliteExpenseGroupRepository`
 
-`packages/caravella_core/lib/data/sqlite_expense_group_repository.dart`. Uses `sqflite`, database file `expense_groups.db`, `_databaseVersion = 15`. Schema creation lives in `sqlite_schema.dart` (`createSqliteSchema`), table name constants in `sqlite_tables.dart`. No in-memory caching — every call reconstructs full `ExpenseGroup` objects via `SqliteGroupMapper` (`loadAllGroups`/`loadGroupById`/`mapToGroup`): four queries per group (people, categories, expenses, and all the group's attachments in one join; before 2.5 the attachments were one query per expense, 446 ms for 10 groups of 500 expenses against 15 ms now). `getActiveGroups`, `getArchivedGroups` and `getPinnedGroup` filter in SQL (`loadAllGroups(where:)`), so the other groups aren't read; `getGroupCount` (`ExpenseGroupStorageV2.hasGroups`) counts without reading, which is how Home knows archived groups exist without loading them.
+`packages/caravella_core/lib/data/sqlite_expense_group_repository.dart`. Uses `sqflite`, database file `expense_groups.db`, `_databaseVersion = 16`. Schema creation lives in `sqlite_schema.dart` (`createSqliteSchema`), table name constants in `sqlite_tables.dart`. No in-memory caching — every call reconstructs full `ExpenseGroup` objects via `SqliteGroupMapper` (`loadAllGroups`/`loadGroupById`/`mapToGroup`): four queries per group (people, categories, expenses, and all the group's attachments in one join; before 2.5 the attachments were one query per expense, 446 ms for 10 groups of 500 expenses against 15 ms now). `getActiveGroups`, `getArchivedGroups` and `getPinnedGroup` filter in SQL (`loadAllGroups(where:)`), so the other groups aren't read; `getGroupCount` (`ExpenseGroupStorageV2.hasGroups`) counts without reading, which is how Home knows archived groups exist without loading them.
 
 **Schema** (from `createSqliteSchema`):
 
@@ -72,6 +72,8 @@ paired_device_groups(device_id TEXT NOT NULL, group_id TEXT NOT NULL, granted_at
 **Schema v14, `revoked_group_grants`.** The groups this device took off a paired device (`device_id`, `group_id`, `revoked_at`), so the device is told in each delta and what it still sends of the group is skipped quietly; see [Sync Architecture](SYNC_ARCHITECTURE.md#taking-a-group-off-forgetting-a-device). The upgrade only creates the table.
 
 **Schema v15, `sync_history`.** The sync history shown in Settings, one row per exchange (failed ones too), so it survives a restart; see [Sync Architecture](SYNC_ARCHITECTURE.md#storage-sqlite-schema). The upgrade only creates the table.
+
+**Schema v16, `group_offers`.** Groups a paired device offered to share (device, group, title, who, people and expenses, when), waiting on the Groups page for an answer; see [Sync Architecture](SYNC_ARCHITECTURE.md#sharing-another-group-with-a-paired-device). The upgrade only creates the table.
 
 Indexes: `idx_groups_timestamp(timestamp DESC)`, `idx_groups_pinned(pinned, archived)`, `idx_participants_group`, `idx_categories_group`, `idx_expenses_group`, `idx_expenses_date(date DESC)`, `idx_groups_updated_at`, `idx_groups_deleted`.
 

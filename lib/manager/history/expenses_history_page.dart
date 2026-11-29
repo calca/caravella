@@ -12,6 +12,7 @@ import '../../home/search/group_search_page.dart';
 import '../../main/app_shell.dart';
 import '../details/pages/section_swipe.dart';
 import '../../sync/join_flow.dart';
+import '../../sync/widgets/group_offer_tile.dart';
 
 class ExpesensHistoryPage extends StatefulWidget {
   /// Open on the archived groups instead of the active ones.
@@ -28,6 +29,12 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
   List<ExpenseGroup> _archivedTrips = [];
   List<ExpenseGroup> _filteredActiveTrips = [];
   List<ExpenseGroup> _filteredArchivedTrips = [];
+
+  /// Groups paired devices offered to share, waiting for an answer: the
+  /// first tiles among the active groups (#808).
+  List<GroupOffer> _offers = const [];
+  SyncOrchestrator? _orchestrator;
+  StreamSubscription<SyncEvent>? _offerEvents;
   bool _loading = true;
   // Scroll + FAB state
   late final ScrollController _scrollController;
@@ -50,6 +57,7 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
   @override
   void dispose() {
     _groupNotifier?.removeListener(_onNotifierChanged);
+    _offerEvents?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _fabIdleTimer?.cancel();
@@ -65,6 +73,26 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     _groupNotifier = context.read<ExpenseGroupNotifier>();
     _seenRevision = _groupNotifier?.revision ?? 0;
     _groupNotifier?.addListener(_onNotifierChanged);
+
+    SyncOrchestrator? orchestrator;
+    try {
+      orchestrator = context.watch<SyncOrchestrator?>();
+    } on ProviderNotFoundException {
+      orchestrator = null;
+    }
+    if (!identical(orchestrator, _orchestrator)) {
+      _offerEvents?.cancel();
+      _orchestrator = orchestrator;
+      _offerEvents = orchestrator?.events.listen((e) {
+        if (e is GroupOffersChanged) _loadOffers();
+      });
+      _loadOffers();
+    }
+  }
+
+  Future<void> _loadOffers() async {
+    final offers = await _orchestrator?.getGroupOffers() ?? const [];
+    if (mounted) setState(() => _offers = offers);
   }
 
   /// Last [ExpenseGroupNotifier.revision] this page loaded.
@@ -216,6 +244,9 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
 
   /// A two-column grid of group tiles, all the same size.
   List<Widget> _buildGroupSlivers(List<ExpenseGroup> trips, double bottom) {
+    final offers = _showArchived || _orchestrator == null
+        ? const <GroupOffer>[]
+        : _offers;
     if (_loading) {
       return const [
         SliverFillRemaining(
@@ -224,7 +255,7 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
         ),
       ];
     }
-    if (trips.isEmpty) {
+    if (trips.isEmpty && offers.isEmpty) {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
@@ -256,12 +287,20 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
             ),
           ),
           delegate: SliverChildBuilderDelegate(
-            (context, i) => GroupPhotoCard(
-              group: trips[i],
-              onArchiveToggle: _onArchiveToggle,
-              onChanged: _loadTrips,
-            ),
-            childCount: trips.length,
+            (context, i) => i < offers.length
+                ? GroupOfferTile(
+                    key: ValueKey(
+                      'offer-${offers[i].deviceId}-${offers[i].groupId}',
+                    ),
+                    orchestrator: _orchestrator!,
+                    offer: offers[i],
+                  )
+                : GroupPhotoCard(
+                    group: trips[i - offers.length],
+                    onArchiveToggle: _onArchiveToggle,
+                    onChanged: _loadTrips,
+                  ),
+            childCount: offers.length + trips.length,
           ),
         ),
       ),

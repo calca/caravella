@@ -4,12 +4,14 @@ import 'dart:convert';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/data/newer_format_exception.dart';
 import 'package:caravella_core/integrations/gms_integrations.dart';
+import 'package:caravella_core/model/expense_group.dart';
 import 'package:caravella_core/sync/channels/bluetooth_sync_channel.dart';
 import 'package:caravella_core/sync/channels/cloud_relay_channel.dart';
 import 'package:caravella_core/sync/channels/lan_sync_channel.dart';
 import 'package:caravella_core/sync/device_identity.dart';
 import 'package:caravella_core/sync/models/device_sync_info.dart';
 import 'package:caravella_core/sync/models/group_sync_status.dart';
+import 'package:caravella_core/sync/models/group_offer.dart';
 import 'package:caravella_core/sync/models/paired_device.dart';
 import 'package:caravella_core/sync/models/sync_problem.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
@@ -143,6 +145,7 @@ class SyncOrchestrator {
           isPeerAuthorized: _syncManager.isPeerPaired,
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
+          onMessage: _onPeerMessage,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } else {
@@ -214,6 +217,7 @@ class SyncOrchestrator {
             isPeerAuthorized: _syncManager.isPeerPaired,
             onPairingRequest: handlePairingCompleted,
             canPair: isInviteOpen,
+            onMessage: _onPeerMessage,
           );
         }
         // LAN sync is event-driven; return an empty result since the actual
@@ -518,6 +522,7 @@ class SyncOrchestrator {
           isPeerAuthorized: _syncManager.isPeerPaired,
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
+          onMessage: _onPeerMessage,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } catch (e, st) {
@@ -746,6 +751,134 @@ class SyncOrchestrator {
     await _syncManager.revokeGroupAccess(deviceId, groupId);
     _problems.clearPeer(deviceId, groupId: groupId);
     requestLanSync(delay: Duration.zero);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Sharing another group with a paired device (#808)
+  // ---------------------------------------------------------------------------
+
+  /// Offers this phone sent and their state, this session: an answer is
+  /// taken only for an offer made here (so a paired device can't grant
+  /// itself a group nobody offered it).
+  final Map<(String, String), GroupOfferState> _sentOffers = {};
+
+  /// Where the offer of [groupId] to [deviceId] stands, null if none.
+  GroupOfferState? sentOfferState(String deviceId, String groupId) =>
+      _sentOffers[(deviceId, groupId)];
+
+  /// Offers [group] to the paired device [deviceId], over Wi-Fi: it asks
+  /// its user, and answers (see [acceptGroupOffer]). The grant here is
+  /// made only when it accepts.
+  Future<GroupOfferResult> offerGroup(
+    String deviceId,
+    ExpenseGroup group,
+  ) async {
+    final result = await _lanChannel.sendMessage(deviceId, {
+      'type': 'group_offer',
+      'group_id': group.id,
+      'group_title': group.title,
+      'device_name': DeviceIdentity.instance.deviceName,
+      'people': group.participants.length,
+      'expenses': group.expenses.length,
+    });
+    if (result == PeerMessageResult.delivered) {
+      _sentOffers[(deviceId, group.id)] = GroupOfferState.pending;
+      _emit(const GroupOffersChanged());
+    }
+    LoggerService.info(
+      'Offered group ${group.id} to $deviceId: ${result.name}',
+      name: _tag,
+    );
+    return _offerResult(result);
+  }
+
+  /// The offers paired devices made to this one, waiting for an answer.
+  Future<List<GroupOffer>> getGroupOffers() => _syncManager.getGroupOffers();
+
+  /// Accepts [offer]: this phone grants the group to its device, tells it,
+  /// and it starts an exchange that brings the group. When the answer
+  /// doesn't get through the grant is taken back and the offer stays.
+  Future<GroupOfferResult> acceptGroupOffer(GroupOffer offer) async {
+    await _syncManager.grantGroupAccess(offer.deviceId, offer.groupId);
+    final result = await _lanChannel.sendMessage(offer.deviceId, {
+      'type': 'group_offer_reply',
+      'group_id': offer.groupId,
+      'accepted': true,
+    });
+    if (result == PeerMessageResult.delivered) {
+      await _syncManager.deleteGroupOffer(offer.deviceId, offer.groupId);
+    } else {
+      await _syncManager.removeGrant(offer.deviceId, offer.groupId);
+    }
+    _emit(const GroupOffersChanged());
+    return _offerResult(result);
+  }
+
+  /// Declines [offer]: it goes from here, and its device is told when it
+  /// can be.
+  Future<void> declineGroupOffer(GroupOffer offer) async {
+    await _syncManager.deleteGroupOffer(offer.deviceId, offer.groupId);
+    _emit(const GroupOffersChanged());
+    await _lanChannel.sendMessage(offer.deviceId, {
+      'type': 'group_offer_reply',
+      'group_id': offer.groupId,
+      'accepted': false,
+    });
+  }
+
+  /// A paired device's message ([LanSyncChannel.sendMessage]).
+  Future<bool> _onPeerMessage(
+    String peerId,
+    Map<String, dynamic> message,
+  ) async {
+    final groupId = message['group_id'];
+    if (groupId is! String) return false;
+    switch (message['type']) {
+      case 'group_offer':
+        final title = message['group_title'];
+        if (title is! String) return false;
+        final offer = GroupOffer(
+          deviceId: peerId,
+          deviceName: message['device_name'] as String?,
+          groupId: groupId,
+          groupTitle: title,
+          people: message['people'] as int? ?? 0,
+          expenses: message['expenses'] as int? ?? 0,
+          receivedAt: DateTime.fromMillisecondsSinceEpoch(
+            SyncClock.nowMs(),
+            isUtc: true,
+          ),
+        );
+        await _syncManager.saveGroupOffer(offer);
+        _emit(GroupOffersChanged(received: offer));
+        return true;
+      case 'group_offer_reply':
+        final key = (peerId, groupId);
+        if (_sentOffers[key] != GroupOfferState.pending) return false;
+        if (message['accepted'] == true) {
+          _sentOffers.remove(key);
+          await _syncManager.grantGroupAccess(peerId, groupId);
+          unawaited(_lanChannel.syncPeer(peerId));
+        } else {
+          _sentOffers[key] = GroupOfferState.declined;
+        }
+        _emit(const GroupOffersChanged());
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  static GroupOfferResult _offerResult(PeerMessageResult result) =>
+      switch (result) {
+        PeerMessageResult.delivered => GroupOfferResult.delivered,
+        PeerMessageResult.unreachable => GroupOfferResult.unreachable,
+        PeerMessageResult.unsupported => GroupOfferResult.unsupported,
+        PeerMessageResult.refused => GroupOfferResult.refused,
+      };
+
+  void _emit(SyncEvent event) {
+    if (!_eventController.isClosed) _eventController.add(event);
   }
 
   /// Invoked when a pairing handshake completes on any transport (LAN or

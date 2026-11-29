@@ -5,6 +5,7 @@ import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/sync/conflict_resolver.dart';
 import 'package:caravella_core/sync/delta_builder.dart';
+import 'package:caravella_core/sync/models/group_offer.dart';
 import 'package:caravella_core/sync/models/paired_device.dart';
 import 'package:caravella_core/sync/models/sync_problem.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
@@ -203,6 +204,28 @@ class SyncManager {
   Future<void> grantGroupAccess(String deviceId, String groupId) {
     _ensureStarted();
     return _syncDao.grantGroupAccess(deviceId, groupId);
+  }
+
+  /// See [SyncDao.removeGrant].
+  Future<void> removeGrant(String deviceId, String groupId) {
+    _ensureStarted();
+    return _syncDao.removeGrant(deviceId, groupId);
+  }
+
+  /// Offers received from paired devices (#808), see [SyncDao].
+  Future<void> saveGroupOffer(GroupOffer offer) {
+    _ensureStarted();
+    return _syncDao.saveGroupOffer(offer);
+  }
+
+  Future<List<GroupOffer>> getGroupOffers() {
+    _ensureStarted();
+    return _syncDao.getGroupOffers();
+  }
+
+  Future<void> deleteGroupOffer(String deviceId, String groupId) {
+    _ensureStarted();
+    return _syncDao.deleteGroupOffer(deviceId, groupId);
   }
 
   /// Whether [deviceId] has been granted access to [groupId].

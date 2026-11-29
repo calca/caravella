@@ -38,6 +38,28 @@ typedef DeltaCallback = Future<Map<String, dynamic>> Function(
 /// invitation (the QR code) is shown.
 typedef PairingGate = bool Function(String groupId);
 
+/// Callback for a message from a paired device (`POST /sync/message`,
+/// 2.6), already decrypted with the pairing's key: true when it's taken.
+typedef PeerMessageCallback = Future<bool> Function(
+  String peerId,
+  Map<String, dynamic> message,
+);
+
+/// How sending a message to a paired device went.
+enum PeerMessageResult {
+  /// Taken (202).
+  delivered,
+
+  /// Not found on this network, or no answer.
+  unreachable,
+
+  /// An app before 2.6 (404): it doesn't know messages.
+  unsupported,
+
+  /// Refused: it doesn't know this device or its key, or didn't take it.
+  refused,
+}
+
 /// Callback used to check whether [peerId] has completed the QR pairing
 /// handshake and is trusted for automatic sync.
 typedef PeerAuthCallback = Future<bool> Function(String peerId);
@@ -81,6 +103,7 @@ class LanSyncChannel {
   PeerAuthCallback? _isPeerAuthorized;
   PairingCallback? _onPairingRequest;
   PairingGate? _canPair;
+  PeerMessageCallback? _onMessage;
 
   final StreamController<SyncEvent> _eventController =
       StreamController<SyncEvent>.broadcast();
@@ -153,6 +176,7 @@ class LanSyncChannel {
     PeerAuthCallback? isPeerAuthorized,
     PairingCallback? onPairingRequest,
     PairingGate? canPair,
+    PeerMessageCallback? onMessage,
   }) async {
     if (_active) {
       LoggerService.debug(
@@ -166,6 +190,7 @@ class LanSyncChannel {
     _isPeerAuthorized = isPeerAuthorized;
     _onPairingRequest = onPairingRequest;
     _canPair = canPair;
+    _onMessage = onMessage;
 
     try {
       await _startHttpServer();
@@ -194,6 +219,7 @@ class LanSyncChannel {
     _isPeerAuthorized = null;
     _onPairingRequest = null;
     _canPair = null;
+    _onMessage = null;
     _peers.clear();
 
     await _stopDiscovery();
@@ -270,6 +296,7 @@ class LanSyncChannel {
 
     router.post('/sync/delta', _handleDelta);
     router.post('/sync/request', _handleSyncRequest);
+    router.post('/sync/message', _handleMessage);
     router.get('/sync/ping', _handlePing);
     router.post('/pair', _handlePairRequest);
 
@@ -380,6 +407,99 @@ class LanSyncChannel {
         headers: {'content-type': 'application/json'},
       );
     }
+  }
+
+  /// A paired device's message (2.6): `{device_id, port, envelope}`, the
+  /// envelope encrypted with the pairing's key. 202 when taken; 403 from a
+  /// device not paired or with another key; 422 when not taken. The
+  /// sender's address is noted, so an answer can go back.
+  Future<shelf.Response> _handleMessage(shelf.Request request) async {
+    shelf.Response json(int status, Map<String, Object?> body) =>
+        shelf.Response(
+          status,
+          body: jsonEncode(body),
+          headers: {'content-type': 'application/json'},
+        );
+    try {
+      final body = await _readBody(request, maxSmallBodyBytes);
+      if (body == null) return _tooLarge();
+      final payload = jsonDecode(body) as Map<String, dynamic>;
+      final peerId = payload['device_id'];
+      final envelope = payload['envelope'];
+      if (peerId is! String || envelope is! String) {
+        return json(HttpStatus.badRequest, {'error': 'unreadable'});
+      }
+      if (_isPeerAuthorized != null && !await _isPeerAuthorized!(peerId)) {
+        return json(HttpStatus.forbidden, {'error': 'not_paired'});
+      }
+      final key = await PeerKeyStore.get(peerId);
+      if (key == null) {
+        return json(HttpStatus.forbidden, {'error': 'no_encryption_key'});
+      }
+      final Map<String, dynamic> message;
+      try {
+        message = await SyncEnvelope.decrypt(key, envelope);
+      } catch (_) {
+        return json(HttpStatus.forbidden, {'error': 'decryption_failed'});
+      }
+      final from =
+          (request.context['shelf.io.connection_info'] as HttpConnectionInfo?)
+              ?.remoteAddress
+              .address;
+      final port = payload['port'];
+      if (from != null && port is int) _peers[peerId] ??= (from, port);
+      final onMessage = _onMessage;
+      final taken = onMessage != null && await onMessage(peerId, message);
+      return taken
+          ? json(HttpStatus.accepted, {'ok': true})
+          : json(HttpStatus.unprocessableEntity, {'error': 'not_taken'});
+    } catch (e) {
+      return json(HttpStatus.badRequest, {'error': 'unreadable'});
+    }
+  }
+
+  /// Sends [message] to the paired device [peerId], encrypted with the
+  /// pairing's key, at the address it was found at on this network.
+  Future<PeerMessageResult> sendMessage(
+    String peerId,
+    Map<String, dynamic> message,
+  ) async {
+    final address = _peers[peerId];
+    if (!_active || address == null) return PeerMessageResult.unreachable;
+    final key = await PeerKeyStore.get(peerId);
+    if (key == null) return PeerMessageResult.refused;
+    final (host, peerPort) = address;
+    final client = HttpClient()..connectionTimeout = connectTimeout;
+    try {
+      final (response, _) = await _send(
+        client.postUrl(Uri.parse('http://$host:$peerPort/sync/message')),
+        jsonEncode({
+          'device_id': DeviceIdentity.instance.deviceId,
+          'port': port,
+          'envelope': await SyncEnvelope.encrypt(key, message),
+        }),
+      ).timeout(connectTimeout * 2);
+      return switch (response.statusCode) {
+        HttpStatus.accepted => PeerMessageResult.delivered,
+        HttpStatus.notFound => PeerMessageResult.unsupported,
+        _ => PeerMessageResult.refused,
+      };
+    } catch (e) {
+      LoggerService.debug('Message to $peerId not sent: $e', name: _tag);
+      return PeerMessageResult.unreachable;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  /// Whether [peerId] has been found on this network (a message can go).
+  bool knowsPeer(String peerId) => _peers.containsKey(peerId);
+
+  /// Starts an exchange with [peerId] now, if it's been found here.
+  Future<void> syncPeer(String peerId) async {
+    final address = _peers[peerId];
+    if (!_active || address == null) return;
+    await _syncWithPeer(peerId, address.$1, address.$2, direct: true);
   }
 
   Future<shelf.Response> _handleDelta(shelf.Request request) async {

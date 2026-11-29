@@ -3223,4 +3223,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expense_close_form => 'Close';
+
+  @override
+  String get sync_offer_section => 'Already paired';
+
+  @override
+  String get sync_offer_share => 'Share';
+
+  @override
+  String get sync_offer_pending => 'Request sent · waiting for them to accept';
+
+  @override
+  String get sync_offer_declined => 'Not accepted';
+
+  @override
+  String get sync_offer_unreachable => 'Not found on this Wi-Fi';
+
+  @override
+  String get sync_offer_unsupported =>
+      'It has an older Caravella: use the QR code';
+
+  @override
+  String get sync_offer_refused =>
+      'It no longer knows this phone: use the QR code';
+
+  @override
+  String get sync_offer_hint =>
+      'The other phone gets a request and chooses whether to accept. You need to be on the same Wi-Fi.';
+
+  @override
+  String get sync_offer_new_phone => 'A new phone';
+
+  @override
+  String sync_offer_received(String from, String title) {
+    return '$from wants to share “$title”';
+  }
+
+  @override
+  String get groups_offer_waiting => 'Waiting';
+
+  @override
+  String groups_offer_from(String from) {
+    return '$from wants to share it';
+  }
+
+  @override
+  String get groups_offer_accept => 'Accept';
+
+  @override
+  String get groups_offer_decline => 'Decline';
+
+  @override
+  String groups_offer_accept_failed(String from) {
+    return 'Couldn’t reach $from: are you on the same Wi-Fi?';
+  }
+
+  @override
+  String get groups_offer_view => 'View';
 }

@@ -165,6 +165,17 @@ class _PhoneB {
           request.response.statusCode = HttpStatus.accepted;
           await request.response.close();
           return;
+        case '/sync/message' when !knowsSyncRequest:
+          request.response.statusCode = HttpStatus.notFound;
+          await request.response.close();
+          return;
+        case '/sync/message':
+          messages.add(
+            await SyncEnvelope.decrypt(sharedKey!, json['envelope'] as String),
+          );
+          request.response.statusCode = HttpStatus.accepted;
+          await request.response.close();
+          return;
         case '/pair':
           final secret = await _x25519.sharedSecretKey(
             keyPair: _keys,
@@ -263,6 +274,20 @@ class _PhoneB {
 
   /// The paths A asked B's server for, in order.
   final paths = <String>[];
+
+  /// The messages A sent B (`/sync/message`), decrypted.
+  final messages = <Map<String, dynamic>>[];
+
+  /// B sends A a message, as [LanSyncChannel.sendMessage] does; B's
+  /// server port, when it serves, goes with it. Returns A's status.
+  Future<int> message(int port, Map<String, dynamic> message) async {
+    final (status, _) = await _post(port, '/sync/message', {
+      'device_id': id,
+      if (_server != null) 'port': _server!.port,
+      'envelope': await SyncEnvelope.encrypt(sharedKey!, message),
+    });
+    return status;
+  }
 
   /// Whether B is on 2.6 and answers /sync/request (false: 404, as 2.5).
   bool knowsSyncRequest = true;
@@ -970,6 +995,162 @@ void main() {
         200,
         reason: 'a normal one is fine',
       );
+    });
+  });
+
+  group('sharing another group with a paired device (#808)', () {
+    /// A scanned B's QR code for "beach" (B serves): A knows B's address.
+    Future<void> pairedWithServedBShared() async {
+      await phoneB.repo.saveGroup(_group('beach', title: 'Beach'));
+      final bPort = await phoneB.serve();
+      final synced = orchestrator.events.firstWhere((e) => e is SyncCompleted);
+      await lan.pairWithHost('127.0.0.1', bPort, groupId: 'beach');
+      await synced.timeout(const Duration(seconds: 10));
+    }
+
+    test('B offers a group: A keeps it until answered', () async {
+      expect(await phoneB.pair(port(), 'trip'), 200);
+      final changed = orchestrator.events.firstWhere(
+        (e) => e is GroupOffersChanged && e.received != null,
+      );
+
+      expect(
+        await phoneB.message(port(), {
+          'type': 'group_offer',
+          'group_id': 'beach',
+          'group_title': 'Beach',
+          'device_name': 'Phone B',
+          'people': 3,
+          'expenses': 12,
+        }),
+        HttpStatus.accepted,
+      );
+
+      final offer = (await changed as GroupOffersChanged).received!;
+      expect(offer.groupTitle, 'Beach');
+      expect(offer.people, 3);
+      expect(await orchestrator.getGroupOffers(), hasLength(1));
+    });
+
+    test('A accepts: B is told, A grants the group', () async {
+      await phoneB.repo.saveGroup(_group('beach', title: 'Beach'));
+      final bPort = await phoneB.serve();
+      expect(await phoneB.pair(port(), 'trip'), 200);
+      await phoneB.message(port(), {
+        'type': 'group_offer',
+        'group_id': 'beach',
+        'group_title': 'Beach',
+      });
+      final offer = (await orchestrator.getGroupOffers()).single;
+      expect(bPort, isPositive);
+
+      expect(
+        await orchestrator.acceptGroupOffer(offer),
+        GroupOfferResult.delivered,
+      );
+
+      expect(phoneB.messages.single, {
+        'type': 'group_offer_reply',
+        'group_id': 'beach',
+        'accepted': true,
+      });
+      final dao = SyncDao(await phoneA.database);
+      expect(await dao.isGroupGranted('phone-b', 'beach'), isTrue);
+      expect(await orchestrator.getGroupOffers(), isEmpty);
+    });
+
+    test('A declines: the offer goes, B is told', () async {
+      await phoneB.serve();
+      expect(await phoneB.pair(port(), 'trip'), 200);
+      await phoneB.message(port(), {
+        'type': 'group_offer',
+        'group_id': 'beach',
+        'group_title': 'Beach',
+      });
+      final offer = (await orchestrator.getGroupOffers()).single;
+
+      await orchestrator.declineGroupOffer(offer);
+
+      expect(phoneB.messages.single['accepted'], isFalse);
+      final dao = SyncDao(await phoneA.database);
+      expect(await dao.isGroupGranted('phone-b', 'beach'), isFalse);
+      expect(await orchestrator.getGroupOffers(), isEmpty);
+    });
+
+    test('A offers: B accepts and gets the group', () async {
+      await pairedWithServedBShared();
+      expect(
+        await orchestrator.offerGroup('phone-b', (await onA('ski'))!),
+        GroupOfferResult.delivered,
+      );
+      expect(phoneB.messages.single['type'], 'group_offer');
+      expect(phoneB.messages.single['group_title'], 'Ski');
+      expect(
+        orchestrator.sentOfferState('phone-b', 'ski'),
+        GroupOfferState.pending,
+      );
+
+      // B accepts: it grants A the group, then answers.
+      await SyncDao(
+        await phoneB.repo.database,
+      ).grantGroupAccess('phone-a', 'ski');
+      final synced = orchestrator.events.firstWhere(
+        (e) => e is SyncCompleted && e.result.peerId == 'phone-b',
+      );
+      expect(
+        await phoneB.message(port(), {
+          'type': 'group_offer_reply',
+          'group_id': 'ski',
+          'accepted': true,
+        }),
+        HttpStatus.accepted,
+      );
+      await synced.timeout(const Duration(seconds: 10));
+
+      expect(orchestrator.sentOfferState('phone-b', 'ski'), isNull);
+      expect((await phoneB.group('ski'))?.title, 'Ski');
+    });
+
+    test('an answer to an offer A never made is refused', () async {
+      expect(await phoneB.pair(port(), 'trip'), 200);
+
+      expect(
+        await phoneB.message(port(), {
+          'type': 'group_offer_reply',
+          'group_id': 'ski',
+          'accepted': true,
+        }),
+        HttpStatus.unprocessableEntity,
+      );
+      final dao = SyncDao(await phoneA.database);
+      expect(await dao.isGroupGranted('phone-b', 'ski'), isFalse);
+    });
+
+    test('a phone that isn\'t paired can\'t offer', () async {
+      final stranger = _PhoneB(_database(dir, 'x'), id: 'phone-x');
+      await stranger.init();
+      stranger.sharedKey = await AesGcm.with256bits().newSecretKey();
+      expect(
+        await stranger.message(port(), {
+          'type': 'group_offer',
+          'group_id': 'g',
+          'group_title': 'G',
+        }),
+        HttpStatus.forbidden,
+      );
+      expect(await orchestrator.getGroupOffers(), isEmpty);
+      await stranger.repo.close();
+    });
+
+    test('a phone on 2.5 doesn\'t know offers: unsupported', () async {
+      await pairedWithServedBShared();
+      phoneB.knowsSyncRequest = false; // no /sync/message either
+
+      expect(
+        await orchestrator.offerGroup('phone-b', (await onA('ski'))!),
+        GroupOfferResult.unsupported,
+      );
+      expect(orchestrator.sentOfferState('phone-b', 'ski'), isNull);
     });
   });
 }

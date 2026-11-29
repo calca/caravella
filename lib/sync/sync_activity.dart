@@ -45,6 +45,7 @@ class SyncActivity extends ChangeNotifier {
   static const maxSyncing = Duration(seconds: 45);
   final List<({String groupId, String? from})> _received = [];
   final List<SyncNotice> _notices = [];
+  final List<GroupOffer> _offers = [];
 
   SyncActivity(this._groups);
 
@@ -87,6 +88,11 @@ class SyncActivity extends ChangeNotifier {
   @visibleForTesting
   void handle(SyncEvent event) {
     _trackSyncing(event);
+    if (event case GroupOffersChanged(:final received?)) {
+      _offers.add(received);
+      notifyListeners();
+      return;
+    }
     if (event case PeerForgotThisDevice(:final deviceName)) {
       _notices.add(SyncNotice.forgotten(from: deviceName));
       notifyListeners();
@@ -135,6 +141,14 @@ class SyncActivity extends ChangeNotifier {
   List<({String groupId, String? from})> takeReceived() {
     final taken = List.of(_received);
     _received.clear();
+    return taken;
+  }
+
+  /// Groups paired devices offered to share since the last call (#808), to
+  /// announce once; they wait on the Groups page.
+  List<GroupOffer> takeOffers() {
+    final taken = List.of(_offers);
+    _offers.clear();
     return taken;
   }
 

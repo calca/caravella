@@ -3235,4 +3235,61 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get expense_close_form => 'Chiudi';
+
+  @override
+  String get sync_offer_section => 'Già abbinati';
+
+  @override
+  String get sync_offer_share => 'Condividi';
+
+  @override
+  String get sync_offer_pending => 'Richiesta inviata · aspetta che accetti';
+
+  @override
+  String get sync_offer_declined => 'Non accettato';
+
+  @override
+  String get sync_offer_unreachable => 'Non trovato su questa Wi-Fi';
+
+  @override
+  String get sync_offer_unsupported =>
+      'Ha una versione vecchia di Caravella: usa il QR';
+
+  @override
+  String get sync_offer_refused =>
+      'Non riconosce più questo telefono: usa il QR';
+
+  @override
+  String get sync_offer_hint =>
+      'L’altro telefono riceve una richiesta e sceglie se accettare. Serve che siate sulla stessa Wi-Fi.';
+
+  @override
+  String get sync_offer_new_phone => 'Un telefono nuovo';
+
+  @override
+  String sync_offer_received(String from, String title) {
+    return '$from vuole condividere «$title»';
+  }
+
+  @override
+  String get groups_offer_waiting => 'In attesa';
+
+  @override
+  String groups_offer_from(String from) {
+    return '$from lo vuole condividere';
+  }
+
+  @override
+  String get groups_offer_accept => 'Accetta';
+
+  @override
+  String get groups_offer_decline => 'Rifiuta';
+
+  @override
+  String groups_offer_accept_failed(String from) {
+    return '$from non è raggiungibile: siete sulla stessa Wi-Fi?';
+  }
+
+  @override
+  String get groups_offer_view => 'Vedi';
 }

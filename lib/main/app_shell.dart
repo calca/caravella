@@ -59,6 +59,7 @@ class _AppShellState extends State<AppShell> {
   Future<void> _announceReceived() async {
     await _announceNotices();
     if (!mounted) return;
+    _announceOffers();
     final received = _syncActivity?.takeReceived() ?? const [];
     for (final r in received) {
       final group = await ExpenseGroupStorageV2.getTripById(r.groupId);
@@ -78,6 +79,29 @@ class _AppShellState extends State<AppShell> {
             builder: (_) => ExpenseGroupDetailPage(trip: group),
           ),
         ),
+      );
+    }
+  }
+
+  /// "Anna wants to share “Ski” · View", once per offer: View opens the
+  /// Groups tab, where it waits to be accepted or declined (#808).
+  void _announceOffers() {
+    final offers = _syncActivity?.takeOffers() ?? const [];
+    final gloc = gen.AppLocalizations.of(context);
+    for (final o in offers) {
+      final from = (o.deviceName == null || o.deviceName!.isEmpty)
+          ? gloc.sync_unknown_device
+          : o.deviceName!;
+      AppToast.show(
+        context,
+        gloc.sync_offer_received(from, o.groupTitle),
+        type: ToastType.info,
+        icon: Icons.group_add_outlined,
+        actionLabel: gloc.groups_offer_view,
+        onAction: () {
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          _select(AppTab.groups);
+        },
       );
     }
   }

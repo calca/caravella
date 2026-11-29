@@ -1440,4 +1440,36 @@
   ,"@expense_keep_it": {"description": "Button: dismiss the notice about a deleted expense and keep editing (saving restores it)"}
   ,"expense_close_form": "Close"
   ,"@expense_close_form": {"description": "Button: close the expense form"}
+  ,"sync_offer_section": "Already paired"
+  ,"@sync_offer_section": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_share": "Share"
+  ,"@sync_offer_share": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_pending": "Request sent · waiting for them to accept"
+  ,"@sync_offer_pending": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_declined": "Not accepted"
+  ,"@sync_offer_declined": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_unreachable": "Not found on this Wi-Fi"
+  ,"@sync_offer_unreachable": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_unsupported": "It has an older Caravella: use the QR code"
+  ,"@sync_offer_unsupported": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_refused": "It no longer knows this phone: use the QR code"
+  ,"@sync_offer_refused": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_hint": "The other phone gets a request and chooses whether to accept. You need to be on the same Wi-Fi."
+  ,"@sync_offer_hint": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_new_phone": "A new phone"
+  ,"@sync_offer_new_phone": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_offer_received": "{from} wants to share “{title}”"
+  ,"@sync_offer_received": {"description": "#808: sharing another group with a paired device", "placeholders": {"from": {"type": "String"}, "title": {"type": "String"}}}
+  ,"groups_offer_waiting": "Waiting"
+  ,"@groups_offer_waiting": {"description": "#808: sharing another group with a paired device"}
+  ,"groups_offer_from": "{from} wants to share it"
+  ,"@groups_offer_from": {"description": "#808: sharing another group with a paired device", "placeholders": {"from": {"type": "String"}}}
+  ,"groups_offer_accept": "Accept"
+  ,"@groups_offer_accept": {"description": "#808: sharing another group with a paired device"}
+  ,"groups_offer_decline": "Decline"
+  ,"@groups_offer_decline": {"description": "#808: sharing another group with a paired device"}
+  ,"groups_offer_accept_failed": "Couldn’t reach {from}: are you on the same Wi-Fi?"
+  ,"@groups_offer_accept_failed": {"description": "#808: sharing another group with a paired device", "placeholders": {"from": {"type": "String"}}}
+  ,"groups_offer_view": "View"
+  ,"@groups_offer_view": {"description": "#808: sharing another group with a paired device"}
 }
