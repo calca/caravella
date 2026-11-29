@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Shared groups: when another phone deleted a group while its page was open here, the page stayed on it and expenses could still be added. It now closes and says “Norway” was deleted on another device (#825)
+
 ## [2.5.1] - 2026-11-24
 
 ### Changed
