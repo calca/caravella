@@ -1428,4 +1428,16 @@
   ,"@sync_more_options": {"description": "Button opening the Synchronization page"}
   ,"groups_add_title": "Add a group"
   ,"@groups_add_title": {"description": "Title of the sheet behind the Groups + button: new group or join one"}
+  ,"expense_changed_elsewhere": "{from} just changed this expense"
+  ,"@expense_changed_elsewhere": {"description": "Notice in the expense form when a sync brings a newer copy of the expense being edited; from is the other device", "placeholders": {"from": {"type": "String"}}}
+  ,"expense_deleted_elsewhere": "{from} deleted this expense. Saving it brings it back."
+  ,"@expense_deleted_elsewhere": {"description": "Notice in the expense form when a sync deleted the expense being edited", "placeholders": {"from": {"type": "String"}}}
+  ,"expense_show_theirs": "Show theirs"
+  ,"@expense_show_theirs": {"description": "Button: load the other device's copy into the form (the edits here go)"}
+  ,"expense_keep_mine": "Keep mine"
+  ,"@expense_keep_mine": {"description": "Button: dismiss the notice and keep editing this copy"}
+  ,"expense_keep_it": "Keep it"
+  ,"@expense_keep_it": {"description": "Button: dismiss the notice about a deleted expense and keep editing (saving restores it)"}
+  ,"expense_close_form": "Close"
+  ,"@expense_close_form": {"description": "Button: close the expense form"}
 }

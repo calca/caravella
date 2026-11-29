@@ -3105,4 +3105,26 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groups_add_title => '添加群组';
+
+  @override
+  String expense_changed_elsewhere(String from) {
+    return '$from 刚刚更改了这笔支出';
+  }
+
+  @override
+  String expense_deleted_elsewhere(String from) {
+    return '$from 删除了这笔支出。保存后它会恢复。';
+  }
+
+  @override
+  String get expense_show_theirs => '查看新的';
+
+  @override
+  String get expense_keep_mine => '保留我的';
+
+  @override
+  String get expense_keep_it => '保留';
+
+  @override
+  String get expense_close_form => '关闭';
 }
