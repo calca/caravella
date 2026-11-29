@@ -6,7 +6,6 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:provider/provider.dart';
@@ -30,6 +29,7 @@ import 'group_settings_page.dart';
 import '../../group/group_edit_mode.dart';
 import '../../group/pages/expense_group_other_page.dart';
 import 'expense_search_page.dart';
+import '../../../sync/expense_fingerprint.dart';
 import '../../../sync/sync_activity.dart';
 import '../../group/pages/expense_group_sync_page.dart';
 import '../../budget/budget_detail_sheet.dart';
@@ -302,10 +302,10 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
 
   /// The expenses of [fresh] that [old] didn't have, or had otherwise.
   static Set<String> _changedExpenses(ExpenseGroup old, ExpenseGroup fresh) {
-    final before = {for (final e in old.expenses) e.id: jsonEncode(e.toJson())};
+    final before = {for (final e in old.expenses) e.id: expenseFingerprint(e)};
     return {
       for (final e in fresh.expenses)
-        if (before[e.id] != jsonEncode(e.toJson())) e.id,
+        if (before[e.id] != expenseFingerprint(e)) e.id,
     };
   }
 
@@ -517,11 +517,24 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
                 final gloc = gen.AppLocalizations.of(sheetCtx);
                 final expenseWithId = updatedExpense.copyWith(id: expense.id);
 
-                // Persist the updated expense using the new storage API
-                await ExpenseGroupStorageV2.updateExpenseToGroup(
+                // Saved over the stored copy; if another phone deleted it
+                // meanwhile ("Keep it" in the form), saving brings it back.
+                final stored = await ExpenseGroupStorageV2.getTripById(
                   _trip!.id,
-                  expenseWithId,
                 );
+                final exists =
+                    stored?.expenses.any((e) => e.id == expense.id) ?? false;
+                if (exists) {
+                  await ExpenseGroupStorageV2.updateExpenseToGroup(
+                    _trip!.id,
+                    expenseWithId,
+                  );
+                } else {
+                  await ExpenseGroupStorageV2.addExpenseToGroup(
+                    _trip!.id,
+                    expenseWithId,
+                  );
+                }
 
                 // Refresh local state and notifier
                 await _refreshGroup();

@@ -1457,4 +1457,10 @@
   ,"sync_turn_on_wifi": "开启 Wi-Fi 同步"
   ,"sync_more_options": "更多选项"
   ,"groups_add_title": "添加群组"
+  ,"expense_changed_elsewhere": "{from} 刚刚更改了这笔支出"
+  ,"expense_deleted_elsewhere": "{from} 删除了这笔支出。保存后它会恢复。"
+  ,"expense_show_theirs": "查看新的"
+  ,"expense_keep_mine": "保留我的"
+  ,"expense_keep_it": "保留"
+  ,"expense_close_form": "关闭"
 }

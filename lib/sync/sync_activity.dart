@@ -32,6 +32,11 @@ class SyncActivity extends ChangeNotifier {
   /// from another phone).
   bool get applyingSync => _applyingSync;
 
+  /// The device whose changes are being announced, while [applyingSync]
+  /// (null when it didn't say).
+  String? get applyingFrom => _applyingSync ? _applyingFrom : null;
+  String? _applyingFrom;
+
   /// Whether an exchange is running, on any channel: shared groups' circles
   /// breathe meanwhile ([GroupSyncBadge]). Back to false at the latest
   /// [maxSyncing] after the last start, in case an end is never reported.
@@ -97,6 +102,7 @@ class SyncActivity extends ChangeNotifier {
     }
     if (event case SyncCompleted(:final result) when result.applied > 0) {
       _applyingSync = true;
+      _applyingFrom = result.peerName;
       try {
         for (final id in result.groupIds) {
           _groups.notifyGroupUpdated(id);
@@ -106,6 +112,7 @@ class SyncActivity extends ChangeNotifier {
         }
       } finally {
         _applyingSync = false;
+        _applyingFrom = null;
       }
       // From the user's own devices (Google Drive): no "shared with you".
       if (result.newGroupIds.isNotEmpty && result.channel != 'cloud') {
