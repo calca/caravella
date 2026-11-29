@@ -3127,4 +3127,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get expense_close_form => '关闭';
+
+  @override
+  String get sync_offer_section => '已配对';
+
+  @override
+  String get sync_offer_share => '共享';
+
+  @override
+  String get sync_offer_pending => '已发送请求 · 等待对方接受';
+
+  @override
+  String get sync_offer_declined => '未接受';
+
+  @override
+  String get sync_offer_unreachable => '在此 Wi-Fi 上未找到';
+
+  @override
+  String get sync_offer_unsupported => '对方的 Caravella 版本较旧：请使用二维码';
+
+  @override
+  String get sync_offer_refused => '对方已不认识此手机：请使用二维码';
+
+  @override
+  String get sync_offer_hint => '对方手机会收到请求并选择是否接受。你们需要连接同一个 Wi-Fi。';
+
+  @override
+  String get sync_offer_new_phone => '新手机';
+
+  @override
+  String sync_offer_received(String from, String title) {
+    return '$from 想共享“$title”';
+  }
+
+  @override
+  String get groups_offer_waiting => '待处理';
+
+  @override
+  String groups_offer_from(String from) {
+    return '$from 想共享它';
+  }
+
+  @override
+  String get groups_offer_accept => '接受';
+
+  @override
+  String get groups_offer_decline => '拒绝';
+
+  @override
+  String groups_offer_accept_failed(String from) {
+    return '无法连接 $from：你们连接的是同一个 Wi-Fi 吗？';
+  }
+
+  @override
+  String get groups_offer_view => '查看';
 }

@@ -38,3 +38,8 @@ const String kTableRevokedGroupGrants = 'revoked_group_grants';
 /// [kTableSyncLog], whose rows are the "synced with that peer up to here"
 /// cursor deltas are built from: a failed exchange must not move it.
 const String kTableSyncHistory = 'sync_history';
+
+/// Groups a paired device offered to share with this one, waiting for an
+/// answer (schema v16, #808): shown on the Groups page until accepted or
+/// declined.
+const String kTableGroupOffers = 'group_offers';

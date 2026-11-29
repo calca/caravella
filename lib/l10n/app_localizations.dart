@@ -5765,6 +5765,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close'**
   String get expense_close_form;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Already paired'**
+  String get sync_offer_section;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get sync_offer_share;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent · waiting for them to accept'**
+  String get sync_offer_pending;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted'**
+  String get sync_offer_declined;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Not found on this Wi-Fi'**
+  String get sync_offer_unreachable;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'It has an older Caravella: use the QR code'**
+  String get sync_offer_unsupported;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'It no longer knows this phone: use the QR code'**
+  String get sync_offer_refused;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'The other phone gets a request and chooses whether to accept. You need to be on the same Wi-Fi.'**
+  String get sync_offer_hint;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'A new phone'**
+  String get sync_offer_new_phone;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'{from} wants to share “{title}”'**
+  String sync_offer_received(String from, String title);
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get groups_offer_waiting;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'{from} wants to share it'**
+  String groups_offer_from(String from);
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get groups_offer_accept;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get groups_offer_decline;
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t reach {from}: are you on the same Wi-Fi?'**
+  String groups_offer_accept_failed(String from);
+
+  /// #808: sharing another group with a paired device
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get groups_offer_view;
 }
 
 class _AppLocalizationsDelegate

@@ -96,6 +96,7 @@ Future<void> createSqliteSchema(Database db) async {
   await createExpenseTombstonesTable(db);
   await createRevokedGroupGrantsTable(db);
   await createSyncHistoryTable(db);
+  await createGroupOffersTable(db);
 
   // Indexes for performance
   await db.execute(
@@ -161,6 +162,22 @@ Future<void> createSqliteSchema(Database db) async {
       device_id TEXT NOT NULL,
       group_id TEXT NOT NULL,
       granted_at INTEGER NOT NULL,
+      PRIMARY KEY (device_id, group_id)
+    )
+  ''');
+}
+
+/// Groups offered by paired devices (schema v16), see [kTableGroupOffers].
+Future<void> createGroupOffersTable(DatabaseExecutor db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS $kTableGroupOffers (
+      device_id TEXT NOT NULL,
+      group_id TEXT NOT NULL,
+      group_title TEXT NOT NULL,
+      device_name TEXT,
+      people INTEGER NOT NULL DEFAULT 0,
+      expenses INTEGER NOT NULL DEFAULT 0,
+      received_at INTEGER NOT NULL,
       PRIMARY KEY (device_id, group_id)
     )
   ''');

@@ -137,6 +137,26 @@ void main() {
     expect(activity.syncing.value, isFalse);
   });
 
+  test('an offer from a paired device is announced once', () {
+    final activity = SyncActivity(ExpenseGroupNotifier());
+    var notified = 0;
+    activity.addListener(() => notified++);
+    final offer = GroupOffer(
+      deviceId: 'p',
+      deviceName: 'Pixel 9',
+      groupId: 'ski',
+      groupTitle: 'Ski',
+      receivedAt: DateTime(2026, 11, 29),
+    );
+
+    activity.handle(GroupOffersChanged(received: offer));
+    activity.handle(const GroupOffersChanged()); // a state change only
+
+    expect(notified, 1);
+    expect(activity.takeOffers().map((o) => o.groupId), ['ski']);
+    expect(activity.takeOffers(), isEmpty);
+  });
+
   test('a group shared for the first time is announced once', () {
     final groups = ExpenseGroupNotifier();
     final activity = SyncActivity(groups);

@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
 import 'package:caravella_core/data/sqlite_tables.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
+import 'package:caravella_core/sync/models/group_offer.dart';
 import 'package:caravella_core/sync/models/paired_device.dart';
 import 'package:caravella_core/sync/utils/sync_clock.dart';
 
@@ -41,14 +42,18 @@ class SyncDao {
     int timestampMs,
     String peerId,
   ) async {
+    // Changed since, or granted since: a group shared with a device already
+    // paired (#808, or invited again) goes in full at the next exchange,
+    // though it hasn't changed since the last one with that device.
     final rows = await db.query(
       SqliteExpenseGroupRepository.tableGroups,
       where:
-          'updated_at > ? AND deleted = 0 AND sync_enabled = 1 '
+          'deleted = 0 AND sync_enabled = 1 '
           'AND id IN (SELECT group_id FROM '
           '${SqliteExpenseGroupRepository.tablePairedDeviceGroups} '
-          'WHERE device_id = ?)',
-      whereArgs: [timestampMs, peerId],
+          'WHERE device_id = ? AND (granted_at > ? OR '
+          '${SqliteExpenseGroupRepository.tableGroups}.updated_at > ?))',
+      whereArgs: [peerId, timestampMs, timestampMs],
       orderBy: 'updated_at ASC',
     );
     LoggerService.debug(
@@ -197,6 +202,51 @@ class SyncDao {
       name: _tag,
     );
   }
+
+  // ---------------------------------------------------------------------------
+  // Groups offered by paired devices (#808)
+  // ---------------------------------------------------------------------------
+
+  /// Saves (or refreshes) an offer received from a paired device.
+  Future<void> saveGroupOffer(GroupOffer offer) => db.insert(
+    kTableGroupOffers,
+    offer.toRow(),
+    conflictAlgorithm: ConflictAlgorithm.replace,
+  );
+
+  /// The offers waiting for an answer, newest first.
+  Future<List<GroupOffer>> getGroupOffers() async => [
+    for (final row in await db.query(
+      kTableGroupOffers,
+      orderBy: 'received_at DESC',
+    ))
+      GroupOffer.fromRow(row),
+  ];
+
+  /// The offer of [groupId] from [deviceId], or null.
+  Future<GroupOffer?> getGroupOffer(String deviceId, String groupId) async {
+    final rows = await db.query(
+      kTableGroupOffers,
+      where: 'device_id = ? AND group_id = ?',
+      whereArgs: [deviceId, groupId],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : GroupOffer.fromRow(rows.first);
+  }
+
+  Future<void> deleteGroupOffer(String deviceId, String groupId) => db.delete(
+    kTableGroupOffers,
+    where: 'device_id = ? AND group_id = ?',
+    whereArgs: [deviceId, groupId],
+  );
+
+  /// Removes [deviceId]'s grant for [groupId] without recording a
+  /// revocation (an accepted offer whose answer didn't get through).
+  Future<void> removeGrant(String deviceId, String groupId) => db.delete(
+    SqliteExpenseGroupRepository.tablePairedDeviceGroups,
+    where: 'device_id = ? AND group_id = ?',
+    whereArgs: [deviceId, groupId],
+  );
 
   /// The most entries [kTableSyncHistory] keeps.
   static const int maxHistory = 200;
@@ -393,6 +443,7 @@ class SyncDao {
     for (final table in [
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
       kTableRevokedGroupGrants,
+      kTableGroupOffers,
     ]) {
       await db.delete(table, where: 'device_id = ?', whereArgs: [deviceId]);
     }

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Share another group with a phone you already sync with, without a new QR code: Invite shows the paired phones with Share; the other phone gets a request, which waits on its Groups page with Accept / Decline (Wi-Fi; phones on 2.5 still need the QR code) (#808)
+
 ### Changed
 - Sync history (Settings › Synchronization › History) is kept when the app restarts: it used to start empty every time (#810)
 - Expense page: when another phone changes or deletes the expense you're editing, it says so at the top, with Show theirs / Keep mine (or Keep it / Close), instead of your save silently overwriting their change (#826)

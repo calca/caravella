@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'widgets/offer_to_paired.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -229,6 +231,14 @@ class _InviteSheetState extends State<InviteSheet> {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
+            // Phones already paired get a request instead (#808): Wi-Fi.
+            if (widget.wifiEnabled) ...[
+              const SizedBox(height: AppSpacing.lg),
+              OfferToPairedDevices(
+                orchestrator: widget.orchestrator,
+                groupId: widget.groupId,
+              ),
+            ],
             const SizedBox(height: AppSpacing.lg),
             _buildQr(context, loc),
             if (widget.bluetooth != null) ...[

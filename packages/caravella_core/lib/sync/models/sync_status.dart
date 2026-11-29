@@ -1,3 +1,4 @@
+import 'package:caravella_core/sync/models/group_offer.dart';
 import 'package:caravella_core/sync/models/sync_problem.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
 
@@ -75,6 +76,18 @@ class PeerForgotThisDevice extends SyncEvent {
 
   @override
   String toString() => 'PeerForgotThisDevice(device: $deviceId)';
+}
+
+/// The offers between paired devices changed (#808): [received] is an
+/// offer that just arrived here (to announce), null when only their states
+/// changed (one answered, accepted or declined here or there).
+class GroupOffersChanged extends SyncEvent {
+  final GroupOffer? received;
+
+  const GroupOffersChanged({this.received});
+
+  @override
+  String toString() => 'GroupOffersChanged(received: ${received?.groupId})';
 }
 
 /// A pairing handshake finished, on either side and any transport: this
