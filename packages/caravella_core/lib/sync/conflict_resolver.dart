@@ -76,6 +76,7 @@ class ConflictResolver {
     int errors = 0;
     final touchedGroupIds = <String>{};
     final newGroupIds = <String>{};
+    final archivedGroupIds = <String>{};
     final problems = <SyncProblem>[];
     // One per error: what went wrong and with which group, for the user.
     void problem(SyncProblemReason reason, [String? groupId]) {
@@ -149,6 +150,10 @@ class ConflictResolver {
               'budget_amount',
               'budget_period',
               'second_currency',
+              'archived',
+              'pinned',
+              'notification_enabled',
+              'auto_location_enabled',
             ],
             where: 'id = ?',
             whereArgs: [groupId],
@@ -175,6 +180,9 @@ class ConflictResolver {
               peerId: peerId,
             );
             changed ? applied++ : skipped++;
+            if (changed) {
+              await _noteArchived(txn, localRows.first, archivedGroupIds);
+            }
             continue;
           }
 
@@ -192,8 +200,12 @@ class ConflictResolver {
             }
           }
 
-          // Parse the full ExpenseGroup from the remote JSON
-          var group = ExpenseGroup.fromJson(remoteJson);
+          // Parse the full ExpenseGroup from the remote JSON, with this
+          // phone's own switches.
+          var group = _keepOwnSwitches(
+            ExpenseGroup.fromJson(remoteJson),
+            localRows.isEmpty ? null : localRows.first,
+          );
 
           // A peer on 2.4 doesn't know payments, budgets or second
           // currencies and sends the group without them: keep the ones this
@@ -254,6 +266,11 @@ class ConflictResolver {
 
           applied++;
           if (localRows.isEmpty) newGroupIds.add(groupId);
+          if (localRows.isNotEmpty &&
+              localRows.first['archived'] == 0 &&
+              group.archived) {
+            archivedGroupIds.add(groupId);
+          }
         } catch (e, st) {
           LoggerService.error(
             'Error applying remote group',
@@ -357,6 +374,7 @@ class ConflictResolver {
       ),
       groupIds: touchedGroupIds,
       newGroupIds: newGroupIds,
+      archivedGroupIds: archivedGroupIds,
       peerName: parsed['device_name'] as String?,
       problems: problems,
     );
@@ -510,7 +528,7 @@ class ConflictResolver {
       }
     }
     final ids = {for (final p in participants) p.id};
-    final merged = base.copyWith(
+    final merged = _keepOwnSwitches(base, local).copyWith(
       expenses: expenses,
       participants: participants,
       categories: categories,
@@ -540,6 +558,44 @@ class ConflictResolver {
     await _replaceTombstones(txn, groupId, tombstones);
     return true;
   }
+
+  /// Adds the group of [local] (its row before the merge) to [ids] when the
+  /// merge archived it.
+  static Future<void> _noteArchived(
+    Transaction txn,
+    Map<String, Object?> local,
+    Set<String> ids,
+  ) async {
+    if (local['archived'] != 0) return;
+    final rows = await txn.query(
+      SqliteExpenseGroupRepository.tableGroups,
+      columns: ['archived'],
+      where: 'id = ?',
+      whereArgs: [local['id']],
+    );
+    if (rows.isNotEmpty && rows.first['archived'] == 1) {
+      ids.add(local['id'] as String);
+    }
+  }
+
+  /// [group] with this phone's own switches: its pin, its notification and
+  /// its automatic place, from [local] (its `groups` row), so another
+  /// phone's choice doesn't change them here. A group new to this phone
+  /// ([local] null) arrives unpinned and without the notification, which
+  /// this phone hasn't scheduled; the automatic place is the sender's.
+  /// Archiving is not one of them: it is shared (the trip is over for
+  /// everyone).
+  static ExpenseGroup _keepOwnSwitches(
+    ExpenseGroup group,
+    Map<String, Object?>? local,
+  ) => group.copyWith(
+    // Archiving unpins, as it does here.
+    pinned: !group.archived && local != null && local['pinned'] == 1,
+    notificationEnabled: local != null && local['notification_enabled'] == 1,
+    autoLocationEnabled: local == null
+        ? group.autoLocationEnabled
+        : local['auto_location_enabled'] == 1,
+  );
 
   /// Makes [tombstones] (expense id → deletion time) the group's deleted
   /// expenses.

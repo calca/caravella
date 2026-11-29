@@ -81,6 +81,8 @@ Other writers of `expenses`: `fillExpenseLocation` (place columns only, no time 
 
 `deleteGroup` leaves a **tombstone** instead of removing the row: `deleted = 1`, a new `updated_at` (`SyncClock`), `pinned = 0`, and the group's expenses, their attachment rows and expense tombstones, participants and categories deleted, in one transaction. Every read skips deleted groups (`SqliteGroupMapper`, `WHERE deleted = 0`). The tombstone is what tells the other devices the group is gone: it goes out in `deleted_groups` (Wi-Fi/Bluetooth deltas, Google Drive snapshots) and beats their older copy by Last Writer Wins, which is what stops the group coming back from them. Before 2.4.2 the row was removed, so a deletion never reached the other devices.
 
+`archiveGroup`/`unarchiveGroup` set `archived` (archiving also unpins) and, when the state changes, move `updated_at` and `meta_updated_at`, so the archive syncs like an edit of the group (since 2.6, #814); pinning touches neither: the pin is each device's own (see [Sync Architecture](SYNC_ARCHITECTURE.md#conflict-resolution)).
+
 ## The factory
 
 `ExpenseGroupRepositoryFactory` (`expense_group_repository_factory.dart`) is a **singleton**: `getRepository()` creates the `SqliteExpenseGroupRepository` on first use and returns it from then on. `lib/main/app_initialization.dart`'s `initStorage()` calls it first, then runs the migration below. Tests point it at a database in a temporary file with `useForTesting(repository)` (`test/helpers/test_database.dart`'s `useTestDatabase()` does this), and `reset()` clears it.

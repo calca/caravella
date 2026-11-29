@@ -52,6 +52,34 @@ void main() {
     expect(groups.revision, greaterThan(before));
   });
 
+  test('a group archived by a sync loses its notification', () async {
+    final groups = ExpenseGroupNotifier();
+    final cancelled = <String>[];
+    var shortcuts = 0;
+    groups.setNotificationCancelCallback((id) async => cancelled.add(id));
+    groups.setShortcutsUpdateCallback(() => shortcuts++);
+    final activity = SyncActivity(groups);
+
+    activity.handle(
+      SyncCompleted(
+        SyncResult(
+          applied: 2,
+          skipped: 0,
+          errors: 0,
+          channel: 'lan',
+          peerId: 'peer',
+          syncedAt: DateTime(2026, 11, 29),
+          groupIds: {'g1', 'g2'},
+          archivedGroupIds: {'g2'},
+        ),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(cancelled, ['g2']);
+    expect(shortcuts, 1);
+  });
+
   test('a group shared for the first time is announced once', () {
     final groups = ExpenseGroupNotifier();
     final activity = SyncActivity(groups);
