@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app description Android agents read before Caravella's App Functions
+     (see BaseCaravellaAppFunctionService and docs/PACKAGE_ANDROID_APP_FUNCTIONS.md):
+     the domain, what the functions do, the call order and what they share.
+     Written to Android's AppFunctions quality guidelines. -->
+<AppFunctionAppMetadata xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Caravella tracks shared expenses in groups, such as a trip, a household or an event: listing the user's groups, adding an expense to a group, and reading a group's total spending, today's spending and its newest expenses.&#10;&#10;Operational patterns:&#10;- Call listGroups to get the groupId that every other function takes; match the group the user names against the titles it returns.&#10;- To record an expense the user stated with an amount, call addExpense with that amount. Without an amount, addExpense saves nothing and returns a link that opens the group in the app.&#10;&#10;Constraints:&#10;- Amounts are in the group's own currency, shown by its symbol; there is no conversion.&#10;- Only active groups are reachable; archived groups are left out.&#10;- addExpense only adds: no function edits or deletes expenses or groups." />
