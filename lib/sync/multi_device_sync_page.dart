@@ -6,7 +6,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 /// Settings sub-page for syncing a single user's **own** devices via the
 /// optional Google Drive relay (`ENABLE_GOOGLE_DRIVE_SYNC`).
 ///
-/// Contrast with [MultiUserSyncPage] (`multi_user_sync_page.dart`), which
+/// Contrast with the people section of [SyncSettingsScreen], which
 /// pairs with *other people's* devices over Wi-Fi/Bluetooth — cloud sync
 /// only ever reads/writes the signed-in Google account's own private
 /// `appDataFolder`, so it has no equivalent pairing/trust step.

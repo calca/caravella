@@ -115,6 +115,28 @@ void main() {
     expect(shortcuts, 1);
   });
 
+  testWidgets('syncing: on at a start, off shortly after the end', (
+    tester,
+  ) async {
+    final activity = SyncActivity(ExpenseGroupNotifier());
+    addTearDown(activity.dispose);
+    expect(activity.syncing.value, isFalse);
+
+    activity.handle(const SyncStarted('lan'));
+    activity.handle(const SyncStarted('lan')); // the manager's, too
+    expect(activity.syncing.value, isTrue);
+
+    activity.handle(_done());
+    expect(activity.syncing.value, isTrue, reason: 'no flicker');
+    await tester.pump(const Duration(seconds: 1));
+    expect(activity.syncing.value, isFalse);
+
+    // An end never reported: off after the longest exchange.
+    activity.handle(const SyncStarted('lan'));
+    await tester.pump(SyncActivity.maxSyncing);
+    expect(activity.syncing.value, isFalse);
+  });
+
   test('a group shared for the first time is announced once', () {
     final groups = ExpenseGroupNotifier();
     final activity = SyncActivity(groups);

@@ -1402,4 +1402,30 @@
   ,"@whats_new_updated_to": {"description": "Toast on the first start after an update to a new release (\"2.5\"), with the What's new action", "placeholders": {"version": {"type": "String"}}}
   ,"whats_new_unread": "new features to see"
   ,"@whats_new_unread": {"description": "Screen reader: the dot on the settings button and on the What's new row, news not opened yet"}
+  ,"sync_people_title": "With other people"
+  ,"@sync_people_title": {"description": "Synchronization page: section for groups shared with other people’s phones (Wi-Fi/Bluetooth)"}
+  ,"sync_people_description": "Groups shared with other people’s phones"
+  ,"@sync_people_description": {"description": "Under the section title"}
+  ,"sync_channels_label": "Groups are exchanged over"
+  ,"@sync_channels_label": {"description": "Small heading over the Wi-Fi and Bluetooth switches, inside the people section"}
+  ,"sync_channel_wifi": "Wi-Fi"
+  ,"@sync_channel_wifi": {"description": "Switch title under \"Groups are exchanged over\""}
+  ,"sync_channel_bluetooth": "Bluetooth"
+  ,"@sync_channel_bluetooth": {"description": "Switch title under \"Groups are exchanged over\""}
+  ,"sync_own_devices_title": "Your devices"
+  ,"@sync_own_devices_title": {"description": "Synchronization page: section for the user’s own devices (Google Drive)"}
+  ,"sync_invite_pick_group": "Which group do you want to share?"
+  ,"@sync_invite_pick_group": {"description": "Title of the sheet picking which group to invite a device to"}
+  ,"sync_share_from_group_hint": "Each group is shared from its own page too: ⋯ › Synchronization."
+  ,"@sync_share_from_group_hint": {"description": "Hint under the people section"}
+  ,"sync_group_channels_off": "To exchange this group you need Wi-Fi or Bluetooth sync."
+  ,"@sync_group_channels_off": {"description": "Group sync page, when both Wi-Fi and Bluetooth sync are off"}
+  ,"sync_group_channels_off_wifi": "To exchange this group you need Wi-Fi sync."
+  ,"@sync_group_channels_off_wifi": {"description": "Same, in builds without Bluetooth"}
+  ,"sync_turn_on_wifi": "Turn on Wi-Fi sync"
+  ,"@sync_turn_on_wifi": {"description": "Button turning Wi-Fi sync on from the group sync page"}
+  ,"sync_more_options": "More options"
+  ,"@sync_more_options": {"description": "Button opening the Synchronization page"}
+  ,"groups_add_title": "Add a group"
+  ,"@groups_add_title": {"description": "Title of the sheet behind the Groups + button: new group or join one"}
 }

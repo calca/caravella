@@ -4,10 +4,6 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
-
-import 'sync_settings_screen.dart';
-
 /// Shared "overall sync health" polling behind both [SettingsSyncBadge] and
 /// [SyncStatusIcon]:
 /// - [anyChannelEnabled]: at least one sync channel (LAN, Bluetooth, cloud)
@@ -177,108 +173,31 @@ class _SyncStatusIconState extends State<SyncStatusIcon> with _SyncStatusMixin {
   }
 }
 
-/// Home's sync button, next to the settings gear: a raised round button
-/// with the sync arrows (in the text color, like the gear) that turn while
-/// syncing; after a failure an ochre dot in its corner, the same language
-/// as the groups' "Shared" badge ([GroupSyncBadge]). It opens the sync
-/// settings. Shown only while syncing or after a failure (hidden when all
-/// is fine or no sync channel is enabled).
-class HomeSyncButton extends StatefulWidget {
+/// Builds with whether sync has something to fix
+/// ([SyncOrchestrator.problems], the ochre dot): Home's settings gear shows
+/// it as an ochre dot, always in the same place, so the header doesn't move.
+/// Since 2.6 Home has no sync button of its own: while an exchange runs,
+/// the shared groups' circles breathe instead ([GroupSyncBadge]).
+class SyncProblemsBuilder extends StatefulWidget {
   final SyncOrchestrator orchestrator;
+  final Widget Function(BuildContext context, bool hasProblems) builder;
 
-  const HomeSyncButton({super.key, required this.orchestrator});
+  const SyncProblemsBuilder({
+    super.key,
+    required this.orchestrator,
+    required this.builder,
+  });
 
   @override
-  State<HomeSyncButton> createState() => _HomeSyncButtonState();
+  State<SyncProblemsBuilder> createState() => _SyncProblemsBuilderState();
 }
 
-class _HomeSyncButtonState extends State<HomeSyncButton>
-    with _SyncStatusMixin, SingleTickerProviderStateMixin {
+class _SyncProblemsBuilderState extends State<SyncProblemsBuilder>
+    with _SyncStatusMixin {
   @override
   SyncOrchestrator get orchestrator => widget.orchestrator;
 
-  late final AnimationController _spin = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  );
-
   @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Only when there is something to tell: a sync running or a failure.
-    // "All fine" is the normal state and needs no icon in the header.
-    if (!loaded || !anyChannelEnabled || (!syncing && !hasError)) {
-      if (_spin.isAnimating) _spin.stop();
-      return const SizedBox.shrink();
-    }
-    final s = Theme.of(context).colorScheme;
-    final gloc = gen.AppLocalizations.of(context);
-
-    if (syncing && !_spin.isAnimating) {
-      _spin.repeat();
-    } else if (!syncing && _spin.isAnimating) {
-      _spin.stop();
-      _spin.value = 0;
-    }
-
-    // Visible only while syncing or after a failure (see above).
-    final state = syncing ? gloc.sync_state_syncing : gloc.sync_state_error;
-
-    Widget glyph = Icon(Icons.sync_rounded, color: s.onSurface);
-    if (syncing) {
-      // Material's sync arrows turn counterclockwise.
-      glyph = RotationTransition(
-        turns: Tween(begin: 0.0, end: -1.0).animate(_spin),
-        child: glyph,
-      );
-    }
-
-    final button = Material(
-      color: s.raisedSurface,
-      shape: const CircleBorder(),
-      child: IconButton(
-        icon: glyph,
-        tooltip: '${gloc.sync_title}, $state',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => SyncSettingsScreen(orchestrator: orchestrator),
-          ),
-        ),
-      ),
-    );
-
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: syncing
-          ? button
-          : Stack(
-              clipBehavior: Clip.none,
-              children: [
-                button,
-                // Failure: ochre dot in the corner, ringed by the button's
-                // surface so it stands off the arrows.
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: IgnorePointer(
-                    child: Container(
-                      width: 14,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: s.warning,
-                        border: Border.all(color: s.raisedSurface, width: 2),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      widget.builder(context, loaded && anyChannelEnabled && hasError);
 }

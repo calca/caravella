@@ -3069,4 +3069,40 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get whats_new_unread => '有新功能可查看';
+
+  @override
+  String get sync_people_title => '与他人';
+
+  @override
+  String get sync_people_description => '与他人手机共享的群组';
+
+  @override
+  String get sync_channels_label => '群组的交换方式';
+
+  @override
+  String get sync_channel_wifi => 'Wi-Fi';
+
+  @override
+  String get sync_own_devices_title => '你的设备';
+
+  @override
+  String get sync_invite_pick_group => '要共享哪个群组？';
+
+  @override
+  String get sync_share_from_group_hint => '也可以在每个群组自己的页面共享：⋯ › 同步。';
+
+  @override
+  String get sync_group_channels_off => '要交换此群组，需要通过 Wi-Fi 或蓝牙同步。';
+
+  @override
+  String get sync_group_channels_off_wifi => '要交换此群组，需要通过 Wi-Fi 同步。';
+
+  @override
+  String get sync_turn_on_wifi => '开启 Wi-Fi 同步';
+
+  @override
+  String get sync_more_options => '更多选项';
+
+  @override
+  String get groups_add_title => '添加群组';
 }

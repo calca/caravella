@@ -55,6 +55,44 @@ class HomeCardsHeader extends StatelessWidget {
     return _GreetingData(message: message, icon: icon);
   }
 
+  /// The gear: a primary dot while there's news not opened yet (after an
+  /// update), an ochre one while sync has something to fix.
+  Widget _settingsButton(BuildContext context, {required bool hasProblems}) {
+    final theme = Theme.of(context);
+    final localizations = gen.AppLocalizations.of(context);
+    return Material(
+      color: theme.colorScheme.raisedSurface,
+      shape: const CircleBorder(),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: WhatsNewStatus.unread,
+        builder: (context, unread, _) => IconButton(
+          icon: Badge(
+            isLabelVisible: unread || hasProblems,
+            smallSize: 8,
+            backgroundColor: hasProblems
+                ? theme.colorScheme.warning
+                : theme.colorScheme.primary,
+            child: Icon(
+              Icons.settings_outlined,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          tooltip: [
+            localizations.settings,
+            if (hasProblems)
+              '${localizations.sync_title}: ${localizations.sync_to_fix_title}',
+            if (unread) localizations.whats_new_unread,
+          ].join(', '),
+          onPressed: () {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (ctx) => const SettingsPage()));
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -109,38 +147,17 @@ class HomeCardsHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
 
-        // Sync state (only when a sync channel is on), then settings.
+        // Settings, with an ochre dot while sync has something to fix (the
+        // header never changes shape: no sync button since 2.6, the shared
+        // groups' circles breathe while they sync).
         Consumer<SyncOrchestrator?>(
           builder: (context, orchestrator, _) => orchestrator == null
-              ? const SizedBox.shrink()
-              : HomeSyncButton(orchestrator: orchestrator),
-        ),
-        Material(
-          color: theme.colorScheme.raisedSurface,
-          shape: const CircleBorder(),
-          // A dot while there's news not opened yet (after an update).
-          child: ValueListenableBuilder<bool>(
-            valueListenable: WhatsNewStatus.unread,
-            builder: (context, unread, _) => IconButton(
-              icon: Badge(
-                isLabelVisible: unread,
-                smallSize: 8,
-                backgroundColor: theme.colorScheme.primary,
-                child: Icon(
-                  Icons.settings_outlined,
-                  color: theme.colorScheme.onSurface,
+              ? _settingsButton(context, hasProblems: false)
+              : SyncProblemsBuilder(
+                  orchestrator: orchestrator,
+                  builder: (context, hasProblems) =>
+                      _settingsButton(context, hasProblems: hasProblems),
                 ),
-              ),
-              tooltip: unread
-                  ? '${localizations.settings}, ${localizations.whats_new_unread}'
-                  : localizations.settings,
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (ctx) => const SettingsPage()),
-                );
-              },
-            ),
-          ),
         ),
       ],
     );
