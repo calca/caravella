@@ -1159,4 +1159,10 @@
   ,"sync_turn_on_wifi": "Activar Wi-Fi"
   ,"sync_more_options": "Más opciones"
   ,"groups_add_title": "Añadir un grupo"
+  ,"expense_changed_elsewhere": "{from} acaba de cambiar este gasto"
+  ,"expense_deleted_elsewhere": "{from} eliminó este gasto. Si lo guardas, vuelve."
+  ,"expense_show_theirs": "Ver la nueva"
+  ,"expense_keep_mine": "Mantener la mía"
+  ,"expense_keep_it": "Mantenerlo"
+  ,"expense_close_form": "Cerrar"
 }

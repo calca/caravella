@@ -5729,6 +5729,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a group'**
   String get groups_add_title;
+
+  /// Notice in the expense form when a sync brings a newer copy of the expense being edited; from is the other device
+  ///
+  /// In en, this message translates to:
+  /// **'{from} just changed this expense'**
+  String expense_changed_elsewhere(String from);
+
+  /// Notice in the expense form when a sync deleted the expense being edited
+  ///
+  /// In en, this message translates to:
+  /// **'{from} deleted this expense. Saving it brings it back.'**
+  String expense_deleted_elsewhere(String from);
+
+  /// Button: load the other device's copy into the form (the edits here go)
+  ///
+  /// In en, this message translates to:
+  /// **'Show theirs'**
+  String get expense_show_theirs;
+
+  /// Button: dismiss the notice and keep editing this copy
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get expense_keep_mine;
+
+  /// Button: dismiss the notice about a deleted expense and keep editing (saving restores it)
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get expense_keep_it;
+
+  /// Button: close the expense form
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get expense_close_form;
 }
 
 class _AppLocalizationsDelegate

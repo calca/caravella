@@ -3217,4 +3217,26 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get groups_add_title => 'Añadir un grupo';
+
+  @override
+  String expense_changed_elsewhere(String from) {
+    return '$from acaba de cambiar este gasto';
+  }
+
+  @override
+  String expense_deleted_elsewhere(String from) {
+    return '$from eliminó este gasto. Si lo guardas, vuelve.';
+  }
+
+  @override
+  String get expense_show_theirs => 'Ver la nueva';
+
+  @override
+  String get expense_keep_mine => 'Mantener la mía';
+
+  @override
+  String get expense_keep_it => 'Mantenerlo';
+
+  @override
+  String get expense_close_form => 'Cerrar';
 }
