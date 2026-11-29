@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data' show BytesBuilder;
 
 import 'package:bonsoir/bonsoir.dart';
 import 'package:cryptography/cryptography.dart' show SecretKey;
@@ -27,12 +28,11 @@ import 'package:caravella_core/sync/utils/sync_clock.dart';
 /// [sent] is given when this device started the exchange and is applying
 /// the answer: it already sent its own delta (that many changes), so none
 /// needs building.
-typedef DeltaCallback =
-    Future<Map<String, dynamic>> Function(
-      Map<String, dynamic> remoteDelta,
-      String peerId, {
-      int? sent,
-    });
+typedef DeltaCallback = Future<Map<String, dynamic>> Function(
+  Map<String, dynamic> remoteDelta,
+  String peerId, {
+  int? sent,
+});
 
 /// Whether a pairing request for [groupId] is accepted now: only while its
 /// invitation (the QR code) is shown.
@@ -47,13 +47,12 @@ typedef PeerAuthCallback = Future<bool> Function(String peerId);
 /// pairing with a scanned QR code). Should persist the peer's identity and
 /// grant it access to [groupId] — pairing is scoped to the specific group
 /// it was initiated for, not every synced group.
-typedef PairingCallback =
-    Future<void> Function(
-      String deviceId,
-      String deviceName,
-      String platform,
-      String groupId,
-    );
+typedef PairingCallback = Future<void> Function(
+  String deviceId,
+  String deviceName,
+  String platform,
+  String groupId,
+);
 
 /// LAN peer-to-peer sync channel using HTTP + mDNS (Bonsoir).
 ///
@@ -99,6 +98,18 @@ class LanSyncChannel {
   /// How long a phone has to accept a connection (ping, exchange, pairing).
   static const Duration connectTimeout = Duration(seconds: 5);
 
+  /// The largest delta (request or answer) read: far more than any real
+  /// group. A bigger body is refused while it is read, before anything is
+  /// decrypted or parsed, so a device on the network can't make this one
+  /// hold an unbounded body in memory.
+  static const int defaultMaxDeltaBytes = 32 * 1024 * 1024;
+
+  /// The limit in use: [defaultMaxDeltaBytes], smaller in tests.
+  final int maxDeltaBytes;
+
+  /// The largest pairing or sync request read: they carry ids and a key.
+  static const int maxSmallBodyBytes = 64 * 1024;
+
   /// How long an exchange or a pairing may take once connected: a phone
   /// that stops answering halfway (its app frozen in the background) no
   /// longer holds up the exchanges after it.
@@ -110,6 +121,7 @@ class LanSyncChannel {
     int port = defaultPort,
     @visibleForTesting bool mdns = true,
     @visibleForTesting Duration exchangeTimeout = const Duration(seconds: 30),
+    @visibleForTesting this.maxDeltaBytes = defaultMaxDeltaBytes,
   }) : _port = port,
        _mdns = mdns,
        _exchangeTimeout = exchangeTimeout;
@@ -198,12 +210,15 @@ class LanSyncChannel {
   /// Whether any paired-or-not phone has been found on the network.
   bool get hasKnownPeers => _peers.isNotEmpty;
 
+  /// All at once: one that doesn't answer (its app frozen) no longer holds
+  /// up the others for the exchange timeout.
   Future<int> syncKnownPeers() async {
     if (!_active) return 0;
     final peers = Map.of(_peers);
-    for (final MapEntry(key: id, value: (host, port)) in peers.entries) {
-      await _syncWithPeer(id, host, port);
-    }
+    await Future.wait([
+      for (final MapEntry(key: id, value: (host, port)) in peers.entries)
+        _syncWithPeer(id, host, port),
+    ]);
     return peers.length;
   }
 
@@ -254,6 +269,7 @@ class LanSyncChannel {
     final router = Router();
 
     router.post('/sync/delta', _handleDelta);
+    router.post('/sync/request', _handleSyncRequest);
     router.get('/sync/ping', _handlePing);
     router.post('/pair', _handlePairRequest);
 
@@ -295,9 +311,87 @@ class LanSyncChannel {
     );
   }
 
+  /// [request]'s body as text, or null when it's over [max] bytes (said by
+  /// its length, or found while reading it).
+  static Future<String?> _readBody(shelf.Request request, int max) async {
+    final length = request.contentLength;
+    if (length != null && length > max) return null;
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in request.read()) {
+      bytes.add(chunk);
+      if (bytes.length > max) return null;
+    }
+    return utf8.decode(bytes.takeBytes());
+  }
+
+  static shelf.Response _tooLarge() => shelf.Response(
+    HttpStatus.requestEntityTooLarge,
+    body: jsonEncode({'error': 'too_large'}),
+    headers: {'content-type': 'application/json'},
+  );
+
+  /// A paired phone asking this one to start an exchange with it (2.6):
+  /// it has the larger device id, so it doesn't start one itself (see
+  /// [_syncWithPeer]). Answers 202 and starts it.
+  Future<shelf.Response> _handleSyncRequest(shelf.Request request) async {
+    try {
+      final body = await _readBody(request, maxSmallBodyBytes);
+      if (body == null) return _tooLarge();
+      final payload = jsonDecode(body) as Map<String, dynamic>;
+      final peerId = payload['device_id'];
+      final peerPort = payload['port'];
+      if (peerId is! String || peerPort is! int) {
+        return shelf.Response.badRequest(
+          body: jsonEncode({'error': 'missing device_id or port'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (_isPeerAuthorized != null && !await _isPeerAuthorized!(peerId)) {
+        return shelf.Response.forbidden(
+          jsonEncode({'error': 'not_paired'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      // Where it was found here, else where the request came from. The
+      // exchange is encrypted for the paired device either way.
+      final known = _peers[peerId];
+      final from =
+          (request.context['shelf.io.connection_info'] as HttpConnectionInfo?)
+              ?.remoteAddress
+              .address;
+      final host = known?.$1 ?? from;
+      if (host == null) {
+        return shelf.Response.badRequest(
+          body: jsonEncode({'error': 'unknown address'}),
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      final port = known?.$2 ?? peerPort;
+      _peers[peerId] = (host, port);
+      unawaited(_syncWithPeer(peerId, host, port, direct: true));
+      return shelf.Response(
+        HttpStatus.accepted,
+        body: jsonEncode({'device_id': DeviceIdentity.instance.deviceId}),
+        headers: {'content-type': 'application/json'},
+      );
+    } catch (e) {
+      return shelf.Response.badRequest(
+        body: jsonEncode({'error': 'unreadable'}),
+        headers: {'content-type': 'application/json'},
+      );
+    }
+  }
+
   Future<shelf.Response> _handleDelta(shelf.Request request) async {
     try {
-      final body = await request.readAsString();
+      final body = await _readBody(request, maxDeltaBytes);
+      if (body == null) {
+        LoggerService.warning(
+          'Refused a delta over the size limit',
+          name: _tag,
+        );
+        return _tooLarge();
+      }
       final payload = jsonDecode(body) as Map<String, dynamic>;
       final peerId = payload['device_id'] as String? ?? 'unknown';
       final envelope = payload['envelope'] as String?;
@@ -356,7 +450,16 @@ class LanSyncChannel {
         );
       }
 
-      final responseDelta = await _onDelta!(remoteDelta, peerId);
+      // An exchange the peer started: none from here meanwhile (see
+      // [_syncWithPeer]).
+      _incoming[peerId] = (_incoming[peerId] ?? 0) + 1;
+      final Map<String, dynamic> responseDelta;
+      try {
+        responseDelta = await _onDelta!(remoteDelta, peerId);
+      } finally {
+        final left = (_incoming[peerId] ?? 1) - 1;
+        left > 0 ? _incoming[peerId] = left : _incoming.remove(peerId);
+      }
       final responseEnvelope = await SyncEnvelope.encrypt(
         peerKey,
         responseDelta,
@@ -405,7 +508,8 @@ class LanSyncChannel {
   /// the mutual pairing on its side too.
   Future<shelf.Response> _handlePairRequest(shelf.Request request) async {
     try {
-      final body = await request.readAsString();
+      final body = await _readBody(request, maxSmallBodyBytes);
+      if (body == null) return _tooLarge();
       final payload = jsonDecode(body) as Map<String, dynamic>;
       final peerDeviceId = payload['device_id'] as String?;
       final peerDeviceName =
@@ -538,7 +642,7 @@ class LanSyncChannel {
       // pairing, and skipped as unpaired; mDNS won't announce it again, so
       // exchange now: that's what brings the shared group to this device.
       _peers[remoteDeviceId] = (host, port);
-      unawaited(_syncWithPeer(remoteDeviceId, host, port));
+      unawaited(_syncWithPeer(remoteDeviceId, host, port, direct: true));
       return true;
     } catch (e, st) {
       LoggerService.error(
@@ -564,7 +668,18 @@ class LanSyncChannel {
       request.headers.contentType = ContentType.json;
       request.write(body);
       final response = await request.close();
-      return (response, await response.transform(utf8.decoder).join());
+      // An answer over the limit is dropped while it's read.
+      if (response.contentLength > maxDeltaBytes) {
+        throw const HttpException('Answer over the size limit');
+      }
+      final bytes = BytesBuilder(copy: false);
+      await for (final chunk in response) {
+        bytes.add(chunk);
+        if (bytes.length > maxDeltaBytes) {
+          throw const HttpException('Answer over the size limit');
+        }
+      }
+      return (response, utf8.decode(bytes.takeBytes()));
     }
 
     return run().timeout(_exchangeTimeout);
@@ -715,11 +830,29 @@ class LanSyncChannel {
   /// The peers an exchange started from here is running with.
   final Set<String> _exchanging = {};
 
+  /// The peers whose exchange with this phone (started there) is running,
+  /// and how many.
+  final Map<String, int> _incoming = {};
+
   /// One exchange at a time with each peer: mDNS often reports the same
   /// phone twice at once (resolved, then updated), and each report used to
-  /// start an exchange of its own.
-  Future<void> _syncWithPeer(String peerId, String host, int port) async {
-    if (!_exchanging.add(peerId)) {
+  /// start an exchange of its own; none either while the peer's own
+  /// exchange with this phone runs, which does the same.
+  ///
+  /// Both phones find each other, come back and change things at about the
+  /// same time, so both used to start an exchange. Now, as over Bluetooth
+  /// ([BluetoothUpdate.initiates]), the phone with the smaller device id
+  /// starts it; the other asks it to (`POST /sync/request`). A phone before
+  /// 2.6 doesn't know that request (404): then this one starts it, as
+  /// before. [direct] starts it anyway: right after pairing, or when the
+  /// peer asked.
+  Future<void> _syncWithPeer(
+    String peerId,
+    String host,
+    int port, {
+    bool direct = false,
+  }) async {
+    if (_incoming.containsKey(peerId) || !_exchanging.add(peerId)) {
       LoggerService.debug(
         'Already exchanging with $peerId — skipping',
         name: _tag,
@@ -727,9 +860,46 @@ class LanSyncChannel {
       return;
     }
     try {
+      if (!direct &&
+          DeviceIdentity.isInitialized &&
+          !BluetoothUpdate.initiates(
+            DeviceIdentity.instance.deviceId,
+            peerId,
+          ) &&
+          await _askPeerToSync(peerId, host, port)) {
+        return;
+      }
       await _exchangeWithPeer(peerId, host, port);
     } finally {
       _exchanging.remove(peerId);
+    }
+  }
+
+  /// Asks [peerId] to start an exchange with this phone. False when it
+  /// can't (an app before 2.6, or the request failed): then this one
+  /// starts it.
+  Future<bool> _askPeerToSync(String peerId, String host, int port) async {
+    if (_isPeerAuthorized != null && !await _isPeerAuthorized!(peerId)) {
+      return true; // not paired: nothing to exchange
+    }
+    final client = HttpClient()..connectionTimeout = connectTimeout;
+    try {
+      final (response, _) = await _send(
+        client.postUrl(Uri.parse('http://$host:$port/sync/request')),
+        jsonEncode({
+          'device_id': DeviceIdentity.instance.deviceId,
+          'port': this.port,
+        }),
+      ).timeout(connectTimeout * 2);
+      if (response.statusCode == HttpStatus.accepted) {
+        LoggerService.debug('Asked $peerId to start the exchange', name: _tag);
+        return true;
+      }
+      return false;
+    } catch (_) {
+      return false;
+    } finally {
+      client.close(force: true);
     }
   }
 

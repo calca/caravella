@@ -155,7 +155,16 @@ class _PhoneB {
           ? <String, dynamic>{}
           : jsonDecode(body) as Map<String, dynamic>;
       Map<String, dynamic> answer;
+      paths.add(request.uri.path);
       switch (request.uri.path) {
+        case '/sync/request' when !knowsSyncRequest:
+          request.response.statusCode = HttpStatus.notFound;
+          await request.response.close();
+          return;
+        case '/sync/request':
+          request.response.statusCode = HttpStatus.accepted;
+          await request.response.close();
+          return;
         case '/pair':
           final secret = await _x25519.sharedSecretKey(
             keyPair: _keys,
@@ -251,6 +260,12 @@ class _PhoneB {
   /// halfway), or with this HTTP error and body.
   bool hang = false;
   (int, Map<String, dynamic>)? refuse;
+
+  /// The paths A asked B's server for, in order.
+  final paths = <String>[];
+
+  /// Whether B is on 2.6 and answers /sync/request (false: 404, as 2.5).
+  bool knowsSyncRequest = true;
 
   /// B forgot A: /sync/delta answers 403 with a "forgotten" notice whose
   /// `in_reply_to` is this function of the request's `timestamp` (the
@@ -755,6 +770,30 @@ void main() {
       expect(await orchestrator.getPairedDevices(), hasLength(1));
     });
 
+    test('two phones, one frozen: the other is updated at once', () async {
+      await pairedWithServedB();
+      final phoneC = _PhoneB(_database(dir, 'c'), id: 'phone-c');
+      await phoneC.init();
+      await phoneC.repo.saveGroup(_group('lake', title: 'Lake'));
+      final cPort = await phoneC.serve();
+      addTearDown(phoneC.close);
+      final paired = orchestrator.events.firstWhere(
+        (e) => e is SyncCompleted && e.result.peerId == 'phone-c',
+      );
+      await lan.pairWithHost('127.0.0.1', cPort, groupId: 'lake');
+      await paired.timeout(const Duration(seconds: 10));
+      phoneB.hang = true; // B frozen halfway
+
+      final watch = Stopwatch()..start();
+      final fromC = orchestrator.events.firstWhere(
+        (e) => e is SyncCompleted && e.result.peerId == 'phone-c',
+      );
+      await lan.syncKnownPeers().timeout(const Duration(seconds: 10));
+      await fromC.timeout(const Duration(seconds: 10));
+      // C isn't kept waiting behind B's exchange timeout (2 s here).
+      expect(watch.elapsed, lessThan(const Duration(seconds: 4)));
+    });
+
     test('any other error is the peer\'s', () async {
       await pairedWithServedB();
       phoneB.refuse = (HttpStatus.internalServerError, {'error': 'boom'});
@@ -827,5 +866,110 @@ void main() {
       other.dispose();
       await taken.close();
     }
+  });
+
+  group('who starts the exchange', () {
+    /// B, with a device id smaller than A's, paired with A (B serves).
+    Future<_PhoneB> smallerB({bool knowsSyncRequest = true}) async {
+      final b = _PhoneB(_database(dir, 'b0'), id: 'phone-0')
+        ..knowsSyncRequest = knowsSyncRequest;
+      await b.init();
+      await b.repo.saveGroup(_group('beach', title: 'Beach'));
+      final bPort = await b.serve();
+      addTearDown(b.close);
+      final synced = orchestrator.events.firstWhere((e) => e is SyncCompleted);
+      await lan.pairWithHost('127.0.0.1', bPort, groupId: 'beach');
+      await synced.timeout(const Duration(seconds: 10));
+      b.paths.clear();
+      return b;
+    }
+
+    test('A, with the larger id, asks B to start it', () async {
+      final b = await smallerB();
+
+      await lan.syncKnownPeers();
+
+      expect(b.paths, contains('/sync/request'));
+      expect(b.paths, isNot(contains('/sync/delta')));
+    });
+
+    test('a phone before 2.6 (no /sync/request): A starts it', () async {
+      final b = await smallerB(knowsSyncRequest: false);
+
+      final synced = orchestrator.events.firstWhere(
+        (e) => e is SyncCompleted && e.result.peerId == 'phone-0',
+      );
+      await lan.syncKnownPeers();
+      await synced.timeout(const Duration(seconds: 10));
+
+      expect(b.paths, containsAllInOrder(['/sync/request', '/sync/delta']));
+    });
+
+    test('asked by a paired phone, A starts the exchange with it', () async {
+      final b = _PhoneB(_database(dir, 'bz'), id: 'phone-z');
+      await b.init();
+      final bPort = await b.serve();
+      addTearDown(b.close);
+      expect(await b.pair(port(), 'trip'), 200);
+      await b.exchange(port());
+      b.paths.clear();
+
+      final synced = orchestrator.events.firstWhere(
+        (e) => e is SyncCompleted && e.result.peerId == 'phone-z',
+      );
+      final (status, _) = await _post(port(), '/sync/request', {
+        'device_id': 'phone-z',
+        'port': bPort,
+      });
+      expect(status, HttpStatus.accepted);
+      await synced.timeout(const Duration(seconds: 10));
+      expect(b.paths, contains('/sync/delta'));
+    });
+
+    test('a phone that isn\'t paired can\'t ask', () async {
+      final (status, body) = await _post(port(), '/sync/request', {
+        'device_id': 'phone-x',
+        'port': 1,
+      });
+      expect(status, HttpStatus.forbidden);
+      expect(body['error'], 'not_paired');
+    });
+  });
+
+  group('size limits', () {
+    test('a pairing request over 64 KB is refused', () async {
+      final (status, body) = await _post(port(), '/pair', {
+        'device_id': 'phone-x',
+        'public_key': 'k',
+        'group_id': 'trip',
+        'padding': 'x' * (LanSyncChannel.maxSmallBodyBytes + 1),
+      });
+      expect(status, HttpStatus.requestEntityTooLarge);
+      expect(body['error'], 'too_large');
+    });
+
+    test('a delta over the limit is refused before reading it', () async {
+      await orchestrator.dispose();
+      lan = LanSyncChannel(port: 0, mdns: false, maxDeltaBytes: 16 * 1024);
+      orchestrator = SyncOrchestrator(
+        lanChannel: lan,
+        syncManager: SyncManager(repository: phoneA),
+      );
+      await orchestrator.initialize();
+      orchestrator.openInvite('trip');
+      expect(await phoneB.pair(port(), 'trip'), 200);
+
+      final (status, body) = await _post(port(), '/sync/delta', {
+        'device_id': 'phone-b',
+        'envelope': 'x' * (32 * 1024),
+      });
+      expect(status, HttpStatus.requestEntityTooLarge);
+      expect(body['error'], 'too_large');
+      expect(
+        await phoneB.exchange(port()),
+        200,
+        reason: 'a normal one is fine',
+      );
+    });
   });
 }

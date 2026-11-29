@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Sync over Wi-Fi: when both phones find each other or change something at the same time, only one of them starts the exchange (the other asks it to), instead of two exchanges at once; a phone that doesn't answer no longer delays the exchanges with the other phones; a request over 32 MB (64 KB for pairing) is refused before it's read in full (#811)
 - Sync: taking a group off another phone ("Take off «group»") or forgetting it now reaches that phone too. Taken off, it stops sharing the group and says so once ("Pixel 9 stopped sharing “Ski” with this phone. Your copy stays here."), instead of going on sending it, which here showed a "share it again" problem. Forgotten, it forgets this phone too and says so once, instead of asking to pair again (Wi-Fi; a phone on 2.5 still asks). The group stays on both phones (#809)
 - Shared groups: archiving (or unarchiving) a group on one phone now does the same on the other phones it's shared with, at the next exchange; there its notification goes too. Before, the group stayed active on the others until someone changed it (#814)
 - Shared groups: the favorite (pin), the persistent notification and the automatic place stay each phone's own. Before, a change of the group from another phone could pin or unpin it here, or turn its notification on without showing it, and a group pinned on the other phone arrived pinned
