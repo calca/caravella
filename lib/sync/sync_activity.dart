@@ -25,6 +25,19 @@ class SyncActivity extends ChangeNotifier {
   /// Set while a sync's changes are being applied to the notifier: they
   /// came from a phone, so they don't ask for a Wi-Fi exchange back.
   bool _applyingSync = false;
+
+  /// Whether the changes being announced to the groups' listeners come
+  /// from a sync (read it while handling [ExpenseGroupNotifier]'s
+  /// notification: e.g. the group page lights up the expenses that came
+  /// from another phone).
+  bool get applyingSync => _applyingSync;
+
+  /// Whether an exchange is running, on any channel: shared groups' circles
+  /// breathe meanwhile ([GroupSyncBadge]). Back to false at the latest
+  /// [maxSyncing] after the last start, in case an end is never reported.
+  final ValueNotifier<bool> syncing = ValueNotifier(false);
+  Timer? _syncingOff;
+  static const maxSyncing = Duration(seconds: 45);
   final List<({String groupId, String? from})> _received = [];
   final List<SyncNotice> _notices = [];
 
@@ -68,6 +81,7 @@ class SyncActivity extends ChangeNotifier {
   /// Applies one sync event (public for tests).
   @visibleForTesting
   void handle(SyncEvent event) {
+    _trackSyncing(event);
     if (event case PeerForgotThisDevice(:final deviceName)) {
       _notices.add(SyncNotice.forgotten(from: deviceName));
       notifyListeners();
@@ -125,8 +139,30 @@ class SyncActivity extends ChangeNotifier {
     return taken;
   }
 
+  void _trackSyncing(SyncEvent event) {
+    switch (event) {
+      // An exchange reports more than one start (the channel's, then the
+      // manager's) and one end: so no count, just on at a start and off
+      // shortly after an end, unless another start came meanwhile.
+      case SyncStarted():
+        _syncingOff?.cancel();
+        _syncingOff = Timer(maxSyncing, () => syncing.value = false);
+        syncing.value = true;
+      case SyncCompleted() || SyncFailed():
+        _syncingOff?.cancel();
+        _syncingOff = Timer(
+          const Duration(milliseconds: 600),
+          () => syncing.value = false,
+        );
+      default:
+        return;
+    }
+  }
+
   @override
   void dispose() {
+    _syncingOff?.cancel();
+    syncing.dispose();
     _sub?.cancel();
     _groups.removeListener(_onGroupsChanged);
     _lifecycle?.dispose();

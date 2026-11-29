@@ -3168,4 +3168,44 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get whats_new_unread => 'novità da vedere';
+
+  @override
+  String get sync_people_title => 'Con altre persone';
+
+  @override
+  String get sync_people_description =>
+      'Gruppi condivisi con i telefoni di altri';
+
+  @override
+  String get sync_channels_label => 'I gruppi si scambiano via';
+
+  @override
+  String get sync_channel_wifi => 'Wi-Fi';
+
+  @override
+  String get sync_own_devices_title => 'I tuoi dispositivi';
+
+  @override
+  String get sync_invite_pick_group => 'Quale gruppo vuoi condividere?';
+
+  @override
+  String get sync_share_from_group_hint =>
+      'Ogni gruppo si condivide anche dalla sua pagina: ⋯ › Sincronizzazione.';
+
+  @override
+  String get sync_group_channels_off =>
+      'Per scambiare questo gruppo serve la sincronizzazione via Wi-Fi o Bluetooth.';
+
+  @override
+  String get sync_group_channels_off_wifi =>
+      'Per scambiare questo gruppo serve la sincronizzazione via Wi-Fi.';
+
+  @override
+  String get sync_turn_on_wifi => 'Attiva il Wi-Fi';
+
+  @override
+  String get sync_more_options => 'Altre opzioni';
+
+  @override
+  String get groups_add_title => 'Aggiungi un gruppo';
 }

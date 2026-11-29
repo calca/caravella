@@ -11,6 +11,7 @@ import 'widgets/group_photo_card.dart';
 import '../../home/search/group_search_page.dart';
 import '../../main/app_shell.dart';
 import '../details/pages/section_swipe.dart';
+import '../../sync/join_flow.dart';
 
 class ExpesensHistoryPage extends StatefulWidget {
   /// Open on the archived groups instead of the active ones.
@@ -142,7 +143,40 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     }
   }
 
+  /// The + button: a new group, or, where this phone can sync, a sheet
+  /// to choose between a new group and joining one another phone shares
+  /// (also on the Synchronization page).
   Future<void> _createGroup() async {
+    SyncOrchestrator? orchestrator;
+    try {
+      orchestrator = context.read<SyncOrchestrator?>();
+    } on ProviderNotFoundException {
+      orchestrator = null;
+    }
+    if (orchestrator != null && canJoinGroup) {
+      final gloc = gen.AppLocalizations.of(context);
+      final choice = await showSelectionBottomSheet<_AddGroup>(
+        context: context,
+        items: _AddGroup.values,
+        selected: null,
+        sheetTitle: gloc.groups_add_title,
+        itemLabel: (c) => switch (c) {
+          _AddGroup.create => gloc.create_new_group,
+          _AddGroup.join => gloc.sync_join_button,
+        },
+        itemLeading: (c) => Icon(switch (c) {
+          _AddGroup.create => Icons.create_new_folder_outlined,
+          _AddGroup.join => Icons.qr_code_scanner,
+        }),
+      );
+      if (!mounted || choice == null) return;
+      if (choice == _AddGroup.join) {
+        await openJoinGroup(context, orchestrator);
+        if (mounted) await _loadTrips();
+        return;
+      }
+    }
+    if (!mounted) return;
     final result = await Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const GroupCreationWizardPage()),
     );
@@ -367,3 +401,6 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     );
   }
 }
+
+/// What the Groups page's + sheet offers.
+enum _AddGroup { create, join }
