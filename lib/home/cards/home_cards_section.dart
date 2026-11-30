@@ -12,6 +12,7 @@ import '../../main/app_shell.dart';
 import 'widgets/group_quick_actions.dart';
 import 'widgets/startup_entrance.dart';
 import 'widgets/widgets.dart';
+import '../../sync/pull_to_sync.dart';
 
 class HomeCardsSection extends StatefulWidget {
   final VoidCallback onTripAdded;
@@ -257,6 +258,23 @@ class _HomeCardsSectionState extends State<HomeCardsSection> {
     );
   }
 
+  /// Home pulled down: a sync now and a toast with how it went
+  /// ([pullToSync]); without sync, [scrollView] as it is.
+  Widget _pullToSync(BuildContext context, Widget scrollView) {
+    SyncOrchestrator? orchestrator;
+    try {
+      orchestrator = context.watch<SyncOrchestrator?>();
+    } on ProviderNotFoundException {
+      orchestrator = null;
+    }
+    if (orchestrator == null) return scrollView;
+    return RefreshIndicator(
+      edgeOffset: MediaQuery.paddingOf(context).top,
+      onRefresh: () => pullToSync(context, orchestrator!),
+      child: scrollView,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final loc = gen.AppLocalizations.of(context);
@@ -323,58 +341,61 @@ class _HomeCardsSectionState extends State<HomeCardsSection> {
         );
         return Stack(
           children: [
-            SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: topSafeArea),
-                  header,
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: HomeLayoutConstants.horizontalPadding,
-                    ),
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          // Large text: as tall as its content instead.
-                          height: HomeLayoutConstants.isLargeText(context)
-                              ? null
-                              : cardHeight,
-                          child: StartupEntrance(
-                            delay: const Duration(milliseconds: 150),
-                            child: GroupCard(
-                              group: featured,
-                              localizations: loc,
-                              theme: theme,
-                              onGroupUpdated: _handleGroupUpdated,
-                              onCategoryAdded: _softLoadActiveGroups,
-                              showAddButton:
-                                  AppShellScope.maybeOf(context) == null,
+            _pullToSync(
+              context,
+              SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: topSafeArea),
+                    header,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: HomeLayoutConstants.horizontalPadding,
+                      ),
+                      child: Column(
+                        children: [
+                          SizedBox(
+                            // Large text: as tall as its content instead.
+                            height: HomeLayoutConstants.isLargeText(context)
+                                ? null
+                                : cardHeight,
+                            child: StartupEntrance(
+                              delay: const Duration(milliseconds: 150),
+                              child: GroupCard(
+                                group: featured,
+                                localizations: loc,
+                                theme: theme,
+                                onGroupUpdated: _handleGroupUpdated,
+                                onCategoryAdded: _softLoadActiveGroups,
+                                showAddButton:
+                                    AppShellScope.maybeOf(context) == null,
+                              ),
                             ),
                           ),
-                        ),
-                        // The shortcuts stay under the bar until scrolled.
-                        const SizedBox(
-                          height: 16 + HomeLayoutConstants.navBarGap,
-                        ),
-                        StartupEntrance(
-                          delay: const Duration(milliseconds: 200),
-                          child: GroupQuickActions(
-                            group: featured,
-                            onExpenseAdded: _handleGroupUpdated,
+                          // The shortcuts stay under the bar until scrolled.
+                          const SizedBox(
+                            height: 16 + HomeLayoutConstants.navBarGap,
                           ),
-                        ),
-                        SizedBox(
-                          height:
-                              FloatingNavBar.reservedHeight +
-                              bottomSafeArea +
-                              24,
-                        ),
-                      ],
+                          StartupEntrance(
+                            delay: const Duration(milliseconds: 200),
+                            child: GroupQuickActions(
+                              group: featured,
+                              onExpenseAdded: _handleGroupUpdated,
+                            ),
+                          ),
+                          SizedBox(
+                            height:
+                                FloatingNavBar.reservedHeight +
+                                bottomSafeArea +
+                                24,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             // Edge to edge: scrolled content fades under the clock.

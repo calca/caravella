@@ -59,7 +59,7 @@ void main() {
     expect(WhatsNewStatus.releaseOf('3'), '3');
   });
 
-  testWidgets('the settings button carries a dot while there is news', (
+  testWidgets('the settings button stays plain, news or not (2.6)', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -84,13 +84,13 @@ void main() {
         ),
       ),
     );
-    Badge badge() => tester.widget<Badge>(find.byType(Badge));
-    expect(badge().isLabelVisible, isFalse);
+    expect(find.byType(Badge), findsNothing);
     expect(find.byTooltip('Settings'), findsOneWidget);
 
+    // News after an update: a toast says so once; no dot on the gear.
     WhatsNewStatus.unread.value = true;
     await tester.pump();
-    expect(badge().isLabelVisible, isTrue);
-    expect(find.byTooltip('Settings, new features to see'), findsOneWidget);
+    expect(find.byType(Badge), findsNothing);
+    expect(find.byTooltip('Settings'), findsOneWidget);
   });
 }

@@ -3181,4 +3181,51 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get groups_offer_view => '查看';
+
+  @override
+  String get sync_invite_row_desc => '选择群组，然后用二维码或已配对的手机';
+
+  @override
+  String sync_group_share_card_title(String title) {
+    return '与身边的人共享“$title”';
+  }
+
+  @override
+  String get sync_group_share_card_body =>
+      '每个人都能在自己的手机上看到相同的支出。要交换它们，请开启 Wi-Fi 同步：在同一网络下即可使用，无需账号。';
+
+  @override
+  String sync_problem_toast_group(String group, String device) {
+    return '“$group”未能与 $device 同步';
+  }
+
+  @override
+  String sync_problem_toast_device(String device) {
+    return '与 $device 的同步未完成';
+  }
+
+  @override
+  String get sync_problem_toast_cloud => 'Google 云端硬盘没有响应';
+
+  @override
+  String get sync_problem_fix => '处理';
+
+  @override
+  String get sync_pull_done => '已同步';
+
+  @override
+  String get sync_pull_nobody => '在此 Wi-Fi 上未找到手机';
+
+  @override
+  String get sync_pull_off => '同步已关闭';
+
+  @override
+  String sync_pull_to_fix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '同步中有 $count 项待处理',
+    );
+    return '$_temp0';
+  }
 }

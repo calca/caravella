@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../manager/details/pages/expense_group_detail_page.dart';
 import '../sync/sync_activity.dart';
+import '../sync/sync_settings_screen.dart';
 
 /// Top-level destinations under the floating navigation.
 enum AppTab { home, groups }
@@ -60,6 +61,8 @@ class _AppShellState extends State<AppShell> {
     await _announceNotices();
     if (!mounted) return;
     _announceOffers();
+    await _announceProblems();
+    if (!mounted) return;
     final received = _syncActivity?.takeReceived() ?? const [];
     for (final r in received) {
       final group = await ExpenseGroupStorageV2.getTripById(r.groupId);
@@ -79,6 +82,49 @@ class _AppShellState extends State<AppShell> {
             builder: (_) => ExpenseGroupDetailPage(trip: group),
           ),
         ),
+      );
+    }
+  }
+
+  /// A sync problem that just appeared, said once ("“Norway” didn't sync
+  /// with Pixel 9 · Fix"): Home shows nothing else for it (2.6). Fix opens
+  /// the Synchronization page.
+  Future<void> _announceProblems() async {
+    final problems = _syncActivity?.takeNewProblems() ?? const [];
+    for (final p in problems) {
+      final group = p.groupId == null
+          ? null
+          : await ExpenseGroupStorageV2.getTripById(p.groupId!);
+      if (!mounted) return;
+      final gloc = gen.AppLocalizations.of(context);
+      final device = (p.peerName == null || p.peerName!.isEmpty)
+          ? gloc.sync_unknown_device
+          : p.peerName!;
+      final text = p.reason == SyncProblemReason.cloudUnreachable
+          ? gloc.sync_problem_toast_cloud
+          : group != null
+          ? gloc.sync_problem_toast_group(group.title, device)
+          : gloc.sync_problem_toast_device(device);
+      SyncOrchestrator? orchestrator;
+      try {
+        orchestrator = context.read<SyncOrchestrator?>();
+      } on ProviderNotFoundException {
+        orchestrator = null;
+      }
+      AppToast.show(
+        context,
+        text,
+        type: ToastType.error,
+        icon: Icons.sync_problem_rounded,
+        actionLabel: orchestrator == null ? null : gloc.sync_problem_fix,
+        onAction: orchestrator == null
+            ? null
+            : () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      SyncSettingsScreen(orchestrator: orchestrator!),
+                ),
+              ),
       );
     }
   }

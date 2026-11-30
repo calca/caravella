@@ -33,6 +33,7 @@ export 'widgets/figure_row.dart';
 export 'widgets/empty_state_card.dart';
 export 'widgets/empty_state_view.dart';
 export 'widgets/expense_amount_card.dart';
+export 'widgets/floating_action_menu.dart';
 export 'widgets/floating_nav_bar.dart';
 export 'widgets/form_pill.dart';
 export 'widgets/media_top_bar.dart';

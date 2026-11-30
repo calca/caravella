@@ -195,36 +195,19 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
                   ),
                   child: PairedDevicesList(orchestrator: orchestrator),
                 ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton.icon(
-                        onPressed: _loading ? null : _invite,
-                        icon: const Icon(Icons.add_rounded),
-                        label: Text(
-                          loc.sync_invite_button,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                    if (canJoinGroup) ...[
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _loading ? null : _join,
-                          icon: const Icon(Icons.qr_code_scanner),
-                          label: Text(
-                            loc.sync_join_button,
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+              SettingsTile(
+                icon: Icons.add_rounded,
+                title: loc.sync_invite_button,
+                subtitle: loc.sync_invite_row_desc,
+                onTap: _loading ? null : _invite,
               ),
+              if (canJoinGroup)
+                SettingsTile(
+                  icon: Icons.qr_code_scanner,
+                  title: loc.sync_join_button,
+                  subtitle: loc.sync_join_button_desc,
+                  onTap: _loading ? null : _join,
+                ),
             ],
           ),
           Padding(

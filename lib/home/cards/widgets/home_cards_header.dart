@@ -4,8 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import '../../../settings/pages/settings_page.dart';
-import '../../../sync/settings_sync_badge.dart';
-import '../../../settings/whats_new_status.dart';
 
 class HomeCardsHeader extends StatelessWidget {
   final gen.AppLocalizations localizations;
@@ -55,40 +53,23 @@ class HomeCardsHeader extends StatelessWidget {
     return _GreetingData(message: message, icon: icon);
   }
 
-  /// The gear: a primary dot while there's news not opened yet (after an
-  /// update), an ochre one while sync has something to fix.
-  Widget _settingsButton(BuildContext context, {required bool hasProblems}) {
+  /// The gear, plain: no dots on it (2.6). What wants attention is said
+  /// once with a toast and then waits where it belongs (news in Settings ›
+  /// What's new, sync problems in Synchronization).
+  Widget _settingsButton(BuildContext context) {
     final theme = Theme.of(context);
     final localizations = gen.AppLocalizations.of(context);
     return Material(
       color: theme.colorScheme.raisedSurface,
       shape: const CircleBorder(),
-      child: ValueListenableBuilder<bool>(
-        valueListenable: WhatsNewStatus.unread,
-        builder: (context, unread, _) => IconButton(
-          icon: Badge(
-            isLabelVisible: unread || hasProblems,
-            smallSize: 8,
-            backgroundColor: hasProblems
-                ? theme.colorScheme.warning
-                : theme.colorScheme.primary,
-            child: Icon(
-              Icons.settings_outlined,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          tooltip: [
-            localizations.settings,
-            if (hasProblems)
-              '${localizations.sync_title}: ${localizations.sync_to_fix_title}',
-            if (unread) localizations.whats_new_unread,
-          ].join(', '),
-          onPressed: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (ctx) => const SettingsPage()));
-          },
-        ),
+      child: IconButton(
+        icon: Icon(Icons.settings_outlined, color: theme.colorScheme.onSurface),
+        tooltip: localizations.settings,
+        onPressed: () {
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (ctx) => const SettingsPage()));
+        },
       ),
     );
   }
@@ -147,18 +128,10 @@ class HomeCardsHeader extends StatelessWidget {
         ),
         const SizedBox(width: 8),
 
-        // Settings, with an ochre dot while sync has something to fix (the
-        // header never changes shape: no sync button since 2.6, the shared
-        // groups' circles breathe while they sync).
-        Consumer<SyncOrchestrator?>(
-          builder: (context, orchestrator, _) => orchestrator == null
-              ? _settingsButton(context, hasProblems: false)
-              : SyncProblemsBuilder(
-                  orchestrator: orchestrator,
-                  builder: (context, hasProblems) =>
-                      _settingsButton(context, hasProblems: hasProblems),
-                ),
-        ),
+        // Settings (with a dot while there's news not opened yet). Sync
+        // says nothing here (2.6): a new problem gets a toast once, and
+        // pulling Home down syncs and shows how it went.
+        _settingsButton(context),
       ],
     );
   }

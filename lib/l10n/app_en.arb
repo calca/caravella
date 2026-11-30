@@ -1472,4 +1472,26 @@
   ,"@groups_offer_accept_failed": {"description": "#808: sharing another group with a paired device", "placeholders": {"from": {"type": "String"}}}
   ,"groups_offer_view": "View"
   ,"@groups_offer_view": {"description": "#808: sharing another group with a paired device"}
+  ,"sync_invite_row_desc": "Pick the group, then a QR code or a phone you already sync with"
+  ,"@sync_invite_row_desc": {"description": "Synchronization page: subtitle of the Invite a device row"}
+  ,"sync_group_share_card_title": "Share “{title}” with the people you’re with"
+  ,"@sync_group_share_card_title": {"description": "Group sync page, first card when Wi-Fi and Bluetooth sync are both off", "placeholders": {"title": {"type": "String"}}}
+  ,"sync_group_share_card_body": "Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account."
+  ,"@sync_group_share_card_body": {"description": "Group sync page, first card when Wi-Fi and Bluetooth sync are both off"}
+  ,"sync_problem_toast_group": "“{group}” didn’t sync with {device}"
+  ,"@sync_problem_toast_group": {"description": "Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization", "placeholders": {"group": {"type": "String"}, "device": {"type": "String"}}}
+  ,"sync_problem_toast_device": "Sync with {device} didn’t go through"
+  ,"@sync_problem_toast_device": {"description": "Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization", "placeholders": {"device": {"type": "String"}}}
+  ,"sync_problem_toast_cloud": "Google Drive isn’t answering"
+  ,"@sync_problem_toast_cloud": {"description": "Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization"}
+  ,"sync_problem_fix": "Fix"
+  ,"@sync_problem_fix": {"description": "Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization"}
+  ,"sync_pull_done": "Synced"
+  ,"@sync_pull_done": {"description": "Toast after pulling Home down to sync (2.6)"}
+  ,"sync_pull_nobody": "No phone found on this Wi-Fi"
+  ,"@sync_pull_nobody": {"description": "Toast after pulling Home down to sync (2.6)"}
+  ,"sync_pull_off": "Sync is off"
+  ,"@sync_pull_off": {"description": "Toast after pulling Home down to sync (2.6)"}
+  ,"sync_pull_to_fix": "{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}"
+  ,"@sync_pull_to_fix": {"description": "Toast after pulling Home down to sync (2.6)", "placeholders": {"count": {"type": "int"}}}
 }
