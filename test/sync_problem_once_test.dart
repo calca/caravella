@@ -13,7 +13,7 @@ import 'package:zentoast/zentoast.dart';
 
 /// 2.6 after rc.1: Home shows no sync state. A sync problem is said once
 /// (a toast) until it's solved; pulling Home down syncs and says how it
-/// went.
+/// went, and with sync off Home can't be pulled.
 void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
@@ -85,7 +85,16 @@ void main() {
     expect(activity.takeNewProblems(), isEmpty);
   });
 
-  testWidgets('pulling down with sync off says so', (tester) async {
+  testWidgets('Home can be pulled only while a channel is on', (tester) async {
+    await start(tester);
+    expect(orchestrator.exchangeOn.value, isFalse);
+    await tester.runAsync(() => orchestrator.setLanSyncEnabled(true));
+    expect(orchestrator.exchangeOn.value, isTrue);
+    await tester.runAsync(() => orchestrator.setLanSyncEnabled(false));
+    expect(orchestrator.exchangeOn.value, isFalse);
+  });
+
+  testWidgets('pulling down with sync off says nothing', (tester) async {
     await start(tester);
     late BuildContext ctx;
     await tester.pumpWidget(
@@ -113,6 +122,7 @@ void main() {
     await tester.runAsync(() => pullToSync(ctx, orchestrator));
     await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Sync is off'), findsOneWidget);
+    expect(find.byType(ToastViewer), findsOneWidget);
+    expect(find.textContaining('Sync'), findsNothing);
   });
 }

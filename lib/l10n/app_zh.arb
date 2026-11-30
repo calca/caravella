@@ -1488,6 +1488,5 @@
   ,"sync_problem_fix": "处理"
   ,"sync_pull_done": "已同步"
   ,"sync_pull_nobody": "在此 Wi-Fi 上未找到手机"
-  ,"sync_pull_off": "同步已关闭"
   ,"sync_pull_to_fix": "{count, plural, other{同步中有 {count} 项待处理}}"
 }

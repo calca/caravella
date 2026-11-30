@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3330,9 +3331,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_pull_nobody => 'Ningún teléfono en esta Wi-Fi';
-
-  @override
-  String get sync_pull_off => 'La sincronización está desactivada';
 
   @override
   String sync_pull_to_fix(int count) {

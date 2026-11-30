@@ -1190,6 +1190,5 @@
   ,"sync_problem_fix": "Resolver"
   ,"sync_pull_done": "Sincronizado"
   ,"sync_pull_nobody": "Ningún teléfono en esta Wi-Fi"
-  ,"sync_pull_off": "La sincronización está desactivada"
   ,"sync_pull_to_fix": "{count, plural, =1{1 cosa por resolver en la sincronización} other{{count} cosas por resolver en la sincronización}}"
 }

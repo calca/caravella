@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show ValueNotifier;
+
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/data/newer_format_exception.dart';
 import 'package:caravella_core/integrations/gms_integrations.dart';
@@ -104,6 +106,19 @@ class SyncOrchestrator {
   /// each [events].
   List<SyncProblem> get problems => _problems.problems;
 
+  /// Whether Wi-Fi or Google Drive sync is on, kept current by
+  /// [initialize], [setLanSyncEnabled] and [setCloudSyncEnabled]: Home
+  /// offers pull-to-sync only while it is true (2.6).
+  final ValueNotifier<bool> exchangeOn = ValueNotifier(false);
+
+  Future<void> _refreshExchangeOn() async {
+    try {
+      exchangeOn.value = await isLanSyncEnabled() || await isCloudSyncEnabled();
+    } catch (e) {
+      LoggerService.warning('Sync switches not read: $e', name: _tag);
+    }
+  }
+
   /// Initialize: start LAN automatically, cloud if opt-in.
   ///
   /// Starts the [SyncManager], then starts the LAN channel which
@@ -164,6 +179,7 @@ class SyncOrchestrator {
 
     // Google Drive, if the user turned it on: a cycle now, then periodic.
     await _startCloud();
+    await _refreshExchangeOn();
     LoggerService.info('Sync orchestrator initialized', name: _tag);
   }
 
@@ -294,6 +310,7 @@ class SyncOrchestrator {
       await cloud.stop();
       _problems.clearReason(SyncProblemReason.cloudUnreachable);
     }
+    await _refreshExchangeOn();
   }
 
   /// Exchanges with the paired phones on the same Wi-Fi after [delay]:
@@ -513,6 +530,7 @@ class SyncOrchestrator {
   /// starting or stopping the running channel to match.
   Future<void> setLanSyncEnabled(bool enabled) async {
     await _lanChannel.setEnabled(enabled);
+    await _refreshExchangeOn();
 
     if (enabled) {
       if (_lanChannel.isActive) return;

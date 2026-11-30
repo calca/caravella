@@ -5919,12 +5919,6 @@ abstract class AppLocalizations {
   /// Toast after pulling Home down to sync (2.6)
   ///
   /// In en, this message translates to:
-  /// **'Sync is off'**
-  String get sync_pull_off;
-
-  /// Toast after pulling Home down to sync (2.6)
-  ///
-  /// In en, this message translates to:
   /// **'{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}'**
   String sync_pull_to_fix(int count);
 }
