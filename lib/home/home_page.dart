@@ -209,8 +209,8 @@ class _HomePageState extends State<HomePage> with RouteAware {
   }
 
   /// Once per session: on the first start after an update to a new
-  /// release, a toast says so with "What's new"; the dot on the settings
-  /// button stays until the news is opened.
+  /// release, a toast says so with "What's new"; the news then waits in
+  /// Settings › What's new (no dot anywhere, 2.6).
   Future<void> _checkWhatsNew(bool hasGroups) async {
     if (_whatsNewChecked) return;
     _whatsNewChecked = true;

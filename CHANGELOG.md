@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share another group with a phone you already sync with, without a new QR code: Invite shows the paired phones with Share; the other phone gets a request, which waits on its Groups page with Accept / Decline (Wi-Fi; phones on 2.5 still need the QR code) (#808)
 
 ### Changed
+- No more dots on the settings button or on What's new: anything that wants your attention (news after an update, a sync problem, a group offered or received) is said once with a toast, then waits where it belongs
 - Sync history (Settings › Synchronization › History) is kept when the app restarts: it used to start empty every time (#810)
 - Expense page: when another phone changes or deletes the expense you're editing, it says so at the top, with Show theirs / Keep mine (or Keep it / Close), instead of your save silently overwriting their change (#826)
 - Synchronization is one page: what's to fix, then "With other people" (the paired phones with the groups each shares, Invite a device, Join a group, and under "Groups are exchanged over" the Wi-Fi and Bluetooth switches), then "Your devices" (Google Drive, on its own page as before; Play version) and the history. Before it was three pages, with "Sync with others" and "Sync devices" easy to mix up (#812)
