@@ -7,6 +7,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
 import '../manager/group/pages/expense_group_sync_page.dart';
 import 'bluetooth_sync_factory.dart';
+import 'invite_group_page.dart';
 import 'join_flow.dart';
 import 'multi_device_sync_page.dart';
 import 'sync_history_page.dart';
@@ -122,20 +123,16 @@ class _SyncSettingsScreenState extends State<SyncSettingsScreen> {
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
-  /// Invite a device: which group, then that group's sync page (sharing
-  /// grants one group, so it starts from there).
+  /// Invite a device: which group ([InviteGroupPage], skipped with just
+  /// one), then that group's sync page (sharing grants one group, so it
+  /// starts from there).
   Future<void> _invite() async {
-    final loc = gen.AppLocalizations.of(context);
     final groups = await ExpenseGroupStorageV2.getActiveGroups();
     if (!mounted || groups.isEmpty) return;
     final group = groups.length == 1
         ? groups.single
-        : await showSelectionBottomSheet<ExpenseGroup>(
-            context: context,
-            items: groups,
-            selected: null,
-            itemLabel: (g) => g.title,
-            sheetTitle: loc.sync_invite_pick_group,
+        : await Navigator.of(context).push<ExpenseGroup>(
+            MaterialPageRoute(builder: (_) => InviteGroupPage(groups: groups)),
           );
     if (group == null || !mounted) return;
     await Navigator.of(context).push(

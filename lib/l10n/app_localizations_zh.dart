@@ -3087,7 +3087,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sync_own_devices_title => '你的设备';
 
   @override
-  String get sync_invite_pick_group => '要共享哪个群组？';
+  String get sync_invite_pick_group => '哪个群组？';
+
+  @override
+  String get sync_invite_pick_group_desc => '你邀请的设备只能看到这个群组。';
 
   @override
   String get sync_share_from_group_hint => '也可以在每个群组自己的页面共享：⋯ › 同步。';
@@ -3187,13 +3190,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sync_invite_row_desc => '选择群组，然后用二维码或已配对的手机';
 
   @override
-  String sync_group_share_card_title(String title) {
-    return '与身边的人共享“$title”';
-  }
+  String get sync_share_card_title => '每部手机上都是相同的支出';
 
   @override
   String get sync_group_share_card_body =>
-      '每个人都能在自己的手机上看到相同的支出。要交换它们，请开启 Wi-Fi 同步：在同一网络下即可使用，无需账号。';
+      '身边的人用自己的手机添加支出，大家都能看到。只需连接同一个 Wi-Fi，无需账号。';
 
   @override
   String sync_problem_toast_group(String group, String device) {

@@ -75,10 +75,7 @@ void main() {
     }
 
     await settle();
-    expect(
-      find.text('Share “Norway” with the people you’re with'),
-      findsOneWidget,
-    );
+    expect(find.text('The same expenses on every phone'), findsOneWidget);
 
     await tester.tap(find.text('Turn on Wi-Fi sync'));
     await settle();

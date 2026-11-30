@@ -1414,8 +1414,10 @@
   ,"@sync_channel_bluetooth": {"description": "Switch title under \"Groups are exchanged over\""}
   ,"sync_own_devices_title": "Your devices"
   ,"@sync_own_devices_title": {"description": "Synchronization page: section for the user’s own devices (Google Drive)"}
-  ,"sync_invite_pick_group": "Which group do you want to share?"
+  ,"sync_invite_pick_group": "Which group?"
   ,"@sync_invite_pick_group": {"description": "Title of the sheet picking which group to invite a device to"}
+  ,"sync_invite_pick_group_desc": "The device you invite will see this group only."
+  ,"@sync_invite_pick_group_desc": {"description": "Under the title of the page picking which group to invite a device to"}
   ,"sync_share_from_group_hint": "Each group is shared from its own page too: ⋯ › Synchronization."
   ,"@sync_share_from_group_hint": {"description": "Hint under the people section"}
   ,"sync_group_channels_off": "To exchange this group you need Wi-Fi or Bluetooth sync."
@@ -1474,9 +1476,9 @@
   ,"@groups_offer_view": {"description": "#808: sharing another group with a paired device"}
   ,"sync_invite_row_desc": "Pick the group, then a QR code or a phone you already sync with"
   ,"@sync_invite_row_desc": {"description": "Synchronization page: subtitle of the Invite a device row"}
-  ,"sync_group_share_card_title": "Share “{title}” with the people you’re with"
-  ,"@sync_group_share_card_title": {"description": "Group sync page, first card when Wi-Fi and Bluetooth sync are both off", "placeholders": {"title": {"type": "String"}}}
-  ,"sync_group_share_card_body": "Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account."
+  ,"sync_share_card_title": "The same expenses on every phone"
+  ,"@sync_share_card_title": {"description": "Group sync page, first card when Wi-Fi and Bluetooth sync are both off"}
+  ,"sync_group_share_card_body": "The people with you add expenses from their own phone and you all see them. Just be on the same Wi-Fi, no account needed."
   ,"@sync_group_share_card_body": {"description": "Group sync page, first card when Wi-Fi and Bluetooth sync are both off"}
   ,"sync_problem_toast_group": "“{group}” didn’t sync with {device}"
   ,"@sync_problem_toast_group": {"description": "Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization", "placeholders": {"group": {"type": "String"}, "device": {"type": "String"}}}
