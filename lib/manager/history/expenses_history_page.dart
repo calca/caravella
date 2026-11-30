@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+
 import 'dart:async';
+
 import 'package:provider/provider.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
 import '../group/pages/group_creation_wizard_page.dart';
 import 'widgets/expense_group_empty_states.dart';
 import 'widgets/group_photo_card.dart';
@@ -171,9 +174,9 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     }
   }
 
-  /// The + button: a new group, or, where this phone can sync, a sheet
-  /// to choose between a new group and joining one another phone shares
-  /// (also on the Synchronization page).
+  /// The + button: a new group, or, where this phone can sync, it opens
+  /// into two actions (new group, join one another phone shares; the
+  /// latter also on the Synchronization page).
   Future<void> _createGroup() async {
     SyncOrchestrator? orchestrator;
     try {
@@ -183,19 +186,20 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     }
     if (orchestrator != null && canJoinGroup) {
       final gloc = gen.AppLocalizations.of(context);
-      final choice = await showSelectionBottomSheet<_AddGroup>(
+      final choice = await showFloatingActionMenu<_AddGroup>(
         context: context,
-        items: _AddGroup.values,
-        selected: null,
-        sheetTitle: gloc.groups_add_title,
-        itemLabel: (c) => switch (c) {
-          _AddGroup.create => gloc.create_new_group,
-          _AddGroup.join => gloc.sync_join_button,
-        },
-        itemLeading: (c) => Icon(switch (c) {
-          _AddGroup.create => Icons.create_new_folder_outlined,
-          _AddGroup.join => Icons.qr_code_scanner,
-        }),
+        items: [
+          FloatingActionMenuItem(
+            icon: Icons.qr_code_scanner,
+            label: gloc.sync_join_button,
+            value: _AddGroup.join,
+          ),
+          FloatingActionMenuItem(
+            icon: Icons.create_new_folder_outlined,
+            label: gloc.create_new_group,
+            value: _AddGroup.create,
+          ),
+        ],
       );
       if (!mounted || choice == null) return;
       if (choice == _AddGroup.join) {

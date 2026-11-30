@@ -3292,4 +3292,53 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get groups_offer_view => 'Vedi';
+
+  @override
+  String get sync_invite_row_desc =>
+      'Scegli il gruppo, poi il QR o un telefono già abbinato';
+
+  @override
+  String sync_group_share_card_title(String title) {
+    return 'Condividi «$title» con chi è con te';
+  }
+
+  @override
+  String get sync_group_share_card_body =>
+      'Ognuno vede le stesse spese sul suo telefono. Per scambiarle, attiva la sincronizzazione via Wi-Fi: funziona sulla stessa rete, senza account.';
+
+  @override
+  String sync_problem_toast_group(String group, String device) {
+    return '«$group» non si è sincronizzato con $device';
+  }
+
+  @override
+  String sync_problem_toast_device(String device) {
+    return 'La sincronizzazione con $device non è riuscita';
+  }
+
+  @override
+  String get sync_problem_toast_cloud => 'Google Drive non risponde';
+
+  @override
+  String get sync_problem_fix => 'Sistema';
+
+  @override
+  String get sync_pull_done => 'Sincronizzato';
+
+  @override
+  String get sync_pull_nobody => 'Nessun telefono trovato su questa Wi-Fi';
+
+  @override
+  String get sync_pull_off => 'La sincronizzazione è spenta';
+
+  @override
+  String sync_pull_to_fix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cose da sistemare nella sincronizzazione',
+      one: '1 cosa da sistemare nella sincronizzazione',
+    );
+    return '$_temp0';
+  }
 }

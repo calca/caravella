@@ -88,6 +88,7 @@ class SyncActivity extends ChangeNotifier {
   @visibleForTesting
   void handle(SyncEvent event) {
     _trackSyncing(event);
+    if (event is SyncCompleted || event is SyncFailed) _noteProblems();
     if (event case GroupOffersChanged(:final received?)) {
       _offers.add(received);
       notifyListeners();
@@ -141,6 +142,37 @@ class SyncActivity extends ChangeNotifier {
   List<({String groupId, String? from})> takeReceived() {
     final taken = List.of(_received);
     _received.clear();
+    return taken;
+  }
+
+  /// The sync problems already announced (by [_problemKey]): a problem is
+  /// said once, with a toast, until it's solved (then, if it comes back,
+  /// again). Home shows nothing else for them (2.6).
+  final Set<String> _announcedProblems = {};
+  final List<SyncProblem> _newProblems = [];
+
+  static String _problemKey(SyncProblem p) =>
+      '${p.reason.name}|${p.peerId}|${p.groupId ?? ''}';
+
+  void _noteProblems() {
+    final orchestrator = _orchestrator;
+    if (orchestrator == null) return;
+    final current = {for (final p in orchestrator.problems) _problemKey(p): p};
+    _announcedProblems.removeWhere((k) => !current.containsKey(k));
+    var added = false;
+    current.forEach((key, problem) {
+      if (_announcedProblems.add(key)) {
+        _newProblems.add(problem);
+        added = true;
+      }
+    });
+    if (added) notifyListeners();
+  }
+
+  /// Sync problems that appeared since the last call, to say once.
+  List<SyncProblem> takeNewProblems() {
+    final taken = List.of(_newProblems);
+    _newProblems.clear();
     return taken;
   }
 

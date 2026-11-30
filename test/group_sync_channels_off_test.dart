@@ -76,7 +76,7 @@ void main() {
 
     await settle();
     expect(
-      find.text('To exchange this group you need Wi-Fi sync.'),
+      find.text('Share “Norway” with the people you’re with'),
       findsOneWidget,
     );
 

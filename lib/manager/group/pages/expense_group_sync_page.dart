@@ -174,6 +174,14 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
           title: gloc.sync_title,
           description: syncChannelsLabel(gloc),
           children: [
+            if (orchestrator != null &&
+                !_checkingChannels &&
+                !channelsAvailable)
+              _ChannelsOffCard(
+                groupTitle: _currentTrip.title,
+                onTurnOnWifi: () => _turnOnWifi(orchestrator),
+                onMoreOptions: () => _openChannelSettings(orchestrator),
+              ),
             SettingsGroup(
               children: [
                 SettingsTile(
@@ -185,13 +193,6 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
                       ? null
                       : (value) => _handleSyncToggle(value),
                 ),
-                if (orchestrator != null &&
-                    !_checkingChannels &&
-                    !channelsAvailable)
-                  _ChannelsOffPanel(
-                    onTurnOnWifi: () => _turnOnWifi(orchestrator),
-                    onMoreOptions: () => _openChannelSettings(orchestrator),
-                  ),
               ],
             ),
             if (orchestrator != null &&
@@ -400,14 +401,17 @@ class _InviteAnotherRow extends StatelessWidget {
   }
 }
 
-/// With Wi-Fi and Bluetooth sync both off, under the locked switch: what
-/// sharing needs, with **Turn on Wi-Fi sync** here and **More options**
-/// (the Synchronization page).
-class _ChannelsOffPanel extends StatelessWidget {
+/// With Wi-Fi and Bluetooth sync both off, first on the page (above the
+/// locked switch): what sharing the group is for, with **Turn on Wi-Fi
+/// sync** right here and **More options** (the Synchronization page). Gone
+/// once a channel is on.
+class _ChannelsOffCard extends StatelessWidget {
+  final String groupTitle;
   final VoidCallback onTurnOnWifi;
   final VoidCallback onMoreOptions;
 
-  const _ChannelsOffPanel({
+  const _ChannelsOffCard({
+    required this.groupTitle,
     required this.onTurnOnWifi,
     required this.onMoreOptions,
   });
@@ -416,25 +420,36 @@ class _ChannelsOffPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final gloc = gen.AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.md,
-        0,
-        AppSpacing.md,
-        AppSpacing.md,
+    final s = theme.colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      decoration: BoxDecoration(
+        color: s.raisedSurface,
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: s.primaryContainer,
+            child: Icon(Icons.wifi_rounded, color: s.onPrimaryContainer),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Text(
-            BluetoothSyncFactory.isEnabled
-                ? gloc.sync_group_channels_off
-                : gloc.sync_group_channels_off_wifi,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+            gloc.sync_group_share_card_title(groupTitle),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w700,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            gloc.sync_group_share_card_body,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: s.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.xs,

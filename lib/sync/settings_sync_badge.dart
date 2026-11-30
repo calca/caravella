@@ -172,32 +172,3 @@ class _SyncStatusIconState extends State<SyncStatusIcon> with _SyncStatusMixin {
     return Icon(widget.icon, size: widget.size, color: color);
   }
 }
-
-/// Builds with whether sync has something to fix
-/// ([SyncOrchestrator.problems], the ochre dot): Home's settings gear shows
-/// it as an ochre dot, always in the same place, so the header doesn't move.
-/// Since 2.6 Home has no sync button of its own: while an exchange runs,
-/// the shared groups' circles breathe instead ([GroupSyncBadge]).
-class SyncProblemsBuilder extends StatefulWidget {
-  final SyncOrchestrator orchestrator;
-  final Widget Function(BuildContext context, bool hasProblems) builder;
-
-  const SyncProblemsBuilder({
-    super.key,
-    required this.orchestrator,
-    required this.builder,
-  });
-
-  @override
-  State<SyncProblemsBuilder> createState() => _SyncProblemsBuilderState();
-}
-
-class _SyncProblemsBuilderState extends State<SyncProblemsBuilder>
-    with _SyncStatusMixin {
-  @override
-  SyncOrchestrator get orchestrator => widget.orchestrator;
-
-  @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, loaded && anyChannelEnabled && hasError);
-}

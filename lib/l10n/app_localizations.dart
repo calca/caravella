@@ -5861,6 +5861,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'View'**
   String get groups_offer_view;
+
+  /// Synchronization page: subtitle of the Invite a device row
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the group, then a QR code or a phone you already sync with'**
+  String get sync_invite_row_desc;
+
+  /// Group sync page, first card when Wi-Fi and Bluetooth sync are both off
+  ///
+  /// In en, this message translates to:
+  /// **'Share “{title}” with the people you’re with'**
+  String sync_group_share_card_title(String title);
+
+  /// Group sync page, first card when Wi-Fi and Bluetooth sync are both off
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account.'**
+  String get sync_group_share_card_body;
+
+  /// Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization
+  ///
+  /// In en, this message translates to:
+  /// **'“{group}” didn’t sync with {device}'**
+  String sync_problem_toast_group(String group, String device);
+
+  /// Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization
+  ///
+  /// In en, this message translates to:
+  /// **'Sync with {device} didn’t go through'**
+  String sync_problem_toast_device(String device);
+
+  /// Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive isn’t answering'**
+  String get sync_problem_toast_cloud;
+
+  /// Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization
+  ///
+  /// In en, this message translates to:
+  /// **'Fix'**
+  String get sync_problem_fix;
+
+  /// Toast after pulling Home down to sync (2.6)
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get sync_pull_done;
+
+  /// Toast after pulling Home down to sync (2.6)
+  ///
+  /// In en, this message translates to:
+  /// **'No phone found on this Wi-Fi'**
+  String get sync_pull_nobody;
+
+  /// Toast after pulling Home down to sync (2.6)
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off'**
+  String get sync_pull_off;
+
+  /// Toast after pulling Home down to sync (2.6)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}'**
+  String sync_pull_to_fix(int count);
 }
 
 class _AppLocalizationsDelegate

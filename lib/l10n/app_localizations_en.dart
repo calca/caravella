@@ -3280,4 +3280,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groups_offer_view => 'View';
+
+  @override
+  String get sync_invite_row_desc =>
+      'Pick the group, then a QR code or a phone you already sync with';
+
+  @override
+  String sync_group_share_card_title(String title) {
+    return 'Share “$title” with the people you’re with';
+  }
+
+  @override
+  String get sync_group_share_card_body =>
+      'Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account.';
+
+  @override
+  String sync_problem_toast_group(String group, String device) {
+    return '“$group” didn’t sync with $device';
+  }
+
+  @override
+  String sync_problem_toast_device(String device) {
+    return 'Sync with $device didn’t go through';
+  }
+
+  @override
+  String get sync_problem_toast_cloud => 'Google Drive isn’t answering';
+
+  @override
+  String get sync_problem_fix => 'Fix';
+
+  @override
+  String get sync_pull_done => 'Synced';
+
+  @override
+  String get sync_pull_nobody => 'No phone found on this Wi-Fi';
+
+  @override
+  String get sync_pull_off => 'Sync is off';
+
+  @override
+  String sync_pull_to_fix(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count things to fix in sync',
+      one: '1 thing to fix in sync',
+    );
+    return '$_temp0';
+  }
 }
