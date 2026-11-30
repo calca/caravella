@@ -6,6 +6,7 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart'
     as gen; // generated
 import 'package:caravella_core/caravella_core.dart';
+
 import '../home_constants.dart';
 import '../navigation_helpers.dart';
 import '../../main/app_shell.dart';
@@ -259,7 +260,8 @@ class _HomeCardsSectionState extends State<HomeCardsSection> {
   }
 
   /// Home pulled down: a sync now and a toast with how it went
-  /// ([pullToSync]); without sync, [scrollView] as it is.
+  /// ([pullToSync]); with Wi-Fi and Drive sync off (or no sync at all),
+  /// [scrollView] as it is: nothing to pull.
   Widget _pullToSync(BuildContext context, Widget scrollView) {
     SyncOrchestrator? orchestrator;
     try {
@@ -268,10 +270,17 @@ class _HomeCardsSectionState extends State<HomeCardsSection> {
       orchestrator = null;
     }
     if (orchestrator == null) return scrollView;
-    return RefreshIndicator(
-      edgeOffset: MediaQuery.paddingOf(context).top,
-      onRefresh: () => pullToSync(context, orchestrator!),
+    final sync = orchestrator;
+    return ValueListenableBuilder<bool>(
+      valueListenable: sync.exchangeOn,
       child: scrollView,
+      builder: (context, on, child) => on
+          ? RefreshIndicator(
+              edgeOffset: MediaQuery.paddingOf(context).top,
+              onRefresh: () => pullToSync(context, sync),
+              child: child!,
+            )
+          : child!,
     );
   }
 

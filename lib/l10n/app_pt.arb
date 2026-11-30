@@ -1166,6 +1166,5 @@
   ,"sync_problem_fix": "Resolver"
   ,"sync_pull_done": "Sincronizado"
   ,"sync_pull_nobody": "Nenhum telefone encontrado nesta Wi-Fi"
-  ,"sync_pull_off": "A sincronização está desligada"
   ,"sync_pull_to_fix": "{count, plural, =1{1 coisa para resolver na sincronização} other{{count} coisas para resolver na sincronização}}"
 }

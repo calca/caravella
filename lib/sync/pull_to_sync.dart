@@ -10,7 +10,7 @@ import 'sync_settings_screen.dart';
 /// Home pulled down (2.6): a sync now, with the phones on this Wi-Fi and
 /// Google Drive (each when on), then a toast with how it went: synced,
 /// nobody found, or what's to fix (View opens Synchronization). Home shows
-/// no sync state otherwise.
+/// no sync state otherwise, and with both off it can't be pulled.
 Future<void> pullToSync(
   BuildContext context,
   SyncOrchestrator orchestrator, {
@@ -28,15 +28,9 @@ Future<void> pullToSync(
     ),
   );
 
-  if (!lan && !cloud) {
-    AppToast.show(
-      context,
-      gloc.sync_pull_off,
-      actionLabel: gloc.groups_offer_view,
-      onAction: openSettings,
-    );
-    return;
-  }
+  // Home offers the pull only while a channel is on
+  // (SyncOrchestrator.exchangeOn): nothing to say otherwise.
+  if (!lan && !cloud) return;
 
   var exchanges = 0;
   final sub = orchestrator.events.listen((e) {

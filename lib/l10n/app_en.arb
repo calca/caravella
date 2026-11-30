@@ -1490,8 +1490,6 @@
   ,"@sync_pull_done": {"description": "Toast after pulling Home down to sync (2.6)"}
   ,"sync_pull_nobody": "No phone found on this Wi-Fi"
   ,"@sync_pull_nobody": {"description": "Toast after pulling Home down to sync (2.6)"}
-  ,"sync_pull_off": "Sync is off"
-  ,"@sync_pull_off": {"description": "Toast after pulling Home down to sync (2.6)"}
   ,"sync_pull_to_fix": "{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}"
   ,"@sync_pull_to_fix": {"description": "Toast after pulling Home down to sync (2.6)", "placeholders": {"count": {"type": "int"}}}
 }

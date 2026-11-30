@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3215,9 +3216,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sync_pull_nobody => '在此 Wi-Fi 上未找到手机';
-
-  @override
-  String get sync_pull_off => '同步已关闭';
 
   @override
   String sync_pull_to_fix(int count) {
