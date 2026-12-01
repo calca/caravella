@@ -5691,8 +5691,14 @@ abstract class AppLocalizations {
   /// Title of the sheet picking which group to invite a device to
   ///
   /// In en, this message translates to:
-  /// **'Which group do you want to share?'**
+  /// **'Which group?'**
   String get sync_invite_pick_group;
+
+  /// Under the title of the page picking which group to invite a device to
+  ///
+  /// In en, this message translates to:
+  /// **'The device you invite will see this group only.'**
+  String get sync_invite_pick_group_desc;
 
   /// Hint under the people section
   ///
@@ -5871,13 +5877,13 @@ abstract class AppLocalizations {
   /// Group sync page, first card when Wi-Fi and Bluetooth sync are both off
   ///
   /// In en, this message translates to:
-  /// **'Share “{title}” with the people you’re with'**
-  String sync_group_share_card_title(String title);
+  /// **'The same expenses on every phone'**
+  String get sync_share_card_title;
 
   /// Group sync page, first card when Wi-Fi and Bluetooth sync are both off
   ///
   /// In en, this message translates to:
-  /// **'Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account.'**
+  /// **'The people with you add expenses from their own phone and you all see them. Just be on the same Wi-Fi, no account needed.'**
   String get sync_group_share_card_body;
 
   /// Toast said once when a sync problem appears (Home shows nothing else); Fix opens Synchronization

@@ -3180,7 +3180,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sync_own_devices_title => 'Your devices';
 
   @override
-  String get sync_invite_pick_group => 'Which group do you want to share?';
+  String get sync_invite_pick_group => 'Which group?';
+
+  @override
+  String get sync_invite_pick_group_desc =>
+      'The device you invite will see this group only.';
 
   @override
   String get sync_share_from_group_hint =>
@@ -3287,13 +3291,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick the group, then a QR code or a phone you already sync with';
 
   @override
-  String sync_group_share_card_title(String title) {
-    return 'Share “$title” with the people you’re with';
-  }
+  String get sync_share_card_title => 'The same expenses on every phone';
 
   @override
   String get sync_group_share_card_body =>
-      'Everyone sees the same expenses on their own phone. To exchange them, turn on Wi-Fi sync: it works on the same network, with no account.';
+      'The people with you add expenses from their own phone and you all see them. Just be on the same Wi-Fi, no account needed.';
 
   @override
   String sync_problem_toast_group(String group, String device) {

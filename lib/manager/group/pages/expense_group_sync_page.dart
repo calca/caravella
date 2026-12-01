@@ -9,6 +9,7 @@ import '../../../sync/invite_sheet.dart';
 import '../../../sync/sync_settings_screen.dart';
 import '../../../sync/sync_history_page.dart';
 import '../../../sync/widgets/paired_devices_list.dart';
+
 import 'package:io_caravella_egm/sync/sync_channels_label.dart';
 
 /// Per-group sync settings sub-page, reached from [GroupSettingsPage].
@@ -178,7 +179,6 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
                 !_checkingChannels &&
                 !channelsAvailable)
               _ChannelsOffCard(
-                groupTitle: _currentTrip.title,
                 onTurnOnWifi: () => _turnOnWifi(orchestrator),
                 onMoreOptions: () => _openChannelSettings(orchestrator),
               ),
@@ -402,16 +402,14 @@ class _InviteAnotherRow extends StatelessWidget {
 }
 
 /// With Wi-Fi and Bluetooth sync both off, first on the page (above the
-/// locked switch): what sharing the group is for, with **Turn on Wi-Fi
-/// sync** right here and **More options** (the Synchronization page). Gone
-/// once a channel is on.
+/// locked switch): what sharing the group is for (the page already names
+/// the group), **Turn on Wi-Fi sync** full width right here and **More
+/// options** (the Synchronization page) under it. Gone once a channel is on.
 class _ChannelsOffCard extends StatelessWidget {
-  final String groupTitle;
   final VoidCallback onTurnOnWifi;
   final VoidCallback onMoreOptions;
 
   const _ChannelsOffCard({
-    required this.groupTitle,
     required this.onTurnOnWifi,
     required this.onMoreOptions,
   });
@@ -428,16 +426,10 @@ class _ChannelsOffCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: s.primaryContainer,
-            child: Icon(Icons.wifi_rounded, color: s.onPrimaryContainer),
-          ),
-          const SizedBox(height: AppSpacing.md),
           Text(
-            gloc.sync_group_share_card_title(groupTitle),
+            gloc.sync_share_card_title,
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -450,20 +442,19 @@ class _ChannelsOffCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              FilledButton(
-                onPressed: onTurnOnWifi,
-                child: Text(gloc.sync_turn_on_wifi),
-              ),
-              TextButton(
-                onPressed: onMoreOptions,
-                child: Text(gloc.sync_more_options),
-              ),
-            ],
+          FilledButton.icon(
+            onPressed: onTurnOnWifi,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: const Icon(Icons.wifi_rounded),
+            label: Text(gloc.sync_turn_on_wifi),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton(
+            onPressed: onMoreOptions,
+            style: TextButton.styleFrom(minimumSize: const Size.fromHeight(44)),
+            child: Text(gloc.sync_more_options),
           ),
         ],
       ),

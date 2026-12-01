@@ -14,17 +14,21 @@ import '../../../home/cards/widgets/group_meta_line.dart';
 /// heart, a shared group's sync circle, the type icon and the people; no
 /// dates, too narrow).
 ///
-/// Tap opens the group; long press opens [showGroupOptionsSheet].
+/// Tap opens the group; long press opens [showGroupOptionsSheet]. With
+/// [onTap] (picking a group, e.g. to invite a device to it) a tap does that
+/// instead, and there are no options.
 class GroupPhotoCard extends StatelessWidget {
   final ExpenseGroup group;
-  final Future<void> Function(String groupId, bool archived) onArchiveToggle;
+  final Future<void> Function(String groupId, bool archived)? onArchiveToggle;
   final VoidCallback? onChanged;
+  final VoidCallback? onTap;
 
   const GroupPhotoCard({
     super.key,
     required this.group,
-    required this.onArchiveToggle,
+    this.onArchiveToggle,
     this.onChanged,
+    this.onTap,
   });
 
   @override
@@ -46,16 +50,23 @@ class GroupPhotoCard extends StatelessWidget {
         : null;
     final total = group.getTotalExpenses();
 
-    void open() => Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => ExpenseGroupDetailPage(trip: group)),
-    );
-    void options() => showGroupOptionsSheet(
-      context,
-      trip: group,
-      onArchiveToggle: onArchiveToggle,
-      onDelete: onChanged,
-      onPin: onChanged,
-    );
+    final open =
+        onTap ??
+        () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ExpenseGroupDetailPage(trip: group),
+          ),
+        );
+    final archiveToggle = onArchiveToggle;
+    final VoidCallback? options = onTap != null || archiveToggle == null
+        ? null
+        : () => showGroupOptionsSheet(
+            context,
+            trip: group,
+            onArchiveToggle: archiveToggle,
+            onDelete: onChanged,
+            onPin: onChanged,
+          );
 
     return CardOutline(
       borderRadius: radius,

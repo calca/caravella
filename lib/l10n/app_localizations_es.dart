@@ -3196,7 +3196,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sync_own_devices_title => 'Tus dispositivos';
 
   @override
-  String get sync_invite_pick_group => '¿Qué grupo quieres compartir?';
+  String get sync_invite_pick_group => '¿Qué grupo?';
+
+  @override
+  String get sync_invite_pick_group_desc =>
+      'El dispositivo que invites solo verá este grupo.';
 
   @override
   String get sync_share_from_group_hint =>
@@ -3302,13 +3306,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elige el grupo, luego el QR o un teléfono ya emparejado';
 
   @override
-  String sync_group_share_card_title(String title) {
-    return 'Comparte “$title” con quien está contigo';
-  }
+  String get sync_share_card_title => 'Los mismos gastos en cada teléfono';
 
   @override
   String get sync_group_share_card_body =>
-      'Cada uno ve los mismos gastos en su teléfono. Para intercambiarlos, activa la sincronización por Wi-Fi: funciona en la misma red, sin cuenta.';
+      'Quien está contigo añade gastos desde su teléfono y todos los veis. Basta con estar en la misma Wi-Fi, sin cuenta.';
 
   @override
   String sync_problem_toast_group(String group, String device) {
