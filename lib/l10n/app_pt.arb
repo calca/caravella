@@ -1168,4 +1168,11 @@
   ,"sync_pull_done": "Sincronizado"
   ,"sync_pull_nobody": "Nenhum telefone encontrado nesta Wi-Fi"
   ,"sync_pull_to_fix": "{count, plural, =1{1 coisa para resolver na sincronização} other{{count} coisas para resolver na sincronização}}"
+  ,"attachment_on_phone": "no celular de {name}"
+  ,"attachment_on_other_phone": "em outro celular"
+  ,"attachment_stays_on_phone": "fica no celular de {name}"
+  ,"attachment_arrives_later": "Chega na próxima vez que os celulares de vocês sincronizarem."
+  ,"attachment_video_stays": "Os vídeos ficam no celular em que foram adicionados."
+  ,"background_on_phone": "Foto no celular de {name}"
+  ,"background_on_other_phone": "Foto em outro celular"
 }

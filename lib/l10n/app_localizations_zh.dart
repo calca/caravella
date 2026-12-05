@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3227,4 +3226,31 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String attachment_on_phone(String name) {
+    return '在$name的手机上';
+  }
+
+  @override
+  String get attachment_on_other_phone => '在另一部手机上';
+
+  @override
+  String attachment_stays_on_phone(String name) {
+    return '留在$name的手机上';
+  }
+
+  @override
+  String get attachment_arrives_later => '下次你们的手机同步时就会到达。';
+
+  @override
+  String get attachment_video_stays => '视频会留在添加它们的那部手机上。';
+
+  @override
+  String background_on_phone(String name) {
+    return '照片在$name的手机上';
+  }
+
+  @override
+  String get background_on_other_phone => '照片在另一部手机上';
 }

@@ -13,6 +13,7 @@ import 'package:caravella_core/model/expense_group.dart';
 import 'package:caravella_core/model/second_currency.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/sync/delta_builder.dart';
+import 'package:caravella_core/sync/file_refs.dart';
 import 'package:caravella_core/sync/models/sync_problem.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
 import 'package:caravella_core/sync/sync_dao.dart';
@@ -41,8 +42,10 @@ import 'package:caravella_core/sync/utils/sync_clock.dart';
 ///
 /// Either way, files stay this phone's (#813, phase 0): a group arrives
 /// with the sender's paths to its photo and attachments, which don't exist
-/// here; a working file here isn't replaced by one that isn't
-/// ([_keepOwnFiles]). Files themselves don't travel yet.
+/// here. Since 2.6 it also says what each file is (`_files`): this phone
+/// uses its own copy of the same content, or a placeholder for a file the
+/// sender has ([_withFiles]); a working file here isn't replaced by one
+/// that isn't ([_keepOwnFiles]). Files themselves don't travel yet.
 ///
 /// The entire operation runs inside a single database transaction.
 class ConflictResolver {
@@ -249,7 +252,11 @@ class ConflictResolver {
           // Parse the full ExpenseGroup from the remote JSON, with this
           // phone's own switches.
           var group = _keepOwnSwitches(
-            ExpenseGroup.fromJson(remoteJson),
+            await _withFiles(
+              txn,
+              ExpenseGroup.fromJson(remoteJson),
+              remoteJson['_files'],
+            ),
             localRows.isEmpty ? null : localRows.first,
           );
           if (localRows.isNotEmpty) {
@@ -532,7 +539,11 @@ class ConflictResolver {
     const mapper = SqliteGroupMapper();
     final mine = await mapper.loadGroupById(txn, groupId);
     if (mine == null) return false;
-    final theirs = ExpenseGroup.fromJson(remoteJson);
+    final theirs = await _withFiles(
+      txn,
+      ExpenseGroup.fromJson(remoteJson),
+      remoteJson['_files'],
+    );
 
     final myStamps = {
       for (final row in await txn.query(
@@ -675,14 +686,61 @@ class ConflictResolver {
         : local['auto_location_enabled'] == 1,
   );
 
+  /// [group] (from the other phone) with its files as this phone has them
+  /// (#813, phase 1), by the refs the sender put in `_files`: a path that
+  /// exists here stays; otherwise this phone's copy of the same content,
+  /// if it has one; otherwise a placeholder for the file the sender's
+  /// phone has ([FileRefs.placeholder]), remembered with whose it is. A
+  /// path without a ref (an app before 2.6) is left to [_keepOwnFiles].
+  Future<ExpenseGroup> _withFiles(
+    DatabaseExecutor db,
+    ExpenseGroup group,
+    Object? files,
+  ) async {
+    if (files is! Map || files.isEmpty) return group;
+    final resolved = <String, String>{};
+    Future<String?> resolve(String? path) async {
+      if (path == null || _fileExists(path)) return path;
+      final known = resolved[path];
+      if (known != null) return known;
+      final ref = FileRef.tryParse(files[path]);
+      if (ref == null) return path;
+      final here =
+          await FileRefs.localPath(db, ref.sha256, exists: _fileExists) ??
+          await _remember(db, ref);
+      return resolved[path] = here;
+    }
+
+    final file = await resolve(group.file);
+    final expenses = [
+      for (final e in group.expenses)
+        e.attachments.isEmpty
+            ? e
+            : e.copyWith(
+                attachments: [
+                  for (final a in e.attachments) (await resolve(a))!,
+                ],
+              ),
+    ];
+    if (resolved.isEmpty) return group;
+    return group.copyWith(file: file, expenses: expenses);
+  }
+
+  static Future<String> _remember(DatabaseExecutor db, FileRef ref) async {
+    await FileRefs.rememberRemote(db, ref);
+    return FileRefs.placeholder(ref);
+  }
+
   /// [group] (from the other phone) with [mine]'s files where the other
   /// phone's paths don't exist here and [mine]'s do: the group's photo, and
   /// each expense's attachments (as a whole list). A removal (no photo, no
   /// attachments) comes through; so does a path that works here (the file
-  /// was this phone's to begin with). Until files travel (#813), a new
-  /// photo or attachment from the other phone doesn't replace this phone's.
+  /// was this phone's to begin with) and a placeholder for a file another
+  /// phone has ([_withFiles]). From an app before 2.6, which sends paths
+  /// only, a new photo or attachment doesn't replace this phone's.
   ExpenseGroup _keepOwnFiles(ExpenseGroup group, ExpenseGroup mine) {
-    bool works(String? path) => path != null && _fileExists(path);
+    bool works(String? path) =>
+        path != null && (FileRefs.isRemote(path) || _fileExists(path));
 
     final theirFile = group.file;
     final file = theirFile != null && !works(theirFile) && works(mine.file)

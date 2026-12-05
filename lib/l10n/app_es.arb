@@ -1192,4 +1192,11 @@
   ,"sync_pull_done": "Sincronizado"
   ,"sync_pull_nobody": "Ningún teléfono en esta Wi-Fi"
   ,"sync_pull_to_fix": "{count, plural, =1{1 cosa por resolver en la sincronización} other{{count} cosas por resolver en la sincronización}}"
+  ,"attachment_on_phone": "en el teléfono de {name}"
+  ,"attachment_on_other_phone": "en otro teléfono"
+  ,"attachment_stays_on_phone": "se queda en el teléfono de {name}"
+  ,"attachment_arrives_later": "Llegará la próxima vez que vuestros teléfonos se sincronicen."
+  ,"attachment_video_stays": "Los vídeos se quedan en el teléfono donde se añadieron."
+  ,"background_on_phone": "Foto en el teléfono de {name}"
+  ,"background_on_other_phone": "Foto en otro teléfono"
 }

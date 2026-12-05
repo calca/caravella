@@ -31,7 +31,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 16;
+  static const int _databaseVersion = 17;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -396,6 +396,13 @@ class SqliteExpenseGroupRepository
       await createGroupOffersTable(db);
       LoggerService.info(
         'Database migration to v16 complete',
+        name: 'storage.sqlite',
+      );
+    }
+    if (oldVersion < 17) {
+      await createFileRefsTable(db);
+      LoggerService.info(
+        'Database migration to v17 complete',
         name: 'storage.sqlite',
       );
     }

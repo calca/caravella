@@ -1,9 +1,13 @@
 import 'dart:io';
 
+import 'package:caravella_core/caravella_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:io_caravella_egm/manager/expense/widgets/attachments/attachment_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zentoast/zentoast.dart';
+
+import 'helpers/test_database.dart';
 
 void main() {
   late Directory dir;
@@ -54,5 +58,85 @@ void main() {
     handle.dispose();
     await tester.tap(button);
     expect(removed, isTrue);
+  });
+
+  group('a file on another phone (#813)', () {
+    late SqliteExpenseGroupRepository repo;
+    const sha =
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+
+    setUp(() => repo = useTestDatabase());
+    tearDown(() => repo.close());
+
+    Future<String> remote(WidgetTester tester, String name, int size) async {
+      final ref = FileRef(
+        sha256: sha,
+        size: size,
+        name: name,
+        ownerId: 'pixel',
+        ownerName: 'Anna',
+      );
+      await tester.runAsync(
+        () async => FileRefs.rememberRemote(await repo.database, ref),
+      );
+      return FileRefs.placeholder(ref);
+    }
+
+    Future<void> show(WidgetTester tester, String path) async {
+      await tester.pumpWidget(
+        ToastProvider.create(
+          child: MaterialApp(
+            localizationsDelegates: gen.AppLocalizations.localizationsDelegates,
+            supportedLocales: gen.AppLocalizations.supportedLocales,
+            // As in the app: toasts show in a ToastViewer above the page.
+            builder: (context, child) => Stack(
+              children: [
+                ?child,
+                const ToastViewer(alignment: Alignment.bottomCenter),
+              ],
+            ),
+            home: Scaffold(
+              body: AttachmentRow(filePath: path, onTap: () => fail('opened')),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('says whose phone has it, and when it arrives', (tester) async {
+      await show(tester, await remote(tester, 'menu.jpg', 900 * 1024));
+
+      expect(find.text('menu.jpg'), findsOneWidget);
+      expect(find.text("JPG · 900 kB · on Anna's phone"), findsOneWidget);
+      expect(find.byIcon(Icons.smartphone_outlined), findsOneWidget);
+      expect(find.byType(Opacity), findsNothing);
+
+      await tester.tap(find.text('menu.jpg'));
+      await tester.pump();
+      expect(
+        find.text('It arrives the next time your phones sync.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('a video stays there, fainter', (tester) async {
+      await show(tester, await remote(tester, 'cheers.mp4', 20 << 20));
+
+      expect(find.text("MP4 · stays on Anna's phone"), findsOneWidget);
+      expect(find.byType(Opacity), findsOneWidget);
+
+      await tester.tap(find.text('cheers.mp4'));
+      await tester.pump();
+      expect(
+        find.text('Videos stay on the phone they were added on.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 6));
+    });
   });
 }

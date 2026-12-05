@@ -43,3 +43,9 @@ const String kTableSyncHistory = 'sync_history';
 /// answer (schema v16, #808): shown on the Groups page until accepted or
 /// declined.
 const String kTableGroupOffers = 'group_offers';
+
+/// Files of the groups as sync knows them (schema v17, #813): the content
+/// hash of each file on this phone (cached by path, size and modification
+/// time) and of the files other phones have and this one doesn't yet. See
+/// `FileRefs`.
+const String kTableFileRefs = 'file_refs';

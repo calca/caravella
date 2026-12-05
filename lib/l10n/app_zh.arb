@@ -1490,4 +1490,11 @@
   ,"sync_pull_done": "已同步"
   ,"sync_pull_nobody": "在此 Wi-Fi 上未找到手机"
   ,"sync_pull_to_fix": "{count, plural, other{同步中有 {count} 项待处理}}"
+  ,"attachment_on_phone": "在{name}的手机上"
+  ,"attachment_on_other_phone": "在另一部手机上"
+  ,"attachment_stays_on_phone": "留在{name}的手机上"
+  ,"attachment_arrives_later": "下次你们的手机同步时就会到达。"
+  ,"attachment_video_stays": "视频会留在添加它们的那部手机上。"
+  ,"background_on_phone": "照片在{name}的手机上"
+  ,"background_on_other_phone": "照片在另一部手机上"
 }

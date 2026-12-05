@@ -5927,6 +5927,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}'**
   String sync_pull_to_fix(int count);
+
+  /// Shown after an attachment's type and size when the file is on another phone of the shared group, not this one; name is that phone's user
+  ///
+  /// In en, this message translates to:
+  /// **'on {name}\'s phone'**
+  String attachment_on_phone(String name);
+
+  /// Shown after an attachment's type and size when the file is on another phone whose user is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'on another phone'**
+  String get attachment_on_other_phone;
+
+  /// Shown after "Video" for a video attachment that stays on another phone (videos are not sent between phones); name is that phone's user
+  ///
+  /// In en, this message translates to:
+  /// **'stays on {name}\'s phone'**
+  String attachment_stays_on_phone(String name);
+
+  /// Toast when tapping an attachment or group photo that is still on another phone
+  ///
+  /// In en, this message translates to:
+  /// **'It arrives the next time your phones sync.'**
+  String get attachment_arrives_later;
+
+  /// Toast when tapping a video attachment that is on another phone: videos are not sent between phones
+  ///
+  /// In en, this message translates to:
+  /// **'Videos stay on the phone they were added on.'**
+  String get attachment_video_stays;
+
+  /// Edit group, background row: the group photo is on another phone, not this one; name is that phone's user
+  ///
+  /// In en, this message translates to:
+  /// **'Photo on {name}\'s phone'**
+  String background_on_phone(String name);
+
+  /// Edit group, background row: the group photo is on another phone whose user is unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Photo on another phone'**
+  String get background_on_other_phone;
 }
 
 class _AppLocalizationsDelegate

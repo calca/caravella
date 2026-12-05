@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,11 @@ import 'package:path/path.dart' as path;
 /// itself, or a monochrome icon for PDFs, videos and other files), the file
 /// name, its type and size, and a remove button when [onRemove] is set.
 /// Tapping the row opens the attachment.
+///
+/// A file still on another phone (a placeholder, see [FileRefs]) keeps its
+/// row, with a phone in place of the preview and whose phone it is after
+/// its type and size ("JPG · 0.9 MB · on Anna's phone"); tapping it says
+/// when it arrives. A video stays on that phone: its row is fainter.
 class AttachmentRow extends StatelessWidget {
   final String filePath;
   final VoidCallback onTap;
@@ -27,18 +33,44 @@ class AttachmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!FileRefs.isRemote(filePath)) return _row(context, null);
+    return FutureBuilder<FileRef?>(
+      future: ExpenseGroupStorageV2.remoteFile(filePath),
+      builder: (context, snapshot) => _row(context, _Remote(snapshot.data)),
+    );
+  }
+
+  Widget _row(BuildContext context, _Remote? remote) {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
     final gloc = gen.AppLocalizations.of(context);
     final name = displayName(filePath);
     final extension = path.extension(filePath).toLowerCase();
+    final video = _videos.contains(extension);
+    final owner = remote?.ref?.ownerName;
     final details = [
       if (extension.length > 1) extension.substring(1).toUpperCase(),
-      ?_size(filePath),
+      if (remote == null)
+        ?_size(filePath)
+      else if (!video && remote.ref != null)
+        _bytes(remote.ref!.size),
+      if (remote != null)
+        owner == null || owner.isEmpty
+            ? gloc.attachment_on_other_phone
+            : video
+            ? gloc.attachment_stays_on_phone(owner)
+            : gloc.attachment_on_phone(owner),
     ].join(' · ');
 
-    return InkWell(
-      onTap: onTap,
+    final row = InkWell(
+      onTap: remote == null
+          ? onTap
+          : () => AppToast.show(
+              context,
+              video
+                  ? gloc.attachment_video_stays
+                  : gloc.attachment_arrives_later,
+            ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
@@ -50,7 +82,16 @@ class AttachmentRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              ExcludeSemantics(child: _preview(extension, s)),
+              ExcludeSemantics(
+                child: remote == null
+                    ? _preview(extension, s)
+                    : _icon(
+                        video
+                            ? Icons.videocam_outlined
+                            : Icons.smartphone_outlined,
+                        s,
+                      ),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -85,24 +126,26 @@ class AttachmentRow extends StatelessWidget {
         ),
       ),
     );
+    return remote != null && video ? Opacity(opacity: 0.6, child: row) : row;
   }
 
   /// The file name without the timestamp the app puts in front when saving
   /// it (`AttachmentsStorageService.getAttachmentPath`).
-  static String displayName(String filePath) =>
-      path.basename(filePath).replaceFirst(RegExp(r'^\d{10,}_'), '');
+  static String displayName(String filePath) => FileRefs.displayName(filePath);
+
+  static Widget _icon(IconData data, ColorScheme s) => Container(
+    width: _previewSize,
+    height: _previewSize,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: s.onSurface.withValues(alpha: 0.06),
+    ),
+    child: Icon(data, size: 20, color: s.onSurfaceVariant),
+  );
 
   Widget _preview(String extension, ColorScheme s) {
-    Widget icon(IconData data) => Container(
-      width: _previewSize,
-      height: _previewSize,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: s.onSurface.withValues(alpha: 0.06),
-      ),
-      child: Icon(data, size: 20, color: s.onSurfaceVariant),
-    );
+    Widget icon(IconData data) => _icon(data, s);
 
     if (_images.contains(extension)) {
       return ClipOval(
@@ -122,15 +165,26 @@ class AttachmentRow extends StatelessWidget {
     return icon(Icons.insert_drive_file_outlined);
   }
 
+  /// [bytes] as "21 kB", "1.4 MB".
+  static String _bytes(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} kB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
   /// The file's size ("21 kB", "1.4 MB"), or null if it can't be read.
   static String? _size(String filePath) {
     try {
-      final bytes = File(filePath).lengthSync();
-      if (bytes < 1024) return '$bytes B';
-      if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} kB';
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+      return _bytes(File(filePath).lengthSync());
     } catch (_) {
       return null;
     }
   }
+}
+
+/// What a placeholder row knows: the ref, once read (null meanwhile, or if
+/// this phone doesn't know it).
+class _Remote {
+  final FileRef? ref;
+  const _Remote(this.ref);
 }

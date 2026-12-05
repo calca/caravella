@@ -19,6 +19,14 @@ class BackgroundPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<GroupFormState>();
+    final path = state.imagePath;
+    if (FileRefs.isRemote(path)) {
+      return FutureBuilder<FileRef?>(
+        future: ExpenseGroupStorageV2.remoteFile(path!),
+        builder: (context, snapshot) =>
+            _remoteRow(context, snapshot.data?.ownerName),
+      );
+    }
     final loc = gen.AppLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,6 +74,54 @@ class BackgroundPicker extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  /// The group's photo is still on another phone (#813, see [FileRefs]):
+  /// whose, and when it arrives; tapping lets the user pick another one.
+  Widget _remoteRow(BuildContext context, String? owner) {
+    final loc = gen.AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: () => _showPicker(context),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 4, 16, 4),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: scheme.onSurface.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.smartphone_outlined,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    owner == null || owner.isEmpty
+                        ? loc.background_on_other_phone
+                        : loc.background_on_phone(owner),
+                  ),
+                  Text(
+                    loc.attachment_arrives_later,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.edit_outlined, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      ),
     );
   }
 

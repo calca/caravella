@@ -75,6 +75,8 @@ paired_device_groups(device_id TEXT NOT NULL, group_id TEXT NOT NULL, granted_at
 
 **Schema v16, `group_offers`.** Groups a paired device offered to share (device, group, title, who, people and expenses, when), waiting on the Groups page for an answer; see [Sync Architecture](SYNC_ARCHITECTURE.md#sharing-another-group-with-a-paired-device). The upgrade only creates the table.
 
+**Schema v17, `file_refs`.** The files of the groups as sync knows them (#813): the SHA-256, size and name of each file on this phone (one row per `local_path`, with its modification time, so a file is hashed once), and of the files another phone has and this one doesn't yet (no `local_path`, one row per hash, with the owner's id and name). A group refers to the latter with a placeholder path `caravella-file:<sha256>/<name>`; see [Sync Architecture](SYNC_ARCHITECTURE.md) and `FileRefs`. The upgrade only creates the table.
+
 Indexes: `idx_groups_timestamp(timestamp DESC)`, `idx_groups_pinned(pinned, archived)`, `idx_participants_group`, `idx_categories_group`, `idx_expenses_group`, `idx_expenses_date(date DESC)`, `idx_groups_updated_at`, `idx_groups_deleted`.
 
 The v2 upgrade previously created three aggregation views (`v_group_totals`, `v_category_totals`, `v_participant_totals`), but no Dart code ever queried them — the stat methods (`getTotalExpenses`, `getTodaySpending`, `getTotalExpenseCount`, `getRecentExpenses`) use raw SQL directly instead. They were removed from `_createDatabase`/`_upgradeDatabase` as dead schema; installs that already ran the v2 migration keep the (harmless, unused) views until they reinstall — `_databaseVersion` was not bumped since removing an unused view isn't a schema change existing installs need to react to.
