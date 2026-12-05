@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Group page: the top bar no longer turns grey the moment you scroll. It fills with the group's own tint (or its photo's tone) as the header slides under it, so bar and header stay one color, and the group name appears only once the whole header has gone under it. Let go with the header half under the bar, the page settles to the nearest end, so its line is never left cut by the bar. The round buttons (back, search, ⋯) are no longer white circles: they take the header's text color, faint, so they don't shout over a dark color or photo
 
 ### Fixed
+- Sync: a group's cover photo or an expense's attachments could disappear on a phone after a sync, replaced by the other phone's files, which aren't on it. Each phone now keeps its own until photos and attachments travel with the group (#813)
 - Shared groups: when another phone deleted a group while its page was open here, the page stayed on it and expenses could still be added. It now closes and says “Norway” was deleted on another device (#825)
 - Search: the hint no longer runs under the rounded end of the search field on narrow phones (Galaxy S25)
 - Sync history: each exchange shows once, with what was really sent and received. An exchange over Wi-Fi was listed two or three times, one of them with a made-up "6 received", "sent" counted the groups that were skipped, and Bluetooth exchanges were listed as Wi-Fi
