@@ -241,8 +241,7 @@ Settings → Sync → "Sync devices" (`MultiDeviceSyncPage`, Play builds with `E
 
 ## Known gaps / TODOs
 
-- **Photos and attachments don't travel**, on any channel: expenses carry the sending device's file paths (`attachments`, the group's `file`), which don't exist on the receiver.
-- Archiving, unarchiving and pinning don't touch `updated_at`, so on their own they don't sync; the next real change to the group carries them.
+- **Photos and attachments don't travel**, on any channel (#813): expenses carry the sending device's file paths (`attachments`, the group's `file`), which don't exist on the receiver. Since 2.5.2 the receiver doesn't let them replace files it has (`ConflictResolver._keepOwnFiles`, in both the merge and the whole-group path): the group's photo, and an expense's attachments as a list, stay this phone's when the sender's paths don't exist here and this phone's do. A removal (no photo, no attachments) and a path that exists here come through; a new photo or attachment from the other phone doesn't replace this phone's until files travel.
 - Until 2.5.1 Bluetooth exchanges were recorded in `sync_log` as `'lan'` (`_handleDelta` hard-coded the channel); older rows keep that.
 - Chunking/timeouts are Bluetooth-specific (see `packages/caravella_gms/lib/src/nearby_bluetooth_sync_channel.dart`): a message over `maxNearbyBytesPayload` (32 KB, Nearby's `MAX_BYTES_DATA_SIZE`) goes as base64 chunks of 32 KB − 256 characters, so each chunk *with* its JSON wrapper fits a Nearby payload (before 2.4.4/2.5 the chunks were exactly 32 KB of data plus the wrapper, over the limit); ~128 MB reassembly cap; an incomplete reassembly is dropped after 30 s; 15 s handshake timeout; a sync with no answer within 30 s fails (it used to count as an empty success). LAN relies on a single HTTP body; Cloud on a single Drive file per device — neither has (or currently needs) analogous limits.
 

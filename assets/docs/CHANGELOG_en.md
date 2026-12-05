@@ -1,3 +1,7 @@
+## 2.5.2 (05.12.2026)
+
+- **Fixed**: A group's photo or an expense's attachments no longer disappear after syncing with another phone
+
 ## 2.5.1 (24.11.2026)
 
 - **Changed**: Group cards and the group page are calmer: one quiet line under the title with favorite, sharing state and type, and the top bar takes the group's color as you scroll

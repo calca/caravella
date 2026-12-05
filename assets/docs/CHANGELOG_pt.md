@@ -1,3 +1,7 @@
+## 2.5.2 (05.12.2026)
+
+- **Correções**: A foto de um grupo ou os anexos de uma despesa não desaparecem mais após sincronizar com outro celular
+
 ## 2.5.1 (24.11.2026)
 
 - **Mudanças**: Os cartões dos grupos e a página do grupo estão mais limpos: uma linha discreta sob o título com favorito, compartilhamento e tipo, e a barra superior ganha a cor do grupo ao rolar
