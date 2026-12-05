@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
@@ -36,14 +38,29 @@ import 'package:caravella_core/sync/utils/sync_clock.dart';
 /// * Otherwise → skip (local copy is newer or identical).
 ///
 /// Soft-deleted groups follow the same LWW logic.
+///
+/// Either way, files stay this phone's (#813, phase 0): a group arrives
+/// with the sender's paths to its photo and attachments, which don't exist
+/// here; a working file here isn't replaced by one that isn't
+/// ([_keepOwnFiles]). Files themselves don't travel yet.
+///
 /// The entire operation runs inside a single database transaction.
 class ConflictResolver {
   static const _tag = 'sync.conflict';
 
   final SyncDao _syncDao;
 
+  /// Whether a file is on this phone (tests swap it).
+  final bool Function(String path) _fileExists;
+
   /// Creates a [ConflictResolver] backed by the given [syncDao].
-  const ConflictResolver({required SyncDao syncDao}) : _syncDao = syncDao;
+  const ConflictResolver({
+    required SyncDao syncDao,
+    @visibleForTesting bool Function(String path) fileExists = _onDisk,
+  }) : _syncDao = syncDao,
+       _fileExists = fileExists;
+
+  static bool _onDisk(String path) => File(path).existsSync();
 
   /// Processes an incoming [delta] received over [channel] and returns a
   /// [SyncResult] with counters of applied / skipped / errored groups.
@@ -235,6 +252,13 @@ class ConflictResolver {
             ExpenseGroup.fromJson(remoteJson),
             localRows.isEmpty ? null : localRows.first,
           );
+          if (localRows.isNotEmpty) {
+            final mine = await const SqliteGroupMapper().loadGroupById(
+              txn,
+              groupId,
+            );
+            if (mine != null) group = _keepOwnFiles(group, mine);
+          }
 
           // A peer on 2.4 doesn't know payments, budgets or second
           // currencies and sends the group without them: keep the ones this
@@ -579,14 +603,17 @@ class ConflictResolver {
       }
     }
     final ids = {for (final p in participants) p.id};
-    final merged = _keepOwnSwitches(base, local).copyWith(
-      expenses: expenses,
-      participants: participants,
-      categories: categories,
-      payments: [
-        for (final p in base.payments)
-          if (ids.contains(p.fromId) && ids.contains(p.toId)) p,
-      ],
+    final merged = _keepOwnFiles(
+      _keepOwnSwitches(base, local).copyWith(
+        expenses: expenses,
+        participants: participants,
+        categories: categories,
+        payments: [
+          for (final p in base.payments)
+            if (ids.contains(p.fromId) && ids.contains(p.toId)) p,
+        ],
+      ),
+      mine,
     );
 
     // A new local change: `updated_at` moves to now, so the merged group
@@ -647,6 +674,38 @@ class ConflictResolver {
         ? group.autoLocationEnabled
         : local['auto_location_enabled'] == 1,
   );
+
+  /// [group] (from the other phone) with [mine]'s files where the other
+  /// phone's paths don't exist here and [mine]'s do: the group's photo, and
+  /// each expense's attachments (as a whole list). A removal (no photo, no
+  /// attachments) comes through; so does a path that works here (the file
+  /// was this phone's to begin with). Until files travel (#813), a new
+  /// photo or attachment from the other phone doesn't replace this phone's.
+  ExpenseGroup _keepOwnFiles(ExpenseGroup group, ExpenseGroup mine) {
+    bool works(String? path) => path != null && _fileExists(path);
+
+    final theirFile = group.file;
+    final file = theirFile != null && !works(theirFile) && works(mine.file)
+        ? mine.file
+        : theirFile;
+
+    final myExpenses = {for (final e in mine.expenses) e.id: e};
+    var kept = 0;
+    ExpenseDetails withOwnFiles(ExpenseDetails e) {
+      final my = myExpenses[e.id];
+      if (my == null ||
+          e.attachments.every(works) ||
+          !my.attachments.any(works)) {
+        return e;
+      }
+      kept++;
+      return e.copyWith(attachments: my.attachments);
+    }
+
+    final expenses = [for (final e in group.expenses) withOwnFiles(e)];
+    if (file == theirFile && kept == 0) return group;
+    return group.copyWith(file: file, expenses: expenses);
+  }
 
   /// Makes [tombstones] (expense id → deletion time) the group's deleted
   /// expenses.
