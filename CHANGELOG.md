@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Shared groups: a photo or attachment added on another phone no longer goes missing here. Its row stays in the expense, with a phone in place of the preview and whose phone has it ("JPG · 0.9 MB · on Anna's phone"); tapping it says it arrives the next time your phones sync. Videos stay on the phone they were added on. A group photo still on another phone shows the group's color, and Edit group › Background says whose phone has it. A file both phones already have (same content) is recognized and used as it is (#813)
 - Share another group with a phone you already sync with, without a new QR code: Invite shows the paired phones with Share; the other phone gets a request, which waits on its Groups page with Accept / Decline (Wi-Fi; phones on 2.5 still need the QR code) (#808)
 
 ### Changed

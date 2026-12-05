@@ -2,6 +2,7 @@ library;
 
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
+import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/date_selector_widget.dart';
@@ -212,12 +213,20 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
   }
 
   void _openAttachmentViewer(BuildContext context, String path) {
+    // Only the files on this phone: one still on another phone has nothing
+    // to show (its row says so instead, see AttachmentRow).
+    final here = [
+      for (final a in _controller.state.attachments)
+        if (!FileRefs.isRemote(a)) a,
+    ];
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => AttachmentViewerPage(
-          attachments: _controller.state.attachments,
-          initialIndex: _controller.state.attachments.indexOf(path),
-          onDelete: _removeAttachment,
+          attachments: here,
+          initialIndex: here.indexOf(path),
+          onDelete: (i) => _removeAttachment(
+            _controller.state.attachments.indexOf(here.removeAt(i)),
+          ),
         ),
       ),
     );

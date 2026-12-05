@@ -10,8 +10,10 @@ import '../model/expense_category.dart';
 import '../model/expense_author.dart';
 import '../model/expense_location.dart';
 import '../sync/device_identity.dart';
+import '../sync/file_refs.dart';
 import 'expense_group_repository.dart';
 import 'expense_group_repository_factory.dart';
+import 'sqlite_expense_group_repository.dart';
 
 /// Backward-compatible wrapper for ExpenseGroupStorage
 /// Maintains the same API while using the improved repository internally
@@ -38,6 +40,17 @@ class ExpenseGroupStorageV2 {
           ? PreferencesService.instance.user.getName()
           : null,
     );
+  }
+
+  /// The file another phone has that the placeholder [path] stands for
+  /// (#813, see [FileRefs]), or null if [path] isn't one or isn't known.
+  static Future<FileRef?> remoteFile(String path) async {
+    final hash = FileRefs.hashOf(path);
+    final repository = _repository;
+    if (hash == null || repository is! SqliteExpenseGroupRepository) {
+      return null;
+    }
+    return FileRefs.remote(await repository.database, hash);
   }
 
   /// Gets a trip by ID

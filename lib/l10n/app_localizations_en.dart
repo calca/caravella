@@ -1,6 +1,5 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
-
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -3329,4 +3328,33 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String attachment_on_phone(String name) {
+    return 'on $name\'s phone';
+  }
+
+  @override
+  String get attachment_on_other_phone => 'on another phone';
+
+  @override
+  String attachment_stays_on_phone(String name) {
+    return 'stays on $name\'s phone';
+  }
+
+  @override
+  String get attachment_arrives_later =>
+      'It arrives the next time your phones sync.';
+
+  @override
+  String get attachment_video_stays =>
+      'Videos stay on the phone they were added on.';
+
+  @override
+  String background_on_phone(String name) {
+    return 'Photo on $name\'s phone';
+  }
+
+  @override
+  String get background_on_other_phone => 'Photo on another phone';
 }

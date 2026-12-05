@@ -97,6 +97,7 @@ Future<void> createSqliteSchema(Database db) async {
   await createRevokedGroupGrantsTable(db);
   await createSyncHistoryTable(db);
   await createGroupOffersTable(db);
+  await createFileRefsTable(db);
 
   // Indexes for performance
   await db.execute(
@@ -165,6 +166,28 @@ Future<void> createSqliteSchema(Database db) async {
       PRIMARY KEY (device_id, group_id)
     )
   ''');
+}
+
+/// Files sync knows (schema v17), see [kTableFileRefs]. A file on this
+/// phone has its `local_path` (one row per path); one another phone has,
+/// none (one row per hash).
+Future<void> createFileRefsTable(DatabaseExecutor db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS $kTableFileRefs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      sha256 TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      name TEXT NOT NULL,
+      local_path TEXT UNIQUE,
+      local_stamp INTEGER,
+      owner_id TEXT,
+      owner_name TEXT
+    )
+  ''');
+  await db.execute(
+    'CREATE INDEX IF NOT EXISTS idx_file_refs_sha256 '
+    'ON $kTableFileRefs(sha256)',
+  );
 }
 
 /// Groups offered by paired devices (schema v16), see [kTableGroupOffers].

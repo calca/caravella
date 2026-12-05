@@ -4,7 +4,9 @@ import 'package:caravella_core/data/newer_format_exception.dart';
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
 import 'package:caravella_core/data/sqlite_tables.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
+import 'package:caravella_core/model/expense_group.dart';
 import 'package:caravella_core/sync/device_identity.dart';
+import 'package:caravella_core/sync/file_refs.dart';
 import 'package:caravella_core/sync/sync_dao.dart';
 import 'package:caravella_core/sync/utils/sync_clock.dart';
 
@@ -139,6 +141,11 @@ class DeltaBuilder {
               t['expense_id'] as String: t['deleted_at'] as int,
           },
         };
+        // What each file is (#813, 2.6): the receiver finds it among its
+        // own files by its content, or shows whose phone has it. Older
+        // apps ignore the key.
+        final files = await _files(db, result.data!);
+        if (files.isNotEmpty) json['_files'] = files;
         groups.add(json);
       }
     }
@@ -161,6 +168,24 @@ class DeltaBuilder {
       'groups': groups,
       'deleted_groups': deletedGroups,
     };
+  }
+
+  /// The ref of [group]'s photo and of each attachment, by the path the
+  /// group carries (see [FileRefs]); a file that can't be read is left out.
+  static Future<Map<String, dynamic>> _files(
+    DatabaseExecutor db,
+    ExpenseGroup group,
+  ) async {
+    final files = <String, dynamic>{};
+    for (final path in [
+      ?group.file,
+      for (final e in group.expenses) ...e.attachments,
+    ]) {
+      if (path.isEmpty || files.containsKey(path)) continue;
+      final ref = await FileRefs.of(db, path);
+      if (ref != null) files[path] = ref.toJson();
+    }
+    return files;
   }
 
   /// Validates and returns a parsed delta received from a remote peer.

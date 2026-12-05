@@ -1494,4 +1494,18 @@
   ,"@sync_pull_nobody": {"description": "Toast after pulling Home down to sync (2.6)"}
   ,"sync_pull_to_fix": "{count, plural, =1{1 thing to fix in sync} other{{count} things to fix in sync}}"
   ,"@sync_pull_to_fix": {"description": "Toast after pulling Home down to sync (2.6)", "placeholders": {"count": {"type": "int"}}}
+  ,"attachment_on_phone": "on {name}'s phone"
+  ,"@attachment_on_phone": {"description": "Shown after an attachment's type and size when the file is on another phone of the shared group, not this one; name is that phone's user", "placeholders": {"name": {"type": "String"}}}
+  ,"attachment_on_other_phone": "on another phone"
+  ,"@attachment_on_other_phone": {"description": "Shown after an attachment's type and size when the file is on another phone whose user is unknown"}
+  ,"attachment_stays_on_phone": "stays on {name}'s phone"
+  ,"@attachment_stays_on_phone": {"description": "Shown after \"Video\" for a video attachment that stays on another phone (videos are not sent between phones); name is that phone's user", "placeholders": {"name": {"type": "String"}}}
+  ,"attachment_arrives_later": "It arrives the next time your phones sync."
+  ,"@attachment_arrives_later": {"description": "Toast when tapping an attachment or group photo that is still on another phone"}
+  ,"attachment_video_stays": "Videos stay on the phone they were added on."
+  ,"@attachment_video_stays": {"description": "Toast when tapping a video attachment that is on another phone: videos are not sent between phones"}
+  ,"background_on_phone": "Photo on {name}'s phone"
+  ,"@background_on_phone": {"description": "Edit group, background row: the group photo is on another phone, not this one; name is that phone's user", "placeholders": {"name": {"type": "String"}}}
+  ,"background_on_other_phone": "Photo on another phone"
+  ,"@background_on_other_phone": {"description": "Edit group, background row: the group photo is on another phone whose user is unknown"}
 }
