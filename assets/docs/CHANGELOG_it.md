@@ -1,3 +1,18 @@
+## 2.5.2 (05.12.2026)
+
+- **Correzioni**: La foto di un gruppo o gli allegati di una spesa non spariscono più dopo una sincronizzazione con un altro telefono
+
+## 2.5.1 (24.11.2026)
+
+- **Modifiche**: Le schede dei gruppi e la pagina del gruppo sono più pulite: una riga discreta sotto il titolo con preferito, condivisione e tipo, e la barra in alto prende il colore del gruppo mentre scorri
+- **Correzioni**: La sincronizzazione via Wi-Fi non si blocca più quando l'altro telefono smette di rispondere, e "Aggiorna ora" non interrompe più uno scambio in corso
+- **Correzioni**: La cronologia della sincronizzazione mostra ogni scambio una volta sola, con quanto è stato davvero inviato e ricevuto
+- **Correzioni**: L'abbinamento funziona solo mentre l'invito del gruppo è aperto, e se l'altro telefono ha dimenticato il tuo ti chiede di abbinarlo di nuovo
+- **Correzioni**: La barra di stato resta leggibile sopra una foto chiara del gruppo nel tema scuro
+- **Correzioni**: Un gruppo condiviso non viene più messo o tolto dai preferiti, né gli si accende la notifica, dall'altro telefono: il preferito resta di ciascun telefono
+- **Correzioni**: La pagina di un gruppo si chiude quando un altro telefono lo elimina, invece di restare aperta
+- **Correzioni**: Un secondo gruppo condiviso con un telefono già abbinato arriva subito, senza aspettare che qualcuno lo modifichi
+
 ## 2.5.0 (23.11.2026)
 
 - **Novità**: Budget del gruppo: in totale o al mese, alla settimana o al giorno. Il pannello del budget dice quanto resta, quanto puoi spendere al giorno e quando finirebbe di questo passo
