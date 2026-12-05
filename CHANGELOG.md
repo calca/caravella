@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-05
+
+### Fixed
+- Sync: a group's cover photo or an expense's attachments could disappear on a phone after a sync, replaced by the other phone's files, which aren't on it. Each phone now keeps its own until photos and attachments travel with the group (#813)
+
 ## [2.5.1] - 2026-11-24
 
 ### Changed
@@ -798,7 +803,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material 3 design with dark/light theme support
 - Cross-platform support (Android, iOS, Web, Desktop)
 
-[Unreleased]: https://github.com/calca/caravella/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/calca/caravella/compare/v2.5.2...HEAD
+[2.5.2]: https://github.com/calca/caravella/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/calca/caravella/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/calca/caravella/compare/v2.4.4...v2.5.0
 [2.4.4]: https://github.com/calca/caravella/compare/v2.4.3...v2.4.4

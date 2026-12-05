@@ -1,0 +1,5 @@
+Versión 2.5.2 - Las fotos se quedan
+
+• La foto de un grupo y los adjuntos de un gasto ya no desaparecen tras sincronizar con otro teléfono
+
+¡Gracias por usar Caravella!

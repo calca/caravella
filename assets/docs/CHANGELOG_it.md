@@ -1,3 +1,7 @@
+## 2.5.2 (05.12.2026)
+
+- **Correzioni**: La foto di un gruppo o gli allegati di una spesa non spariscono più dopo una sincronizzazione con un altro telefono
+
 ## 2.5.1 (24.11.2026)
 
 - **Modifiche**: Le schede dei gruppi e la pagina del gruppo sono più pulite: una riga discreta sotto il titolo con preferito, condivisione e tipo, e la barra in alto prende il colore del gruppo mentre scorri
