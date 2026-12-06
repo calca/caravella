@@ -1,0 +1,53 @@
+## App-Name
+Caravella: Ausgaben teilen
+
+## Kurzbeschreibung
+Gruppenkosten teilen, sehen, wer wem was schuldet, synchronisieren. Ohne Konto.
+
+## Vollständige Beschreibung
+
+Caravella ist der einfache Weg, Ausgaben mit Freunden, Familie und Mitbewohnern zu teilen. Lege eine Gruppe für eine Reise, eine WG oder ein Event an, trage ein, was jeder ausgibt, und Caravella sagt dir, wer wem was schuldet — ohne Tabellen, ohne Streit.
+
+NEU IN 2.5: BUDGET UND ZWEI WÄHRUNGEN
+• Lege ein Gruppenbudget fest, insgesamt oder pro Monat, Woche oder Tag: Sieh, was übrig ist und wie viel du pro Tag ausgeben kannst
+• Eine zweite Währung pro Gruppe für Reisen ins Ausland, mit dem Kurs aus deiner Kartenabrechnung
+• Hake eine vorgeschlagene Zahlung unter Ausgleichen als bezahlt ab
+• Synchronisiere deine eigenen Geräte über dein Google Drive
+
+KLARES, RUHIGES DESIGN
+• Eine übersichtlichere Startseite: deine Gruppe mit Gesamtsumme und Ausgabentrend, darunter deine letzten Ausgaben
+• Lege eine Gruppe in wenigen Schritten an und füge gleich Freunde hinzu
+• Eine neue Gruppenseite mit Ausgaben, Salden und Statistiken nur einen Tipp entfernt
+• Sanfte Gruppenfarben und deine Fotos im Mittelpunkt
+• Backup in Google Drive, auf Wunsch wöchentlich
+
+MIT FREUNDEN SYNCHRONISIEREN
+• Teile eine Gruppe mit deinen Mitreisenden über WLAN oder Bluetooth
+• Einmal per QR-Code koppeln — alles ist Ende-zu-Ende-verschlüsselt
+• Halte deine eigenen Handys und Tablets über dein Google Drive synchron: alle Gruppen, ohne Koppeln (Play-Version)
+• Die Synchronisierung ist optional und läuft nie über unsere Server
+
+AUSGABEN IN SEKUNDEN ERFASSEN
+• Wähle mit einem Tipp, wer bezahlt hat und die Kategorie
+• Sag es einfach: Betrag, Beschreibung, Kategorie und Zahler werden für dich ausgefüllt
+• Scanne einen Beleg und lass die Texterkennung auf dem Gerät ihn lesen
+• Füge Fotos, Notizen und den Ort der Ausgabe hinzu
+
+WISSEN, WER WEM WAS SCHULDET
+• Automatische Salden und Ausgleichsberechnung
+• Ausgabentempo, Diagramme und Rekorde für jede Gruppe
+• Aufschlüsselung nach Teilnehmer und Kategorie
+• Gruppen und Ausgaben durchsuchen, mit Filtern und Kalenderansicht
+
+FÜR REISEN, ZUHAUSE UND EVENTS
+• Mehrere Gruppen mit eigenen Kategorien und Gruppenvorlagen
+• Schöne Gruppenhintergründe, auch mit Unsplash-Fotos
+• Material-You-Design mit hellem und dunklem Theme
+• App verfügbar auf Englisch, Italienisch, Spanisch, Portugiesisch und Chinesisch
+
+DEINE DATEN, DEINE REGELN
+• Funktioniert offline, kein Konto nötig
+• Deine Daten bleiben auf deinem Gerät
+• Karten und Ortssuche nutzen OpenStreetMap (Kartenkacheln und Nominatim) nur, wenn du sie öffnest
+• Backup, Wiederherstellung und CSV-Export jederzeit
+• Open Source (MIT-Lizenz)

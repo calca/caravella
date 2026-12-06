@@ -1,0 +1,30 @@
+Caravella est la façon simple de partager les dépenses entre amis, en famille ou en colocation. Créez un groupe pour un voyage, un appartement partagé ou un événement, ajoutez ce que chacun dépense, et Caravella vous dit qui doit combien à qui — sans tableur, sans disputes.
+
+<b>Un design clair et apaisé</b>
+• L'accueil montre votre groupe avec son total, les dépenses du jour et vos dernières dépenses
+• Créez un groupe en quelques étapes et ajoutez vos amis tout de suite
+• Chaque groupe a sa page avec dépenses, soldes et statistiques — glissez de l'une à l'autre
+• Des couleurs de groupe douces ou votre propre photo, thème clair et sombre
+
+<b>Ajoutez une dépense en quelques secondes</b>
+• Choisissez qui a payé et la catégorie d'un seul geste
+• Dites-le à voix haute : montant et description sont remplis pour vous
+• Joignez une photo du ticket, des notes et le lieu de la dépense
+
+<b>Sachez qui doit quoi à qui</b>
+• Soldes automatiques et remboursements suggérés
+• Rythme des dépenses, graphiques par jour et par mois
+• Répartition par participant et par catégorie
+• Recherche dans les groupes et les dépenses, avec filtres
+
+<b>Synchronisez avec vos amis (facultatif)</b>
+• Partagez un groupe avec les appareils sur le même Wi-Fi, associés par QR code
+• Chiffré de bout en bout, jamais via un serveur
+
+<b>Vos données, vos règles</b>
+• Fonctionne hors ligne, sans compte
+• Vos données restent sur votre appareil
+• Les cartes et la recherche de lieux utilisent OpenStreetMap (tuiles et Nominatim) seulement quand vous les ouvrez
+• Sauvegarde, restauration et export CSV à tout moment
+• Application disponible en anglais, italien, espagnol, portugais et chinois
+• Open source (licence MIT)
