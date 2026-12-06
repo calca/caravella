@@ -14,6 +14,9 @@ class ExpenseFormState {
   final List<String> attachments;
   final List<ExpenseParticipant> assignedTo;
 
+  /// Who the expense is split among (ids), null for everyone (#733).
+  final List<String>? sharedWith;
+
   /// The group's second currency when [amount] is typed in it; null when
   /// it is in the group's own currency.
   final SecondCurrency? entryCurrency;
@@ -39,6 +42,7 @@ class ExpenseFormState {
     this.note = '',
     this.attachments = const [],
     this.assignedTo = const [],
+    this.sharedWith,
     this.entryCurrency,
     this.isDirty = false,
     this.isExpanded = false,
@@ -115,6 +119,7 @@ class ExpenseFormState {
       name: expense.name ?? '',
       note: expense.note ?? '',
       attachments: List.from(expense.attachments),
+      sharedWith: expense.sharedWith,
     );
   }
 
@@ -129,6 +134,7 @@ class ExpenseFormState {
     String? note,
     List<String>? attachments,
     List<ExpenseParticipant>? assignedTo,
+    Object? sharedWith = _notProvided,
     Object? entryCurrency = _notProvided,
     bool? isDirty,
     bool? isExpanded,
@@ -148,6 +154,9 @@ class ExpenseFormState {
       note: note ?? this.note,
       attachments: attachments ?? this.attachments,
       assignedTo: assignedTo ?? this.assignedTo,
+      sharedWith: sharedWith == _notProvided
+          ? this.sharedWith
+          : sharedWith as List<String>?,
       entryCurrency: entryCurrency == _notProvided
           ? this.entryCurrency
           : entryCurrency as SecondCurrency?,
@@ -174,6 +183,7 @@ class ExpenseFormState {
       note: note.isEmpty ? null : note,
       attachments: attachments,
       original: original,
+      sharedWith: sharedWith,
     );
   }
 

@@ -1,11 +1,15 @@
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
+
+import '../../expense/widgets/split_row.dart';
 
 /// An expense row with its date shown like a calendar on the left (day of
 /// the week, or the month with [showMonth], above the day number), the
-/// title with "payer · category" below, and the amount. Used inside the
+/// title with "payer · category" below — and "· for Luca" when it is split
+/// among only some of [participants] (#733) —, and the amount. Used inside the
 /// group page's week cards and in the search results.
 class ExpenseDayRow extends StatelessWidget {
   final ExpenseDetails expense;
@@ -18,6 +22,9 @@ class ExpenseDayRow extends StatelessWidget {
   /// Show the month instead of the weekday (results spanning months).
   final bool showMonth;
 
+  /// The group's people, to say who an expense is for (#733).
+  final List<ExpenseParticipant> participants;
+
   const ExpenseDayRow({
     super.key,
     required this.expense,
@@ -25,6 +32,7 @@ class ExpenseDayRow extends StatelessWidget {
     this.onTap,
     this.highlightQuery,
     this.showMonth = false,
+    this.participants = const [],
   });
 
   @override
@@ -39,7 +47,18 @@ class ExpenseDayRow extends StatelessWidget {
     ).format(date).replaceAll('.', '').toUpperCase();
     final day = DateFormat('d', locale).format(date);
     final title = expense.name ?? '';
-    final subtitle = '${expense.paidBy.name} · ${expense.category.name}';
+    final split = participants.isEmpty
+        ? null
+        : SplitText.list(
+            gen.AppLocalizations.of(context),
+            expense,
+            participants,
+          );
+    final subtitle = [
+      expense.paidBy.name,
+      expense.category.name,
+      ?split,
+    ].join(' · ');
 
     return Semantics(
       container: true,

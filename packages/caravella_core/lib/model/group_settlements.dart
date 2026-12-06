@@ -44,30 +44,39 @@ class Settlement {
 }
 
 /// Each participant's balance, keyed by participant id: what they paid
-/// minus their equal share of the total. Positive = gets money back,
-/// negative = owes. Sums to zero (up to rounding).
+/// minus their equal share of each expense they are in (everyone's, or
+/// only some people's since 2.6, see [ExpenseDetails.splitAmong]).
+/// Positive = gets money back, negative = owes. Sums to zero (up to
+/// rounding).
 Map<String, double> computeBalances(ExpenseGroup trip) {
-  final n = trip.participants.length;
-  return {
-    for (final e in _scaledBalances(trip).entries) e.key: e.value / (n * 100),
-  };
+  final (scaled, n) = _scaledBalances(trip);
+  return {for (final e in scaled.entries) e.key: e.value / (n * 100)};
 }
 
-/// Exact balances as integers: in cents times the number of people
-/// (paid·n − total), so an equal share that doesn't divide evenly — 100 €
-/// among 3 — still adds up to exactly zero. Doubles would leave "0.01"
-/// leftovers.
-Map<String, int> _scaledBalances(ExpenseGroup trip) {
-  final n = trip.participants.length;
-  final paid = {for (final p in trip.participants) p.id: 0};
-  var total = 0;
-  for (final e in trip.expenses) {
-    if (e.amount == null) continue;
-    final cents = (e.amount! * 100).round();
-    total += cents;
-    paid[e.paidBy.id] = (paid[e.paidBy.id] ?? 0) + cents;
+/// Exact balances as integers: in cents times a multiple of every number
+/// of people an expense is split among (the group's size when all are
+/// split among everyone, as before 2.6), so an equal share that doesn't
+/// divide evenly — 100 € among 3 — still adds up to exactly zero. Doubles
+/// would leave "0.01" leftovers. Returns the balances and that multiple.
+(Map<String, int>, int) _scaledBalances(ExpenseGroup trip) {
+  final people = trip.participants;
+  final splits = [
+    for (final e in trip.expenses)
+      if (e.amount != null) (e, e.splitAmong(people)),
+  ];
+  var n = people.isEmpty ? 1 : people.length;
+  for (final (_, among) in splits) {
+    n = _lcm(n, among.length);
   }
-  final scaled = {for (final e in paid.entries) e.key: e.value * n - total};
+  final scaled = {for (final p in people) p.id: 0};
+  for (final (e, among) in splits) {
+    final cents = (e.amount! * 100).round();
+    scaled[e.paidBy.id] = (scaled[e.paidBy.id] ?? 0) + cents * n;
+    final share = cents * (n ~/ among.length);
+    for (final p in among) {
+      scaled[p.id] = scaled[p.id]! - share;
+    }
+  }
   // A payment ticked in Settle up: the payer's debt shrinks by it, the
   // receiver's credit too. It isn't spending, so the total stays. One
   // naming someone no longer in the group is left out.
@@ -79,8 +88,12 @@ Map<String, int> _scaledBalances(ExpenseGroup trip) {
     scaled[p.fromId] = scaled[p.fromId]! + cents;
     scaled[p.toId] = scaled[p.toId]! - cents;
   }
-  return scaled;
+  return (scaled, n);
 }
+
+int _lcm(int a, int b) => b == 0 ? a : a ~/ _gcd(a, b) * b;
+
+int _gcd(int a, int b) => b == 0 ? a : _gcd(b, a % b);
 
 /// What each participant still gets back (positive) or owes (negative),
 /// keyed by id, in whole cents: the sum of the [computeSettlements] payments
@@ -142,10 +155,10 @@ const int exactSettlementLimit = 16;
 /// whoever it brings closest to zero), then within it the largest debt pays
 /// the largest credit until everyone is even. Largest payments first.
 List<Settlement> computeSettlements(ExpenseGroup trip) {
-  final n = trip.participants.length;
-  if (n < 2 || trip.expenses.isEmpty) return [];
+  if (trip.participants.length < 2 || trip.expenses.isEmpty) return [];
+  final (scaled, n) = _scaledBalances(trip);
   final open = [
-    for (final e in _scaledBalances(trip).entries)
+    for (final e in scaled.entries)
       if (e.value != 0) e,
   ];
   final payments = open.length <= exactSettlementLimit

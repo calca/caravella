@@ -14,8 +14,26 @@ void main() {
   };
 
   group('device-to-device delta', () {
-    test('this app writes version 2', () {
-      expect(DeltaBuilder.schemaVersion, 2);
+    test('this app reads up to version 3 and writes 3 only when needed', () {
+      expect(DeltaBuilder.schemaVersion, 3);
+      Map<String, dynamic> group({Object? sharedWith}) => {
+        'expenses': [
+          {'id': 'e', 'sharedWith': ?sharedWith},
+        ],
+      };
+      expect(DeltaBuilder.schemaFor([group()]), 2);
+      expect(
+        DeltaBuilder.schemaFor([
+          group(),
+          group(sharedWith: ['luca']),
+        ]),
+        3,
+        reason: 'an expense for only some people (#733)',
+      );
+    });
+
+    test('a version 3 delta is read', () {
+      expect(DeltaBuilder.parseDelta(delta(schema: 3)), isNotNull);
     });
 
     test('a delta without a version (2.4.0) is read as version 1', () {
@@ -32,9 +50,9 @@ void main() {
 
     test('a delta from a newer app is refused', () {
       expect(
-        () => DeltaBuilder.parseDelta(delta(schema: 3)),
+        () => DeltaBuilder.parseDelta(delta(schema: 4)),
         throwsA(
-          isA<NewerFormatException>().having((e) => e.version, 'version', 3),
+          isA<NewerFormatException>().having((e) => e.version, 'version', 4),
         ),
       );
     });

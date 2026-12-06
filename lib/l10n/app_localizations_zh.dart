@@ -3282,4 +3282,41 @@ class AppLocalizationsZh extends AppLocalizations {
   String payment_not_expense(String from, String to) {
     return '这不是一笔支出：只会改变 $from 和 $to 应付或应收的金额。';
   }
+
+  @override
+  String get split_everyone => '所有人平分';
+
+  @override
+  String split_for(String names) {
+    return '仅限 $names';
+  }
+
+  @override
+  String split_for_lower(String names) {
+    return '仅限 $names';
+  }
+
+  @override
+  String split_among_count(int count) {
+    return '$count 人平分';
+  }
+
+  @override
+  String split_names_and(String first, String last) {
+    return '$first和$last';
+  }
+
+  @override
+  String get split_title => '为谁';
+
+  @override
+  String get split_all => '所有人';
+
+  @override
+  String balances_share_footer_total(String total) {
+    return '总计 $total';
+  }
+
+  @override
+  String get csv_split_among => '平分人';
 }

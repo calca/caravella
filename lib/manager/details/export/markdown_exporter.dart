@@ -117,16 +117,24 @@ class MarkdownExporter {
     buffer.writeln('## ${loc.expenses}');
     buffer.writeln();
 
+    // Who each expense is for, only when some is for only some people
+    // (#733).
+    final people = group.participants;
+    final withSplit = group.expenses.any((e) => e.isSplitAmongSome(people));
+    String split(ExpenseDetails e) => withSplit
+        ? ' ${_escape(e.isSplitAmongSome(people) ? e.splitAmong(people).map((p) => p.name).join(', ') : loc.split_all)} |'
+        : '';
+
     // Table header
     buffer.writeln(
-      '| ${loc.csv_expense_name} | ${loc.csv_amount} | ${loc.csv_paid_by} | ${loc.csv_category} | ${loc.csv_date} | ${loc.csv_note} | ${loc.csv_location} |',
+      '| ${loc.csv_expense_name} | ${loc.csv_amount} | ${loc.csv_paid_by} | ${loc.csv_category} | ${loc.csv_date} | ${loc.csv_note} | ${loc.csv_location} |${withSplit ? ' ${loc.csv_split_among} |' : ''}',
     );
-    buffer.writeln('|---|---|---|---|---|---|---|');
+    buffer.writeln('|---|---|---|---|---|---|---|${withSplit ? '---|' : ''}');
 
     // Expense rows
     for (final e in group.expenses) {
       buffer.writeln(
-        '| ${_escape(e.name ?? '')} | ${money(e.amount ?? 0)} | ${_escape(e.paidBy.name)} | ${_escape(e.category.name)} | ${_formatDate(e.date)} | ${_escape(e.note ?? '')} | ${_escape(e.location?.displayText ?? '')} |',
+        '| ${_escape(e.name ?? '')} | ${money(e.amount ?? 0)} | ${_escape(e.paidBy.name)} | ${_escape(e.category.name)} | ${_formatDate(e.date)} | ${_escape(e.note ?? '')} | ${_escape(e.location?.displayText ?? '')} |${split(e)}',
       );
     }
 

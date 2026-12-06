@@ -711,6 +711,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         onExpenseTap: _openEditExpense,
         highlightedExpenseId: _newlyAddedExpenseId,
         arrivedExpenseIds: _arrivedExpenseIds,
+        participants: trip.participants,
       ),
       1 => SliverToBoxAdapter(
         child: GroupBalancesView(group: trip, onPaymentsChanged: _savePayments),

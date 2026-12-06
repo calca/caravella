@@ -319,7 +319,19 @@ class SqliteGroupMapper {
             )
           : null,
       original: jsonColumn(map['original'], OriginalAmount.fromJson),
+      sharedWith: sharedWithFromColumn(map['shared_with']),
     );
+  }
+
+  /// The `shared_with` column: a JSON list of ids, or null for everyone.
+  static List<String>? sharedWithFromColumn(Object? value) {
+    if (value is! String) return null;
+    try {
+      final list = jsonDecode(value);
+      return list is List ? List<String>.from(list) : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   /// The expense's place: the full one from `location_details` when saved
@@ -372,6 +384,10 @@ class SqliteGroupMapper {
       'updated_by_device_name': expense.updatedBy?.deviceName,
       'updated_by_user_name': expense.updatedBy?.userName,
       'original': toJsonColumn(expense.original?.toJson()),
+      'shared_with': switch (expense.sharedWith) {
+        final ids? => jsonEncode(ids),
+        null => null,
+      },
     };
   }
 }

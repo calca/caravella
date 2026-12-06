@@ -565,6 +565,7 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
       expense: expense,
       currency: widget.currency,
       showMonth: true,
+      participants: widget.participants,
       highlightQuery: _searchQuery.trim().isEmpty ? null : _searchQuery,
       onTap: () {
         _unfocus();

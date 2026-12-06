@@ -143,7 +143,8 @@ void main() {
 
     final mine = jsonDecode(drive.files['phone-a']!) as Map<String, dynamic>;
     expect(mine['device_id'], 'phone-a');
-    expect(mine['schema'], DeltaBuilder.schemaVersion);
+    // No expense for only some people: still readable by 2.5.
+    expect(mine['schema'], 2);
     expect([
       for (final g in mine['groups'] as List) g['id'],
     ], unorderedEquals(['home', 'trip']));

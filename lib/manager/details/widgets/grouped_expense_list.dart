@@ -23,6 +23,9 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
   /// moment ([_Arrived]).
   final Set<String> arrivedExpenseIds;
 
+  /// The group's people, to say who an expense is for (#733).
+  final List<ExpenseParticipant> participants;
+
   const WeekGroupedExpenseSliver({
     super.key,
     required this.expenses,
@@ -30,6 +33,7 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
     required this.onExpenseTap,
     this.highlightedExpenseId,
     this.arrivedExpenseIds = const {},
+    this.participants = const [],
   });
 
   /// Expenses grouped by calendar day, days and expenses newest first.
@@ -72,6 +76,7 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
         onExpenseTap: onExpenseTap,
         highlightedExpenseId: highlightedExpenseId,
         arrivedExpenseIds: arrivedExpenseIds,
+        participants: participants,
       ),
     );
   }
@@ -85,6 +90,9 @@ class _WeekSection extends StatelessWidget {
   final String? highlightedExpenseId;
   final Set<String> arrivedExpenseIds;
 
+  /// The group's people, to say who an expense is for (#733).
+  final List<ExpenseParticipant> participants;
+
   const _WeekSection({
     required this.weekStart,
     required this.expenses,
@@ -92,6 +100,7 @@ class _WeekSection extends StatelessWidget {
     required this.onExpenseTap,
     this.highlightedExpenseId,
     this.arrivedExpenseIds = const {},
+    this.participants = const [],
   });
 
   @override
@@ -182,6 +191,7 @@ class _WeekSection extends StatelessWidget {
                         child: ExpenseDayRow(
                           expense: expenses[i],
                           currency: currency,
+                          participants: participants,
                           onTap: () => onExpenseTap(expenses[i]),
                         ),
                       ),

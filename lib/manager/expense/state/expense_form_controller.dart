@@ -176,6 +176,13 @@ class ExpenseFormController extends ChangeNotifier {
     );
   }
 
+  /// Who the expense is split among (ids), null for everyone (#733).
+  void updateSharedWith(List<String>? ids) {
+    _updateState(
+      _state.copyWith(sharedWith: ids, isDirty: !_isInitializing),
+    );
+  }
+
   void updateDate(DateTime date) {
     _updateState(_state.copyWith(date: date, isDirty: !_isInitializing));
   }

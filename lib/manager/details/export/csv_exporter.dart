@@ -13,6 +13,9 @@ class CsvExporter {
     // Two more columns only when some expense was entered in the second
     // currency: what the receipt said, and in which currency.
     final withOriginal = group.expenses.any((e) => e.original != null);
+    // And one when some expense is for only some people (#733): who.
+    final people = group.participants;
+    final withSplit = group.expenses.any((e) => e.isSplitAmongSome(people));
 
     // Intestazione localizzata
     buffer.writeln(
@@ -28,6 +31,7 @@ class CsvExporter {
           loc.csv_original_amount,
           loc.csv_original_currency,
         ],
+        if (withSplit) loc.csv_split_among,
       ].join(','),
     );
 
@@ -51,6 +55,12 @@ class CsvExporter {
             },
             e.original?.code ?? '',
           ],
+          if (withSplit)
+            _escape(
+              e.isSplitAmongSome(people)
+                  ? e.splitAmong(people).map((p) => p.name).join('; ')
+                  : loc.split_all,
+            ),
         ].join(','),
       );
     }

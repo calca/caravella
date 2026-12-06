@@ -1208,4 +1208,13 @@
   ,"payment_amount": "Cuánto"
   ,"payment_date": "Cuándo"
   ,"payment_not_expense": "No es un gasto: solo cambia lo que {from} y {to} deben dar o recibir."
+  ,"split_everyone": "Dividido entre todos"
+  ,"split_for": "Para {names}"
+  ,"split_for_lower": "para {names}"
+  ,"split_among_count": "Dividido entre {count}"
+  ,"split_names_and": "{first} y {last}"
+  ,"split_title": "Para quién"
+  ,"split_all": "Todos"
+  ,"balances_share_footer_total": "Total {total}"
+  ,"csv_split_among": "Dividido entre"
 }
