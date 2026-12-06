@@ -6023,6 +6023,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It’s not an expense: it only changes what {from} and {to} owe or get back.'**
   String payment_not_expense(String from, String to);
+
+  /// Expense form: row saying the expense is split equally among all the group's people (tap to choose)
+  ///
+  /// In en, this message translates to:
+  /// **'Split among everyone'**
+  String get split_everyone;
+
+  /// Expense form: row saying the expense is only for these people; names is one to three names
+  ///
+  /// In en, this message translates to:
+  /// **'For {names}'**
+  String split_for(String names);
+
+  /// Expense list: after payer and category, the people the expense is only for
+  ///
+  /// In en, this message translates to:
+  /// **'for {names}'**
+  String split_for_lower(String names);
+
+  /// Expense form: row saying the expense is split among only count people (four or more)
+  ///
+  /// In en, this message translates to:
+  /// **'Split among {count}'**
+  String split_among_count(int count);
+
+  /// Joins the last two names of a list: "Luca and Marco", "Luca, Marco and Sara"
+  ///
+  /// In en, this message translates to:
+  /// **'{first} and {last}'**
+  String split_names_and(String first, String last);
+
+  /// Title of the sheet choosing who an expense is split among
+  ///
+  /// In en, this message translates to:
+  /// **'For whom'**
+  String get split_title;
+
+  /// Split sheet: the row that selects everyone
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get split_all;
+
+  /// Shared balances summary footer when some expenses are split among only some people, so there is no single share per person
+  ///
+  /// In en, this message translates to:
+  /// **'Total {total}'**
+  String balances_share_footer_total(String total);
+
+  /// CSV/Markdown export column: who each expense is split among (only when some expense is for only some people)
+  ///
+  /// In en, this message translates to:
+  /// **'Split among'**
+  String get csv_split_among;
 }
 
 class _AppLocalizationsDelegate

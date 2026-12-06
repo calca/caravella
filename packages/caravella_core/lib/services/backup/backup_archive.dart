@@ -48,7 +48,22 @@ class BackupArchive {
   BackupArchive._();
 
   /// Version of the backup format this app writes and can read.
-  static const int formatVersion = 2;
+  ///
+  /// 3 (2.6): an expense may be split among only some people
+  /// (`sharedWith`, #733). A backup is format 3 only when it holds such an
+  /// expense, so 2.5 refuses it rather than splitting it among everyone;
+  /// any other backup stays format 2.
+  static const int formatVersion = 3;
+
+  /// The format a backup of [groups] (as JSON) is written with.
+  static int _formatFor(List<Map<String, dynamic>> groups) {
+    for (final group in groups) {
+      for (final e in (group['expenses'] as List? ?? const [])) {
+        if (e is Map && e['sharedWith'] != null) return formatVersion;
+      }
+    }
+    return 2;
+  }
 
   /// `caravella_backup_20261019_213000.zip`
   static String fileNameFor(DateTime time) {
@@ -80,7 +95,7 @@ class BackupArchive {
     }
     final jsonBytes = utf8.encode(
       jsonEncode({
-        'format': formatVersion,
+        'format': _formatFor(groups),
         'groups': groups,
         if (entries.isNotEmpty) 'files': entries,
       }),

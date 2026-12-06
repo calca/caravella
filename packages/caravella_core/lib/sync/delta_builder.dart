@@ -38,7 +38,24 @@ class DeltaBuilder {
   /// `secondCurrency`, and expenses their `original` amount. An older peer
   /// drops them, so `ConflictResolver` keeps this device's when a version 1
   /// delta replaces a group.
-  static const int schemaVersion = 2;
+  ///
+  /// 3 (2.6): an expense may be split among only some people
+  /// (`sharedWith`, #733). A delta is version 3 only when it holds such an
+  /// expense, so a 2.5 peer, which would split it among everyone, refuses
+  /// it ("update Caravella") while every other delta still reaches it; a
+  /// version 2 delta keeps this device's `sharedWith`.
+  static const int schemaVersion = 3;
+
+  /// The version a delta holding [groups] (as JSON) is written with: 3 when
+  /// an expense is split among only some people, else 2.
+  static int schemaFor(List<Map<String, dynamic>> groups) {
+    for (final group in groups) {
+      for (final e in (group['expenses'] as List? ?? const [])) {
+        if (e is Map && e['sharedWith'] != null) return schemaVersion;
+      }
+    }
+    return 2;
+  }
 
   final SyncDao _syncDao;
   final SqliteExpenseGroupRepository _repository;
@@ -161,7 +178,7 @@ class DeltaBuilder {
     final identity = DeviceIdentity.instance;
 
     return <String, dynamic>{
-      'schema': schemaVersion,
+      'schema': schemaFor(groups),
       'device_id': identity.deviceId,
       'device_name': identity.deviceName,
       'timestamp': SyncClock.nowMs(),

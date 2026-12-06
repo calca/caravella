@@ -1526,4 +1526,22 @@
   ,"@payment_date": {"description": "Record a payment sheet: label of the payment date"}
   ,"payment_not_expense": "It’s not an expense: it only changes what {from} and {to} owe or get back."
   ,"@payment_not_expense": {"description": "Record a payment sheet: explains the payment only moves the two people’s balances", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
+  ,"split_everyone": "Split among everyone"
+  ,"@split_everyone": {"description": "Expense form: row saying the expense is split equally among all the group's people (tap to choose)"}
+  ,"split_for": "For {names}"
+  ,"@split_for": {"description": "Expense form: row saying the expense is only for these people; names is one to three names", "placeholders": {"names": {"type": "String"}}}
+  ,"split_for_lower": "for {names}"
+  ,"@split_for_lower": {"description": "Expense list: after payer and category, the people the expense is only for", "placeholders": {"names": {"type": "String"}}}
+  ,"split_among_count": "Split among {count}"
+  ,"@split_among_count": {"description": "Expense form: row saying the expense is split among only count people (four or more)", "placeholders": {"count": {"type": "int"}}}
+  ,"split_names_and": "{first} and {last}"
+  ,"@split_names_and": {"description": "Joins the last two names of a list: \"Luca and Marco\", \"Luca, Marco and Sara\"", "placeholders": {"first": {"type": "String"}, "last": {"type": "String"}}}
+  ,"split_title": "For whom"
+  ,"@split_title": {"description": "Title of the sheet choosing who an expense is split among"}
+  ,"split_all": "Everyone"
+  ,"@split_all": {"description": "Split sheet: the row that selects everyone"}
+  ,"balances_share_footer_total": "Total {total}"
+  ,"@balances_share_footer_total": {"description": "Shared balances summary footer when some expenses are split among only some people, so there is no single share per person", "placeholders": {"total": {"type": "String"}}}
+  ,"csv_split_among": "Split among"
+  ,"@csv_split_among": {"description": "CSV/Markdown export column: who each expense is split among (only when some expense is for only some people)"}
 }

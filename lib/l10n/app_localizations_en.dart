@@ -3387,4 +3387,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String payment_not_expense(String from, String to) {
     return 'It’s not an expense: it only changes what $from and $to owe or get back.';
   }
+
+  @override
+  String get split_everyone => 'Split among everyone';
+
+  @override
+  String split_for(String names) {
+    return 'For $names';
+  }
+
+  @override
+  String split_for_lower(String names) {
+    return 'for $names';
+  }
+
+  @override
+  String split_among_count(int count) {
+    return 'Split among $count';
+  }
+
+  @override
+  String split_names_and(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String get split_title => 'For whom';
+
+  @override
+  String get split_all => 'Everyone';
+
+  @override
+  String balances_share_footer_total(String total) {
+    return 'Total $total';
+  }
+
+  @override
+  String get csv_split_among => 'Split among';
 }

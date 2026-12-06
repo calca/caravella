@@ -1506,4 +1506,13 @@
   ,"payment_amount": "多少"
   ,"payment_date": "何时"
   ,"payment_not_expense": "这不是一笔支出：只会改变 {from} 和 {to} 应付或应收的金额。"
+  ,"split_everyone": "所有人平分"
+  ,"split_for": "仅限 {names}"
+  ,"split_for_lower": "仅限 {names}"
+  ,"split_among_count": "{count} 人平分"
+  ,"split_names_and": "{first}和{last}"
+  ,"split_title": "为谁"
+  ,"split_all": "所有人"
+  ,"balances_share_footer_total": "总计 {total}"
+  ,"csv_split_among": "平分人"
 }

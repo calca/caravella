@@ -24,6 +24,11 @@ class ExpenseDetails {
   /// the group-currency one.
   final OriginalAmount? original;
 
+  /// The ids of the people the expense is split among, in equal shares
+  /// (#733); null for everyone in the group, as before 2.6. Use [splitAmong]
+  /// to read it against the group's people.
+  final List<String>? sharedWith;
+
   ExpenseDetails({
     required this.category,
     required this.amount,
@@ -37,8 +42,36 @@ class ExpenseDetails {
     this.createdBy,
     this.updatedBy,
     this.original,
+    List<String>? sharedWith,
   }) : id = id ?? const Uuid().v4(),
-       attachments = attachments != null ? List.from(attachments) : [];
+       attachments = attachments != null ? List.from(attachments) : [],
+       sharedWith = sharedWith == null || sharedWith.isEmpty
+           ? null
+           : List.unmodifiable(sharedWith.toSet());
+
+  /// The people of [participants] the expense is split among: those in
+  /// [sharedWith] still in the group, in the group's order, or everyone
+  /// when it is null or names nobody still there.
+  List<ExpenseParticipant> splitAmong(List<ExpenseParticipant> participants) =>
+      splitOf(sharedWith, participants);
+
+  /// The people of [participants] an expense with [sharedWith] [ids] is
+  /// split among (see [splitAmong]).
+  static List<ExpenseParticipant> splitOf(
+    List<String>? ids,
+    List<ExpenseParticipant> participants,
+  ) {
+    if (ids == null) return participants;
+    final some = [
+      for (final p in participants)
+        if (ids.contains(p.id)) p,
+    ];
+    return some.isEmpty ? participants : some;
+  }
+
+  /// Whether the expense is split among only some of [participants].
+  bool isSplitAmongSome(List<ExpenseParticipant> participants) =>
+      splitAmong(participants).length < participants.length;
 
   factory ExpenseDetails.fromJson(Map<String, dynamic> json) {
     return ExpenseDetails(
@@ -64,6 +97,9 @@ class ExpenseDetails {
           ? ExpenseAuthor.fromJson(json['updatedBy'])
           : null,
       original: OriginalAmount.fromJson(json['original']),
+      sharedWith: json['sharedWith'] is List
+          ? List<String>.from(json['sharedWith'] as List)
+          : null,
     );
   }
 
@@ -80,6 +116,7 @@ class ExpenseDetails {
     if (createdBy != null) 'createdBy': createdBy!.toJson(),
     if (updatedBy != null) 'updatedBy': updatedBy!.toJson(),
     if (original != null) 'original': original!.toJson(),
+    if (sharedWith != null) 'sharedWith': sharedWith,
   };
 
   ExpenseDetails copyWith({
@@ -95,6 +132,7 @@ class ExpenseDetails {
     ExpenseAuthor? createdBy,
     ExpenseAuthor? updatedBy,
     Object? original = _notProvided,
+    Object? sharedWith = _notProvided,
   }) {
     return ExpenseDetails(
       id: id ?? this.id,
@@ -111,6 +149,9 @@ class ExpenseDetails {
       original: original == _notProvided
           ? this.original
           : original as OriginalAmount?,
+      sharedWith: sharedWith == _notProvided
+          ? this.sharedWith
+          : sharedWith as List<String>?,
     );
   }
 

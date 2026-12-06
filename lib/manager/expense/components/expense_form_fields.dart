@@ -8,6 +8,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/amount_input_widget.dart';
 import '../widgets/category_dialog.dart';
 import '../widgets/participant_selector_widget.dart';
+import '../widgets/split_row.dart';
 import '../widgets/category_selector_widget.dart';
 import '../state/expense_form_controller.dart';
 
@@ -165,14 +166,20 @@ class ExpenseFormFields extends StatelessWidget {
   }
 
   /// "Paid by Anna · 21.00 € per person": the expense is split evenly among
-  /// the group's people. Null with one person or no amount yet.
+  /// the group's people, or those it's for (#733). Just "Paid by Anna" when
+  /// it's for one person; null with one person or no amount yet.
   String? _shareLine(gen.AppLocalizations gloc, Locale locale) {
     final paidBy = controller.state.paidBy;
     final total = controller.state.groupAmount;
     if (paidBy == null || total == null || total <= 0) return null;
     if (participants.length < 2) return null;
+    final among = ExpenseDetails.splitOf(
+      controller.state.sharedWith,
+      participants,
+    );
+    if (among.length < 2) return '${gloc.paid_by} ${paidBy.name}';
     final each = CurrencyDisplay.formatLocalizedText(
-      total / participants.length,
+      total / among.length,
       currency ?? '',
       locale,
     );
@@ -265,6 +272,15 @@ class ExpenseFormFields extends StatelessWidget {
           ),
           controller.isPaidByValid,
           controller.paidByTouched,
+        ),
+        // Who it's for (#733): everyone unless chosen.
+        SplitRow(
+          participants: participants,
+          sharedWith: controller.state.sharedWith,
+          amount: controller.state.groupAmount,
+          currency: currency ?? '',
+          onChanged: controller.updateSharedWith,
+          enabled: !isReadOnly,
         ),
         _buildFieldWithStatus(
           context,

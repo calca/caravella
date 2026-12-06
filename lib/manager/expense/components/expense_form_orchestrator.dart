@@ -117,6 +117,7 @@ class ExpenseFormOrchestrator {
       note: controller.state.note,
       location: controller.state.location,
       attachments: controller.state.attachments,
+      sharedWith: controller.state.sharedWith,
     );
   }
 

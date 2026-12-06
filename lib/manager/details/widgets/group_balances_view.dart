@@ -78,20 +78,27 @@ class GroupBalancesView extends StatelessWidget {
     }
 
     final onChanged = onPaymentsChanged;
+    // With an expense for only some people (#733) there's no one share
+    // per person: no "share per person" card, the total alone.
+    final evenly = !group.expenses.any(
+      (e) => e.isSplitAmongSome(group.participants),
+    );
 
     String summary() => [
       gloc.balances_share_title(group.title),
       for (final st in settlements)
         if ((byId[st.fromId], byId[st.toId]) case (final f?, final t?))
           '${f.name} → ${t.name}: ${money(st.amount)}',
-      gloc.balances_share_footer(
-        money(group.getTotalExpenses()),
-        money(
-          group.participants.isEmpty
-              ? 0
-              : group.getTotalExpenses() / group.participants.length,
-        ),
-      ),
+      evenly
+          ? gloc.balances_share_footer(
+              money(group.getTotalExpenses()),
+              money(
+                group.participants.isEmpty
+                    ? 0
+                    : group.getTotalExpenses() / group.participants.length,
+              ),
+            )
+          : gloc.balances_share_footer_total(money(group.getTotalExpenses())),
     ].join('\n');
 
     // A payment recorded in the sheet joins the ones already made.
@@ -127,7 +134,7 @@ class GroupBalancesView extends StatelessWidget {
         children: [
           // What the balances are measured against: everyone owes the
           // same share of the total.
-          if (group.participants.length > 1) ...[
+          if (group.participants.length > 1 && evenly) ...[
             _FairShareCard(
               share: group.getTotalExpenses() / group.participants.length,
               currency: group.currency,

@@ -85,6 +85,9 @@ class ConflictResolver {
     // Deltas older than schema 2 don't know `payments`, `budget`,
     // `secondCurrency` or an expense's `original`: keep ours.
     final keepLocalPayments = (parsed['schema'] as int? ?? 1) < 2;
+    // Deltas older than schema 3 (2.5) don't know who an expense is split
+    // among (#733): keep ours.
+    final keepLocalSplits = (parsed['schema'] as int? ?? 1) < 3;
     final peerName = parsed['device_name'] as String? ?? 'Unknown';
     final remoteGroups = (parsed['groups'] as List)
         .cast<Map<String, dynamic>>();
@@ -227,6 +230,7 @@ class ConflictResolver {
               remoteMetaAt: remoteMetaAt,
               remoteSyncVersion: remoteSyncVersion,
               peerId: peerId,
+              keepLocalSplits: keepLocalSplits,
             );
             changed ? applied++ : skipped++;
             if (changed) {
@@ -265,6 +269,9 @@ class ConflictResolver {
               groupId,
             );
             if (mine != null) group = _keepOwnFiles(group, mine);
+            if (mine != null && keepLocalSplits) {
+              group = _keepSplits(group, mine);
+            }
           }
 
           // A peer on 2.4 doesn't know payments, budgets or second
@@ -523,6 +530,22 @@ class ConflictResolver {
     );
   }
 
+  /// [theirs] with who each expense is split among as [mine] has it: a peer
+  /// before 2.6 (#733) doesn't know it and sends its expenses without it.
+  static ExpenseGroup _keepSplits(ExpenseGroup theirs, ExpenseGroup mine) {
+    final splits = {
+      for (final e in mine.expenses)
+        if (e.sharedWith != null) e.id: e.sharedWith,
+    };
+    if (splits.isEmpty) return theirs;
+    return theirs.copyWith(
+      expenses: [
+        for (final e in theirs.expenses)
+          splits.containsKey(e.id) ? e.copyWith(sharedWith: splits[e.id]) : e,
+      ],
+    );
+  }
+
   /// Merges a group both devices have, expense by expense (see the class
   /// doc). Returns whether anything changed here.
   Future<bool> _mergeGroup(
@@ -534,16 +557,18 @@ class ConflictResolver {
     required int remoteMetaAt,
     required int remoteSyncVersion,
     required String peerId,
+    bool keepLocalSplits = false,
   }) async {
     final groupId = local['id'] as String;
     const mapper = SqliteGroupMapper();
     final mine = await mapper.loadGroupById(txn, groupId);
     if (mine == null) return false;
-    final theirs = await _withFiles(
+    var theirs = await _withFiles(
       txn,
       ExpenseGroup.fromJson(remoteJson),
       remoteJson['_files'],
     );
+    if (keepLocalSplits) theirs = _keepSplits(theirs, mine);
 
     final myStamps = {
       for (final row in await txn.query(
