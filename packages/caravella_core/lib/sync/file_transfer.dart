@@ -81,7 +81,8 @@ class FileTransfer {
   static bool isVideo(String name) =>
       _videos.contains(p.extension(name).toLowerCase());
 
-  static bool _isPhoto(String name) =>
+  /// Whether [name] is a photo: over Bluetooth only photos go.
+  static bool isPhoto(String name) =>
       _photos.contains(p.extension(name).toLowerCase());
 
   /// The files the groups shared with [peerId] have here only as
@@ -123,8 +124,14 @@ class FileTransfer {
 
   /// The bytes to send [peerId], which asks for the file [sha256]: null
   /// unless that file is here, unchanged, in a group [peerId] was granted,
-  /// and not a video nor over [maxBytes]. A photo goes smaller.
-  Future<Uint8List?> serve(Database db, String peerId, String sha256) async {
+  /// and not a video nor over [maxBytes]; with [photosOnly] (Bluetooth),
+  /// a photo. A photo goes smaller.
+  Future<Uint8List?> serve(
+    Database db,
+    String peerId,
+    String sha256, {
+    bool photosOnly = false,
+  }) async {
     final granted = await SyncDao(db).getGrantedGroupIds(peerId);
     if (granted.isEmpty) return null;
     final rows = await db.query(
@@ -135,12 +142,13 @@ class FileTransfer {
     );
     for (final row in rows) {
       final path = row['local_path'] as String;
-      if (isVideo(path) || !await _usedIn(db, path, granted)) continue;
+      if (isVideo(path) || (photosOnly && !isPhoto(path))) continue;
+      if (!await _usedIn(db, path, granted)) continue;
       final ref = await FileRefs.of(db, path);
       if (ref == null || ref.sha256 != sha256) continue;
       try {
         final file = File(path);
-        final bytes = _isPhoto(path) && _shrink != null
+        final bytes = isPhoto(path) && _shrink != null
             ? await _shrink(file) ?? await _readUpTo(file)
             : await _readUpTo(file);
         if (bytes != null && bytes.length <= maxBytes) return bytes;

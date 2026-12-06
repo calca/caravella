@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 
@@ -11,6 +12,7 @@ import 'package:caravella_core/sync/channels/bluetooth_sync_channel.dart';
 import 'package:caravella_core/sync/channels/cloud_relay_channel.dart';
 import 'package:caravella_core/sync/channels/lan_sync_channel.dart';
 import 'package:caravella_core/sync/device_identity.dart';
+import 'package:caravella_core/sync/file_transfer.dart';
 import 'package:caravella_core/sync/models/device_sync_info.dart';
 import 'package:caravella_core/sync/models/group_sync_status.dart';
 import 'package:caravella_core/sync/models/group_offer.dart';
@@ -168,7 +170,7 @@ class SyncOrchestrator {
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
           onMessage: _onPeerMessage,
-          onFile: _syncManager.serveFile,
+          onFile: serveFile,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } else {
@@ -242,7 +244,7 @@ class SyncOrchestrator {
             onPairingRequest: handlePairingCompleted,
             canPair: isInviteOpen,
             onMessage: _onPeerMessage,
-            onFile: _syncManager.serveFile,
+            onFile: serveFile,
           );
         }
         // LAN sync is event-driven; return an empty result since the actual
@@ -550,7 +552,7 @@ class SyncOrchestrator {
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
           onMessage: _onPeerMessage,
-          onFile: _syncManager.serveFile,
+          onFile: serveFile,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } catch (e, st) {
@@ -1073,23 +1075,18 @@ class SyncOrchestrator {
   Future<void> fetchFilesFrom(String peerId) async {
     if (_noFiles.contains(peerId) || !_fetchingFiles.add(peerId)) return;
     try {
-      final wanted = await _syncManager.wantedFiles(peerId);
-      for (final file in wanted) {
-        var changed = await _syncManager.placeOwnCopy(file);
-        if (changed == null) {
-          switch (await _lanChannel.fetchFile(peerId, file.sha256)) {
-            case FileFetched(:final bytes):
-              changed = await _syncManager.storeFile(file, bytes);
-            case FileNotThere():
-              continue;
-            case FileUnsupported():
-              _noFiles.add(peerId);
-              return;
-            case FileUnreachable():
-              return;
-          }
+      for (final file in await filesToAsk(peerId)) {
+        switch (await _lanChannel.fetchFile(peerId, file.sha256)) {
+          case FileFetched(:final bytes):
+            await fileArrived(file, bytes);
+          case FileNotThere():
+            continue;
+          case FileUnsupported():
+            _noFiles.add(peerId);
+            return;
+          case FileUnreachable():
+            return;
         }
-        if (changed.isNotEmpty) _forwardEvent(FilesArrived(changed));
       }
     } catch (e, st) {
       LoggerService.error(
@@ -1101,6 +1098,43 @@ class SyncOrchestrator {
     } finally {
       _fetchingFiles.remove(peerId);
     }
+  }
+
+  /// The files to ask [peerId] for (#813): the placeholders of the groups
+  /// shared with it, less those this phone has a copy of, which take their
+  /// place now; with [photosOnly] (Bluetooth), photos only.
+  Future<List<WantedFile>> filesToAsk(
+    String peerId, {
+    bool photosOnly = false,
+  }) async {
+    final ask = <WantedFile>[];
+    for (final file in await _syncManager.wantedFiles(peerId)) {
+      if (photosOnly && !FileTransfer.isPhoto(file.name)) continue;
+      final placed = await _syncManager.placeOwnCopy(file);
+      if (placed == null) {
+        ask.add(file);
+      } else if (placed.isNotEmpty) {
+        _forwardEvent(FilesArrived(placed));
+      }
+    }
+    return ask;
+  }
+
+  /// The file [sha256] for [peerId], which asks for it over Wi-Fi, or null
+  /// (see [FileTransfer.serve]).
+  Future<Uint8List?> serveFile(String peerId, String sha256) =>
+      _syncManager.serveFile(peerId, sha256);
+
+  /// The photo [sha256] for [peerId], which asks for it over Bluetooth, or
+  /// null: only photos go that way.
+  Future<Uint8List?> servePhoto(String peerId, String sha256) =>
+      _syncManager.serveFile(peerId, sha256, photosOnly: true);
+
+  /// Saves [bytes], the file [file] stands for, in place of its
+  /// placeholders, and announces it ([FilesArrived]).
+  Future<void> fileArrived(WantedFile file, List<int> bytes) async {
+    final changed = await _syncManager.storeFile(file, bytes);
+    if (changed.isNotEmpty) _forwardEvent(FilesArrived(changed));
   }
 
   void _recordHistory(SyncResult result, {bool failed = false}) {
