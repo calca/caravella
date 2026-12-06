@@ -8,11 +8,12 @@ Gruppenkosten teilen, sehen, wer wem was schuldet, synchronisieren. Ohne Konto.
 
 Caravella ist der einfache Weg, Ausgaben mit Freunden, Familie und Mitbewohnern zu teilen. Lege eine Gruppe für eine Reise, eine WG oder ein Event an, trage ein, was jeder ausgibt, und Caravella sagt dir, wer wem was schuldet — ohne Tabellen, ohne Streit.
 
-NEU IN 2.5: BUDGET UND ZWEI WÄHRUNGEN
-• Lege ein Gruppenbudget fest, insgesamt oder pro Monat, Woche oder Tag: Sieh, was übrig ist und wie viel du pro Tag ausgeben kannst
-• Eine zweite Währung pro Gruppe für Reisen ins Ausland, mit dem Kurs aus deiner Kartenabrechnung
-• Hake eine vorgeschlagene Zahlung unter Ausgleichen als bezahlt ab
-• Synchronisiere deine eigenen Geräte über dein Google Drive
+NEU IN 2.6: IMPORT, AUFTEILEN UND FOTOS
+• Importiere eine Gruppe aus Splitwise oder einer beliebigen CSV-Tabelle, mit Vorschau vor dem Anlegen
+• Eine Ausgabe nur für einige: eine Pizza für Luca, ein Taxi zu zweit
+• Erfasse beliebige Zahlungen zwischen zwei Personen, für ein Darlehen oder eine Rückzahlung, auch teilweise
+• Fotos und Belege wandern zwischen den Handys der Gruppe, und Backups behalten sie
+• Teile eine weitere Gruppe mit einem bereits gekoppelten Handy, ohne neuen QR-Code
 
 KLARES, RUHIGES DESIGN
 • Eine übersichtlichere Startseite: deine Gruppe mit Gesamtsumme und Ausgabentrend, darunter deine letzten Ausgaben

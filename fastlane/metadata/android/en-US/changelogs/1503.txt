@@ -1,0 +1,9 @@
+Version 2.6.0 - Import, split and share photos
+
+• Import a group from Splitwise or any CSV file
+• An expense for only some people, like a pizza for Luca
+• Record any payment between two people, even in part
+• Photos and receipts travel between shared phones over Wi-Fi, and backups keep them
+• One Sync page, and share a group with a paired phone without a QR code
+
+Thanks for using Caravella!

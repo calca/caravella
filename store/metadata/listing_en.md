@@ -8,11 +8,12 @@ Split group expenses, see who owes whom and sync with friends. No account.
 
 Caravella is the simple way to split expenses with friends, family and roommates. Create a group for a trip, a shared flat or an event, add what everyone spends, and Caravella tells you who owes whom — no spreadsheets, no arguments.
 
-NEW IN 2.5: BUDGET AND TWO CURRENCIES
-• Set a group budget, in total or per month, week or day: see what's left and how much a day keeps you within it
-• A second currency per group for trips abroad, with the rate from your card statement
-• Tick a suggested payment as paid in Settle up
-• Sync your own devices through your Google Drive
+NEW IN 2.6: IMPORT, SPLIT AND PHOTOS
+• Import a group from Splitwise or any CSV spreadsheet, with a preview before it's created
+• An expense for only some people: a pizza for Luca, a taxi for two
+• Record any payment between two people, for a loan or a refund, even in part
+• Photos and receipts travel between shared phones, and backups keep them
+• Share another group with a phone you already sync with, no new QR code
 
 A CLEAR, CALM DESIGN
 • A clearer Home: your group with its total and spending trend, and your latest expenses below

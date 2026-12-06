@@ -1,0 +1,9 @@
+Versão 2.6.0 - Importe, divida e compartilhe fotos
+
+• Importe um grupo do Splitwise ou de qualquer arquivo CSV
+• Uma despesa só para algumas pessoas, como uma pizza para o Luca
+• Registre qualquer pagamento entre duas pessoas, até em parte
+• Fotos e recibos viajam entre os telefones do grupo por Wi-Fi, e os backups os guardam
+• Uma só página de sincronização, e compartilhe um grupo com um telefone pareado sem QR
+
+Obrigado por usar o Caravella!

@@ -8,11 +8,12 @@ Partagez les frais de groupe, voyez qui doit quoi et synchronisez. Sans compte.
 
 Caravella est la façon simple de partager les dépenses entre amis, en famille ou en colocation. Créez un groupe pour un voyage, un appartement partagé ou un événement, ajoutez ce que chacun dépense, et Caravella vous dit qui doit combien à qui — sans tableur, sans disputes.
 
-NOUVEAU DANS LA 2.5 : BUDGET ET DEUX DEVISES
-• Fixez un budget de groupe, au total ou par mois, semaine ou jour : voyez ce qu'il reste et combien dépenser par jour pour le tenir
-• Une deuxième devise par groupe pour les voyages à l'étranger, avec le taux de votre relevé de carte
-• Cochez comme payé un remboursement suggéré dans Régler
-• Synchronisez vos propres appareils via votre Google Drive
+NOUVEAU DANS LA 2.6 : IMPORT, PARTAGE ET PHOTOS
+• Importez un groupe depuis Splitwise ou n'importe quel tableur CSV, avec un aperçu avant de le créer
+• Une dépense pour quelques personnes seulement : une pizza pour Luca, un taxi à deux
+• Enregistrez n'importe quel paiement entre deux personnes, pour un prêt ou un remboursement, même partiel
+• Photos et tickets passent d'un téléphone à l'autre dans le groupe, et les sauvegardes les gardent
+• Partagez un autre groupe avec un téléphone déjà associé, sans nouveau QR code
 
 UN DESIGN CLAIR ET APAISÉ
 • Un accueil plus clair : votre groupe avec son total et sa tendance de dépenses, vos dernières dépenses juste en dessous
