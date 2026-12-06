@@ -9,6 +9,7 @@ import 'package:caravella_core/sync/crypto/device_key_manager.dart';
 import 'package:caravella_core/sync/crypto/peer_key_store.dart';
 import 'package:caravella_core/sync/crypto/sync_envelope.dart';
 import 'package:caravella_core/sync/device_identity.dart';
+import 'package:caravella_core/sync/file_transfer.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
 import 'package:caravella_core/sync/utils/sync_clock.dart';
 import 'package:caravella_core/sync/channels/bluetooth_sync_channel.dart';
@@ -47,6 +48,20 @@ const Duration _connectTimeout = Duration(seconds: 20);
 /// How long [BluetoothSyncChannel.syncWithPeer] waits for the peer's sync
 /// response before giving up.
 const Duration _syncResponseTimeout = Duration(seconds: 30);
+
+/// How long each phone asks the other for photos after an exchange (#813,
+/// phase 3), the connection held open meanwhile: the screen waits for it,
+/// and what doesn't arrive in time comes the next time, or over Wi-Fi.
+@visibleForTesting
+const Duration filesBudget = Duration(seconds: 60);
+
+/// How long a photo asked for may take to arrive.
+const Duration _fileAnswerTimeout = Duration(seconds: 30);
+
+/// What `hello` and `hello_ack` say since 2.6: this phone asks for and gives
+/// photos after the exchange. A phone without it (2.5) is never sent the
+/// messages it wouldn't know (it would read them as a sync).
+const int _filesVersion = 1;
 
 /// The runtime permissions Nearby Connections needs on Android [sdkInt].
 ///
@@ -148,6 +163,17 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
   /// Completers for pending sync responses, keyed by endpoint ID.
   final Map<String, Completer<Map<String, dynamic>>> _pendingResponses = {};
 
+  /// Completers for a photo asked for (`file`), keyed by endpoint ID.
+  final Map<String, Completer<Map<String, dynamic>>> _fileAnswers = {};
+
+  /// Completers for the other phone's turn to ask for photos
+  /// (`files_turn`), and for its end (`files_done`), keyed by endpoint ID.
+  final Map<String, Completer<void>> _filesTurn = {};
+  final Map<String, Completer<void>> _filesDone = {};
+
+  /// Endpoints whose `hello` said they exchange photos (see [_filesVersion]).
+  final Set<String> _filesPeers = {};
+
   /// Completers for a pending `hello_ack`, keyed by endpoint ID.
   final Map<String, Completer<Map<String, dynamic>>> _handshakeCompleters = {};
 
@@ -184,6 +210,15 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
   /// the peer and grant it access to the group involved.
   @override
   BluetoothPairingCallback? onPairingRequest;
+
+  @override
+  Future<List<WantedFile>> Function(String peerId)? filesToAsk;
+
+  @override
+  Future<Uint8List?> Function(String peerId, String sha256)? onFileRequest;
+
+  @override
+  Future<void> Function(WantedFile file, List<int> bytes)? onFileArrived;
 
   /// Stream of Bluetooth peer events.
   @override
@@ -401,6 +436,15 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
         }
       }
       _handshakeCompleters.clear();
+      for (final completer in _fileAnswers.values) {
+        _complete(completer, <String, dynamic>{});
+      }
+      _fileAnswers.clear();
+      for (final completer in [..._filesTurn.values, ..._filesDone.values]) {
+        _complete(completer, null);
+      }
+      _filesTurn.clear();
+      _filesDone.clear();
     } catch (e, st) {
       LoggerService.error(
         'Error stopping Bluetooth channel',
@@ -440,6 +484,7 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
           'platform': identity.platform.name,
           'public_key': myPublicKey,
           if (updateTarget != null) 'mode': 'update',
+          'files': _filesVersion,
         }),
       );
 
@@ -526,6 +571,11 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
       // Process received delta
       if (onDelta != null && remoteDelta.isNotEmpty) {
         await onDelta!(remoteDelta, remoteDeviceId);
+      }
+
+      // Then the photos each phone misses (#813), this one first.
+      if (ack['files'] == _filesVersion) {
+        await _photosFirst(endpointId, remoteDeviceId);
       }
 
       // Disconnect
@@ -688,6 +738,10 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
   void _onDisconnected(String endpointId) {
     LoggerService.info('Disconnected from $endpointId', name: _tag);
     _connected.remove(endpointId);
+    _filesPeers.remove(endpointId);
+    _complete(_fileAnswers.remove(endpointId), <String, dynamic>{});
+    _complete(_filesTurn.remove(endpointId), null);
+    _complete(_filesDone.remove(endpointId), null);
     _dropChunkBuffer(endpointId);
   }
 
@@ -832,6 +886,22 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
       return;
     }
 
+    // Photos (#813), only between phones whose hellos said so.
+    switch (type) {
+      case 'file_get':
+        unawaited(_handleFileGet(endpointId, json));
+        return;
+      case 'file':
+        _complete(_fileAnswers.remove(endpointId), json);
+        return;
+      case 'files_turn':
+        _complete(_filesTurn.remove(endpointId), null);
+        return;
+      case 'files_done':
+        _complete(_filesDone.remove(endpointId), null);
+        return;
+    }
+
     // 'sync' request/response — encrypted delta exchange. If there's a
     // pending completer for this endpoint, this is our awaited reply.
     final completer = _pendingResponses.remove(endpointId);
@@ -856,6 +926,9 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
     final peerDeviceName = json['device_name'] as String? ?? 'Unknown device';
     final peerPlatform = json['platform'] as String? ?? 'unknown';
     final peerPublicKey = json['public_key'] as String?;
+    json['files'] == _filesVersion
+        ? _filesPeers.add(endpointId)
+        : _filesPeers.remove(endpointId);
 
     if (_updateTargetId != null) {
       await _handleUpdateHello(endpointId, peerDeviceId, peerPublicKey);
@@ -898,6 +971,7 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
         'public_key': myPublicKey,
         'group_id': groupId,
         'group_title': _advertisingGroupTitle,
+        'files': _filesVersion,
       }),
     );
   }
@@ -955,6 +1029,7 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
         'platform': identity.platform.name,
         'public_key': myPublicKey,
         'mode': 'update',
+        'files': _filesVersion,
       }),
     );
   }
@@ -1011,7 +1086,14 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
         'envelope': responseEnvelope,
       });
 
+      // The other phone asks for its photos, then gives this one its turn
+      // (#813): waited for before saying it's done, so the screen stays.
+      final turn = _filesPeers.contains(endpointId) ? Completer<void>() : null;
+      if (turn != null) _filesTurn[endpointId] = turn;
       await _sendPayload(endpointId, response);
+      if (turn != null) {
+        await _photosSecond(endpointId, peerId, turn);
+      }
 
       // Unlike syncWithPeer (the requesting side), this is the passive
       // advertiser's side of the exchange — surface completion here too so
@@ -1043,6 +1125,138 @@ class NearbyBluetoothSyncChannel implements BluetoothSyncChannel {
         error: e,
         stackTrace: st,
       );
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Photos (#813, phase 3)
+  // ---------------------------------------------------------------------------
+  //
+  // After the exchange, on the same connection: the phone that connected
+  // asks for the photos it misses (`file_get` → `file`), then gives the
+  // other its turn (`files_turn`); that one asks for its own, then says
+  // `files_done`, and the first disconnects. Each side asks for at most
+  // [filesBudget]. A request and its photo are encrypted with the pairing's
+  // key; a photo is given only to a phone the group was shared with.
+
+  static void _complete<T>(Completer<T>? completer, T value) {
+    if (completer != null && !completer.isCompleted) completer.complete(value);
+  }
+
+  /// The connecting phone's side: asks for its photos, gives the turn, and
+  /// waits for the other phone's to end.
+  Future<void> _photosFirst(String endpointId, String peerId) async {
+    try {
+      await _askForPhotos(endpointId, peerId);
+      final done = Completer<void>();
+      _filesDone[endpointId] = done;
+      await _sendPayload(endpointId, jsonEncode({'type': 'files_turn'}));
+      await done.future.timeout(
+        filesBudget + _fileAnswerTimeout,
+        onTimeout: () {},
+      );
+    } catch (e) {
+      LoggerService.warning('Photos with $peerId stopped: $e', name: _tag);
+    } finally {
+      _filesDone.remove(endpointId);
+    }
+  }
+
+  /// The other phone's side: once given the turn ([turn]), asks for its
+  /// photos and says it's done.
+  Future<void> _photosSecond(
+    String endpointId,
+    String peerId,
+    Completer<void> turn,
+  ) async {
+    var given = true;
+    try {
+      await turn.future.timeout(
+        filesBudget + _fileAnswerTimeout * 2,
+        onTimeout: () => given = false,
+      );
+      if (!given || !_connected.contains(endpointId)) return;
+      await _askForPhotos(endpointId, peerId);
+      await _sendPayload(endpointId, jsonEncode({'type': 'files_done'}));
+    } catch (e) {
+      LoggerService.warning('Photos with $peerId stopped: $e', name: _tag);
+    } finally {
+      _filesTurn.remove(endpointId);
+    }
+  }
+
+  /// Asks [peerId] for the photos this phone misses, one at a time, for at
+  /// most [filesBudget], with the pairing's key.
+  Future<void> _askForPhotos(String endpointId, String peerId) async {
+    final ask = filesToAsk;
+    final arrived = onFileArrived;
+    final key = await PeerKeyStore.get(peerId);
+    if (ask == null || arrived == null || key == null) return;
+    var inTime = true;
+    final budget = Timer(filesBudget, () => inTime = false);
+    try {
+      for (final file in await ask(peerId)) {
+        if (!inTime || !_connected.contains(endpointId)) break;
+        final answer = Completer<Map<String, dynamic>>();
+        _fileAnswers[endpointId] = answer;
+        await _sendPayload(
+          endpointId,
+          jsonEncode({
+            'type': 'file_get',
+            'device_id': DeviceIdentity.instance.deviceId,
+            'envelope': await SyncEnvelope.encrypt(key, {
+              'sha256': file.sha256,
+            }),
+          }),
+        );
+        final json = await answer.future.timeout(
+          _fileAnswerTimeout,
+          onTimeout: () => const <String, dynamic>{},
+        );
+        _fileAnswers.remove(endpointId);
+        final data = json['data'];
+        if (data is! String) continue;
+        final bytes = await SyncEnvelope.decryptBytes(key, base64Decode(data));
+        if (bytes.length > FileTransfer.maxBytes) continue;
+        await arrived(file, bytes);
+      }
+    } finally {
+      budget.cancel();
+    }
+  }
+
+  /// A paired phone asking for a photo: answers `file`, with the photo
+  /// encrypted for it (`data`), or without when it doesn't get it.
+  Future<void> _handleFileGet(
+    String endpointId,
+    Map<String, dynamic> json,
+  ) async {
+    String? data;
+    try {
+      final peerId = json['device_id'];
+      final envelope = json['envelope'];
+      final target = _updateTargetId;
+      final key = peerId is String && (target == null || peerId == target)
+          ? await PeerKeyStore.get(peerId)
+          : null;
+      final serve = onFileRequest;
+      if (key != null && envelope is String && serve != null) {
+        final sha = (await SyncEnvelope.decrypt(key, envelope))['sha256'];
+        final bytes = sha is String ? await serve(peerId as String, sha) : null;
+        if (bytes != null) {
+          data = base64Encode(await SyncEnvelope.encryptBytes(key, bytes));
+        }
+      }
+    } catch (e) {
+      LoggerService.warning('Photo not given to $endpointId: $e', name: _tag);
+    }
+    try {
+      await _sendPayload(
+        endpointId,
+        jsonEncode({'type': 'file', 'data': ?data}),
+      );
+    } catch (e) {
+      LoggerService.warning('Photo answer not sent: $e', name: _tag);
     }
   }
 

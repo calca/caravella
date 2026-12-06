@@ -175,8 +175,16 @@ class SyncManager {
 
   /// The file [sha256] for [peerId], which asks for it, or null when it
   /// doesn't get it (see [FileTransfer.serve]).
-  Future<Uint8List?> serveFile(String peerId, String sha256) async =>
-      _files.serve(await _repository.database, peerId, sha256);
+  Future<Uint8List?> serveFile(
+    String peerId,
+    String sha256, {
+    bool photosOnly = false,
+  }) async => _files.serve(
+    await _repository.database,
+    peerId,
+    sha256,
+    photosOnly: photosOnly,
+  );
 
   /// Saves [bytes], the file [file] stands for, in place of its
   /// placeholders. Returns the groups that changed.

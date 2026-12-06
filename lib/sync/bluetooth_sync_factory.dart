@@ -33,6 +33,11 @@ class BluetoothSyncFactory {
     if (!isEnabled) return null;
     return GmsIntegrations.instance.createBluetoothChannel()
       ?..onDelta = orchestrator.handleIncomingDelta
+      // Photos the groups miss travel after the exchange (#813).
+      ..filesToAsk = ((peerId) =>
+          orchestrator.filesToAsk(peerId, photosOnly: true))
+      ..onFileRequest = orchestrator.servePhoto
+      ..onFileArrived = orchestrator.fileArrived
       ..onPairingRequest = (deviceId, deviceName, platform, groupId) =>
           orchestrator.handlePairingCompleted(
             deviceId,

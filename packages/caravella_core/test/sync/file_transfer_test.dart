@@ -313,6 +313,49 @@ void main() {
     });
   });
 
+  group('over Bluetooth only photos (#813, phase 3)', () {
+    test('A gives a photo, not a PDF', () async {
+      orchestrator.openInvite('trip');
+      final menu = fileOnA('menu.pdf', 'hello');
+      final cover = fileOnA('cover.jpg', 'hi');
+      await phoneA.saveGroup(
+        _group('trip', file: cover.path, attachments: [menu.path]),
+      );
+      await hashed(menu.path);
+      final hi = (await FileRefs.of(await phoneA.database, cover.path))!;
+      await phoneB.pair(lan.port, 'trip');
+
+      expect(await orchestrator.servePhoto('phone-b', _hello), isNull);
+      expect(await orchestrator.servePhoto('phone-b', hi.sha256), shrunk);
+      expect(await orchestrator.serveFile('phone-b', _hello), isNotNull);
+    });
+
+    test('A asks only for photos, and uses its own copies', () async {
+      final own = fileOnA('mine.jpg', 'hello');
+      await hashed(own.path);
+      await phoneA.saveGroup(
+        _group(
+          'beach',
+          title: 'Beach',
+          file: 'caravella-file:${'b' * 64}/cover.jpg',
+          attachments: [
+            'caravella-file:${'c' * 64}/menu.pdf',
+            'caravella-file:$_hello/receipt.jpg',
+          ],
+        ),
+      );
+      await SyncDao(await phoneA.database).grantGroupAccess('phone-b', 'beach');
+      final arrived = orchestrator.events.firstWhere((e) => e is FilesArrived);
+
+      final ask = await orchestrator.filesToAsk('phone-b', photosOnly: true);
+
+      expect(ask.map((f) => f.name), ['cover.jpg']);
+      expect(((await arrived) as FilesArrived).groupIds, {'beach'});
+      final beach = (await phoneA.getGroupById('beach')).unwrap()!;
+      expect(beach.expenses.single.attachments.last, own.path);
+    });
+  });
+
   group('A gets the files it misses', () {
     final placeholder = 'caravella-file:$_hello/menu.pdf';
 

@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:caravella_core/sync/file_transfer.dart';
 import 'package:caravella_core/sync/models/sync_result.dart';
 
 /// Thrown by [BluetoothSyncChannel] when the user has not granted the
@@ -209,6 +212,17 @@ abstract class BluetoothSyncChannel {
   /// Callback invoked when a pairing handshake completes. Should persist
   /// the peer and grant it access to the group involved.
   BluetoothPairingCallback? onPairingRequest;
+
+  /// The photos to ask the paired device for after an exchange (#813,
+  /// phase 3; see [SyncOrchestrator.filesToAsk]). Unset: none.
+  Future<List<WantedFile>> Function(String peerId)? filesToAsk;
+
+  /// The photo a paired device asks for, or null when it doesn't get it
+  /// (see [SyncOrchestrator.servePhoto]). Unset: none given.
+  Future<Uint8List?> Function(String peerId, String sha256)? onFileRequest;
+
+  /// A photo that arrived (see [SyncOrchestrator.fileArrived]).
+  Future<void> Function(WantedFile file, List<int> bytes)? onFileArrived;
 
   /// Stream of Bluetooth peer events.
   Stream<BluetoothPeerEvent> get events;

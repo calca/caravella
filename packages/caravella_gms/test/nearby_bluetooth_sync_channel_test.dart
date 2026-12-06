@@ -527,6 +527,178 @@ void main() {
     });
   });
 
+  group('photos after the exchange (#813)', () {
+    final sha = 'a' * 64;
+    final wanted = WantedFile(
+      sha256: sha,
+      name: 'menu.jpg',
+      groupId: 'beach',
+      groupTitle: 'Beach',
+    );
+    late List<String> arrived;
+    late List<String> askedOfA;
+
+    setUp(() {
+      arrived = [];
+      askedOfA = [];
+      channel
+        ..filesToAsk = ((peerId) async => [wanted])
+        ..onFileArrived = (file, bytes) async {
+          arrived.add('${file.name}:${bytes.join(',')}');
+        }
+        ..onFileRequest = (peerId, sha256) async {
+          askedOfA.add('$peerId:$sha256');
+          return sha256 == 'b' * 64 ? Uint8List.fromList([7, 7]) : null;
+        };
+    });
+
+    /// B's answer to A's `file_get`: the photo, encrypted for A.
+    Future<String> photo(List<int> bytes) async => jsonEncode({
+      'type': 'file',
+      'data': base64Encode(
+        await SyncEnvelope.encryptBytes(phoneB.sharedKey!, bytes),
+      ),
+    });
+
+    test('A gets its photo, then B gets its own, then A disconnects', () async {
+      final fromA = <Map<String, dynamic>>[];
+      air.onMessage = (message) async {
+        switch (message['type']) {
+          case 'hello':
+            expect(message['files'], 1);
+            phoneB.sharedKey = await phoneB.deriveWith(
+              message['public_key'] as String,
+            );
+            final ack = jsonDecode(await phoneB.helloAck());
+            air.send(jsonEncode({...ack, 'files': 1}));
+          case 'sync':
+            air.send(await phoneB.sync(_delta('phone-b')));
+          case 'file_get':
+            final asked = await phoneB.open(message);
+            expect(asked['sha256'], sha);
+            air.send(await photo([1, 2, 3]));
+          case 'files_turn':
+            // B's turn: it asks A for a photo of its own.
+            air.send(
+              jsonEncode({
+                'type': 'file_get',
+                'device_id': 'phone-b',
+                'envelope': await SyncEnvelope.encrypt(phoneB.sharedKey!, {
+                  'sha256': 'b' * 64,
+                }),
+              }),
+            );
+          case 'file':
+            fromA.add(message);
+            air.send(jsonEncode({'type': 'files_done'}));
+        }
+      };
+
+      final result = await channel.syncWithPeer(_endpoint);
+
+      expect(result.errors, 0);
+      expect(arrived, ['menu.jpg:1,2,3']);
+      expect(askedOfA, ['phone-b:${'b' * 64}']);
+      final data = base64Decode(fromA.single['data'] as String);
+      expect(await SyncEnvelope.decryptBytes(phoneB.sharedKey!, data), [7, 7]);
+      expect(air.connected, isFalse, reason: 'disconnected once done');
+    });
+
+    test('a phone before 2.6 is never asked for photos', () async {
+      final types = <String>[];
+      answerAsAdvertiser(_delta('phone-b')); // its hello_ack has no "files"
+      final answer = air.onMessage!;
+      air.onMessage = (message) {
+        types.add(message['type'] as String);
+        answer(message);
+      };
+
+      final result = await channel.syncWithPeer(_endpoint);
+
+      expect(result.errors, 0);
+      expect(types, ['hello', 'sync']);
+      expect(arrived, isEmpty);
+    });
+
+    /// Lets the encryption isolates finish (real time: they don't run on
+    /// a test's fake clock).
+    Future<void> settle() =>
+        Future<void>.delayed(const Duration(milliseconds: 150));
+
+    group('A advertising', () {
+      late List<Map<String, dynamic>> toB;
+      late List<BluetoothPeerEvent> events;
+
+      setUp(() async {
+        await channel.startAdvertising(groupId: 'trip', groupTitle: 'Trip');
+        air.connectFromB();
+        toB = [];
+        air.onMessage = toB.add;
+        events = [];
+        channel.events.listen(events.add);
+      });
+
+      test('done only after B\'s photos and A\'s own', () async {
+        final hello = jsonDecode(await phoneB.hello());
+        air.send(jsonEncode({...hello, 'files': 1}));
+        await settle();
+        phoneB.sharedKey = await phoneB.deriveWith(
+          toB.single['public_key'] as String,
+        );
+        expect(toB.single['files'], 1);
+
+        air.send(await phoneB.sync(_delta('phone-b')));
+        await settle();
+        expect(events.whereType<BtSyncCompleted>(), isEmpty);
+
+        // B asks for a photo A gives, and one A doesn't.
+        for (final asked in ['b' * 64, 'c' * 64]) {
+          air.send(
+            jsonEncode({
+              'type': 'file_get',
+              'device_id': 'phone-b',
+              'envelope': await SyncEnvelope.encrypt(phoneB.sharedKey!, {
+                'sha256': asked,
+              }),
+            }),
+          );
+          await settle();
+        }
+        expect(toB[toB.length - 2]['data'], isA<String>());
+        expect(toB.last.containsKey('data'), isFalse);
+
+        // B's turn is over: A asks for its own photo.
+        air.send(jsonEncode({'type': 'files_turn'}));
+        await settle();
+        expect(toB.last['type'], 'file_get');
+        air.send(await photo([4, 5]));
+        await settle();
+
+        expect(arrived, ['menu.jpg:4,5']);
+        expect(toB.last['type'], 'files_done');
+        expect(events.whereType<BtSyncCompleted>(), hasLength(1));
+      });
+
+      test('a stranger\'s request gets no photo', () async {
+        final stranger = _PhoneB(air, id: 'phone-c');
+        await stranger.init();
+        stranger.sharedKey = await AesGcm.with256bits().newSecretKey();
+        air.send(
+          jsonEncode({
+            'type': 'file_get',
+            'device_id': 'phone-c',
+            'envelope': await SyncEnvelope.encrypt(stranger.sharedKey!, {
+              'sha256': 'b' * 64,
+            }),
+          }),
+        );
+        await settle();
+        expect(toB.single, {'type': 'file'});
+        expect(askedOfA, isEmpty);
+      });
+    });
+  });
+
   group('nearbyPermissionsFor', () {
     test('Android 11: location only', () {
       expect(nearbyPermissionsFor(30), [Permission.location]);
