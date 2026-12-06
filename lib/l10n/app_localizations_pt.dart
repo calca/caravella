@@ -3206,7 +3206,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Para trocar este grupo é preciso sincronizar por Wi-Fi.';
 
   @override
-  String get sync_turn_on_wifi => 'Ativar Wi-Fi';
+  String get sync_turn_on_wifi => 'Ativar sincronização Wi-Fi';
 
   @override
   String get sync_more_options => 'Mais opções';
@@ -3243,7 +3243,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sync_offer_share => 'Compartilhar';
 
   @override
-  String get sync_offer_pending => 'Pedido enviado · aguarde que aceite';
+  String get sync_offer_pending => 'Pedido enviado · aguardando a aceitação';
 
   @override
   String get sync_offer_declined => 'Não aceito';
@@ -3275,7 +3275,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String groups_offer_from(String from) {
-    return '$from quer compartilhar';
+    return '$from quer compartilhá-lo';
   }
 
   @override
@@ -3301,7 +3301,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_group_share_card_body =>
-      'Quem está com você adiciona despesas do próprio telefone e todos veem. Basta estar no mesmo Wi-Fi, sem conta.';
+      'Quem está com você adiciona despesas do próprio telefone e todos veem. Basta estar na mesma Wi-Fi, sem conta.';
 
   @override
   String sync_problem_toast_group(String group, String device) {
@@ -3338,32 +3338,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String attachment_on_phone(String name) {
-    return 'no celular de $name';
+    return 'no telefone de $name';
   }
 
   @override
-  String get attachment_on_other_phone => 'em outro celular';
+  String get attachment_on_other_phone => 'em outro telefone';
 
   @override
   String attachment_stays_on_phone(String name) {
-    return 'fica no celular de $name';
+    return 'fica no telefone de $name';
   }
 
   @override
   String get attachment_arrives_later =>
-      'Chega na próxima vez que os celulares de vocês sincronizarem.';
+      'Chega na próxima vez que os telefones de vocês sincronizarem.';
 
   @override
   String get attachment_video_stays =>
-      'Os vídeos ficam no celular em que foram adicionados.';
+      'Os vídeos ficam no telefone em que foram adicionados.';
 
   @override
   String background_on_phone(String name) {
-    return 'Foto no celular de $name';
+    return 'Foto no telefone de $name';
   }
 
   @override
-  String get background_on_other_phone => 'Foto em outro celular';
+  String get background_on_other_phone => 'Foto em outro telefone';
 
   @override
   String get attachment_arriving => 'chegando…';

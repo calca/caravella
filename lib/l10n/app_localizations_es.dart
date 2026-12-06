@@ -3214,7 +3214,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para intercambiar este grupo hace falta sincronizar por Wi-Fi.';
 
   @override
-  String get sync_turn_on_wifi => 'Activar Wi-Fi';
+  String get sync_turn_on_wifi => 'Activar sincronización Wi-Fi';
 
   @override
   String get sync_more_options => 'Más opciones';
@@ -3251,7 +3251,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sync_offer_share => 'Compartir';
 
   @override
-  String get sync_offer_pending => 'Solicitud enviada · espera a que acepte';
+  String get sync_offer_pending => 'Solicitud enviada · esperando a que acepte';
 
   @override
   String get sync_offer_declined => 'No aceptado';
@@ -3331,7 +3331,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sync_pull_done => 'Sincronizado';
 
   @override
-  String get sync_pull_nobody => 'Ningún teléfono en esta Wi-Fi';
+  String get sync_pull_nobody => 'No se encontró ningún teléfono en esta Wi-Fi';
 
   @override
   String sync_pull_to_fix(int count) {

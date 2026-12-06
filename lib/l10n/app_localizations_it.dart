@@ -3210,7 +3210,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per scambiare questo gruppo serve la sincronizzazione via Wi-Fi.';
 
   @override
-  String get sync_turn_on_wifi => 'Attiva il Wi-Fi';
+  String get sync_turn_on_wifi => 'Attiva la sincronizzazione Wi-Fi';
 
   @override
   String get sync_more_options => 'Altre opzioni';
@@ -3247,7 +3247,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sync_offer_share => 'Condividi';
 
   @override
-  String get sync_offer_pending => 'Richiesta inviata · aspetta che accetti';
+  String get sync_offer_pending => 'Richiesta inviata · in attesa che accetti';
 
   @override
   String get sync_offer_declined => 'Non accettato';
