@@ -1,0 +1,150 @@
+import 'package:caravella_core/caravella_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:io_caravella_egm/l10n/app_localization_delegates.dart';
+import 'package:io_caravella_egm/l10n/app_localizations.dart';
+import 'package:io_caravella_egm/manager/group/import/csv_columns_page.dart';
+import 'package:io_caravella_egm/manager/group/import/import_flow.dart';
+import 'package:io_caravella_egm/manager/group/import/import_preview_page.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zentoast/zentoast.dart';
+
+import 'helpers/test_database.dart';
+
+/// #818: the CSV columns page and the import preview.
+void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 3200);
+    view.devicePixelRatio = 2.5;
+  });
+  tearDown(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.resetPhysicalSize();
+    view.resetDevicePixelRatio();
+  });
+
+  Widget app(Widget home) => ToastProvider.create(
+    child: MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
+      home: home,
+    ),
+  );
+
+  test('a group name from the file name', () {
+    expect(
+      groupNameFromFile('splitwise_lisbon_2026-11-30_export.csv'),
+      'Lisbon',
+    );
+    expect(groupNameFromFile('spese-casa-2026.csv'), 'Spese casa 2026');
+    expect(groupNameFromFile('trip.csv'), 'Trip');
+  });
+
+  testWidgets('the columns found, and the first rows as they come in', (
+    tester,
+  ) async {
+    final table = CsvTable.parse(
+      'Data;Descrizione;Importo;Tipo\n'
+      '03/11/2026;Spesa;64,20;Casa\n'
+      '14/11/2026;Luce;88,00;Bollette\n',
+    );
+    await tester.pumpWidget(
+      app(CsvColumnsPage(table: table, fileName: 'casa.csv')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 rows · separator «;»'), findsOneWidget);
+    expect(find.text('«Data»'), findsOneWidget);
+    expect(find.text('«Importo»'), findsOneWidget);
+    // No "paid by" column: who paid everything, needed for Next.
+    expect(find.text('Who paid everything'), findsOneWidget);
+    final next = find.widgetWithText(FilledButton, 'Next');
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'Anna');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+    expect(find.textContaining('Spesa · 64.20 · Anna · Casa'), findsOneWidget);
+
+    // Without the amount column, nothing can come in.
+    await tester.tap(find.text('Amount'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('— none').last);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    expect(
+      find.text('Choose at least date, description and amount'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the preview says what comes in, and creates the group', (
+    tester,
+  ) async {
+    final repo = useTestDatabase();
+    addTearDown(repo.close);
+    final draft = SplitwiseImport.read(
+      CsvTable.parse(
+        'Date,Description,Category,Cost,Currency,Anna,Luca\n'
+        '2026-11-12,Hotel,Stay,90,EUR,45,-45\n'
+        '2026-11-13,Pizza,Food,12,EUR,12,-12\n'
+        '2026-11-14,Shop,Food,100,EUR,70,-70\n'
+        '2026-11-15,Souvenir,Shopping,10,USD,5,-5\n'
+        '2026-11-20,Luca paid Anna,Payment,20,EUR,-20,20\n',
+      ),
+    );
+    String? created;
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async {
+                created = await Navigator.of(context).push<String>(
+                  MaterialPageRoute(
+                    builder: (_) => ImportPreviewPage(
+                      draft: draft,
+                      fileName: 'splitwise_lisbon_2026-11-30.csv',
+                      title: 'Import from Splitwise',
+                    ),
+                  ),
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lisbon'), findsOneWidget);
+    expect(find.text('people'), findsOneWidget);
+    expect(find.text('repayments'), findsOneWidget);
+    expect(find.textContaining('EUR'), findsWidgets);
+    expect(
+      find.textContaining('1 expenses in other currencies'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('one expense per person'), findsOneWidget);
+
+    await tester.tap(find.text('Create group'));
+    for (var i = 0; i < 5 && created == null; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(created, isNotNull);
+    final group = (await tester.runAsync(
+      () async => (await repo.getGroupById(created!)).unwrap(),
+    ))!;
+    expect(group.title, 'Lisbon');
+    expect(group.currency, '€');
+    expect(group.payments, hasLength(1));
+    expect(group.expenses, hasLength(4));
+  });
+}

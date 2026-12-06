@@ -3431,4 +3431,104 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get csv_split_among => 'Dividida entre';
+
+  @override
+  String get import_from => 'Importar de…';
+
+  @override
+  String get import_sources_title => 'Importar de';
+
+  @override
+  String get import_splitwise_subtitle => 'Um grupo exportado como planilha';
+
+  @override
+  String get import_csv => 'Arquivo CSV';
+
+  @override
+  String get import_csv_subtitle => 'De uma planilha ou de outro app';
+
+  @override
+  String get import_splitwise_title => 'Importar do Splitwise';
+
+  @override
+  String get import_csv_title => 'Importar de arquivo CSV';
+
+  @override
+  String get import_not_splitwise =>
+      'Não é uma exportação do Splitwise. No Splitwise: o grupo › Configurações › Exportar como planilha';
+
+  @override
+  String get import_unreadable => 'Este arquivo não pode ser lido como CSV';
+
+  @override
+  String import_file_info(int rows, String separator) {
+    return '$rows linhas · separador «$separator»';
+  }
+
+  @override
+  String get import_columns_label => 'O que há em cada coluna';
+
+  @override
+  String get import_column_none => '— nenhuma';
+
+  @override
+  String get import_first_rows => 'Primeiras linhas';
+
+  @override
+  String get import_payer => 'Quem pagou tudo';
+
+  @override
+  String get import_needs_columns =>
+      'Escolha pelo menos data, descrição e valor';
+
+  @override
+  String get import_next => 'Avançar';
+
+  @override
+  String get import_split_column => 'Dividida entre';
+
+  @override
+  String get import_stat_people => 'pessoas';
+
+  @override
+  String get import_stat_expenses => 'despesas';
+
+  @override
+  String get import_stat_payments => 'reembolsos';
+
+  @override
+  String get import_stat_total => 'total';
+
+  @override
+  String import_warn_currency(int count) {
+    return '$count despesas em outras moedas não importadas: o arquivo não as converte.';
+  }
+
+  @override
+  String import_warn_parts(int count) {
+    return '$count despesas com partes diferentes viraram uma despesa por pessoa: os saldos continuam iguais.';
+  }
+
+  @override
+  String import_warn_several(int count) {
+    return '$count despesas pagas por mais de uma pessoa: os saldos continuam iguais, o total pode mudar.';
+  }
+
+  @override
+  String import_warn_skipped(int count) {
+    return '$count linhas sem data ou valor não importadas.';
+  }
+
+  @override
+  String get import_warn_everyone =>
+      'Cada despesa é dividida entre todos: mude “Para quem” na despesa se precisar.';
+
+  @override
+  String get import_create => 'Criar grupo';
+
+  @override
+  String get import_other_category => 'Outros';
+
+  @override
+  String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
 }

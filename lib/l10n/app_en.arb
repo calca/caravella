@@ -1544,4 +1544,62 @@
   ,"@balances_share_footer_total": {"description": "Shared balances summary footer when some expenses are split among only some people, so there is no single share per person", "placeholders": {"total": {"type": "String"}}}
   ,"csv_split_among": "Split among"
   ,"@csv_split_among": {"description": "CSV/Markdown export column: who each expense is split among (only when some expense is for only some people)"}
+  ,"import_from": "Import from…"
+  ,"@import_from": {"description": "Groups + menu: import a group from another app's file"}
+  ,"import_sources_title": "Import from"
+  ,"@import_sources_title": {"description": "Title of the sheet choosing where to import a group from"}
+  ,"import_splitwise_subtitle": "A group exported as a spreadsheet"
+  ,"@import_splitwise_subtitle": {"description": "Import sources: Splitwise row subtitle"}
+  ,"import_csv": "CSV file"
+  ,"@import_csv": {"description": "Import sources: generic CSV row"}
+  ,"import_csv_subtitle": "From a spreadsheet or another app"
+  ,"@import_csv_subtitle": {"description": "Import sources: CSV row subtitle"}
+  ,"import_splitwise_title": "Import from Splitwise"
+  ,"@import_splitwise_title": {"description": "Title of the import preview for a Splitwise file"}
+  ,"import_csv_title": "Import from CSV file"
+  ,"@import_csv_title": {"description": "Title of the CSV import pages"}
+  ,"import_not_splitwise": "This isn’t a Splitwise export. In Splitwise: the group › Settings › Export as spreadsheet"
+  ,"@import_not_splitwise": {"description": "Toast when the chosen file isn't a Splitwise export"}
+  ,"import_unreadable": "This file can’t be read as a CSV"
+  ,"@import_unreadable": {"description": "Toast when the chosen file has no rows"}
+  ,"import_file_info": "{rows} rows · separator «{separator}»"
+  ,"@import_file_info": {"description": "CSV import: file line under its name", "placeholders": {"rows": {"type": "int"}, "separator": {"type": "String"}}}
+  ,"import_columns_label": "What each column holds"
+  ,"@import_columns_label": {"description": "CSV import: section of the field → column choices"}
+  ,"import_column_none": "— none"
+  ,"@import_column_none": {"description": "CSV import: no column for this field"}
+  ,"import_first_rows": "First rows"
+  ,"@import_first_rows": {"description": "CSV import: preview of the first rows"}
+  ,"import_payer": "Who paid everything"
+  ,"@import_payer": {"description": "CSV import without a paid-by column: the person who paid every expense"}
+  ,"import_needs_columns": "Choose at least date, description and amount"
+  ,"@import_needs_columns": {"description": "CSV import: hint while required columns are missing"}
+  ,"import_next": "Next"
+  ,"@import_next": {"description": "CSV import: go to the preview"}
+  ,"import_split_column": "Split among"
+  ,"@import_split_column": {"description": "CSV import: the column saying who each expense is for"}
+  ,"import_stat_people": "people"
+  ,"@import_stat_people": {"description": "Import preview: label under the number of people"}
+  ,"import_stat_expenses": "expenses"
+  ,"@import_stat_expenses": {"description": "Import preview: label under the number of expenses"}
+  ,"import_stat_payments": "repayments"
+  ,"@import_stat_payments": {"description": "Import preview: label under the number of repayments"}
+  ,"import_stat_total": "total"
+  ,"@import_stat_total": {"description": "Import preview: label under the total"}
+  ,"import_warn_currency": "{count} expenses in other currencies left out: the file doesn’t convert them."
+  ,"@import_warn_currency": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
+  ,"import_warn_parts": "{count} expenses with unequal shares became one expense per person: the balances stay the same."
+  ,"@import_warn_parts": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
+  ,"import_warn_several": "{count} expenses paid by more than one person: the balances stay the same, the total may differ."
+  ,"@import_warn_several": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
+  ,"import_warn_skipped": "{count} rows without a date or an amount left out."
+  ,"@import_warn_skipped": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
+  ,"import_warn_everyone": "Each expense is split among everyone: change “For whom” in the expense if needed."
+  ,"@import_warn_everyone": {"description": "CSV import preview: no split column"}
+  ,"import_create": "Create group"
+  ,"@import_create": {"description": "Import preview: creates the group"}
+  ,"import_other_category": "Other"
+  ,"@import_other_category": {"description": "Category of imported expenses without one"}
+  ,"import_nothing": "No expense found in this file"
+  ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
 }

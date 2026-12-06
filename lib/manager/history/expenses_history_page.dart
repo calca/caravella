@@ -14,6 +14,7 @@ import 'widgets/group_photo_card.dart';
 import '../../home/search/group_search_page.dart';
 import '../../main/app_shell.dart';
 import '../details/pages/section_swipe.dart';
+import '../group/import/import_flow.dart';
 import '../../sync/join_flow.dart';
 import '../../sync/widgets/group_offer_tile.dart';
 
@@ -174,9 +175,9 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     }
   }
 
-  /// The + button: a new group, or, where this phone can sync, it opens
-  /// into two actions (new group, join one another phone shares; the
-  /// latter also on the Synchronization page).
+  /// The + button opens into its actions: import a group from another
+  /// app (#818), join one another phone shares (where this phone can sync;
+  /// also on the Synchronization page), or a new group.
   Future<void> _createGroup() async {
     SyncOrchestrator? orchestrator;
     try {
@@ -184,29 +185,39 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     } on ProviderNotFoundException {
       orchestrator = null;
     }
-    if (orchestrator != null && canJoinGroup) {
-      final gloc = gen.AppLocalizations.of(context);
-      final choice = await showFloatingActionMenu<_AddGroup>(
-        context: context,
-        items: [
+    final join = orchestrator != null && canJoinGroup;
+    final gloc = gen.AppLocalizations.of(context);
+    final choice = await showFloatingActionMenu<_AddGroup>(
+      context: context,
+      items: [
+        FloatingActionMenuItem(
+          icon: Icons.file_download_outlined,
+          label: gloc.import_from,
+          value: _AddGroup.import,
+        ),
+        if (join)
           FloatingActionMenuItem(
             icon: Icons.qr_code_scanner,
             label: gloc.sync_join_button,
             value: _AddGroup.join,
           ),
-          FloatingActionMenuItem(
-            icon: Icons.create_new_folder_outlined,
-            label: gloc.create_new_group,
-            value: _AddGroup.create,
-          ),
-        ],
-      );
-      if (!mounted || choice == null) return;
-      if (choice == _AddGroup.join) {
-        await openJoinGroup(context, orchestrator);
-        if (mounted) await _loadTrips();
-        return;
-      }
+        FloatingActionMenuItem(
+          icon: Icons.create_new_folder_outlined,
+          label: gloc.create_new_group,
+          value: _AddGroup.create,
+        ),
+      ],
+    );
+    if (!mounted || choice == null) return;
+    if (choice == _AddGroup.import) {
+      final id = await openImport(context);
+      if (id != null && mounted) await _loadTrips();
+      return;
+    }
+    if (choice == _AddGroup.join && orchestrator != null) {
+      await openJoinGroup(context, orchestrator);
+      if (mounted) await _loadTrips();
+      return;
     }
     if (!mounted) return;
     final result = await Navigator.of(context).push(
@@ -446,4 +457,4 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
 }
 
 /// What the Groups page's + sheet offers.
-enum _AddGroup { create, join }
+enum _AddGroup { create, join, import }
