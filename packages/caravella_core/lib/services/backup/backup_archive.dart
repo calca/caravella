@@ -1,14 +1,42 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
 
 import 'package:archive/archive.dart';
+import 'package:path/path.dart' as p;
 
 import '../../data/expense_group_storage_v2.dart';
 import '../../data/newer_format_exception.dart';
 import '../../model/expense_group.dart';
+import '../../sync/file_refs.dart';
+import '../../sync/file_transfer.dart';
+import '../logging/logger_service.dart';
+import '../storage/attachments_storage_service.dart';
+
+/// Where a file restored for the group [groupId] (titled [groupTitle]) is
+/// saved, given its [name]. By default the group's attachment folder.
+typedef RestoredFilePath =
+    Future<String> Function(String groupId, String groupTitle, String name);
+
+/// What a backup holds: the groups, and their files by the path the
+/// groups had for them on the phone that made it (#715).
+class BackupContents {
+  final List<ExpenseGroup> groups;
+  final Map<String, List<int>> files;
+
+  const BackupContents(this.groups, [this.files = const {}]);
+}
 
 /// The backup file: every group as JSON in a zip (one entry named
 /// [ExpenseGroupStorageV2.fileName]). Used by the file export / import in
 /// Settings and by the cloud backup (Google Drive).
+///
+/// Since 2.6 (#715) the zip also holds the groups' files: their photos and
+/// the expenses' attachments, videos left out, each under `files/<n>/<name>`
+/// once, stored as they are; the JSON's `files` maps each path the groups
+/// use to its entry. A restore saves them in the groups' folders and points
+/// the groups at them. An app before 2.6 reads the same zip and ignores
+/// them (still format 2).
 ///
 /// The JSON is `{"format": 2, "groups": [...]}`. Format 1 (up to 2.4.1) is
 /// a bare list of groups, or the same object with `"format": 1`; [decode]
@@ -30,39 +58,92 @@ class BackupArchive {
         '${two(time.hour)}${two(time.minute)}${two(time.second)}.zip';
   }
 
-  /// The zip bytes for [groups].
-  static List<int> encode(List<ExpenseGroup> groups) {
+  /// The zip bytes for [groups] and their [files] (by the path the groups
+  /// use).
+  static List<int> encode(
+    List<ExpenseGroup> groups, {
+    Map<String, List<int>> files = const {},
+  }) => _zip(groups.map((g) => g.toJson()).toList(), files);
+
+  static List<int> _zip(
+    List<Map<String, dynamic>> groups,
+    Map<String, List<int>> files,
+  ) {
+    final entries = <String, String>{};
+    final archive = Archive();
+    var n = 0;
+    for (final MapEntry(key: path, value: bytes) in files.entries) {
+      final entry = 'files/${n++}/${FileRefs.displayName(path)}';
+      entries[path] = entry;
+      // Photos and PDFs are compressed already.
+      archive.addFile(ArchiveFile.noCompress(entry, bytes.length, bytes));
+    }
     final jsonBytes = utf8.encode(
       jsonEncode({
         'format': formatVersion,
-        'groups': groups.map((g) => g.toJson()).toList(),
+        'groups': groups,
+        if (entries.isNotEmpty) 'files': entries,
       }),
     );
-    final archive = Archive()
-      ..addFile(
-        ArchiveFile(
-          ExpenseGroupStorageV2.fileName,
-          jsonBytes.length,
-          jsonBytes,
-        ),
-      );
+    archive.addFile(
+      ArchiveFile(ExpenseGroupStorageV2.fileName, jsonBytes.length, jsonBytes),
+    );
     return ZipEncoder().encode(archive);
   }
 
-  /// A zip of every stored group, or `null` when there are none.
+  /// A zip of every stored group and its files, or `null` when there are
+  /// no groups. Built in another isolate: the files make it big.
   static Future<List<int>?> createFromStorage() async {
     final groups = await ExpenseGroupStorageV2.getAllGroups();
     if (groups.isEmpty) return null;
-    return encode(groups);
+    final files = await filesOf(groups);
+    final json = groups.map((g) => g.toJson()).toList();
+    return Isolate.run(() => _zip(json, files));
+  }
+
+  /// The files of [groups] this phone has: their photos and attachments,
+  /// not videos nor placeholders of files on another phone, by path.
+  static Future<Map<String, List<int>>> filesOf(
+    List<ExpenseGroup> groups,
+  ) async {
+    final files = <String, List<int>>{};
+    for (final group in groups) {
+      for (final path in [
+        ?group.file,
+        for (final expense in group.expenses) ...expense.attachments,
+      ]) {
+        if (files.containsKey(path) ||
+            FileRefs.isRemote(path) ||
+            FileTransfer.isVideo(path)) {
+          continue;
+        }
+        try {
+          final file = File(path);
+          if (await file.exists()) files[path] = await file.readAsBytes();
+        } catch (e) {
+          LoggerService.warning(
+            'File left out of the backup: $e',
+            name: 'settings.backup',
+          );
+        }
+      }
+    }
+    return files;
   }
 
   /// The groups in a backup: a zip from [encode] or, when [isZip] is false,
   /// the bare JSON file. Throws [FormatException] if there are none, and
   /// [NewerFormatException] if a newer app made it.
-  static List<ExpenseGroup> decode(List<int> bytes, {bool isZip = true}) {
+  static List<ExpenseGroup> decode(List<int> bytes, {bool isZip = true}) =>
+      read(bytes, isZip: isZip).groups;
+
+  /// The groups in a backup and, from a zip made since 2.6, their files.
+  /// Throws as [decode].
+  static BackupContents read(List<int> bytes, {bool isZip = true}) {
     late final String json;
+    Archive? archive;
     if (isZip) {
-      final archive = ZipDecoder().decodeBytes(bytes);
+      archive = ZipDecoder().decodeBytes(bytes);
       final entry = archive.findFile(ExpenseGroupStorageV2.fileName);
       if (entry == null) {
         throw const FormatException('Backup file not found in archive');
@@ -71,6 +152,7 @@ class BackupArchive {
     } else {
       json = utf8.decode(bytes);
     }
+    final files = <String, List<int>>{};
     final decoded = jsonDecode(json);
     final List<dynamic> list;
     if (decoded is List<dynamic>) {
@@ -84,6 +166,13 @@ class BackupArchive {
         throw NewerFormatException('Backup', format);
       }
       list = decoded['groups'] as List<dynamic>;
+      final entries = decoded['files'];
+      if (archive != null && entries is Map<String, dynamic>) {
+        for (final MapEntry(key: path, value: name) in entries.entries) {
+          final entry = name is String ? archive.findFile(name) : null;
+          if (entry != null) files[path] = entry.content as List<int>;
+        }
+      }
     } else {
       throw const FormatException('Unrecognized backup file');
     }
@@ -93,22 +182,95 @@ class BackupArchive {
     if (groups.isEmpty) {
       throw const FormatException('No groups found in backup');
     }
-    return groups;
+    return BackupContents(groups, files);
   }
 
   /// Saves [groups] in one go: all of them or, if one fails, none (it
   /// used to stop half way, keeping the groups saved before the failure).
   /// Returns the groups saved and, if it failed, why.
+  ///
+  /// [files] (by the path the groups had for them) are saved first, in
+  /// each group's folder, and the groups point at them; a path that still
+  /// exists here stays as it is. If the groups can't be saved, the files
+  /// saved for them go too.
   static Future<({List<ExpenseGroup> saved, String? error})> restore(
-    List<ExpenseGroup> groups,
-  ) async {
-    final result = await ExpenseGroupStorageV2.repository.saveGroups(groups);
+    List<ExpenseGroup> groups, {
+    Map<String, List<int>> files = const {},
+    RestoredFilePath? pathFor,
+  }) async {
+    final written = <String, String>{};
+    final placed = <ExpenseGroup>[];
+    try {
+      for (final group in groups) {
+        placed.add(await _withFiles(group, files, written, pathFor));
+      }
+    } catch (e) {
+      await _delete(written.values);
+      return (
+        saved: const <ExpenseGroup>[],
+        error: 'Failed to restore the backup files: $e',
+      );
+    }
+    final result = await ExpenseGroupStorageV2.repository.saveGroups(placed);
     if (!result.isSuccess) {
+      await _delete(written.values);
       return (
         saved: const <ExpenseGroup>[],
         error: 'Failed to restore the backup: ${result.error?.message}',
       );
     }
-    return (saved: groups, error: null);
+    return (saved: placed, error: null);
+  }
+
+  /// [group] pointing at its [files], saved here; [written] maps each
+  /// backup path to where it was saved (a file two groups use is saved
+  /// once).
+  static Future<ExpenseGroup> _withFiles(
+    ExpenseGroup group,
+    Map<String, List<int>> files,
+    Map<String, String> written,
+    RestoredFilePath? pathFor,
+  ) async {
+    if (files.isEmpty) return group;
+    Future<String> place(String path) async {
+      final bytes = files[path];
+      if (bytes == null || await File(path).exists()) return path;
+      if (written[path] case final done?) return done;
+      final name = FileRefs.displayName(path);
+      final target = pathFor != null
+          ? await pathFor(group.id, group.title, name)
+          : await AttachmentsStorageService.getAttachmentPath(
+              group.title,
+              group.id,
+              p.basename(name),
+            );
+      final file = File(target);
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(bytes, flush: true);
+      return written[path] = target;
+    }
+
+    final cover = group.file;
+    return group.copyWith(
+      file: cover == null ? null : await place(cover),
+      expenses: [
+        for (final expense in group.expenses)
+          expense.attachments.isEmpty
+              ? expense
+              : expense.copyWith(
+                  attachments: [
+                    for (final path in expense.attachments) await place(path),
+                  ],
+                ),
+      ],
+    );
+  }
+
+  static Future<void> _delete(Iterable<String> paths) async {
+    for (final path in paths) {
+      try {
+        await File(path).delete();
+      } catch (_) {}
+    }
   }
 }

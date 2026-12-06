@@ -143,11 +143,11 @@ class _DriveBackupSectionState extends State<DriveBackupSection> {
     final name = _formatTime(context, picked.createdAt);
     if (!await confirmRestore(context, loc, name) || !mounted) return;
 
-    List<ExpenseGroup>? groups;
+    BackupContents? backup;
     var newer = false;
     await _run(_DriveRow.restore, () async {
       try {
-        groups = BackupArchive.decode(await _store!.download(picked.id));
+        backup = BackupArchive.read(await _store!.download(picked.id));
       } on NewerFormatException {
         // Not a Drive failure: this app is too old for the backup.
         newer = true;
@@ -157,8 +157,8 @@ class _DriveBackupSectionState extends State<DriveBackupSection> {
       AppToast.show(context, loc.import_error_newer, type: ToastType.error);
       return;
     }
-    if (groups != null && mounted) {
-      await restoreBackupGroups(context, loc, groups!);
+    if (backup != null && mounted) {
+      await restoreBackupGroups(context, loc, backup!);
     }
   }
 
