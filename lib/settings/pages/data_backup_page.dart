@@ -137,13 +137,13 @@ class _DataBackupPageState extends State<DataBackupPage> {
     final filePath = result.path!;
     if (!await confirmRestore(context, loc, result.name)) return;
 
-    late final List<ExpenseGroup> groups;
+    late final BackupContents backup;
     try {
       final isZip = filePath.endsWith('.zip');
       if (!isZip && !filePath.endsWith('.json')) {
         throw const FormatException('Unsupported file format');
       }
-      groups = BackupArchive.decode(
+      backup = BackupArchive.read(
         await File(filePath).readAsBytes(),
         isZip: isZip,
       );
@@ -163,6 +163,6 @@ class _DataBackupPageState extends State<DataBackupPage> {
       }
       return;
     }
-    if (context.mounted) await restoreBackupGroups(context, loc, groups);
+    if (context.mounted) await restoreBackupGroups(context, loc, backup);
   }
 }
