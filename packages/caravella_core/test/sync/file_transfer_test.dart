@@ -441,6 +441,30 @@ void main() {
       expect(beach.expenses.single.attachments.single, beach.file);
     });
 
+    test('it counts as arriving while it comes', () async {
+      await sharedWithB();
+      phoneB.files[_hello] = utf8.encode('hello');
+      final seen = <Set<String>>[];
+      orchestrator.arrivingFiles.addListener(
+        () => seen.add(orchestrator.arrivingFiles.value),
+      );
+
+      await orchestrator.fetchFilesFrom('phone-b');
+
+      expect(seen, [
+        {_hello},
+        <String>{},
+      ]);
+    });
+
+    test('one B doesn\'t have stops arriving', () async {
+      await sharedWithB();
+
+      await orchestrator.fetchFilesFrom('phone-b');
+
+      expect(orchestrator.arrivingFiles.value, isEmpty);
+    });
+
     test('a file B doesn\'t have stays a placeholder', () async {
       await sharedWithB();
 

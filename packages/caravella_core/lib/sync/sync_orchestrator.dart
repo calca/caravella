@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show ValueNotifier, setEquals, visibleForTesting;
 
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/data/newer_format_exception.dart';
@@ -212,6 +213,10 @@ class SyncOrchestrator {
     _syncManager.dispose();
 
     _history.clear();
+    for (final timer in _arrivingUntil.values) {
+      timer.cancel();
+    }
+    _arrivingUntil.clear();
     _initialized = false;
 
     _eventController.close();
@@ -578,11 +583,22 @@ class SyncOrchestrator {
         budget -= bytes.length;
         blobs[sha] = DateTime.now().toUtc();
       }
-      for (final file in await filesToAsk(null)) {
-        if (!blobs.containsKey(file.sha256)) continue;
-        final bytes = await cloud.downloadBlob(file.sha256);
-        if (bytes == null || bytes.length > FileTransfer.maxBytes) continue;
-        await fileArrived(file, bytes);
+      final down = [
+        for (final file in await filesToAsk(null))
+          if (blobs.containsKey(file.sha256)) file,
+      ];
+      _markArriving(down.map((f) => f.sha256));
+      try {
+        for (final file in down) {
+          final bytes = await cloud.downloadBlob(file.sha256);
+          if (bytes == null || bytes.length > FileTransfer.maxBytes) {
+            _doneArriving([file.sha256]);
+            continue;
+          }
+          await fileArrived(file, bytes);
+        }
+      } finally {
+        _doneArriving(down.map((f) => f.sha256));
       }
       final used = await _syncManager.usedFileHashes();
       final before = DateTime.now().toUtc().subtract(cloudFileGrace);
@@ -1137,12 +1153,17 @@ class SyncOrchestrator {
   @visibleForTesting
   Future<void> fetchFilesFrom(String peerId) async {
     if (_noFiles.contains(peerId) || !_fetchingFiles.add(peerId)) return;
+    final queued = <String>[];
     try {
-      for (final file in await filesToAsk(peerId)) {
+      final files = await filesToAsk(peerId);
+      queued.addAll(files.map((f) => f.sha256));
+      _markArriving(queued);
+      for (final file in files) {
         switch (await _lanChannel.fetchFile(peerId, file.sha256)) {
           case FileFetched(:final bytes):
             await fileArrived(file, bytes);
           case FileNotThere():
+            _doneArriving([file.sha256]);
             continue;
           case FileUnsupported():
             _noFiles.add(peerId);
@@ -1160,15 +1181,51 @@ class SyncOrchestrator {
       );
     } finally {
       _fetchingFiles.remove(peerId);
+      _doneArriving(queued);
     }
   }
 
+  /// The content hashes of the files arriving now (#813): asked for over
+  /// Wi-Fi or Bluetooth, or coming down from Google Drive. Their rows say
+  /// "arriving…" until they arrive or the attempt ends.
+  final ValueNotifier<Set<String>> arrivingFiles = ValueNotifier(const {});
+
+  /// When each arriving file stops counting as arriving, whatever happens:
+  /// a Bluetooth round says nothing when it ends.
+  final Map<String, Timer> _arrivingUntil = {};
+
+  /// How long a file counts as arriving at most.
+  static const Duration arrivingFor = Duration(minutes: 2);
+
+  void _markArriving(Iterable<String> hashes) {
+    for (final sha in hashes) {
+      _arrivingUntil[sha]?.cancel();
+      _arrivingUntil[sha] = Timer(arrivingFor, () => _doneArriving([sha]));
+    }
+    _publishArriving();
+  }
+
+  void _doneArriving(Iterable<String> hashes) {
+    for (final sha in hashes) {
+      _arrivingUntil.remove(sha)?.cancel();
+    }
+    _publishArriving();
+  }
+
+  void _publishArriving() {
+    final now = _arrivingUntil.keys.toSet();
+    if (!setEquals(now, arrivingFiles.value)) arrivingFiles.value = now;
+  }
+
   /// The files to ask [peerId] for (#813): the placeholders of the groups
-  /// shared with it (every group for Google Drive, [peerId] null), less those this phone has a copy of, which take their
-  /// place now; with [photosOnly] (Bluetooth), photos only.
+  /// shared with it (every group for Google Drive, [peerId] null), less
+  /// those this phone has a copy of, which take their place now; with
+  /// [photosOnly] (Bluetooth), photos only. With [arriving] (Bluetooth,
+  /// which asks for them right away) they count as arriving.
   Future<List<WantedFile>> filesToAsk(
     String? peerId, {
     bool photosOnly = false,
+    bool arriving = false,
   }) async {
     final ask = <WantedFile>[];
     for (final file in await _syncManager.wantedFiles(peerId)) {
@@ -1180,6 +1237,7 @@ class SyncOrchestrator {
         _forwardEvent(FilesArrived(placed));
       }
     }
+    if (arriving) _markArriving(ask.map((f) => f.sha256));
     return ask;
   }
 
@@ -1196,8 +1254,12 @@ class SyncOrchestrator {
   /// Saves [bytes], the file [file] stands for, in place of its
   /// placeholders, and announces it ([FilesArrived]).
   Future<void> fileArrived(WantedFile file, List<int> bytes) async {
-    final changed = await _syncManager.storeFile(file, bytes);
-    if (changed.isNotEmpty) _forwardEvent(FilesArrived(changed));
+    try {
+      final changed = await _syncManager.storeFile(file, bytes);
+      if (changed.isNotEmpty) _forwardEvent(FilesArrived(changed));
+    } finally {
+      _doneArriving([file.sha256]);
+    }
   }
 
   void _recordHistory(SyncResult result, {bool failed = false}) {

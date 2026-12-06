@@ -5970,6 +5970,24 @@ abstract class AppLocalizations {
   /// **'Photo on another phone'**
   String get background_on_other_phone;
 
+  /// Attachment row: the file is being received from another phone or Google Drive right now, after its type and size
+  ///
+  /// In en, this message translates to:
+  /// **'arriving…'**
+  String get attachment_arriving;
+
+  /// Toast when tapping an attachment that is being received right now
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on its way: it shows here in a moment.'**
+  String get attachment_arriving_toast;
+
+  /// Edit group, background row subtitle: the group photo is being received from another phone or Google Drive right now
+  ///
+  /// In en, this message translates to:
+  /// **'Arriving…'**
+  String get background_arriving;
+
   /// Balances › Settle up: last row, and title of the sheet that records a payment between two people (not an expense)
   ///
   /// In en, this message translates to:

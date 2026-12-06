@@ -1508,6 +1508,12 @@
   ,"@background_on_phone": {"description": "Edit group, background row: the group photo is on another phone, not this one; name is that phone's user", "placeholders": {"name": {"type": "String"}}}
   ,"background_on_other_phone": "Photo on another phone"
   ,"@background_on_other_phone": {"description": "Edit group, background row: the group photo is on another phone whose user is unknown"}
+  ,"attachment_arriving": "arriving…"
+  ,"@attachment_arriving": {"description": "Attachment row: the file is being received from another phone or Google Drive right now, after its type and size"}
+  ,"attachment_arriving_toast": "It’s on its way: it shows here in a moment."
+  ,"@attachment_arriving_toast": {"description": "Toast when tapping an attachment that is being received right now"}
+  ,"background_arriving": "Arriving…"
+  ,"@background_arriving": {"description": "Edit group, background row subtitle: the group photo is being received from another phone or Google Drive right now"}
   ,"record_payment": "Record a payment"
   ,"@record_payment": {"description": "Balances › Settle up: last row, and title of the sheet that records a payment between two people (not an expense)"}
   ,"payment_from": "Who gives"

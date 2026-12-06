@@ -4,15 +4,19 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-/// Restores [groups] from a backup (file or cloud): saves them, refreshes
-/// the screens showing them, then shows the result and goes back home.
+/// Restores a [backup] (file or cloud): saves its groups and their files,
+/// refreshes the screens showing them, then shows the result and goes back
+/// home.
 Future<void> restoreBackupGroups(
   BuildContext context,
   gen.AppLocalizations loc,
-  List<ExpenseGroup> groups,
+  BackupContents backup,
 ) async {
   try {
-    final result = await BackupArchive.restore(groups);
+    final result = await BackupArchive.restore(
+      backup.groups,
+      files: backup.files,
+    );
 
     // All or nothing: after a failure nothing changed.
     if (result.saved.isNotEmpty && context.mounted) {

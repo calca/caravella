@@ -3255,6 +3255,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get background_on_other_phone => '照片在另一部手机上';
 
   @override
+  String get attachment_arriving => '正在传输…';
+
+  @override
+  String get attachment_arriving_toast => '正在传输，稍后就会显示在这里。';
+
+  @override
+  String get background_arriving => '正在传输…';
+
+  @override
   String get record_payment => '记录一笔付款';
 
   @override
