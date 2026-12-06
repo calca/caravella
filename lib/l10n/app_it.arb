@@ -1177,4 +1177,7 @@
   ,"attachment_video_stays": "I video restano sul telefono dove sono stati aggiunti."
   ,"background_on_phone": "Foto sul telefono di {name}"
   ,"background_on_other_phone": "Foto su un altro telefono"
+  ,"attachment_arriving": "in arrivo…"
+  ,"attachment_arriving_toast": "Sta arrivando: tra poco lo vedi qui."
+  ,"background_arriving": "In arrivo…"
 }
