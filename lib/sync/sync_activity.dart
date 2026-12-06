@@ -26,6 +26,9 @@ class SyncActivity extends ChangeNotifier {
   /// came from a phone, so they don't ask for a Wi-Fi exchange back.
   bool _applyingSync = false;
 
+  /// Whether files that arrived are being shown (see [FilesArrived]).
+  bool _placingFiles = false;
+
   /// Whether the changes being announced to the groups' listeners come
   /// from a sync (read it while handling [ExpenseGroupNotifier]'s
   /// notification: e.g. the group page lights up the expenses that came
@@ -81,7 +84,7 @@ class SyncActivity extends ChangeNotifier {
     if (_groups.revision == _seenRevision) return;
     _seenRevision = _groups.revision;
     _orchestrator?.requestCloudSync();
-    if (!_applyingSync) _orchestrator?.requestLanSync();
+    if (!_applyingSync && !_placingFiles) _orchestrator?.requestLanSync();
   }
 
   /// Applies one sync event (public for tests).
@@ -94,14 +97,27 @@ class SyncActivity extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    // Files that arrived (#813): their groups show them. Not a change to
+    // send back, so no exchange follows; nor another phone's edit, so an
+    // open expense isn't flagged as changed.
+    if (event case FilesArrived(:final groupIds)) {
+      _placingFiles = true;
+      try {
+        for (final id in groupIds) {
+          _groups.notifyGroupUpdated(id);
+        }
+      } finally {
+        _placingFiles = false;
+      }
+      return;
+    }
     if (event case PeerForgotThisDevice(:final deviceName)) {
       _notices.add(SyncNotice.forgotten(from: deviceName));
       notifyListeners();
       return;
     }
-    if (event case SyncCompleted(
-      :final result,
-    ) when result.unsharedGroupIds.isNotEmpty) {
+    if (event case SyncCompleted(:final result)
+        when result.unsharedGroupIds.isNotEmpty) {
       for (final id in result.unsharedGroupIds) {
         _notices.add(SyncNotice.unshared(groupId: id, from: result.peerName));
       }

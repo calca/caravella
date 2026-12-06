@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data' show BytesBuilder;
+import 'dart:typed_data' show BytesBuilder, Uint8List;
 
 import 'package:bonsoir/bonsoir.dart';
 import 'package:cryptography/cryptography.dart' show SecretKey;
@@ -44,6 +44,39 @@ typedef PeerMessageCallback = Future<bool> Function(
   String peerId,
   Map<String, dynamic> message,
 );
+
+/// The bytes of the file [sha256] for the paired device [peerId] that
+/// asks for it (`POST /sync/file`, #813), or null when it doesn't get it.
+typedef FileCallback = Future<Uint8List?> Function(
+  String peerId,
+  String sha256,
+);
+
+/// How asking a paired device for a file went (#813).
+sealed class FileFetch {
+  const FileFetch();
+}
+
+/// The file came: [bytes], already decrypted.
+class FileFetched extends FileFetch {
+  final Uint8List bytes;
+  const FileFetched(this.bytes);
+}
+
+/// It doesn't have the file, or doesn't give it to this device.
+class FileNotThere extends FileFetch {
+  const FileNotThere();
+}
+
+/// An app before 2.6: it doesn't give files.
+class FileUnsupported extends FileFetch {
+  const FileUnsupported();
+}
+
+/// Not found on this network, no answer, or the answer was unreadable.
+class FileUnreachable extends FileFetch {
+  const FileUnreachable();
+}
 
 /// How sending a message to a paired device went.
 enum PeerMessageResult {
@@ -104,6 +137,7 @@ class LanSyncChannel {
   PairingCallback? _onPairingRequest;
   PairingGate? _canPair;
   PeerMessageCallback? _onMessage;
+  FileCallback? _onFile;
 
   final StreamController<SyncEvent> _eventController =
       StreamController<SyncEvent>.broadcast();
@@ -177,6 +211,7 @@ class LanSyncChannel {
     PairingCallback? onPairingRequest,
     PairingGate? canPair,
     PeerMessageCallback? onMessage,
+    FileCallback? onFile,
   }) async {
     if (_active) {
       LoggerService.debug(
@@ -191,6 +226,7 @@ class LanSyncChannel {
     _onPairingRequest = onPairingRequest;
     _canPair = canPair;
     _onMessage = onMessage;
+    _onFile = onFile;
 
     try {
       await _startHttpServer();
@@ -220,6 +256,7 @@ class LanSyncChannel {
     _onPairingRequest = null;
     _canPair = null;
     _onMessage = null;
+    _onFile = null;
     _peers.clear();
 
     await _stopDiscovery();
@@ -297,6 +334,7 @@ class LanSyncChannel {
     router.post('/sync/delta', _handleDelta);
     router.post('/sync/request', _handleSyncRequest);
     router.post('/sync/message', _handleMessage);
+    router.post('/sync/file', _handleFile);
     router.get('/sync/ping', _handlePing);
     router.post('/pair', _handlePairRequest);
 
@@ -455,6 +493,124 @@ class LanSyncChannel {
           : json(HttpStatus.unprocessableEntity, {'error': 'not_taken'});
     } catch (e) {
       return json(HttpStatus.badRequest, {'error': 'unreadable'});
+    }
+  }
+
+  /// A paired device asking for a file by its content's hash (#813):
+  /// `{device_id, envelope}`, the envelope `{sha256}` encrypted with the
+  /// pairing's key. 200 with the file encrypted the same way (raw bytes,
+  /// see [SyncEnvelope.encryptBytes]); 404 `no_file` when it isn't given
+  /// (not here, not in a group that device was granted, a video, too big);
+  /// 403 from a device not paired or with another key.
+  Future<shelf.Response> _handleFile(shelf.Request request) async {
+    shelf.Response json(int status, Map<String, Object?> body) =>
+        shelf.Response(
+          status,
+          body: jsonEncode(body),
+          headers: {'content-type': 'application/json'},
+        );
+    try {
+      final body = await _readBody(request, maxSmallBodyBytes);
+      if (body == null) return _tooLarge();
+      final payload = jsonDecode(body) as Map<String, dynamic>;
+      final peerId = payload['device_id'];
+      final envelope = payload['envelope'];
+      if (peerId is! String || envelope is! String) {
+        return json(HttpStatus.badRequest, {'error': 'unreadable'});
+      }
+      if (_isPeerAuthorized != null && !await _isPeerAuthorized!(peerId)) {
+        return json(HttpStatus.forbidden, {'error': 'not_paired'});
+      }
+      final key = await PeerKeyStore.get(peerId);
+      if (key == null) {
+        return json(HttpStatus.forbidden, {'error': 'no_encryption_key'});
+      }
+      final Map<String, dynamic> asked;
+      try {
+        asked = await SyncEnvelope.decrypt(key, envelope);
+      } catch (_) {
+        return json(HttpStatus.forbidden, {'error': 'decryption_failed'});
+      }
+      final sha = asked['sha256'];
+      final onFile = _onFile;
+      final bytes = sha is String && onFile != null
+          ? await onFile(peerId, sha)
+          : null;
+      if (bytes == null) {
+        return json(HttpStatus.notFound, {'error': _noFile});
+      }
+      return shelf.Response.ok(
+        await SyncEnvelope.encryptBytes(key, bytes),
+        headers: {'content-type': 'application/octet-stream'},
+      );
+    } catch (e) {
+      LoggerService.warning('File request not answered: $e', name: _tag);
+      return json(HttpStatus.badRequest, {'error': 'unreadable'});
+    }
+  }
+
+  static const _noFile = 'no_file';
+
+  /// The largest encrypted file read: [FileTransfer.maxBytes], plus the
+  /// nonce and the MAC.
+  static const int maxFileAnswerBytes = 10 * 1024 * 1024 + 1024;
+
+  /// Asks the paired device [peerId] for the file [sha256] (#813), at the
+  /// address it was found at on this network.
+  Future<FileFetch> fetchFile(String peerId, String sha256) async {
+    final address = _peers[peerId];
+    if (!_active || address == null) return const FileUnreachable();
+    final key = await PeerKeyStore.get(peerId);
+    if (key == null) return const FileNotThere();
+    final (host, peerPort) = address;
+    final client = HttpClient()..connectionTimeout = connectTimeout;
+    try {
+      Future<FileFetch> run() async {
+        final request = await client.postUrl(
+          Uri.parse('http://$host:$peerPort/sync/file'),
+        );
+        request.headers.contentType = ContentType.json;
+        request.write(
+          jsonEncode({
+            'device_id': DeviceIdentity.instance.deviceId,
+            'envelope': await SyncEnvelope.encrypt(key, {'sha256': sha256}),
+          }),
+        );
+        final response = await request.close();
+        if (response.contentLength > maxFileAnswerBytes) {
+          throw const HttpException('Answer over the size limit');
+        }
+        final bytes = BytesBuilder(copy: false);
+        await for (final chunk in response) {
+          bytes.add(chunk);
+          if (bytes.length > maxFileAnswerBytes) {
+            throw const HttpException('Answer over the size limit');
+          }
+        }
+        final body = bytes.takeBytes();
+        if (response.statusCode == HttpStatus.ok) {
+          return FileFetched(await SyncEnvelope.decryptBytes(key, body));
+        }
+        if (response.statusCode == HttpStatus.notFound) {
+          // Its own "no" (JSON), or no such route: an app before 2.6.
+          try {
+            final answer = jsonDecode(utf8.decode(body));
+            if (answer is Map && answer['error'] == _noFile) {
+              return const FileNotThere();
+            }
+          } catch (_) {}
+          return const FileUnsupported();
+        }
+        return const FileNotThere();
+      }
+
+      // A file takes longer than a delta on a slow network.
+      return await run().timeout(_exchangeTimeout * 2);
+    } catch (e) {
+      LoggerService.debug('File from $peerId not fetched: $e', name: _tag);
+      return const FileUnreachable();
+    } finally {
+      client.close(force: true);
     }
   }
 

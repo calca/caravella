@@ -90,6 +90,17 @@ class GroupOffersChanged extends SyncEvent {
   String toString() => 'GroupOffersChanged(received: ${received?.groupId})';
 }
 
+/// Files of [groupIds] arrived from another phone over Wi-Fi (#813) and
+/// took their placeholders' place: the groups' pages show them now.
+class FilesArrived extends SyncEvent {
+  final Set<String> groupIds;
+
+  const FilesArrived(this.groupIds);
+
+  @override
+  String toString() => 'FilesArrived($groupIds)';
+}
+
 /// A pairing handshake finished, on either side and any transport: this
 /// device now trusts [deviceId] for [groupId]. Lets the invite sheet close
 /// and the group's device list reload as soon as the other phone has joined.
