@@ -1,5 +1,7 @@
 import 'package:caravella_core/caravella_core.dart';
 
+import 'package:io_caravella_egm/sync/photo_shrink.dart';
+
 /// Builds the app-wide [SyncOrchestrator].
 ///
 /// Sync works on the SQLite repository: [SyncDao] queries its sync columns
@@ -30,7 +32,10 @@ class SyncBootstrap {
     // (SyncOrchestrator.isCloudEnabled).
     final orchestrator = SyncOrchestrator(
       lanChannel: LanSyncChannel(),
-      syncManager: SyncManager(repository: repository),
+      syncManager: SyncManager(
+        repository: repository,
+        files: FileTransfer(shrinkPhoto: shrinkPhoto),
+      ),
       cloudChannel: GmsIntegrations.instance.createCloudChannel(),
     );
     await orchestrator.initialize();

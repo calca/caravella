@@ -81,8 +81,7 @@ class FileRefs {
       path != null && path.startsWith(_scheme);
 
   /// The placeholder for [ref].
-  static String placeholder(FileRef ref) =>
-      '$_scheme${ref.sha256}/${ref.name}';
+  static String placeholder(FileRef ref) => '$_scheme${ref.sha256}/${ref.name}';
 
   /// The hash of the placeholder [path], or null if it isn't one.
   static String? hashOf(String path) {
@@ -129,9 +128,8 @@ class FileRefs {
       final sha = await Isolate.run(() async {
         final bytes = await File(path).readAsBytes();
         final hash = const DartSha256().hashSync(bytes).bytes;
-        return [
-          for (final b in hash) b.toRadixString(16).padLeft(2, '0'),
-        ].join();
+        return [for (final b in hash) b.toRadixString(16).padLeft(2, '0')]
+            .join();
       });
       final ref = FileRef(
         sha256: sha,
@@ -232,6 +230,28 @@ class FileRefs {
       'owner_id': ref.ownerId,
       'owner_name': ref.ownerName,
     });
+  }
+
+  /// Remembers that the file at [path], just arrived from another phone,
+  /// stands for the content [sha256] (#813, phase 2): a photo may have come
+  /// smaller than the original, so its own hash would differ. While the
+  /// file isn't changed, [of] gives [sha256] for it.
+  static Future<void> rememberArrived(
+    DatabaseExecutor db,
+    String sha256,
+    String path,
+  ) async {
+    final stat = await File(path).stat();
+    final owner = _me();
+    await db.insert(kTableFileRefs, {
+      'sha256': sha256,
+      'size': stat.size,
+      'name': displayName(path),
+      'local_path': path,
+      'local_stamp': stat.modified.millisecondsSinceEpoch,
+      'owner_id': owner.$1,
+      'owner_name': owner.$2,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   /// This phone's id and its user's name (or the phone's).

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show ValueNotifier;
+import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/data/newer_format_exception.dart';
@@ -65,6 +65,13 @@ class SyncOrchestrator {
 
   /// The Wi-Fi exchanges asked for so far, one after the other.
   Future<void> _lanQueue = Future.value();
+
+  /// The paired phones files are being asked from now (#813).
+  final Set<String> _fetchingFiles = {};
+
+  /// The paired phones that don't give files (an app before 2.6), not
+  /// asked again in this session.
+  final Set<String> _noFiles = {};
 
   /// The groups whose invitation is open here, and until when (ms, UTC):
   /// a pairing request over Wi-Fi is accepted only for one of them.
@@ -161,6 +168,7 @@ class SyncOrchestrator {
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
           onMessage: _onPeerMessage,
+          onFile: _syncManager.serveFile,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } else {
@@ -234,6 +242,7 @@ class SyncOrchestrator {
             onPairingRequest: handlePairingCompleted,
             canPair: isInviteOpen,
             onMessage: _onPeerMessage,
+            onFile: _syncManager.serveFile,
           );
         }
         // LAN sync is event-driven; return an empty result since the actual
@@ -541,6 +550,7 @@ class SyncOrchestrator {
           onPairingRequest: handlePairingCompleted,
           canPair: isInviteOpen,
           onMessage: _onPeerMessage,
+          onFile: _syncManager.serveFile,
         );
         LoggerService.info('LAN channel started', name: _tag);
       } catch (e, st) {
@@ -1015,6 +1025,10 @@ class SyncOrchestrator {
     // event see it.
     if (event is SyncCompleted) {
       _recordHistory(event.result);
+      // After each Wi-Fi exchange, the files its groups miss (#813).
+      if (event.result.channel == 'lan') {
+        unawaited(fetchFilesFrom(event.result.peerId));
+      }
     }
     // A failed exchange goes in the history too, with its reason.
     if (event is SyncFailed && !event.unreachable) {
@@ -1047,6 +1061,45 @@ class SyncOrchestrator {
 
     if (!_eventController.isClosed) {
       _eventController.add(event);
+    }
+  }
+
+  /// Asks [peerId] for the files the groups shared with it have here only
+  /// as placeholders (#813, phase 2), one at a time in the background. A
+  /// file this phone has a copy of takes its place without asking; one
+  /// [peerId] doesn't have (a third phone's) waits for an exchange with
+  /// that phone. Each one that arrives is announced ([FilesArrived]).
+  @visibleForTesting
+  Future<void> fetchFilesFrom(String peerId) async {
+    if (_noFiles.contains(peerId) || !_fetchingFiles.add(peerId)) return;
+    try {
+      final wanted = await _syncManager.wantedFiles(peerId);
+      for (final file in wanted) {
+        var changed = await _syncManager.placeOwnCopy(file);
+        if (changed == null) {
+          switch (await _lanChannel.fetchFile(peerId, file.sha256)) {
+            case FileFetched(:final bytes):
+              changed = await _syncManager.storeFile(file, bytes);
+            case FileNotThere():
+              continue;
+            case FileUnsupported():
+              _noFiles.add(peerId);
+              return;
+            case FileUnreachable():
+              return;
+          }
+        }
+        if (changed.isNotEmpty) _forwardEvent(FilesArrived(changed));
+      }
+    } catch (e, st) {
+      LoggerService.error(
+        'Files from $peerId not fetched',
+        name: _tag,
+        error: e,
+        stackTrace: st,
+      );
+    } finally {
+      _fetchingFiles.remove(peerId);
     }
   }
 

@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:isolate';
+import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 
@@ -41,5 +43,36 @@ class SyncEnvelope {
     );
     final plainBytes = await _cipher.decrypt(secretBox, secretKey: key);
     return jsonDecode(utf8.decode(plainBytes)) as Map<String, dynamic>;
+  }
+
+  /// Encrypts [bytes] (a file, #813) with [key], the same way as [encrypt]
+  /// but raw: nonce + ciphertext + MAC. In another isolate, since a photo
+  /// or a PDF takes a while.
+  static Future<Uint8List> encryptBytes(SecretKey key, List<int> bytes) async {
+    final raw = await key.extractBytes();
+    return Isolate.run(() async {
+      final box = await AesGcm.with256bits().encrypt(
+        bytes,
+        secretKey: SecretKey(raw),
+      );
+      return Uint8List.fromList(box.concatenation());
+    });
+  }
+
+  /// Decrypts what [encryptBytes] made. Throws if [bytes] were made with
+  /// another key or changed on the way.
+  static Future<Uint8List> decryptBytes(SecretKey key, List<int> bytes) async {
+    final raw = await key.extractBytes();
+    return Isolate.run(() async {
+      final cipher = AesGcm.with256bits();
+      final box = SecretBox.fromConcatenation(
+        bytes,
+        nonceLength: cipher.nonceLength,
+        macLength: cipher.macAlgorithm.macLength,
+      );
+      return Uint8List.fromList(
+        await cipher.decrypt(box, secretKey: SecretKey(raw)),
+      );
+    });
   }
 }

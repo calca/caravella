@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:caravella_core/data/sqlite_expense_group_repository.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/sync/conflict_resolver.dart';
 import 'package:caravella_core/sync/delta_builder.dart';
+import 'package:caravella_core/sync/file_refs.dart';
+import 'package:caravella_core/sync/file_transfer.dart';
 import 'package:caravella_core/sync/models/group_offer.dart';
 import 'package:caravella_core/sync/models/paired_device.dart';
 import 'package:caravella_core/sync/models/sync_problem.dart';
@@ -25,6 +29,9 @@ class SyncManager {
 
   final SqliteExpenseGroupRepository _repository;
 
+  /// The files of groups going from phone to phone (#813, phase 2).
+  final FileTransfer _files;
+
   late final SyncDao _syncDao;
   late final DeltaBuilder _deltaBuilder;
   late final ConflictResolver _conflictResolver;
@@ -35,8 +42,11 @@ class SyncManager {
   bool _started = false;
 
   /// Creates a [SyncManager] backed by the given [repository].
-  SyncManager({required SqliteExpenseGroupRepository repository})
-    : _repository = repository;
+  SyncManager({
+    required SqliteExpenseGroupRepository repository,
+    FileTransfer? files,
+  }) : _repository = repository,
+       _files = files ?? FileTransfer();
 
   /// Stream of [SyncEvent]s for UI or other listeners.
   Stream<SyncEvent> get events => _eventController.stream;
@@ -152,6 +162,38 @@ class SyncManager {
     final ms = await _syncDao.getLastSyncTime(peerId);
     if (ms == null) return null;
     return DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+
+  // -------------------------------------------------------------------------
+  // Files (#813)
+  // -------------------------------------------------------------------------
+
+  /// The files the groups shared with [peerId] have here only as
+  /// placeholders (see [FileTransfer.wanted]).
+  Future<List<WantedFile>> wantedFiles(String peerId) async =>
+      _files.wanted(await _repository.database, peerId);
+
+  /// The file [sha256] for [peerId], which asks for it, or null when it
+  /// doesn't get it (see [FileTransfer.serve]).
+  Future<Uint8List?> serveFile(String peerId, String sha256) async =>
+      _files.serve(await _repository.database, peerId, sha256);
+
+  /// Saves [bytes], the file [file] stands for, in place of its
+  /// placeholders. Returns the groups that changed.
+  Future<Set<String>> storeFile(WantedFile file, List<int> bytes) async =>
+      _files.store(await _repository.database, file, bytes);
+
+  /// Puts this phone's own copy of [file], if it has one (an attachment
+  /// with the same content, or one that arrived while the placeholder was
+  /// written back), in place of its placeholders: null when it has none.
+  Future<Set<String>?> placeOwnCopy(WantedFile file) async {
+    final db = await _repository.database;
+    final path = await FileRefs.localPath(
+      db,
+      file.sha256,
+      exists: (path) => File(path).existsSync(),
+    );
+    return path == null ? null : FileTransfer.place(db, file.sha256, path);
   }
 
   // -------------------------------------------------------------------------

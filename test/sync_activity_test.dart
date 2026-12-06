@@ -248,6 +248,13 @@ void main() {
       expect(orchestrator.lan, isEmpty);
     });
 
+    test('files that arrived show without an exchange (#813)', () {
+      activity.handle(const FilesArrived({'g1', 'g2'}));
+      expect(groups.updatedGroupIds, containsAll(['g1', 'g2']));
+      expect(activity.applyingSync, isFalse, reason: 'not an edit elsewhere');
+      expect(orchestrator.lan, isEmpty);
+    });
+
     testWidgets('back in the app: look for the phones again; leaving: now', (
       tester,
     ) async {
