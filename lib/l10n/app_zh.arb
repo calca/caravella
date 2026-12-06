@@ -1497,4 +1497,7 @@
   ,"attachment_video_stays": "视频会留在添加它们的那部手机上。"
   ,"background_on_phone": "照片在{name}的手机上"
   ,"background_on_other_phone": "照片在另一部手机上"
+  ,"attachment_arriving": "正在传输…"
+  ,"attachment_arriving_toast": "正在传输，稍后就会显示在这里。"
+  ,"background_arriving": "正在传输…"
 }

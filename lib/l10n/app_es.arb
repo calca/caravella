@@ -1199,4 +1199,7 @@
   ,"attachment_video_stays": "Los vídeos se quedan en el teléfono donde se añadieron."
   ,"background_on_phone": "Foto en el teléfono de {name}"
   ,"background_on_other_phone": "Foto en otro teléfono"
+  ,"attachment_arriving": "llegando…"
+  ,"attachment_arriving_toast": "Está llegando: en un momento lo verás aquí."
+  ,"background_arriving": "Llegando…"
 }

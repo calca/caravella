@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
+import 'package:provider/provider.dart';
 
 /// One attachment of the expense form's list: a round preview (the photo
 /// itself, or a monochrome icon for PDFs, videos and other files), the file
@@ -14,7 +16,10 @@ import 'package:path/path.dart' as path;
 /// A file still on another phone (a placeholder, see [FileRefs]) keeps its
 /// row, with a phone in place of the preview and whose phone it is after
 /// its type and size ("JPG · 0.9 MB · on Anna's phone"); tapping it says
-/// when it arrives. A video stays on that phone: its row is fainter.
+/// when it arrives. While it is arriving (asked for over Wi-Fi or Bluetooth,
+/// or coming down from Google Drive: [SyncOrchestrator.arrivingFiles]) the
+/// phone becomes a download icon and the row says "arriving…". A video
+/// stays on that phone: its row is fainter.
 class AttachmentRow extends StatelessWidget {
   final String filePath;
   final VoidCallback onTap;
@@ -34,10 +39,29 @@ class AttachmentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!FileRefs.isRemote(filePath)) return _row(context, null);
+    final arriving = _arrivingFiles(context);
+    final hash = FileRefs.hashOf(filePath);
     return FutureBuilder<FileRef?>(
       future: ExpenseGroupStorageV2.remoteFile(filePath),
-      builder: (context, snapshot) => _row(context, _Remote(snapshot.data)),
+      builder: (context, snapshot) => arriving == null
+          ? _row(context, _Remote(snapshot.data))
+          : ValueListenableBuilder<Set<String>>(
+              valueListenable: arriving,
+              builder: (context, now, _) => _row(
+                context,
+                _Remote(snapshot.data, arriving: now.contains(hash)),
+              ),
+            ),
     );
+  }
+
+  /// The files arriving now, or null without sync (tests, other backends).
+  static ValueListenable<Set<String>>? _arrivingFiles(BuildContext context) {
+    try {
+      return context.read<SyncOrchestrator?>()?.arrivingFiles;
+    } on ProviderNotFoundException {
+      return null;
+    }
   }
 
   Widget _row(BuildContext context, _Remote? remote) {
@@ -48,13 +72,16 @@ class AttachmentRow extends StatelessWidget {
     final extension = path.extension(filePath).toLowerCase();
     final video = _videos.contains(extension);
     final owner = remote?.ref?.ownerName;
+    final arriving = remote != null && remote.arriving && !video;
     final details = [
       if (extension.length > 1) extension.substring(1).toUpperCase(),
       if (remote == null)
         ?_size(filePath)
       else if (!video && remote.ref != null)
         _bytes(remote.ref!.size),
-      if (remote != null)
+      if (arriving)
+        gloc.attachment_arriving
+      else if (remote != null)
         owner == null || owner.isEmpty
             ? gloc.attachment_on_other_phone
             : video
@@ -69,6 +96,8 @@ class AttachmentRow extends StatelessWidget {
               context,
               video
                   ? gloc.attachment_video_stays
+                  : arriving
+                  ? gloc.attachment_arriving_toast
                   : gloc.attachment_arrives_later,
             ),
       child: ConstrainedBox(
@@ -88,6 +117,8 @@ class AttachmentRow extends StatelessWidget {
                     : _icon(
                         video
                             ? Icons.videocam_outlined
+                            : arriving
+                            ? Icons.download_outlined
                             : Icons.smartphone_outlined,
                         s,
                       ),
@@ -186,5 +217,9 @@ class AttachmentRow extends StatelessWidget {
 /// this phone doesn't know it).
 class _Remote {
   final FileRef? ref;
-  const _Remote(this.ref);
+
+  /// Whether it is arriving now.
+  final bool arriving;
+
+  const _Remote(this.ref, {this.arriving = false});
 }

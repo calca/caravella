@@ -3357,4 +3357,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get background_on_other_phone => 'Photo on another phone';
+
+  @override
+  String get attachment_arriving => 'arriving…';
+
+  @override
+  String get attachment_arriving_toast =>
+      'It’s on its way: it shows here in a moment.';
+
+  @override
+  String get background_arriving => 'Arriving…';
 }

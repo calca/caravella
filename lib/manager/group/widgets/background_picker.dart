@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart' as picker;
 import 'package:provider/provider.dart';
@@ -21,10 +22,25 @@ class BackgroundPicker extends StatelessWidget {
     final state = context.watch<GroupFormState>();
     final path = state.imagePath;
     if (FileRefs.isRemote(path)) {
+      ValueListenable<Set<String>>? arriving;
+      try {
+        arriving = context.read<SyncOrchestrator?>()?.arrivingFiles;
+      } on ProviderNotFoundException {
+        arriving = null;
+      }
+      final hash = FileRefs.hashOf(path!);
       return FutureBuilder<FileRef?>(
-        future: ExpenseGroupStorageV2.remoteFile(path!),
-        builder: (context, snapshot) =>
-            _remoteRow(context, snapshot.data?.ownerName),
+        future: ExpenseGroupStorageV2.remoteFile(path),
+        builder: (context, snapshot) => arriving == null
+            ? _remoteRow(context, snapshot.data?.ownerName)
+            : ValueListenableBuilder<Set<String>>(
+                valueListenable: arriving,
+                builder: (context, now, _) => _remoteRow(
+                  context,
+                  snapshot.data?.ownerName,
+                  arriving: now.contains(hash),
+                ),
+              ),
       );
     }
     final loc = gen.AppLocalizations.of(context);
@@ -79,7 +95,13 @@ class BackgroundPicker extends StatelessWidget {
 
   /// The group's photo is still on another phone (#813, see [FileRefs]):
   /// whose, and when it arrives; tapping lets the user pick another one.
-  Widget _remoteRow(BuildContext context, String? owner) {
+  /// The group photo still on another phone (#813): whose phone has it,
+  /// and when it arrives, or that it is arriving now.
+  Widget _remoteRow(
+    BuildContext context,
+    String? owner, {
+    bool arriving = false,
+  }) {
     final loc = gen.AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     return InkWell(
@@ -97,7 +119,7 @@ class BackgroundPicker extends StatelessWidget {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(
-                Icons.smartphone_outlined,
+                arriving ? Icons.download_outlined : Icons.smartphone_outlined,
                 color: scheme.onSurfaceVariant,
               ),
             ),
@@ -112,7 +134,9 @@ class BackgroundPicker extends StatelessWidget {
                         : loc.background_on_phone(owner),
                   ),
                   Text(
-                    loc.attachment_arrives_later,
+                    arriving
+                        ? loc.background_arriving
+                        : loc.attachment_arrives_later,
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

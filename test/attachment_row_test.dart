@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:caravella_core/caravella_core.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:io_caravella_egm/manager/expense/widgets/attachments/attachment_row.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,21 +83,32 @@ void main() {
       return FileRefs.placeholder(ref);
     }
 
-    Future<void> show(WidgetTester tester, String path) async {
+    Future<void> show(
+      WidgetTester tester,
+      String path, {
+      SyncOrchestrator? sync,
+    }) async {
       await tester.pumpWidget(
-        ToastProvider.create(
-          child: MaterialApp(
-            localizationsDelegates: gen.AppLocalizations.localizationsDelegates,
-            supportedLocales: gen.AppLocalizations.supportedLocales,
-            // As in the app: toasts show in a ToastViewer above the page.
-            builder: (context, child) => Stack(
-              children: [
-                ?child,
-                const ToastViewer(alignment: Alignment.bottomCenter),
-              ],
-            ),
-            home: Scaffold(
-              body: AttachmentRow(filePath: path, onTap: () => fail('opened')),
+        Provider<SyncOrchestrator?>.value(
+          value: sync,
+          child: ToastProvider.create(
+            child: MaterialApp(
+              localizationsDelegates:
+                  gen.AppLocalizations.localizationsDelegates,
+              supportedLocales: gen.AppLocalizations.supportedLocales,
+              // As in the app: toasts show in a ToastViewer above the page.
+              builder: (context, child) => Stack(
+                children: [
+                  ?child,
+                  const ToastViewer(alignment: Alignment.bottomCenter),
+                ],
+              ),
+              home: Scaffold(
+                body: AttachmentRow(
+                  filePath: path,
+                  onTap: () => fail('opened'),
+                ),
+              ),
             ),
           ),
         ),
@@ -122,6 +134,36 @@ void main() {
         findsOneWidget,
       );
       await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('while it arrives, the row says so', (tester) async {
+      final sync = SyncOrchestrator(
+        lanChannel: LanSyncChannel(mdns: false),
+        syncManager: SyncManager(repository: repo),
+      );
+      await show(
+        tester,
+        await remote(tester, 'menu.jpg', 900 * 1024),
+        sync: sync,
+      );
+      expect(find.text("JPG · 900 kB · on Anna's phone"), findsOneWidget);
+
+      sync.arrivingFiles.value = {sha};
+      await tester.pump();
+      expect(find.text('JPG · 900 kB · arriving…'), findsOneWidget);
+      expect(find.byIcon(Icons.download_outlined), findsOneWidget);
+      await tester.tap(find.text('menu.jpg'));
+      await tester.pump();
+      expect(
+        find.text("It’s on its way: it shows here in a moment."),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(seconds: 6));
+
+      // The attempt ended without it: whose phone has it, again.
+      sync.arrivingFiles.value = const {};
+      await tester.pump();
+      expect(find.text("JPG · 900 kB · on Anna's phone"), findsOneWidget);
     });
 
     testWidgets('a video stays there, fainter', (tester) async {
