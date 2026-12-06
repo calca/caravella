@@ -1,0 +1,5 @@
+Version 2.5.2 - Photos stay put
+
+• A group's photo and an expense's attachments no longer disappear after syncing with another phone
+
+Thanks for using Caravella!

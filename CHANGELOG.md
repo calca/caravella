@@ -24,13 +24,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Shared groups: archiving (or unarchiving) a group on one phone now does the same on the other phones it's shared with, at the next exchange; there its notification goes too. Before, the group stayed active on the others until someone changed it (#814)
 - Shared groups: the favorite (pin), the persistent notification and the automatic place stay each phone's own. Before, a change of the group from another phone could pin or unpin it here, or turn its notification on without showing it, and a group pinned on the other phone arrived pinned
 - Android App Functions (AI agents such as Gemini, Android 16+, off by default in Settings › Privacy) follow Android's quality guidelines (#819): Caravella now gives agents an app description (what it does, which function gives the group ids, amounts in the group's currency, nothing is edited or deleted); `getGroupBalance` is now `getGroupTotal`, since it returns the total spent, not who owes whom; `addExpense` takes a `description` (the expense's name) instead of `note`, and no longer copies it into the note; an expense's date is a real date in the phone's time zone. When the data can't be read, agents are told so instead of "group not found" or "no groups"; a blank group id, a negative or non-numeric amount and a group without participants each get their own error
+
+### Fixed
+- Search: the hint no longer runs under the rounded end of the search field on narrow phones (Galaxy S25)
+
+## [2.5.2] - 2026-12-05
+
+### Fixed
+- Sync: a group's cover photo or an expense's attachments could disappear on a phone after a sync, replaced by the other phone's files, which aren't on it. Each phone now keeps its own until photos and attachments travel with the group (#813)
+
+## [2.5.1] - 2026-11-24
+
+### Changed
 - Home card and group page show the group the same way, with less on them: under the title one quiet line, read as a phrase, "♥ ● ✈ Travel · 12 – 20 Nov" ("· 4 people" on the group page). The heart is there for the favorite, the circle for a shared group (in the text color: filled when synced, hollow when it hasn't synced for a day; ochre only after a failed exchange); no more "Favorite" and "Shared" pills, no type chip on top of the Home card, and the group page's line moved from above the title to under it. The group page shows the same circle; its round sync button is gone, and Synchronization is in the ⋯ menu for every group. The Groups page's tiles follow: no chip on top, and under the name "♥ ● ✈ 4 people" (no type name or dates, too narrow), so a shared group now shows there too. The creation wizard's preview card has the same line (type, then the dates)
 - Group page: the top bar no longer turns grey the moment you scroll. It fills with the group's own tint (or its photo's tone) as the header slides under it, so bar and header stay one color, and the group name appears only once the whole header has gone under it. Let go with the header half under the bar, the page settles to the nearest end, so its line is never left cut by the bar. The round buttons (back, search, ⋯) are no longer white circles: they take the header's text color, faint, so they don't shout over a dark color or photo
 
 ### Fixed
-- Sync: a group's cover photo or an expense's attachments could disappear on a phone after a sync, replaced by the other phone's files, which aren't on it. Each phone now keeps its own until photos and attachments travel with the group (#813)
+- Sync: a second group shared with a phone already synced for another one (its own QR code, or invited again after being taken off) only arrived once someone changed it. It now arrives at once
 - Shared groups: when another phone deleted a group while its page was open here, the page stayed on it and expenses could still be added. It now closes and says “Norway” was deleted on another device (#825)
-- Search: the hint no longer runs under the rounded end of the search field on narrow phones (Galaxy S25)
 - Sync history: each exchange shows once, with what was really sent and received. An exchange over Wi-Fi was listed two or three times, one of them with a made-up "6 received", "sent" counted the groups that were skipped, and Bluetooth exchanges were listed as Wi-Fi
 - Sync over Wi-Fi: a phone that stopped answering halfway (its app frozen in the background) could stop the automatic exchanges after a change until Caravella was restarted. An exchange now gives up after 30 seconds, like a phone out of reach
 - Sync over Wi-Fi: coming back to the app often made two identical exchanges at once with the same phone (it was found twice). One at a time now
@@ -41,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sync over Wi-Fi: pairing is accepted only while the group's invitation is open on this phone (its QR code, up to 5 minutes). Before, a phone on the same network that knew the group could pair for it at any time, even long after the code had expired
 - Google Drive sync (Play builds) uploads this device's snapshot only when its groups changed, not on every cycle (every 15 minutes and each time the app goes to the background); "Sync now" says "0 sent" then
 - Group page with a photo, dark theme: the clock and icons of the status bar were white over a bright sky at the top of the photo, hard to read. They now follow how light the top of the photo is (measured with its tone, once, also for photos set before)
+- Shared groups: another phone's change could pin or unpin the group here, or switch its notification on without showing it, and a group pinned on the other phone arrived pinned (leaving two pinned). The favorite (pin), the persistent notification and the automatic place now stay each phone's own
 
 ## [2.5.0] - 2026-11-23
 
@@ -812,7 +824,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material 3 design with dark/light theme support
 - Cross-platform support (Android, iOS, Web, Desktop)
 
-[Unreleased]: https://github.com/calca/caravella/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/calca/caravella/compare/v2.5.2...HEAD
+[2.5.2]: https://github.com/calca/caravella/compare/v2.5.1...v2.5.2
+[2.5.1]: https://github.com/calca/caravella/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/calca/caravella/compare/v2.4.4...v2.5.0
 [2.4.4]: https://github.com/calca/caravella/compare/v2.4.3...v2.4.4
 [2.4.3]: https://github.com/calca/caravella/compare/v2.4.2...v2.4.3
