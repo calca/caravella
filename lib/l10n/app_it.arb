@@ -1180,4 +1180,10 @@
   ,"attachment_arriving": "in arrivo…"
   ,"attachment_arriving_toast": "Sta arrivando: tra poco lo vedi qui."
   ,"background_arriving": "In arrivo…"
+  ,"record_payment": "Registra un pagamento"
+  ,"payment_from": "Chi dà"
+  ,"payment_to": "A chi"
+  ,"payment_amount": "Quanto"
+  ,"payment_date": "Quando"
+  ,"payment_not_expense": "Non è una spesa: cambia solo quanto {from} e {to} devono dare o ricevere."
 }

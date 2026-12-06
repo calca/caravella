@@ -113,8 +113,10 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | # | Step | Expected |
 |---|---|---|
 | 6.1 | Balances with four people and uneven expenses | Each person's balance and "paid in all". The figures match Settle up to the cent |
-| 6.2 | Tick a suggested payment as paid | It is struck through with "Paid · date". The balances move and the reminder button is gone |
+| 6.2 | Tick a suggested payment as paid, then Save in the sheet | The sheet opens with the two people and the amount filled in. Saved, it is struck through with "Paid · date". The balances move and the reminder button is gone |
 | 6.3 | Untick it | It is back as it was |
+| 6.4 | Tick a suggested payment and save a smaller amount | Paid in part: the rest is still suggested |
+| 6.5 | Record a payment (last row): pick who gives, to whom, an amount | The giver isn't offered as receiver; Save is off until all is set. Saved, it is among the payments made, and only those two balances move. Nothing in the expense list, totals or statistics |
 
 ## 7. Statistics
 

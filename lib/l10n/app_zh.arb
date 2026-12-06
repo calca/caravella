@@ -1500,4 +1500,10 @@
   ,"attachment_arriving": "正在传输…"
   ,"attachment_arriving_toast": "正在传输，稍后就会显示在这里。"
   ,"background_arriving": "正在传输…"
+  ,"record_payment": "记录一笔付款"
+  ,"payment_from": "谁付"
+  ,"payment_to": "付给谁"
+  ,"payment_amount": "多少"
+  ,"payment_date": "何时"
+  ,"payment_not_expense": "这不是一笔支出：只会改变 {from} 和 {to} 应付或应收的金额。"
 }

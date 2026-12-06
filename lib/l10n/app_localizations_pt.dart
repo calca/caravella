@@ -3374,4 +3374,24 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get background_arriving => 'Chegando…';
+
+  @override
+  String get record_payment => 'Registrar um pagamento';
+
+  @override
+  String get payment_from => 'Quem dá';
+
+  @override
+  String get payment_to => 'Para quem';
+
+  @override
+  String get payment_amount => 'Quanto';
+
+  @override
+  String get payment_date => 'Quando';
+
+  @override
+  String payment_not_expense(String from, String to) {
+    return 'Não é uma despesa: só muda quanto $from e $to devem dar ou receber.';
+  }
 }

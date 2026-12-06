@@ -5,15 +5,20 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'record_payment_sheet.dart';
+
 /// Balances of a group: for each participant what they get back (bar to the
 /// right, primary) or owe (bar to the left, lighter primary — no alarming
 /// red), then Settle up: the payments still to make ([computeSettlements]),
 /// each with a reminder to share, followed by the ones already ticked as
 /// paid ([ExpenseGroup.payments]), and a button sharing the whole summary.
 ///
-/// The control at the right of each payment ticks it as paid, in full
-/// ([markSettlementPaid]), or back to not paid ([unmarkPayment]); the new
-/// payments go to [onPaymentsChanged]. Without it the rows are read-only.
+/// The control at the right of a payment still to make opens the Record a
+/// payment sheet filled in with it (Save pays it in full; a smaller amount
+/// pays part of it); on one already made it ticks it back to not paid
+/// ([unmarkPayment]). The last row, Record a payment, opens the sheet empty:
+/// any payment between two people (#838). The new payments go to
+/// [onPaymentsChanged]; without it the rows are read-only.
 ///
 /// [share] defaults to the system share sheet (overridable in tests).
 class GroupBalancesView extends StatelessWidget {
@@ -88,6 +93,20 @@ class GroupBalancesView extends StatelessWidget {
         ),
       ),
     ].join('\n');
+
+    // A payment recorded in the sheet joins the ones already made.
+    Future<void> record({String? from, String? to, double? amount}) async {
+      final payment = await showRecordPaymentSheet(
+        context,
+        group: group,
+        from: from,
+        to: to,
+        amount: amount,
+      );
+      if (payment != null && onChanged != null) {
+        await onChanged([...group.payments, payment]);
+      }
+    }
 
     Widget card(List<Widget> children) => CardOutline(
       borderRadius: BorderRadius.circular(20),
@@ -174,10 +193,14 @@ class GroupBalancesView extends StatelessWidget {
                       ),
                     ),
                     toggleTooltip: gloc.settle_mark_paid,
+                    // The sheet, filled in: paid in full with one tap on
+                    // Save, or in part (#838).
                     onToggle: onChanged == null
                         ? null
-                        : () => onChanged(
-                            markSettlementPaid(group, settlements[i]).payments,
+                        : () => record(
+                            from: settlements[i].fromId,
+                            to: settlements[i].toId,
+                            amount: settlements[i].amount,
                           ),
                   ),
             ],
@@ -207,6 +230,26 @@ class GroupBalancesView extends StatelessWidget {
                             unmarkPayment(group, paid[i].id).payments,
                           ),
                   ),
+            ],
+            // Any payment between two people, not only a suggested one
+            // (#838).
+            if (onChanged != null && group.participants.length > 1) ...[
+              Divider(
+                height: 1,
+                color: s.outlineVariant.withValues(alpha: 0.5),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.add_rounded, color: s.primary),
+                title: Text(
+                  gloc.record_payment,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: s.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () => record(),
+              ),
             ],
           ]),
           if (settlements.isNotEmpty) ...[
