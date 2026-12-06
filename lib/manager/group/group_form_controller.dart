@@ -35,7 +35,14 @@ class GroupFormController {
       ..addAll(group.categories.map((c) => c.copyWith()));
     state.startDate = group.startDate;
     state.endDate = group.endDate;
-    state.currency = _currencyFromGroup(group.currency);
+    // The code when the group has it (2.6), else guessed from the symbol.
+    state.currency = switch (group.currencyCode) {
+      final code? =>
+        kCurrencies.where((c) => c['code'] == code).firstOrNull ??
+            _currencyFromGroup(group.currency),
+      null => _currencyFromGroup(group.currency),
+    };
+    state.currencyChosen = false;
     state.secondCurrency = group.secondCurrency;
     state.imagePath = group.file;
     state.color = group.color;
@@ -180,6 +187,14 @@ class GroupFormController {
         startDate: state.startDate,
         endDate: state.endDate,
         currency: state.currency['symbol'] ?? state.currency['code'] ?? 'EUR',
+        // The code too (2.6): for a new group, or a currency chosen here; an
+        // older group keeps none rather than a guess.
+        currencyCode:
+            mode == GroupEditMode.create ||
+                state.currencyChosen ||
+                state.originalGroup?.currencyCode != null
+            ? state.currency['code']
+            : null,
         secondCurrency: state.secondCurrency,
         file: state.imagePath,
         // A new group with no background chosen gets its type's color.

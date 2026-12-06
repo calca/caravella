@@ -70,6 +70,7 @@ class _ImportPreviewPageState extends State<ImportPreviewPage> {
     final group = widget.draft.toGroup(
       title: _name.text.trim(),
       currency: _currency['symbol'] ?? _currency['code'] ?? '€',
+      currencyCode: _currency['code'],
     );
     final result = await ExpenseGroupStorageV2.repository.addExpenseGroup(
       group,

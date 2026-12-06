@@ -144,6 +144,7 @@ void main() {
     ))!;
     expect(group.title, 'Lisbon');
     expect(group.currency, '€');
+    expect(group.currencyCode, 'EUR');
     expect(group.payments, hasLength(1));
     expect(group.expenses, hasLength(4));
   });

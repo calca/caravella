@@ -54,11 +54,17 @@ class ImportDraft {
   }
 
   /// The group to create, titled [title], in [currency] (a symbol, as
-  /// groups keep it). No start and end dates: the group may go on.
-  ExpenseGroup toGroup({required String title, required String currency}) {
+  /// groups keep it) with its [currencyCode]. No start and end dates: the
+  /// group may go on.
+  ExpenseGroup toGroup({
+    required String title,
+    required String currency,
+    String? currencyCode,
+  }) {
     return ExpenseGroup(
       title: title,
       currency: currency,
+      currencyCode: currencyCode,
       participants: participants,
       categories: categories,
       expenses: [...expenses]..sort((a, b) => a.date.compareTo(b.date)),

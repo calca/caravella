@@ -103,14 +103,20 @@ class GroupFormState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether [currency] was chosen here (not guessed from an older
+  /// group's symbol): only then is its code saved with the group.
+  bool currencyChosen = false;
+
   void setCurrency(Map<String, String> c) {
     currency = c;
+    currencyChosen = true;
     notifyListeners();
   }
 
   /// The group's currency and its second one, from the currency sheet.
   void setCurrencies(Map<String, String> c, SecondCurrency? second) {
     currency = c;
+    currencyChosen = true;
     secondCurrency = second;
     notifyListeners();
   }
