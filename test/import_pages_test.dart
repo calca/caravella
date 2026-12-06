@@ -132,7 +132,9 @@ void main() {
     expect(find.textContaining('one expense per person'), findsOneWidget);
 
     await tester.tap(find.text('Create group'));
-    for (var i = 0; i < 5 && created == null; i++) {
+    // The group is saved to a real SQLite file: up to 5 s on a busy CI
+    // runner (it took more than the 0.5 s once waited here).
+    for (var i = 0; i < 50 && created == null; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
