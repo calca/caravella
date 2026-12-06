@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:caravella_core/caravella_core.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
@@ -22,15 +23,20 @@ class GoogleDriveApiClient {
   final drive.DriveApi _api;
 
   GoogleDriveApiClient(http.Client authenticatedClient)
-      : _api = drive.DriveApi(authenticatedClient);
+    : _api = drive.DriveApi(authenticatedClient);
 
-  String _shardFileName(String deviceId) => '$_shardPrefix$deviceId$_shardSuffix';
+  String _shardFileName(String deviceId) =>
+      '$_shardPrefix$deviceId$_shardSuffix';
 
   /// Creates or overwrites this device's shard file with [jsonPayload].
   Future<void> uploadShard(String deviceId, String jsonPayload) async {
     final fileName = _shardFileName(deviceId);
     final bytes = utf8.encode(jsonPayload);
-    final media = drive.Media(Stream.value(bytes), bytes.length, contentType: _mimeType);
+    final media = drive.Media(
+      Stream.value(bytes),
+      bytes.length,
+      contentType: _mimeType,
+    );
 
     final existingId = await _findShardFileId(fileName);
 
@@ -69,10 +75,12 @@ class GoogleDriveApiClient {
       final id = file.id;
       if (id == null) continue;
       try {
-        final media = await _api.files.get(
-          id,
-          downloadOptions: drive.DownloadOptions.fullMedia,
-        ) as drive.Media;
+        final media =
+            await _api.files.get(
+                  id,
+                  downloadOptions: drive.DownloadOptions.fullMedia,
+                )
+                as drive.Media;
         final bytes = await media.stream.fold<List<int>>(
           <int>[],
           (acc, chunk) => acc..addAll(chunk),
@@ -92,7 +100,86 @@ class GoogleDriveApiClient {
     return shards;
   }
 
-  Future<String?> _findShardFileId(String fileName) async {
+  // ---------------------------------------------------------------------------
+  // Files (#813, phase 4)
+  // ---------------------------------------------------------------------------
+
+  static const _blobPrefix = 'caravella_blob_';
+  static final _hex64 = RegExp(r'^[0-9a-f]{64}$');
+
+  /// The groups' files kept here, one `caravella_blob_<sha256>` per
+  /// content hash, and when each was uploaded.
+  Future<Map<String, DateTime>> listBlobs() async {
+    final blobs = <String, DateTime>{};
+    String? page;
+    do {
+      final list = await _api.files.list(
+        spaces: 'appDataFolder',
+        q: "name contains '$_blobPrefix'",
+        $fields: 'nextPageToken, files(name, createdTime)',
+        pageSize: 1000,
+        pageToken: page,
+      );
+      for (final file in list.files ?? const <drive.File>[]) {
+        final name = file.name;
+        if (name == null || !name.startsWith(_blobPrefix)) continue;
+        final sha = name.substring(_blobPrefix.length);
+        if (!_hex64.hasMatch(sha)) continue;
+        blobs[sha] = file.createdTime?.toUtc() ?? DateTime.now().toUtc();
+      }
+      page = list.nextPageToken;
+    } while (page != null);
+    return blobs;
+  }
+
+  /// Keeps [bytes], the file with content hash [sha256].
+  Future<void> uploadBlob(String sha256, List<int> bytes) async {
+    if (await _findFileId('$_blobPrefix$sha256') != null) return;
+    final file = drive.File()
+      ..name = '$_blobPrefix$sha256'
+      ..parents = ['appDataFolder'];
+    await _api.files.create(
+      file,
+      uploadMedia: drive.Media(
+        Stream.value(bytes),
+        bytes.length,
+        contentType: 'application/octet-stream',
+      ),
+    );
+    LoggerService.debug(
+      'Uploaded file $sha256 (${bytes.length} bytes)',
+      name: _tag,
+    );
+  }
+
+  /// The file with content hash [sha256], or null when it isn't kept.
+  Future<Uint8List?> downloadBlob(String sha256) async {
+    final id = await _findFileId('$_blobPrefix$sha256');
+    if (id == null) return null;
+    final media =
+        await _api.files.get(
+              id,
+              downloadOptions: drive.DownloadOptions.fullMedia,
+            )
+            as drive.Media;
+    final bytes = BytesBuilder(copy: false);
+    await for (final chunk in media.stream) {
+      bytes.add(chunk);
+    }
+    return bytes.takeBytes();
+  }
+
+  /// Drops the file with content hash [sha256].
+  Future<void> deleteBlob(String sha256) async {
+    final id = await _findFileId('$_blobPrefix$sha256');
+    if (id == null) return;
+    await _api.files.delete(id);
+    LoggerService.debug('Deleted file $sha256', name: _tag);
+  }
+
+  Future<String?> _findShardFileId(String fileName) => _findFileId(fileName);
+
+  Future<String?> _findFileId(String fileName) async {
     final list = await _api.files.list(
       spaces: 'appDataFolder',
       q: "name = '$fileName'",

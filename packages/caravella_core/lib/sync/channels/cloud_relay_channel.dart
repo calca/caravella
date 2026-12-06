@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -58,6 +59,23 @@ abstract class CloudRelayChannel {
   /// Downloads every device's shard, this one's included. Throws
   /// [CloudNotSignedInException] without an account, or the provider's error.
   Future<List<String>> downloadAllShards();
+
+  /// Whether this provider also keeps the groups' files (#813, phase 4):
+  /// one blob per content hash, next to the shards. Without, the methods
+  /// below are never called.
+  bool get carriesFiles => false;
+
+  /// The files kept, by content hash, and when each was uploaded.
+  Future<Map<String, DateTime>> listBlobs() async => const {};
+
+  /// Keeps [bytes], the file with content hash [sha256].
+  Future<void> uploadBlob(String sha256, List<int> bytes) async {}
+
+  /// The file with content hash [sha256], or null when it isn't kept.
+  Future<Uint8List?> downloadBlob(String sha256) async => null;
+
+  /// Drops the file with content hash [sha256].
+  Future<void> deleteBlob(String sha256) async {}
 
   /// Runs [cycle] every so often until [stop]. The cycle itself (download,
   /// apply, upload) is `SyncOrchestrator`'s. No-op if [isEnabled] is false.
