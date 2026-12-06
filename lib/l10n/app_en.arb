@@ -1508,4 +1508,16 @@
   ,"@background_on_phone": {"description": "Edit group, background row: the group photo is on another phone, not this one; name is that phone's user", "placeholders": {"name": {"type": "String"}}}
   ,"background_on_other_phone": "Photo on another phone"
   ,"@background_on_other_phone": {"description": "Edit group, background row: the group photo is on another phone whose user is unknown"}
+  ,"record_payment": "Record a payment"
+  ,"@record_payment": {"description": "Balances › Settle up: last row, and title of the sheet that records a payment between two people (not an expense)"}
+  ,"payment_from": "Who gives"
+  ,"@payment_from": {"description": "Record a payment sheet: label of the participant who gives the money"}
+  ,"payment_to": "To whom"
+  ,"@payment_to": {"description": "Record a payment sheet: label of the participant who receives the money"}
+  ,"payment_amount": "How much"
+  ,"@payment_amount": {"description": "Record a payment sheet: label of the amount"}
+  ,"payment_date": "When"
+  ,"@payment_date": {"description": "Record a payment sheet: label of the payment date"}
+  ,"payment_not_expense": "It’s not an expense: it only changes what {from} and {to} owe or get back."
+  ,"@payment_not_expense": {"description": "Record a payment sheet: explains the payment only moves the two people’s balances", "placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}}
 }

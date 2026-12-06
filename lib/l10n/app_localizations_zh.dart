@@ -3253,4 +3253,24 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get background_on_other_phone => '照片在另一部手机上';
+
+  @override
+  String get record_payment => '记录一笔付款';
+
+  @override
+  String get payment_from => '谁付';
+
+  @override
+  String get payment_to => '付给谁';
+
+  @override
+  String get payment_amount => '多少';
+
+  @override
+  String get payment_date => '何时';
+
+  @override
+  String payment_not_expense(String from, String to) {
+    return '这不是一笔支出：只会改变 $from 和 $to 应付或应收的金额。';
+  }
 }

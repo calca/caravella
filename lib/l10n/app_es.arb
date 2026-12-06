@@ -1199,4 +1199,10 @@
   ,"attachment_video_stays": "Los vídeos se quedan en el teléfono donde se añadieron."
   ,"background_on_phone": "Foto en el teléfono de {name}"
   ,"background_on_other_phone": "Foto en otro teléfono"
+  ,"record_payment": "Registrar un pago"
+  ,"payment_from": "Quién da"
+  ,"payment_to": "A quién"
+  ,"payment_amount": "Cuánto"
+  ,"payment_date": "Cuándo"
+  ,"payment_not_expense": "No es un gasto: solo cambia lo que {from} y {to} deben dar o recibir."
 }

@@ -3369,4 +3369,24 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get background_on_other_phone => 'Foto su un altro telefono';
+
+  @override
+  String get record_payment => 'Registra un pagamento';
+
+  @override
+  String get payment_from => 'Chi dà';
+
+  @override
+  String get payment_to => 'A chi';
+
+  @override
+  String get payment_amount => 'Quanto';
+
+  @override
+  String get payment_date => 'Quando';
+
+  @override
+  String payment_not_expense(String from, String to) {
+    return 'Non è una spesa: cambia solo quanto $from e $to devono dare o ricevere.';
+  }
 }

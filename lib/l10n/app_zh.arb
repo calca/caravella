@@ -1497,4 +1497,10 @@
   ,"attachment_video_stays": "视频会留在添加它们的那部手机上。"
   ,"background_on_phone": "照片在{name}的手机上"
   ,"background_on_other_phone": "照片在另一部手机上"
+  ,"record_payment": "记录一笔付款"
+  ,"payment_from": "谁付"
+  ,"payment_to": "付给谁"
+  ,"payment_amount": "多少"
+  ,"payment_date": "何时"
+  ,"payment_not_expense": "这不是一笔支出：只会改变 {from} 和 {to} 应付或应收的金额。"
 }

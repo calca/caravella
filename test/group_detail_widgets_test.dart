@@ -8,6 +8,7 @@ import 'package:io_caravella_egm/manager/details/widgets/expense_day_row.dart';
 import 'package:io_caravella_egm/manager/details/widgets/grouped_expense_list.dart';
 import 'package:io_caravella_egm/manager/details/widgets/group_balances_view.dart';
 import 'package:io_caravella_egm/manager/details/widgets/group_map_card.dart';
+import 'package:io_caravella_egm/manager/details/widgets/record_payment_sheet.dart';
 import 'package:io_caravella_egm/manager/details/widgets/group_statistics_view.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -210,24 +211,111 @@ void main() {
     expect(find.text('P0'), findsNothing);
   });
 
-  testWidgets('tapping the clock ticks a payment as paid, in full', (
-    tester,
-  ) async {
-    List<SettlePayment>? saved;
-    await tester.pumpWidget(
-      _wrap(
-        GroupBalancesView(
-          group: _group([_expense('Hotel', 100, day1, _anna)]),
-          onPaymentsChanged: (p) async => saved = p,
+  group('Record a payment (#838)', () {
+    Finder inSheet(Finder f) =>
+        find.descendant(of: find.byType(RecordPaymentSheet), matching: f);
+
+    testWidgets('the clock opens it filled in: Save pays it in full', (
+      tester,
+    ) async {
+      List<SettlePayment>? saved;
+      await tester.pumpWidget(
+        _wrap(
+          GroupBalancesView(
+            group: _group([_expense('Hotel', 100, day1, _anna)]),
+            onPaymentsChanged: (p) async => saved = p,
+          ),
         ),
-      ),
-    );
-    expect(find.byTooltip('Send reminder: Luca'), findsOneWidget);
-    await tester.tap(find.byTooltip('Mark as paid'));
-    expect(saved, hasLength(1));
-    expect(saved!.single.fromId, _luca.id);
-    expect(saved!.single.toId, _anna.id);
-    expect(saved!.single.amount, 50);
+      );
+      expect(find.byTooltip('Send reminder: Luca'), findsOneWidget);
+      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.pumpAndSettle();
+      expect(inSheet(find.text('50.00')), findsOneWidget);
+
+      await tester.tap(inSheet(find.text('Save')));
+      await tester.pumpAndSettle();
+      expect(saved, hasLength(1));
+      expect(saved!.single.fromId, _luca.id);
+      expect(saved!.single.toId, _anna.id);
+      expect(saved!.single.amount, 50);
+    });
+
+    testWidgets('a smaller amount pays part of it', (tester) async {
+      List<SettlePayment>? saved;
+      await tester.pumpWidget(
+        _wrap(
+          GroupBalancesView(
+            group: _group([_expense('Hotel', 100, day1, _anna)]),
+            onPaymentsChanged: (p) async => saved = p,
+          ),
+        ),
+      );
+      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.pumpAndSettle();
+      await tester.enterText(inSheet(find.byType(TextField)), '20');
+      await tester.tap(inSheet(find.text('Save')));
+      await tester.pumpAndSettle();
+      expect(saved!.single.amount, 20);
+    });
+
+    testWidgets('any payment: who gives, to whom, how much', (tester) async {
+      List<SettlePayment>? saved;
+      await tester.pumpWidget(
+        _wrap(
+          GroupBalancesView(
+            group: _group([_expense('Hotel', 100, day1, _anna)]),
+            onPaymentsChanged: (p) async => saved = p,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Record a payment'));
+      await tester.pumpAndSettle();
+      final save = tester.widget<FilledButton>(
+        inSheet(find.widgetWithText(FilledButton, 'Save')),
+      );
+      expect(save.onPressed, isNull, reason: 'nothing chosen yet');
+
+      // Anna gives Luca 30: the first row of names is who gives.
+      await tester.tap(inSheet(find.text('Anna')).first);
+      await tester.pump();
+      // Anna is no longer among whom she can give to.
+      expect(inSheet(find.text('Anna')), findsOneWidget);
+      await tester.tap(inSheet(find.text('Luca')).last);
+      await tester.enterText(inSheet(find.byType(TextField)), '30');
+      await tester.pump();
+      expect(
+        inSheet(
+          find.text(
+            'It’s not an expense: it only changes what Anna and Luca owe or '
+            'get back.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(inSheet(find.text('Save')));
+      await tester.pumpAndSettle();
+
+      final payment = saved!.single;
+      expect((payment.fromId, payment.toId, payment.amount), ('a', 'l', 30.0));
+    });
+
+    testWidgets('dismissed: nothing changes', (tester) async {
+      var called = false;
+      await tester.pumpWidget(
+        _wrap(
+          GroupBalancesView(
+            group: _group([_expense('Hotel', 100, day1, _anna)]),
+            onPaymentsChanged: (p) async => called = true,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Record a payment'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      expect(find.byType(RecordPaymentSheet), findsNothing);
+      expect(called, isFalse);
+    });
   });
 
   testWidgets('a paid payment stays, checked, and can be unticked', (
@@ -265,6 +353,7 @@ void main() {
       ),
     );
     expect(find.byTooltip('Mark as paid'), findsNothing);
+    expect(find.text('Record a payment'), findsNothing);
   });
 
   test('payer avatars grow with what they paid', () {

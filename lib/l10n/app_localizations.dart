@@ -5969,6 +5969,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo on another phone'**
   String get background_on_other_phone;
+
+  /// Balances › Settle up: last row, and title of the sheet that records a payment between two people (not an expense)
+  ///
+  /// In en, this message translates to:
+  /// **'Record a payment'**
+  String get record_payment;
+
+  /// Record a payment sheet: label of the participant who gives the money
+  ///
+  /// In en, this message translates to:
+  /// **'Who gives'**
+  String get payment_from;
+
+  /// Record a payment sheet: label of the participant who receives the money
+  ///
+  /// In en, this message translates to:
+  /// **'To whom'**
+  String get payment_to;
+
+  /// Record a payment sheet: label of the amount
+  ///
+  /// In en, this message translates to:
+  /// **'How much'**
+  String get payment_amount;
+
+  /// Record a payment sheet: label of the payment date
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get payment_date;
+
+  /// Record a payment sheet: explains the payment only moves the two people’s balances
+  ///
+  /// In en, this message translates to:
+  /// **'It’s not an expense: it only changes what {from} and {to} owe or get back.'**
+  String payment_not_expense(String from, String to);
 }
 
 class _AppLocalizationsDelegate
