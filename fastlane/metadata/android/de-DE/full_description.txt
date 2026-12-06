@@ -1,0 +1,30 @@
+Caravella ist der einfache Weg, Ausgaben mit Freunden, Familie und Mitbewohnern zu teilen. Lege eine Gruppe für eine Reise, eine WG oder ein Event an, trage ein, was jeder ausgibt, und Caravella sagt dir, wer wem was schuldet — ohne Tabellen, ohne Streit.
+
+<b>Klares, ruhiges Design</b>
+• Die Startseite zeigt deine Gruppe mit Gesamtsumme, den heutigen Ausgaben und deinen letzten Ausgaben
+• Lege eine Gruppe in wenigen Schritten an und füge gleich Freunde hinzu
+• Jede Gruppe hat ihre Seite mit Ausgaben, Salden und Statistiken — wische zwischen ihnen
+• Sanfte Gruppenfarben oder dein eigenes Foto, helles und dunkles Theme
+
+<b>Ausgaben in Sekunden erfassen</b>
+• Wähle mit einem Tipp, wer bezahlt hat und die Kategorie
+• Sag es einfach: Betrag und Beschreibung werden für dich ausgefüllt
+• Füge ein Foto des Belegs, Notizen und den Ort der Ausgabe hinzu
+
+<b>Wissen, wer wem was schuldet</b>
+• Automatische Salden und Ausgleichsvorschläge
+• Ausgabentempo, Tages- und Monatsdiagramme
+• Aufschlüsselung nach Teilnehmer und Kategorie
+• Gruppen und Ausgaben durchsuchen, mit Filtern
+
+<b>Mit Freunden synchronisieren (optional)</b>
+• Teile eine Gruppe mit Geräten im selben WLAN, gekoppelt per QR-Code
+• Ende-zu-Ende-verschlüsselt, nie über einen Server
+
+<b>Deine Daten, deine Regeln</b>
+• Funktioniert offline, kein Konto nötig
+• Deine Daten bleiben auf deinem Gerät
+• Karten und Ortssuche nutzen OpenStreetMap (Kartenkacheln und Nominatim) nur, wenn du sie öffnest
+• Backup, Wiederherstellung und CSV-Export jederzeit
+• App verfügbar auf Englisch, Italienisch, Spanisch, Portugiesisch und Chinesisch
+• Open Source (MIT-Lizenz)

@@ -12,8 +12,12 @@ service account as the "Android CI - Store" upload step. In one edit it:
     screenshots with store/screenshots/<lang>/*.jpg|png (sorted by name),
     when present.
 
-Only languages that already have a Play store listing are touched, since
-Play rejects release notes for languages without one.
+Release notes go only to languages that already have a Play store listing,
+since Play rejects release notes for languages without one. A
+store/metadata/listing_<lang>.md for a language Play doesn't have yet adds
+that listing, with the Play locale from NEW_LISTING_LOCALES (not with
+--titles-only); its images, when there are none for it here, are Play's
+default-language ones.
 
 Env: PLAY_SERVICE_ACCOUNT_JSON (service account key, JSON text).
 """
@@ -34,6 +38,9 @@ MAX_NOTES = 500
 MAX_TITLE = 30
 MAX_SHORT_DESCRIPTION = 80
 MAX_FULL_DESCRIPTION = 4000
+
+# The Play locale of a listing added from store/metadata/listing_<lang>.md.
+NEW_LISTING_LOCALES = {"fr": "fr-FR", "de": "de-DE"}
 
 
 def parse_release_notes(path):
@@ -63,6 +70,23 @@ def parse_listing(path):
 
 def listing_file_for(language):
     return os.path.join("store", "metadata", f"listing_{language.split('-')[0]}.md")
+
+
+def new_listing_languages(existing):
+    """Play locales of listing files whose language Play doesn't have yet."""
+    have = {language.split("-")[0] for language in existing}
+    folder = os.path.join("store", "metadata")
+    new = []
+    for name in sorted(os.listdir(folder)):
+        match = re.fullmatch(r"listing_([a-z]+)\.md", name)
+        if not match or match.group(1) in have:
+            continue
+        locale = NEW_LISTING_LOCALES.get(match.group(1))
+        if locale is None:
+            print(f"  {name}: no Play locale in NEW_LISTING_LOCALES, skipping")
+            continue
+        new.append(locale)
+    return new
 
 
 def feature_graphic_for(language):
@@ -143,7 +167,18 @@ def main():
         print(f"Track {args.track}: {args.version_name} ({args.version_code}), status {release['status']}")
 
     if not args.skip_listing:
-        for listing in listings.get("listings", []):
+        to_update = list(listings.get("listings", []))
+        if not args.titles_only:
+            for language in new_listing_languages(languages):
+                title, short, full = parse_listing(listing_file_for(language))
+                edits.listings().update(packageName=PACKAGE, editId=edit_id,
+                                        language=language,
+                                        body={"language": language, "title": title,
+                                              "shortDescription": short,
+                                              "fullDescription": full}).execute()
+                print(f"  listing {language}: added")
+                to_update.append({"language": language})
+        for listing in to_update:
             path = listing_file_for(listing["language"])
             if not os.path.exists(path):
                 print(f"  no {path}, keeping {listing['language']} listing as is")
