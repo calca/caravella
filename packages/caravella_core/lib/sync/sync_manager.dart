@@ -170,7 +170,7 @@ class SyncManager {
 
   /// The files the groups shared with [peerId] have here only as
   /// placeholders (see [FileTransfer.wanted]).
-  Future<List<WantedFile>> wantedFiles(String peerId) async =>
+  Future<List<WantedFile>> wantedFiles(String? peerId) async =>
       _files.wanted(await _repository.database, peerId);
 
   /// The file [sha256] for [peerId], which asks for it, or null when it
@@ -190,6 +190,19 @@ class SyncManager {
   /// placeholders. Returns the groups that changed.
   Future<Set<String>> storeFile(WantedFile file, List<int> bytes) async =>
       _files.store(await _repository.database, file, bytes);
+
+  /// This phone's own files, by content hash (see [FileTransfer.ownFiles]).
+  Future<Map<String, String>> ownFiles() async =>
+      _files.ownFiles(await _repository.database);
+
+  /// Every content hash the groups here use (see
+  /// [FileTransfer.usedHashes]).
+  Future<Set<String>> usedFileHashes() async =>
+      _files.usedHashes(await _repository.database);
+
+  /// [path]'s bytes as they go to another device (see
+  /// [FileTransfer.bytesToSend]).
+  Future<Uint8List?> fileBytesToSend(String path) => _files.bytesToSend(path);
 
   /// Puts this phone's own copy of [file], if it has one (an attachment
   /// with the same content, or one that arrived while the placeholder was

@@ -17,11 +17,8 @@ typedef PhotoShrinker = Future<Uint8List?> Function(File photo);
 
 /// Where a file arriving for the group [groupId] (titled [groupTitle]) is
 /// saved, given its [name]. By default the group's attachment folder.
-typedef ArrivedFilePath = Future<String> Function(
-  String groupId,
-  String groupTitle,
-  String name,
-);
+typedef ArrivedFilePath =
+    Future<String> Function(String groupId, String groupTitle, String name);
 
 /// A file a group here has only as a placeholder (#813, see [FileRefs]):
 /// one to ask the other phones for.
@@ -85,29 +82,18 @@ class FileTransfer {
   static bool isPhoto(String name) =>
       _photos.contains(p.extension(name).toLowerCase());
 
-  /// The files the groups shared with [peerId] have here only as
-  /// placeholders, covers first, one per hash; videos left out.
-  Future<List<WantedFile>> wanted(Database db, String peerId) async {
-    final granted = await SyncDao(db).getGrantedGroupIds(peerId);
-    if (granted.isEmpty) return const [];
-    final ids = List.filled(granted.length, '?').join(',');
-    final rows = await db.rawQuery(
-      '''
-      SELECT g.id AS group_id, g.title AS title, g.file AS path, 0 AS rank
-        FROM $kTableGroups g
-       WHERE g.deleted = 0 AND g.id IN ($ids)
-         AND substr(g.file, 1, ${_scheme.length}) = ?
-      UNION ALL
-      SELECT g.id, g.title, a.file_path, 1
-        FROM $kTableAttachments a
-        JOIN $kTableExpenses e ON e.id = a.expense_id
-        JOIN $kTableGroups g ON g.id = e.group_id
-       WHERE g.deleted = 0 AND g.id IN ($ids)
-         AND substr(a.file_path, 1, ${_scheme.length}) = ?
-       ORDER BY rank
-      ''',
-      [...granted, _scheme, ...granted, _scheme],
-    );
+  /// The files the groups shared with [peerId] (every group, when null:
+  /// Google Drive, the user's own devices) have here only as placeholders,
+  /// covers first, one per hash; videos left out.
+  Future<List<WantedFile>> wanted(Database db, String? peerId) async {
+    final granted = peerId == null
+        ? null
+        : await SyncDao(db).getGrantedGroupIds(peerId);
+    if (granted != null && granted.isEmpty) return const [];
+    final rows = [
+      for (final row in await _paths(db, granted))
+        if (FileRefs.isRemote(row['path'] as String)) row,
+    ];
     final seen = <String>{};
     return [
       for (final row in rows)
@@ -120,6 +106,74 @@ class FileTransfer {
             groupTitle: row['title'] as String? ?? '',
           ),
     ];
+  }
+
+  /// The cover and attachment paths of [groupIds] (every group, when
+  /// null), with their group, covers first: `group_id`, `title`, `path`.
+  static Future<List<Map<String, Object?>>> _paths(
+    Database db,
+    List<String>? groupIds,
+  ) {
+    final ids = groupIds == null
+        ? ''
+        : 'AND g.id IN (${List.filled(groupIds.length, '?').join(',')})';
+    return db.rawQuery(
+      '''
+      SELECT g.id AS group_id, g.title AS title, g.file AS path, 0 AS rank
+        FROM $kTableGroups g
+       WHERE g.deleted = 0 AND g.file IS NOT NULL AND g.file != '' $ids
+      UNION ALL
+      SELECT g.id, g.title, a.file_path, 1
+        FROM $kTableAttachments a
+        JOIN $kTableExpenses e ON e.id = a.expense_id
+        JOIN $kTableGroups g ON g.id = e.group_id
+       WHERE g.deleted = 0 $ids
+       ORDER BY rank
+      ''',
+      [...?groupIds, ...?groupIds],
+    );
+  }
+
+  /// This phone's own files in its groups, with their content's hash
+  /// (#813, phase 4: what goes to Google Drive): no placeholders, no
+  /// videos, none missing. One per hash.
+  Future<Map<String, String>> ownFiles(Database db) async {
+    final own = <String, String>{};
+    for (final row in await _paths(db, null)) {
+      final path = row['path'] as String;
+      if (FileRefs.isRemote(path) || isVideo(path)) continue;
+      final ref = await FileRefs.of(db, path);
+      if (ref != null) own.putIfAbsent(ref.sha256, () => path);
+    }
+    return own;
+  }
+
+  /// Every content hash the groups here use: their own files' and their
+  /// placeholders'. A file no group uses any more can go from Drive.
+  Future<Set<String>> usedHashes(Database db) async {
+    final used = <String>{};
+    for (final row in await _paths(db, null)) {
+      final path = row['path'] as String;
+      final hash =
+          FileRefs.hashOf(path) ?? (await FileRefs.of(db, path))?.sha256;
+      if (hash != null) used.add(hash);
+    }
+    return used;
+  }
+
+  /// [path]'s bytes as they go to another device: a photo smaller, null
+  /// over [maxBytes] or unreadable.
+  Future<Uint8List?> bytesToSend(String path) async {
+    try {
+      final file = File(path);
+      final bytes = isPhoto(path) && _shrink != null
+          ? await _shrink(file) ?? await _readUpTo(file)
+          : await _readUpTo(file);
+      return bytes != null && bytes.length <= maxBytes ? bytes : null;
+    } catch (e) {
+      LoggerService.warning('Cannot read $path: $e', name: _tag);
+      return null;
+    }
   }
 
   /// The bytes to send [peerId], which asks for the file [sha256]: null
@@ -146,15 +200,8 @@ class FileTransfer {
       if (!await _usedIn(db, path, granted)) continue;
       final ref = await FileRefs.of(db, path);
       if (ref == null || ref.sha256 != sha256) continue;
-      try {
-        final file = File(path);
-        final bytes = isPhoto(path) && _shrink != null
-            ? await _shrink(file) ?? await _readUpTo(file)
-            : await _readUpTo(file);
-        if (bytes != null && bytes.length <= maxBytes) return bytes;
-      } catch (e) {
-        LoggerService.warning('Cannot read $path: $e', name: _tag);
-      }
+      final bytes = await bytesToSend(path);
+      if (bytes != null) return bytes;
     }
     return null;
   }

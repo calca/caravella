@@ -320,6 +320,9 @@ class SyncOrchestrator {
       _cloudSoon?.cancel();
       await cloud.stop();
       _problems.clearReason(SyncProblemReason.cloudUnreachable);
+      // The groups' files after (#813), in the background: a cycle (and
+      // "Sync now") doesn't wait for them.
+      if (cloud.carriesFiles) unawaited(_cloudFiles(cloud));
     }
     await _refreshExchangeOn();
   }
@@ -531,6 +534,66 @@ class SyncOrchestrator {
         syncedAt: now(),
         groupIds: groupIds,
       );
+    }
+  }
+
+  /// The most a Drive cycle uploads of this phone's files (bytes): the
+  /// rest goes in the next cycles.
+  static const int cloudUploadBudget = 20 * 1024 * 1024;
+
+  /// How long a file no group here uses stays on Drive: another device
+  /// may have just uploaded it for a group this one hasn't got yet.
+  static const Duration cloudFileGrace = Duration(days: 30);
+
+  /// The files run in progress ([_cloudFiles]): one at a time.
+  Future<void>? _cloudFilesRun;
+
+  /// The groups' files on Google Drive (#813, phase 4), after a cycle:
+  /// this phone's own files Drive hasn't got yet go up (at most
+  /// [cloudUploadBudget] each time), the ones only placeholders here come
+  /// down, and those no group here uses any more, uploaded more than
+  /// [cloudFileGrace] ago, are dropped. Same rules as over Wi-Fi: no
+  /// videos, nothing over 10 MB, photos smaller.
+  @visibleForTesting
+  Future<void> cloudFilesNow() async {
+    final cloud = _cloudChannel;
+    if (cloud == null || !cloud.carriesFiles) return;
+    await _cloudFiles(cloud);
+  }
+
+  Future<void> _cloudFiles(CloudRelayChannel cloud) => _cloudFilesRun ??=
+      _runCloudFiles(cloud).whenComplete(() => _cloudFilesRun = null);
+
+  Future<void> _runCloudFiles(CloudRelayChannel cloud) async {
+    try {
+      final blobs = Map.of(await cloud.listBlobs());
+      var budget = cloudUploadBudget;
+      for (final MapEntry(key: sha, value: path)
+          in (await _syncManager.ownFiles()).entries) {
+        if (blobs.containsKey(sha)) continue;
+        final bytes = await _syncManager.fileBytesToSend(path);
+        if (bytes == null) continue;
+        if (bytes.length > budget) break;
+        await cloud.uploadBlob(sha, bytes);
+        budget -= bytes.length;
+        blobs[sha] = DateTime.now().toUtc();
+      }
+      for (final file in await filesToAsk(null)) {
+        if (!blobs.containsKey(file.sha256)) continue;
+        final bytes = await cloud.downloadBlob(file.sha256);
+        if (bytes == null || bytes.length > FileTransfer.maxBytes) continue;
+        await fileArrived(file, bytes);
+      }
+      final used = await _syncManager.usedFileHashes();
+      final before = DateTime.now().toUtc().subtract(cloudFileGrace);
+      for (final MapEntry(key: sha, value: at) in blobs.entries) {
+        if (!used.contains(sha) && at.isBefore(before)) {
+          await cloud.deleteBlob(sha);
+        }
+      }
+    } catch (e, st) {
+      LoggerService.warning('Drive files not synced: $e', name: _tag);
+      LoggerService.debug('$st', name: _tag);
     }
   }
 
@@ -1101,10 +1164,10 @@ class SyncOrchestrator {
   }
 
   /// The files to ask [peerId] for (#813): the placeholders of the groups
-  /// shared with it, less those this phone has a copy of, which take their
+  /// shared with it (every group for Google Drive, [peerId] null), less those this phone has a copy of, which take their
   /// place now; with [photosOnly] (Bluetooth), photos only.
   Future<List<WantedFile>> filesToAsk(
-    String peerId, {
+    String? peerId, {
     bool photosOnly = false,
   }) async {
     final ask = <WantedFile>[];

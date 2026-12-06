@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:caravella_core/caravella_core.dart';
 
@@ -78,6 +79,39 @@ class GoogleDriveCloudChannel extends CloudRelayChannel
     if (client == null) throw const CloudNotSignedInException();
     try {
       return await GoogleDriveApiClient(client).downloadAllShards();
+    } finally {
+      client.close();
+    }
+  }
+
+  // The groups' files (#813, phase 4): blobs next to the shards.
+
+  @override
+  bool get carriesFiles => true;
+
+  @override
+  Future<Map<String, DateTime>> listBlobs() =>
+      _withApi((api) => api.listBlobs());
+
+  @override
+  Future<void> uploadBlob(String sha256, List<int> bytes) =>
+      _withApi((api) => api.uploadBlob(sha256, bytes));
+
+  @override
+  Future<Uint8List?> downloadBlob(String sha256) =>
+      _withApi((api) => api.downloadBlob(sha256));
+
+  @override
+  Future<void> deleteBlob(String sha256) =>
+      _withApi((api) => api.deleteBlob(sha256));
+
+  Future<T> _withApi<T>(
+    Future<T> Function(GoogleDriveApiClient api) use,
+  ) async {
+    final client = await _auth.authenticatedClient();
+    if (client == null) throw const CloudNotSignedInException();
+    try {
+      return await use(GoogleDriveApiClient(client));
     } finally {
       client.close();
     }
