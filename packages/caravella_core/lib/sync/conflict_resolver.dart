@@ -272,6 +272,7 @@ class ConflictResolver {
             if (mine != null && keepLocalSplits) {
               group = _keepSplits(group, mine);
             }
+            if (mine != null) group = _keepCurrencyCode(group, mine);
           }
 
           // A peer on 2.4 doesn't know payments, budgets or second
@@ -530,6 +531,19 @@ class ConflictResolver {
     );
   }
 
+  /// [theirs] with [mine]'s currency code when it has none for the same
+  /// currency: a peer before 2.6 doesn't know codes and sends the group
+  /// with the symbol alone.
+  static ExpenseGroup _keepCurrencyCode(
+    ExpenseGroup theirs,
+    ExpenseGroup mine,
+  ) =>
+      theirs.currencyCode == null &&
+          mine.currencyCode != null &&
+          theirs.currency == mine.currency
+      ? theirs.copyWith(currencyCode: mine.currencyCode)
+      : theirs;
+
   /// [theirs] with who each expense is split among as [mine] has it: a peer
   /// before 2.6 (#733) doesn't know it and sends its expenses without it.
   static ExpenseGroup _keepSplits(ExpenseGroup theirs, ExpenseGroup mine) {
@@ -569,6 +583,7 @@ class ConflictResolver {
       remoteJson['_files'],
     );
     if (keepLocalSplits) theirs = _keepSplits(theirs, mine);
+    theirs = _keepCurrencyCode(theirs, mine);
 
     final myStamps = {
       for (final row in await txn.query(
@@ -835,6 +850,7 @@ class ConflictResolver {
     'id': group.id,
     'title': group.title,
     'currency': group.currency,
+    'currency_code': group.currencyCode,
     'start_date': group.startDate?.millisecondsSinceEpoch,
     'end_date': group.endDate?.millisecondsSinceEpoch,
     'timestamp': group.timestamp.millisecondsSinceEpoch,

@@ -68,6 +68,8 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 2.6 | Cards: a group with a colour, one with none, one with a light photo and one with a dark photo, in both themes | Each card is in a tint of its colour (grey without one) with readable text and the type's icon faint in the corner; under a photo the card takes the photo's tone and the photo fades in over it, never popping in |
 | 2.7 | Groups tab with five or more groups, one of them the favorite | A grid of same-size tiles, most recent activity first; the favorite has a heart on its chip and no wide card on top |
 | 2.8 | Open a group | No spinner or dot in the middle of the screen before the page |
+| 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group whose balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
+| 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates), then Caravella's own CSV export | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. The re-imported export keeps who each expense is for |
 
 ## 3. Expenses
 

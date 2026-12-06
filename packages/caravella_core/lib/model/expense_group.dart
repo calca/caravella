@@ -38,6 +38,11 @@ class ExpenseGroup {
   /// [currency]; null for one currency only.
   final SecondCurrency? secondCurrency;
 
+  /// [currency]'s ISO code ("USD"), since 2.6: the symbol alone ("\$") is
+  /// shared by several currencies. Null for groups made before, whose code
+  /// is guessed from the symbol.
+  final String? currencyCode;
+
   ExpenseGroup({
     required this.title,
     required this.expenses,
@@ -59,6 +64,7 @@ class ExpenseGroup {
     this.payments = const [],
     this.budget,
     this.secondCurrency,
+    this.currencyCode,
   }) : timestamp = timestamp ?? DateTime.now(),
        id = id ?? const Uuid().v4();
 
@@ -106,6 +112,7 @@ class ExpenseGroup {
           const [],
       budget: GroupBudget.fromJson(json['budget']),
       secondCurrency: SecondCurrency.fromJson(json['secondCurrency']),
+      currencyCode: json['currencyCode'] as String?,
     );
   }
 
@@ -117,6 +124,7 @@ class ExpenseGroup {
     'startDate': startDate?.toIso8601String(),
     'endDate': endDate?.toIso8601String(),
     'currency': currency,
+    if (currencyCode != null) 'currencyCode': currencyCode,
     'categories': categories.map((c) => c.toJson()).toList(),
     'timestamp': timestamp.toIso8601String(),
     'pinned': pinned,
@@ -154,6 +162,7 @@ class ExpenseGroup {
     List<SettlePayment>? payments,
     Object? budget = _notProvided,
     Object? secondCurrency = _notProvided,
+    Object? currencyCode = _notProvided,
   }) {
     return ExpenseGroup(
       id: id ?? this.id,
@@ -181,6 +190,9 @@ class ExpenseGroup {
       secondCurrency: secondCurrency == _notProvided
           ? this.secondCurrency
           : secondCurrency as SecondCurrency?,
+      currencyCode: currencyCode == _notProvided
+          ? this.currencyCode
+          : currencyCode as String?,
     );
   }
 

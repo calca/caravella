@@ -11,6 +11,7 @@ Future<void> createSqliteSchema(Database db) async {
       id TEXT PRIMARY KEY,
       title TEXT NOT NULL,
       currency TEXT NOT NULL,
+      currency_code TEXT,
       start_date INTEGER,
       end_date INTEGER,
       timestamp INTEGER NOT NULL,

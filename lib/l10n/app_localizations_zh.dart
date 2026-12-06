@@ -3319,4 +3319,102 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get csv_split_among => '平分人';
+
+  @override
+  String get import_from => '导入自…';
+
+  @override
+  String get import_sources_title => '导入自';
+
+  @override
+  String get import_splitwise_subtitle => '导出为电子表格的群组';
+
+  @override
+  String get import_csv => 'CSV 文件';
+
+  @override
+  String get import_csv_subtitle => '来自电子表格或其他应用';
+
+  @override
+  String get import_splitwise_title => '从 Splitwise 导入';
+
+  @override
+  String get import_csv_title => '从 CSV 文件导入';
+
+  @override
+  String get import_not_splitwise =>
+      '这不是 Splitwise 的导出文件。在 Splitwise 中：群组 › 设置 › 导出为电子表格';
+
+  @override
+  String get import_unreadable => '无法将此文件读取为 CSV';
+
+  @override
+  String import_file_info(int rows, String separator) {
+    return '$rows 行 · 分隔符 «$separator»';
+  }
+
+  @override
+  String get import_columns_label => '每列的内容';
+
+  @override
+  String get import_column_none => '— 无';
+
+  @override
+  String get import_first_rows => '前几行';
+
+  @override
+  String get import_payer => '谁支付了全部';
+
+  @override
+  String get import_needs_columns => '请至少选择日期、描述和金额';
+
+  @override
+  String get import_next => '下一步';
+
+  @override
+  String get import_split_column => '平分人';
+
+  @override
+  String get import_stat_people => '人';
+
+  @override
+  String get import_stat_expenses => '笔支出';
+
+  @override
+  String get import_stat_payments => '笔还款';
+
+  @override
+  String get import_stat_total => '总计';
+
+  @override
+  String import_warn_currency(int count) {
+    return '$count 笔其他货币的支出未导入：文件未换算。';
+  }
+
+  @override
+  String import_warn_parts(int count) {
+    return '$count 笔不均分的支出已拆分为每人一笔：余额不变。';
+  }
+
+  @override
+  String import_warn_several(int count) {
+    return '$count 笔支出由多人支付：余额不变，总额可能不同。';
+  }
+
+  @override
+  String import_warn_skipped(int count) {
+    return '$count 行缺少日期或金额，未导入。';
+  }
+
+  @override
+  String get import_warn_everyone => '每笔支出由所有人平分：如需更改，请在支出中修改“为谁”。';
+
+  @override
+  String get import_create => '创建群组';
+
+  @override
+  String get import_other_category => '其他';
+
+  @override
+  String get import_nothing => '此文件中未找到支出';
 }

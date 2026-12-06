@@ -6077,6 +6077,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Split among'**
   String get csv_split_among;
+
+  /// Groups + menu: import a group from another app's file
+  ///
+  /// In en, this message translates to:
+  /// **'Import from…'**
+  String get import_from;
+
+  /// Title of the sheet choosing where to import a group from
+  ///
+  /// In en, this message translates to:
+  /// **'Import from'**
+  String get import_sources_title;
+
+  /// Import sources: Splitwise row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'A group exported as a spreadsheet'**
+  String get import_splitwise_subtitle;
+
+  /// Import sources: generic CSV row
+  ///
+  /// In en, this message translates to:
+  /// **'CSV file'**
+  String get import_csv;
+
+  /// Import sources: CSV row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'From a spreadsheet or another app'**
+  String get import_csv_subtitle;
+
+  /// Title of the import preview for a Splitwise file
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Splitwise'**
+  String get import_splitwise_title;
+
+  /// Title of the CSV import pages
+  ///
+  /// In en, this message translates to:
+  /// **'Import from CSV file'**
+  String get import_csv_title;
+
+  /// Toast when the chosen file isn't a Splitwise export
+  ///
+  /// In en, this message translates to:
+  /// **'This isn’t a Splitwise export. In Splitwise: the group › Settings › Export as spreadsheet'**
+  String get import_not_splitwise;
+
+  /// Toast when the chosen file has no rows
+  ///
+  /// In en, this message translates to:
+  /// **'This file can’t be read as a CSV'**
+  String get import_unreadable;
+
+  /// CSV import: file line under its name
+  ///
+  /// In en, this message translates to:
+  /// **'{rows} rows · separator «{separator}»'**
+  String import_file_info(int rows, String separator);
+
+  /// CSV import: section of the field → column choices
+  ///
+  /// In en, this message translates to:
+  /// **'What each column holds'**
+  String get import_columns_label;
+
+  /// CSV import: no column for this field
+  ///
+  /// In en, this message translates to:
+  /// **'— none'**
+  String get import_column_none;
+
+  /// CSV import: preview of the first rows
+  ///
+  /// In en, this message translates to:
+  /// **'First rows'**
+  String get import_first_rows;
+
+  /// CSV import without a paid-by column: the person who paid every expense
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid everything'**
+  String get import_payer;
+
+  /// CSV import: hint while required columns are missing
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least date, description and amount'**
+  String get import_needs_columns;
+
+  /// CSV import: go to the preview
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get import_next;
+
+  /// CSV import: the column saying who each expense is for
+  ///
+  /// In en, this message translates to:
+  /// **'Split among'**
+  String get import_split_column;
+
+  /// Import preview: label under the number of people
+  ///
+  /// In en, this message translates to:
+  /// **'people'**
+  String get import_stat_people;
+
+  /// Import preview: label under the number of expenses
+  ///
+  /// In en, this message translates to:
+  /// **'expenses'**
+  String get import_stat_expenses;
+
+  /// Import preview: label under the number of repayments
+  ///
+  /// In en, this message translates to:
+  /// **'repayments'**
+  String get import_stat_payments;
+
+  /// Import preview: label under the total
+  ///
+  /// In en, this message translates to:
+  /// **'total'**
+  String get import_stat_total;
+
+  /// Import preview warning
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expenses in other currencies left out: the file doesn’t convert them.'**
+  String import_warn_currency(int count);
+
+  /// Import preview warning
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expenses with unequal shares became one expense per person: the balances stay the same.'**
+  String import_warn_parts(int count);
+
+  /// Import preview warning
+  ///
+  /// In en, this message translates to:
+  /// **'{count} expenses paid by more than one person: the balances stay the same, the total may differ.'**
+  String import_warn_several(int count);
+
+  /// Import preview warning
+  ///
+  /// In en, this message translates to:
+  /// **'{count} rows without a date or an amount left out.'**
+  String import_warn_skipped(int count);
+
+  /// CSV import preview: no split column
+  ///
+  /// In en, this message translates to:
+  /// **'Each expense is split among everyone: change “For whom” in the expense if needed.'**
+  String get import_warn_everyone;
+
+  /// Import preview: creates the group
+  ///
+  /// In en, this message translates to:
+  /// **'Create group'**
+  String get import_create;
+
+  /// Category of imported expenses without one
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get import_other_category;
+
+  /// Import preview when nothing can be imported
+  ///
+  /// In en, this message translates to:
+  /// **'No expense found in this file'**
+  String get import_nothing;
 }
 
 class _AppLocalizationsDelegate
