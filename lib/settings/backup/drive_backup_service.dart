@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:caravella_core/caravella_core.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Backups in the user's cloud (Google Drive in the Play build): back up
@@ -40,10 +43,16 @@ class DriveBackupService {
   static Future<CloudBackupEntry?> backupNow({DateTime? now}) async {
     final cloud = store;
     if (cloud == null) return null;
-    final bytes = await BackupArchive.createFromStorage();
-    if (bytes == null) return null;
     final time = now ?? DateTime.now();
-    final entry = await cloud.upload(BackupArchive.fileNameFor(time), bytes);
+    final name = BackupArchive.fileNameFor(time);
+    final zip = File('${(await getTemporaryDirectory()).path}/$name');
+    final CloudBackupEntry entry;
+    try {
+      if (!await BackupArchive.writeFromStorage(zip.path)) return null;
+      entry = await cloud.upload(name, zip);
+    } finally {
+      if (zip.existsSync()) zip.deleteSync();
+    }
     await (await SharedPreferences.getInstance()).setInt(
       _lastKey,
       time.millisecondsSinceEpoch,

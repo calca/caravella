@@ -180,4 +180,78 @@ void main() {
     expect(json['format'], 2);
     expect(json['files'], {'/old/menu.pdf': 'files/0/menu.pdf'});
   });
+
+  group('written to a file, a piece at a time', () {
+    test('same content as in memory: groups, files, format', () async {
+      final cover = file('cover.jpg', 'cover');
+      final menu = file('menu.pdf', 'menu');
+      final groups = [
+        trip(cover: cover.path, files: [menu.path, 'walk.mp4']),
+        trip(id: 'ski', cover: cover.path),
+      ];
+      final zip = '${dir.path}/backup.zip';
+      await BackupArchive.write(
+        zip,
+        groups,
+        await BackupArchive.filePathsOf(groups),
+      );
+
+      final read = BackupArchive.read(File(zip).readAsBytesSync());
+      expect(read.groups.map((g) => g.id), ['trip', 'ski']);
+      expect(read.files.keys, [cover.path, menu.path]);
+      expect(utf8.decode(read.files[menu.path]!), 'menu');
+      final archive = ZipDecoder().decodeBytes(File(zip).readAsBytesSync());
+      final json =
+          jsonDecode(
+                utf8.decode(
+                  archive.findFile(ExpenseGroupStorageV2.fileName)!.content
+                      as List<int>,
+                ),
+              )
+              as Map<String, dynamic>;
+      expect(json['format'], 2);
+    });
+
+    test('a file gone since it was listed is left out, not fatal', () async {
+      final menu = file('menu.pdf', 'menu');
+      final groups = [
+        trip(files: [menu.path]),
+      ];
+      final paths = await BackupArchive.filePathsOf(groups);
+      menu.deleteSync();
+      final zip = '${dir.path}/backup.zip';
+      await BackupArchive.write(zip, groups, paths);
+      final read = BackupArchive.read(File(zip).readAsBytesSync());
+      expect(read.groups, hasLength(1));
+      expect(read.files, isEmpty);
+    });
+
+    test('a big file goes in whole', () async {
+      // 24 MB, written in chunks: the zip holds it byte for byte.
+      final big = File('${dir.path}/old/scan.pdf')..createSync(recursive: true);
+      final sink = big.openWrite();
+      final chunk = List<int>.generate(1 << 20, (i) => i % 251);
+      for (var i = 0; i < 24; i++) {
+        sink.add(chunk);
+      }
+      await sink.close();
+      final groups = [
+        trip(files: [big.path]),
+      ];
+      final zip = '${dir.path}/backup.zip';
+      await BackupArchive.write(zip, groups, [big.path]);
+      final entry = ZipDecoder()
+          .decodeBytes(File(zip).readAsBytesSync())
+          .findFile('files/0/scan.pdf')!;
+      expect(entry.size, 24 << 20);
+      final content = entry.content as List<int>;
+      expect(content[(5 << 20) + 7], ((5 << 20) + 7) % 1048576 % 251);
+    });
+
+    test('nothing stored: nothing written', () async {
+      final zip = '${dir.path}/backup.zip';
+      expect(await BackupArchive.writeFromStorage(zip), isFalse);
+      expect(File(zip).existsSync(), isFalse);
+    });
+  });
 }

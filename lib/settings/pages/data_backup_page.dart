@@ -100,13 +100,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
     gen.AppLocalizations loc,
   ) async {
     try {
-      final bytes = await BackupArchive.createFromStorage();
-      if (bytes == null) return;
-
       final tempDir = await getTemporaryDirectory();
       final zipPath =
           '${tempDir.path}/${BackupArchive.fileNameFor(DateTime.now())}';
-      await File(zipPath).writeAsBytes(bytes);
+      if (!await BackupArchive.writeFromStorage(zipPath)) return;
 
       if (!context.mounted) return;
 
