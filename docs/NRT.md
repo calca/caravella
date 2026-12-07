@@ -41,6 +41,7 @@ adb -s $DEV install /tmp/old/build/app/outputs/flutter-apk/app-staging-debug.apk
 | 0.2 | `adb -s $DEV install -r /tmp/new/build/app/outputs/flutter-apk/app-staging-debug.apk`, then open the app | No crash, no empty Home. Every group, expense, attachment (each once, not repeated) and payment is there, the archived group is still archived, the deleted one doesn't come back. The totals and balances are the same as before the upgrade |
 | 0.3 | Edit an expense and a group, then force-stop and reopen | The changes are kept |
 | 0.4 | Restore the 2.4 backup made in 0.1 | It is restored |
+| 0.5 | On the new version make two backups, one with an expense for only some people and one without; uninstall, install the old version again and restore each | With an expense for some people: "This backup comes from a newer Caravella", nothing replaced. Without: every group is restored (attachments excepted: the old version ignores the backup's files) |
 
 Then uninstall and go on with the rc's own APK, as in the setup.
 
