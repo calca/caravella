@@ -201,5 +201,26 @@ void main() {
       expect(byName['Pizza']!.sharedWith, [d.participants[1].id]);
       expect(byName['Taxi']!.sharedWith, hasLength(2));
     });
+
+    test('split names: ";" first, so a name with a comma stays one', () {
+      final table = CsvTable.parse(
+        'Date,Name,Amount,Paid by,Split among\n'
+        '2026-12-01,A,10,Anna,"Rossi, Mario;"\n'
+        '2026-12-01,B,10,Anna,"Rossi, Mario; Luca"\n'
+        '2026-12-01,C,10,Anna,"Luca, Sara"\n',
+      );
+      final d = CsvImport.read(
+        table,
+        CsvImport.detect(table.header),
+        payer: 'Anna',
+      );
+      expect(d.participants.map((p) => p.name), [
+        'Anna',
+        'Rossi, Mario',
+        'Luca',
+        'Sara',
+      ]);
+      expect(d.expenses.map((e) => e.sharedWith?.length), [1, 2, 2]);
+    });
   });
 }

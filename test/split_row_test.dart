@@ -158,5 +158,26 @@ void main() {
       'Sara',
     ]);
     expect(draft.expenses[1].sharedWith, isNull);
+
+    // A name with a comma stays one person, alone or with others.
+    final rossi = ExpenseParticipant(name: 'Rossi, Mario', id: 'rossi');
+    final g2 = ExpenseGroup(
+      title: 'Trip',
+      currency: '€',
+      participants: [anna, rossi, luca],
+      categories: [food],
+      expenses: [
+        pizza(sharedWith: ['rossi']),
+        pizza(sharedWith: ['rossi', 'luca']).copyWith(id: 'b'),
+      ],
+    );
+    final t2 = CsvTable.parse(CsvExporter.generate(g2, loc));
+    final d2 = CsvImport.read(t2, CsvImport.detect(t2.header), payer: 'Anna');
+    expect(d2.participants.map((p) => p.name), [
+      'Anna',
+      'Rossi, Mario',
+      'Luca',
+    ]);
+    expect(d2.expenses.map((e) => e.sharedWith?.length), [1, 2]);
   });
 }

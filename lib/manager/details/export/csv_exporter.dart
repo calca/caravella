@@ -61,8 +61,7 @@ class CsvExporter {
             },
             e.original?.code ?? '',
           ],
-          if (withSplit)
-            _escape(e.splitAmong(people).map((p) => p.name).join('; ')),
+          if (withSplit) _escape(_names(e.splitAmong(people))),
         ].join(','),
       );
     }
@@ -83,6 +82,13 @@ class CsvExporter {
         .replaceAll(RegExp(r'_+'), '_')
         .trim();
     return '${date}_${safeTitle}_export.csv';
+  }
+
+  /// "Luca; Marco". One name with a comma ("Rossi, Mario") ends with ";",
+  /// so the import doesn't take it for two people.
+  static String _names(List<ExpenseParticipant> who) {
+    final names = who.map((p) => p.name).join('; ');
+    return who.length == 1 && names.contains(',') ? '$names;' : names;
   }
 
   static String _escape(String value) {
