@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:caravella_core/caravella_core.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 
@@ -40,25 +42,23 @@ class GoogleDriveBackupStore implements CloudBackupStore {
   @override
   Future<CloudBackupEntry> upload(
     String fileName,
-    List<int> bytes, {
+    File file, {
     int keep = 5,
   }) async {
     final api = await _api();
+    final length = await file.length();
     final created = await api.files.create(
       drive.File()
         ..name = fileName
         ..parents = ['appDataFolder'],
       uploadMedia: drive.Media(
-        Stream.value(bytes),
-        bytes.length,
+        file.openRead(),
+        length,
         contentType: 'application/zip',
       ),
       $fields: 'id, name, createdTime, size',
     );
-    LoggerService.info(
-      'Uploaded backup $fileName (${bytes.length} bytes)',
-      name: _tag,
-    );
+    LoggerService.info('Uploaded backup $fileName ($length bytes)', name: _tag);
 
     final all = await _list(api);
     for (final old in all.skip(keep)) {

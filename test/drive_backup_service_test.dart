@@ -14,6 +14,9 @@ class _FakePathProvider extends PathProviderPlatform {
 
   @override
   Future<String?> getApplicationDocumentsPath() async => _tempDir;
+
+  @override
+  Future<String?> getTemporaryPath() async => _tempDir;
 }
 
 /// In-memory cloud backup store.
@@ -35,9 +38,10 @@ class _FakeStore implements CloudBackupStore {
   @override
   Future<CloudBackupEntry> upload(
     String fileName,
-    List<int> bytes, {
+    File file, {
     int keep = 5,
   }) async {
+    final bytes = await file.readAsBytes();
     uploads[fileName] = bytes;
     return CloudBackupEntry(
       id: fileName,

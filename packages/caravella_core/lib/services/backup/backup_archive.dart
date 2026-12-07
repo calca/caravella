@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart' show ZipFileEncoder;
 import 'package:path/path.dart' as p;
 
 import '../../data/expense_group_storage_v2.dart';
@@ -106,35 +107,95 @@ class BackupArchive {
     return ZipEncoder().encode(archive);
   }
 
-  /// A zip of every stored group and its files, or `null` when there are
-  /// no groups. Built in another isolate: the files make it big.
-  static Future<List<int>?> createFromStorage() async {
+  /// Writes the backup of every stored group and its files to [zipPath].
+  /// `false` when there are no groups (nothing is written).
+  static Future<bool> writeFromStorage(String zipPath) async {
     final groups = await ExpenseGroupStorageV2.getAllGroups();
-    if (groups.isEmpty) return null;
-    final files = await filesOf(groups);
-    final json = groups.map((g) => g.toJson()).toList();
-    return Isolate.run(() => _zip(json, files));
+    if (groups.isEmpty) return false;
+    await write(zipPath, groups, await filePathsOf(groups));
+    return true;
   }
 
-  /// The files of [groups] this phone has: their photos and attachments,
-  /// not videos nor placeholders of files on another phone, by path.
-  static Future<Map<String, List<int>>> filesOf(
+  /// Writes the zip of [groups] and the files at [paths] to [zipPath],
+  /// in another isolate. The files are copied into it a piece at a time,
+  /// never read whole: memory stays small however much the photos and
+  /// PDFs weigh (#715; building the zip in memory took about three times
+  /// their size). Same content as [encode].
+  static Future<void> write(
+    String zipPath,
     List<ExpenseGroup> groups,
+    List<String> paths,
   ) async {
-    final files = <String, List<int>>{};
+    final json = groups.map((g) => g.toJson()).toList();
+    final skipped = await Isolate.run(() => _writeZip(zipPath, json, paths));
+    for (final reason in skipped) {
+      LoggerService.warning(
+        'File left out of the backup: $reason',
+        name: 'settings.backup',
+      );
+    }
+  }
+
+  /// Returns why each file left out was (logged by the caller: the logger
+  /// lives in the main isolate).
+  static Future<List<String>> _writeZip(
+    String zipPath,
+    List<Map<String, dynamic>> groups,
+    List<String> paths,
+  ) async {
+    final encoder = ZipFileEncoder()
+      // Photos and PDFs are compressed already.
+      ..create(zipPath, level: ZipFileEncoder.store);
+    final skipped = <String>[];
+    try {
+      final entries = <String, String>{};
+      var n = 0;
+      for (final path in paths) {
+        final entry = 'files/$n/${FileRefs.displayName(path)}';
+        try {
+          await encoder.addFile(File(path), entry, ZipFileEncoder.store);
+        } on FileSystemException catch (e) {
+          // Gone since it was listed: the backup goes on without it.
+          skipped.add('$e');
+          continue;
+        }
+        entries[path] = entry;
+        n++;
+      }
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'format': _formatFor(groups),
+          'groups': groups,
+          if (entries.isNotEmpty) 'files': entries,
+        }),
+      );
+      encoder.addArchiveFile(
+        ArchiveFile(ExpenseGroupStorageV2.fileName, jsonBytes.length, jsonBytes)
+          ..compression = CompressionType.deflate,
+      );
+    } finally {
+      await encoder.close();
+    }
+    return skipped;
+  }
+
+  /// The paths of the files of [groups] this phone has, each once: their
+  /// photos and attachments, not videos nor placeholders of files on
+  /// another phone.
+  static Future<List<String>> filePathsOf(List<ExpenseGroup> groups) async {
+    final paths = <String>{};
     for (final group in groups) {
       for (final path in [
         ?group.file,
         for (final expense in group.expenses) ...expense.attachments,
       ]) {
-        if (files.containsKey(path) ||
+        if (paths.contains(path) ||
             FileRefs.isRemote(path) ||
             FileTransfer.isVideo(path)) {
           continue;
         }
         try {
-          final file = File(path);
-          if (await file.exists()) files[path] = await file.readAsBytes();
+          if (await File(path).exists()) paths.add(path);
         } catch (e) {
           LoggerService.warning(
             'File left out of the backup: $e',
@@ -143,8 +204,17 @@ class BackupArchive {
         }
       }
     }
-    return files;
+    return paths.toList();
   }
+
+  /// The files of [groups] this phone has (see [filePathsOf]), read, by
+  /// path: for [encode]. A real backup uses [write].
+  static Future<Map<String, List<int>>> filesOf(
+    List<ExpenseGroup> groups,
+  ) async => {
+    for (final path in await filePathsOf(groups))
+      path: await File(path).readAsBytes(),
+  };
 
   /// The groups in a backup: a zip from [encode] or, when [isZip] is false,
   /// the bare JSON file. Throws [FormatException] if there are none, and

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 /// A backup file kept in a [CloudBackupStore].
 class CloudBackupEntry {
   final String id;
@@ -31,12 +33,9 @@ abstract class CloudBackupStore {
 
   Future<void> signOut();
 
-  /// Uploads a backup, then keeps only the newest [keep] ones.
-  Future<CloudBackupEntry> upload(
-    String fileName,
-    List<int> bytes, {
-    int keep = 5,
-  });
+  /// Uploads the backup [file] as [fileName] (read as it goes, not loaded
+  /// whole), then keeps only the newest [keep] ones.
+  Future<CloudBackupEntry> upload(String fileName, File file, {int keep = 5});
 
   /// The backups kept, newest first.
   Future<List<CloudBackupEntry>> list();

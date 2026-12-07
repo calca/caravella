@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
@@ -22,11 +23,8 @@ class _FakeStore implements CloudBackupStore {
   @override
   Future<void> signOut() async => linked = false;
   @override
-  Future<CloudBackupEntry> upload(
-    String fileName,
-    List<int> bytes, {
-    int keep = 5,
-  }) => throw UnimplementedError();
+  Future<CloudBackupEntry> upload(String fileName, File file, {int keep = 5}) =>
+      throw UnimplementedError();
   @override
   Future<List<CloudBackupEntry>> list() async =>
       reachable ? const [] : throw Exception('offline');
