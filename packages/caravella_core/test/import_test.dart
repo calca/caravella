@@ -136,6 +136,42 @@ void main() {
       expect(d.skippedRows, 1);
     });
 
+    test('an export in another language: Italian header and total', () {
+      // As the Italian app writes it: header, blank row and total in
+      // Italian, an odd cent Splitwise gave to one of the two.
+      final d = SplitwiseImport.read(
+        CsvTable.parse(
+          'Data,Descrizione,Categorie,Costo,Valuta,Anna,Luca\n'
+          ',,,,,,\n'
+          '2022-08-02,Vignetta,Generali,13.3,EUR,-6.65,6.65\n'
+          '2022-08-03,Hotel,Hotel,113.05,EUR,56.53,-56.53\n'
+          '2022-08-04,Luca paga Anna,Pagamento,10,EUR,-10,10\n'
+          ',,,,,,\n'
+          '2026-12-07,Bilancio totale,,,EUR,39.88,-39.88\n',
+        ),
+      );
+      expect(d.participants.map((p) => p.name), ['Anna', 'Luca']);
+      expect(d.expenses.map((e) => e.name), ['Vignetta', 'Hotel']);
+      expect(d.payments.single.amount, 10);
+      expect(d.skippedRows, 0);
+      expect(d.currencyCode, 'EUR');
+      // Split evenly here: the odd cent is half a cent each.
+      final group = d.toGroup(title: 'Viaggio', currency: '€');
+      expect(computeSettlements(group).single.amount, closeTo(39.87, 0.011));
+    });
+
+    test('a file that is not an export is not taken for one', () {
+      expect(
+        SplitwiseImport.recognizes(
+          CsvTable.parse(
+            'Giorno,Cosa,Tipo,Quanto,Note,Chi\n'
+            '2026-11-12,Pizza,Cibo,12,ok,Anna\n',
+          ),
+        ),
+        isFalse,
+      );
+    });
+
     test('month-first dates, as the US export writes them', () {
       final d = read('11/13/26,Dinner,Food,30,EUR,20,-10,-10\n');
       expect(d.expenses.single.date, DateTime(2026, 11, 13));
