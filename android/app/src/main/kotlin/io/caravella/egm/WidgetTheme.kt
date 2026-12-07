@@ -18,40 +18,9 @@ import androidx.glance.color.ColorProvider as GlanceDayNightColorProvider
 internal val WidgetCompactPadding = 6.dp
 internal val WidgetOuterRadius = 24.dp
 
-// 2x2's uniform inset (same value on every edge, including around the CTA
-// button) and inter-line spacing.
-internal val WidgetCellPadding = 12.dp
-internal val WidgetMinimalSpacing = 4.dp
-internal val WidgetLabelTextSize = 18.sp
-internal val WidgetCompactValueTextSize = 24.sp
-
-// 1x1 is much narrower/shorter than 2x2 (57x51dp vs 130x117dp), so its group
-// name label and value share the cell at smaller sizes than the 2x2 variants.
-internal val WidgetMicroLabelTextSize = 10.sp
-internal val WidgetMicroValueTextSize = 15.sp
-
-// The 2x2 layout's "week" line, styled as a small colored chip instead of
-// plain secondary text — a bit of branded color without adding clutter.
-internal val WidgetWeekPillRadius = 10.dp
-internal val WidgetWeekPillHorizontalPadding = 7.dp
-internal val WidgetWeekPillTextSize = 12.sp
-
-// Deliberately asymmetric — not a mistake. RemoteViews' TextView (Glance's Text
-// has no way to turn off `includeFontPadding`) reserves visibly more invisible
-// leading above the glyphs than below them, so even with the Box's own
-// `contentAlignment = Alignment.Center`, equal top/bottom padding still measured
-// the visible glyphs sitting ~2x closer to the pill's bottom edge than its top
-// (measured directly off a rendered screenshot: ~10dp top vs ~5dp bottom with
-// 2dp/2dp padding). These values compensate for that so the glyphs land centered.
-internal val WidgetWeekPillTopPadding = 1.dp
-internal val WidgetWeekPillBottomPadding = 6.dp
-
-// The 2x2 layout's only CTA — a fixed-size square (not padding-around-text,
-// which renders non-square since a single "+" glyph is taller than it is wide)
-// pinned bottom-end of the cell. Sized close to Android's 48dp recommended
-// minimum touch target, since the 130x117dp cell has the room for it.
+// The 2x2 layout's "+" (#863): round, top-end of the cell, next to the
+// group's name. Close to Android's 48dp minimum touch target.
 internal val WidgetCtaButtonSize = 44.dp
-internal val WidgetCtaButtonRadius = 16.dp
 internal val WidgetCtaButtonTextSize = 22.sp
 
 /**
@@ -102,34 +71,20 @@ private val FallbackCtaButtonTextColor = ColorProvider(
     Color(0xFF003D36), // Dark mode (onPrimary)
 )
 
-private val FallbackWeekPillSurface = ColorProvider(
-    Color(0xFFB2DFDB), // Light mode (primaryContainer)
-    Color(0xFF00695C), // Dark mode (primaryContainer)
-)
-
-private val FallbackWeekPillTextColor = ColorProvider(
-    Color(0xFF000000), // Light mode (onPrimaryContainer)
-    Color(0xFFFFFFFF), // Dark mode (onPrimaryContainer)
-)
-
-/** The widget's branded accent surfaces — the 2x2 layout's CTA button and "week" chip. */
+/** The widget's branded accent surfaces: the 2x2 layout's "+" button. */
 internal data class WidgetAccentColors(
     val ctaSurface: ColorProvider,
     val ctaText: ColorProvider,
-    val weekPillSurface: ColorProvider,
-    val weekPillText: ColorProvider,
 )
 
 private val FallbackWidgetAccentColors = WidgetAccentColors(
     ctaSurface = FallbackCtaButtonSurface,
     ctaText = FallbackCtaButtonTextColor,
-    weekPillSurface = FallbackWeekPillSurface,
-    weekPillText = FallbackWeekPillTextColor,
 )
 
 /**
  * Resolves the widget's accent colors from the device's Material You wallpaper
- * palette (Android 12+), so the CTA button and "week" chip follow the user's
+ * palette (Android 12+), so the "+" button follows the user's
  * chosen system theme instead of a fixed color — matching the rest of the app,
  * which already supports dynamic color. Falls back to the static teal palette
  * on older Android versions, or if the system palette can't be resolved.
@@ -142,8 +97,6 @@ internal fun widgetAccentColors(context: Context): WidgetAccentColors {
         WidgetAccentColors(
             ctaSurface = ColorProvider(day = light.primary, night = dark.primary),
             ctaText = ColorProvider(day = light.onPrimary, night = dark.onPrimary),
-            weekPillSurface = ColorProvider(day = light.primaryContainer, night = dark.primaryContainer),
-            weekPillText = ColorProvider(day = light.onPrimaryContainer, night = dark.onPrimaryContainer),
         )
     } catch (_: Exception) {
         FallbackWidgetAccentColors

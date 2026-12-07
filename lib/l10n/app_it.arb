@@ -1225,4 +1225,8 @@
   ,"import_create": "Crea gruppo"
   ,"import_other_category": "Altro"
   ,"import_nothing": "Nessuna spesa trovata in questo file"
+  ,"widget_owed": "ti devono"
+  ,"widget_owe": "devi"
+  ,"widget_settled": "In pari"
+  ,"widget_total": "in tutto"
 }

@@ -3422,4 +3422,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String get widget_owed => '别人欠你';
+
+  @override
+  String get widget_owe => '你欠';
+
+  @override
+  String get widget_settled => '已结清';
+
+  @override
+  String get widget_total => '总计';
 }

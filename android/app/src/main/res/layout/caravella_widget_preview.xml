@@ -1,10 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Static preview shown in the widget picker — mirrors the live 2x2 layout
-     (TwoByTwoContent in HomeWidgetProvider.kt / tokens in WidgetTheme.kt) as
-     closely as a plain View-based layout can: rounded translucent card, group
-     name pinned top-start, today's total + "week" chip centered in the space
-     below it, square CTA button bottom-end. Kept in sync by hand since Glance
-     content can't be reused directly for a previewLayout. -->
+<!-- Static preview shown in the widget picker: the live 2x2 layout (Content
+     in HomeWidgetProvider.kt, #863) as a plain View layout can draw it —
+     group name top-start, round "+" top-end, my balance big at the bottom
+     with its caption. Kept in sync by hand: Glance content can't be reused
+     for a previewLayout. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -14,54 +13,47 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="16dp">
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="48dp"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:text="@string/widget_preview_group_name"
             android:textColor="#1D1A24"
-            android:textSize="18sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <View
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical">
+            android:layout_weight="1" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/widget_preview_today_value"
-                android:textColor="#1D1A24"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_preview_balance"
+            android:textColor="#1D1A24"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/widget_preview_week_pill_background"
-                android:paddingStart="7dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="7dp"
-                android:paddingBottom="6dp"
-                android:text="@string/widget_preview_week_value"
-                android:textColor="#000000"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_preview_caption"
+            android:textColor="#1D1A24"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <TextView
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="12dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="16dp"
         android:background="@drawable/widget_preview_cta_background"
         android:gravity="center"
         android:text="+"

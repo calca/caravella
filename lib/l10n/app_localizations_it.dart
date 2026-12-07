@@ -3572,4 +3572,16 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String get widget_owed => 'ti devono';
+
+  @override
+  String get widget_owe => 'devi';
+
+  @override
+  String get widget_settled => 'In pari';
+
+  @override
+  String get widget_total => 'in tutto';
 }

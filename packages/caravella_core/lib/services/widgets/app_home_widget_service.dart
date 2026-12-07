@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:home_widget/home_widget.dart';
 
 import '../logging/logger_service.dart';
+import 'widget_group_summary.dart';
 
 /// Callback invoked when a home widget action is tapped.
 typedef HomeWidgetTapCallback =
@@ -33,6 +35,17 @@ class AppHomeWidgetService {
 
   /// Serializes repeated initialize calls to avoid overlapping subscriptions.
   static Future<void> _tapInitializationFuture = Future.value();
+
+  /// Saves what each group's widget shows (read natively by
+  /// `HomeWidgetProvider`).
+  static Future<void> saveSummaries(List<WidgetGroupSummary> summaries) async {
+    for (final s in summaries) {
+      await HomeWidget.saveWidgetData<String>(
+        WidgetGroupSummary.keyFor(s.groupId),
+        jsonEncode(s.toJson()),
+      );
+    }
+  }
 
   /// Requests Android to refresh all Caravella widgets.
   static Future<void> updateWidgets() async {

@@ -3559,4 +3559,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get widget_owed => 'they owe you';
+
+  @override
+  String get widget_owe => 'you owe';
+
+  @override
+  String get widget_settled => 'Settled';
+
+  @override
+  String get widget_total => 'in total';
 }
