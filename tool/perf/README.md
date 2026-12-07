@@ -28,6 +28,23 @@ tool/perf/cold_start.sh <device> build/app/outputs/flutter-apk/app-dev-profile.a
 
 Time to Home ready (the launch splash stays until Home has its groups). Run it with the data from the first `perf_test` run, and alternate the builds you compare (before/after) to even out the device's drift.
 
+## Reference (2026-12-07, 2.6 before rc)
+
+Emulator API 36 arm64 (Caravella_API36), the same data (24 groups, 1,920 expenses), 2.5.2 and main (734294ca) built in profile on the same emulator. The 2.6 build was installed over the 2.5.2 data (database v13 → v19). Build (UI thread) times only:
+
+| Action | 2.5.2 avg / p99 / worst | 2.6 avg / p99 / worst |
+|---|---|---|
+| Open the group | 1.5 / 16.6 / 16.6 ms | 1.1–1.5 / 12–14 / 12–14 ms |
+| Scroll the expenses | 0.7 / 12.3 / 33 ms | 0.7 / 11–13 / 25–28 ms |
+| Statistics + scroll | 1.1 / 21 / 59 ms | 0.8–1.1 / 15–24 / 22–50 ms |
+| Groups page | 0.4 / 3.0 / 7.1 ms | 0.4 / 1.8–2.3 / 4.1–5.5 ms |
+
+The 2.6 figures are its second and third runs. The first run after the upgrade had one 80 ms frame opening the group: the first start after the database upgrade.
+
+Cold start (median of 10): 2.5.2 1,610 ms, 2.6 1,554 ms. These numbers come from a different emulator than the API 34 ones below: compare like with like.
+
+Balances with "for whom" (#733: shares scaled by the lcm of the split sizes): 1,000 expenses among 12 people, half of them for only some, `computeSettlements` + `outstandingBalances` take about 1.2 ms, the same as with every expense for everyone (host test, JIT).
+
 ## Reference (2026-11-19, 2.5 rc.17)
 
 Emulator API 34 arm64, the data above (#767):
