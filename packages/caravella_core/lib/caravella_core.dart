@@ -62,6 +62,7 @@ export 'services/shortcuts/shortcuts_navigation_service.dart';
 // Services - Widgets
 export 'services/widgets/app_home_widget_service.dart';
 export 'services/widgets/platform_home_widget_manager.dart';
+export 'services/widgets/widget_group_summary.dart';
 
 // Sync
 export 'sync/device_identity.dart';

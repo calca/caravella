@@ -1545,4 +1545,8 @@
   ,"import_create": "创建群组"
   ,"import_other_category": "其他"
   ,"import_nothing": "此文件中未找到支出"
+  ,"widget_owed": "别人欠你"
+  ,"widget_owe": "你欠"
+  ,"widget_settled": "已结清"
+  ,"widget_total": "总计"
 }

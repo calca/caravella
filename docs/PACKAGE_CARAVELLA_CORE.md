@@ -49,7 +49,7 @@ Full details on both backends, the SQLite schema, the factory, `ExpenseGroupStor
 - **`GroupTypeTemplateService`** — CRUD over `GroupTypeTemplate` list, persisted as one JSON blob via `PreferencesService.groupTypeTemplates`.
 - **`RatingService`** — drives the store review prompt through `GmsIntegrations.instance.storeReview` (`in_app_review` in Play builds, absent in the F-Droid build → never prompts); prompts once the user reaches 10 total expenses, then re-prompts at most every 30 days.
 - **Google Mobile Services integrations** (`integrations/`) — `GmsIntegrations` interface + `NoGmsIntegrations`, `UpdateLocalizations`; implemented by the `caravella_gms` packages — see [caravella_gms](PACKAGE_CARAVELLA_GMS.md). The `BluetoothSyncChannel` interface and its events live in `sync/channels/bluetooth_sync_channel.dart`.
-- **`AppHomeWidgetService`** / **`PlatformHomeWidgetManager`** (`widgets/`) — Android home-screen widget via `home_widget`; parses `caravella://home_widget/add_expense` and `/open_group` deep links from widget taps. Gated behind `Platform.isAndroid && AppConfig.enableAndroidWidget`.
+- **`AppHomeWidgetService`** / **`PlatformHomeWidgetManager`** / **`WidgetGroupSummary`** (`widgets/`) — Android home-screen widget via `home_widget`; `PlatformHomeWidgetManager.summaries` (set by the app) gives what each group's widget shows, saved by `saveSummaries` before every redraw (see [Build variants § Android home widget](BUILD_VARIANTS.md#android-home-widget)); parses `caravella://home_widget/add_expense` and `/open_group` deep links from widget taps. Gated behind `Platform.isAndroid && AppConfig.enableAndroidWidget`.
 
 ## `AppConfig` (`config/app_config.dart`)
 

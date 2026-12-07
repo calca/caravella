@@ -1223,4 +1223,8 @@
   ,"import_create": "Criar grupo"
   ,"import_other_category": "Outros"
   ,"import_nothing": "Nenhuma despesa encontrada neste arquivo"
+  ,"widget_owed": "te devem"
+  ,"widget_owe": "você deve"
+  ,"widget_settled": "Quites"
+  ,"widget_total": "no total"
 }

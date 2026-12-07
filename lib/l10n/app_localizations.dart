@@ -6257,6 +6257,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Home-screen widget, under my balance when others owe me (e.g. +40,00 € / they owe you)
+  ///
+  /// In en, this message translates to:
+  /// **'they owe you'**
+  String get widget_owed;
+
+  /// Home-screen widget, under my balance when I owe (e.g. −12,00 € / you owe)
+  ///
+  /// In en, this message translates to:
+  /// **'you owe'**
+  String get widget_owe;
+
+  /// Home-screen widget: my balance is zero
+  ///
+  /// In en, this message translates to:
+  /// **'Settled'**
+  String get widget_settled;
+
+  /// Home-screen widget, under the group total when the group has no balance for me (only me, or my name is not in the group)
+  ///
+  /// In en, this message translates to:
+  /// **'in total'**
+  String get widget_total;
 }
 
 class _AppLocalizationsDelegate

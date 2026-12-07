@@ -1247,4 +1247,8 @@
   ,"import_create": "Crear grupo"
   ,"import_other_category": "Otros"
   ,"import_nothing": "No se encontró ningún gasto en este archivo"
+  ,"widget_owed": "te deben"
+  ,"widget_owe": "debes"
+  ,"widget_settled": "Saldado"
+  ,"widget_total": "en total"
 }

@@ -2,8 +2,7 @@
     <string name="app_name">Caravella</string>
 
     <!-- Home widget -->
-    <string name="widget_description">Track today and group totals</string>
-    <string name="widget_week_label">week:</string>
+    <string name="widget_description">Your balance in a group, and + to add an expense</string>
     <string name="widget_select_group">Select expense group</string>
     <string name="widget_unconfigured_title">Widget not configured</string>
     <string name="widget_config_title">Select the expense group for this widget</string>
@@ -15,6 +14,7 @@
 
     <!-- Widget preview (shown in widget picker) -->
     <string name="widget_preview_group_name">My Trip</string>
-    <string name="widget_preview_today_value">12.50 €</string>
-    <string name="widget_preview_week_value">week: 40.00 €</string>
+    <string name="widget_total_caption">in total</string>
+    <string name="widget_preview_balance">+40.00 €</string>
+    <string name="widget_preview_caption">they owe you</string>
 </resources>

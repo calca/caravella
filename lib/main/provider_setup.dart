@@ -21,6 +21,11 @@ class ProviderSetup {
               unawaited(PlatformShortcutsManager.updateShortcuts());
               unawaited(PlatformHomeWidgetManager.updateHomeWidgets());
             });
+            // Any group change (an expense, a payment, a sync): the
+            // widgets show the balance (#863).
+            notifier.setWidgetsUpdateCallback(
+              () => unawaited(PlatformHomeWidgetManager.updateHomeWidgets()),
+            );
             // Register callback to cancel notification when archiving
             notifier.setNotificationCancelCallback((groupId) async {
               await NotificationManager().cancelNotificationForGroup(groupId);
