@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:io_caravella_egm/main.dart' as app;
 import 'package:io_caravella_egm/manager/details/widgets/record_payment_sheet.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The main flows of the real app on a device, from a fresh install: the
@@ -102,16 +103,15 @@ void main() {
     await _tap(tester, find.text('Expenses'));
     await _tap(tester, find.text('Dinner').first, frames: 16);
     await _tapVisible(tester, find.text('Split among everyone'));
-    expect(find.text('For whom'), findsOneWidget);
-    await _tap(
+    expect(find.text('FOR WHOM'), findsOneWidget);
+    await _tapVisible(
       tester,
       find.descendant(
-        of: find.byType(CheckboxListTile),
-        matching: find.text('Anna'),
+        of: find.byType(SplitPicker),
+        matching: find.text('Bruno'),
       ),
     );
-    await _tap(tester, find.text('Done'));
-    expect(find.text('For Bruno'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'80\.00.* for Bruno')), findsOneWidget);
     await _tap(tester, find.text('Save'), frames: 20);
     expect(find.textContaining('for Bruno'), findsWidgets);
     await _tap(tester, find.text('Balances'), frames: 20);

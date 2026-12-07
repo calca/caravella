@@ -1540,6 +1540,8 @@
   ,"@split_title": {"description": "Title of the sheet choosing who an expense is split among"}
   ,"split_all": "Everyone"
   ,"@split_all": {"description": "Split sheet: the row that selects everyone"}
+  ,"split_share_one": "{amount} for {name}"
+  ,"@split_share_one": {"description": "Expense form, next to For whom when it is for one person: their share, e.g. 12.00 € for Luca", "placeholders": {"amount": {"type": "String"}, "name": {"type": "String"}}}
   ,"balances_share_footer_total": "Total {total}"
   ,"@balances_share_footer_total": {"description": "Shared balances summary footer when some expenses are split among only some people, so there is no single share per person", "placeholders": {"total": {"type": "String"}}}
   ,"csv_split_among": "Split among"

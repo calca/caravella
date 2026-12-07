@@ -3313,6 +3313,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get split_all => '所有人';
 
   @override
+  String split_share_one(String amount, String name) {
+    return '$name 承担 $amount';
+  }
+
+  @override
   String balances_share_footer_total(String total) {
     return '总计 $total';
   }

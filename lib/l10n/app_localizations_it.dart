@@ -3430,6 +3430,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get split_all => 'Tutti';
 
   @override
+  String split_share_one(String amount, String name) {
+    return '$amount a $name';
+  }
+
+  @override
   String balances_share_footer_total(String total) {
     return 'Totale $total';
   }
