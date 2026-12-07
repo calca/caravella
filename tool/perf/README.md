@@ -28,6 +28,8 @@ tool/perf/cold_start.sh <device> build/app/outputs/flutter-apk/app-dev-profile.a
 
 Time to Home ready (the launch splash stays until Home has its groups). Run it with the data from the first `perf_test` run, and alternate the builds you compare (before/after) to even out the device's drift.
 
+**Build the APK after the last `flutter drive`, or copy it aside before.** `flutter drive` writes its own build, with `perf_test.dart` as the entry point, to the same `app-dev-profile.apk`: started on its own it shows "Test finished.", not Home, and its start time means nothing. Check that the app opens on Home before measuring.
+
 ## Reference (2026-12-07, 2.6 before rc)
 
 Emulator API 36 arm64 (Caravella_API36), the same data (24 groups, 1,920 expenses), 2.5.2 and main (734294ca) built in profile on the same emulator. The 2.6 build was installed over the 2.5.2 data (database v13 → v19). Build (UI thread) times only:
@@ -41,7 +43,7 @@ Emulator API 36 arm64 (Caravella_API36), the same data (24 groups, 1,920 expense
 
 The 2.6 figures are its second and third runs. The first run after the upgrade had one 80 ms frame opening the group: the first start after the database upgrade.
 
-Cold start (median of 10): 2.5.2 1,610 ms, 2.6 1,554 ms. These numbers come from a different emulator than the API 34 ones below: compare like with like.
+Cold start to Home (median of 10): 2.5.2 1,662 ms, 2.6 1,473 and 1,497 ms (two series), each APK built after the `flutter drive` runs. The emulator is noisy here (single starts from 1.4 to 2.8 s). These numbers come from a different emulator than the API 34 ones below: compare like with like.
 
 Balances with "for whom" (#733: shares scaled by the lcm of the split sizes): 1,000 expenses among 12 people, half of them for only some, `computeSettlements` + `outstandingBalances` take about 1.2 ms, the same as with every expense for everyone (host test, JIT).
 
