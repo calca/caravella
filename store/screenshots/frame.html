@@ -43,66 +43,69 @@
     <h1 id="title"></h1>
     <p id="sub"></p>
   </div>
-  <div class="phone"><canvas id="screen" width="1280" height="2856"></canvas></div>
+  <div class="phone"><canvas id="screen" width="1080" height="2400"></canvas></div>
 <script>
+// Raw captures: 1080x2400, dev profile build on the Caravella_API36
+// emulator, demo data from demo/make_demo.py, status bar in demo mode
+// (9:41, no notifications). 06-sync has the emulator-only warning under
+// the QR code painted over in the raw file.
 const SHOTS = [
   { file: "raw/01-home.png", key: "home", badge: true },
-  { file: "raw/02-add.png", key: "add" },
-  { file: "raw/03-participants.png", key: "owes" },
-  { file: "raw/04-qr.png", key: "sync", fixQr: true, flip: true },
+  { file: "raw/02-add.png", key: "add", flip: true },
+  { file: "raw/03-owes.png", key: "owes" },
+  { file: "raw/04-split.png", key: "split", badge: true, flip: true },
   { file: "raw/05-group.png", key: "group" },
-  { file: "raw/06-groups.png", key: "groups" },
-  { file: "raw/07-budget.png", key: "stats", flip: true },
+  { file: "raw/06-sync.png", key: "sync", flip: true },
+  { file: "raw/07-import.png", key: "import", badge: true },
   { file: "raw/08-dark.png", key: "dark" },
 ];
 const T = {
-  en: { badge: "NEW IN 2.5", device: "Anna's Pixel",
+  en: { badge: "NEW IN 2.6",
     home: ["Split trip costs with friends", "Your group and its latest expenses at a glance"],
-    add: ["Add an expense in seconds", "Tap who paid and the category — or just say it"],
-    owes: ["Know who owes whom", "Balances and settle-ups, calculated for you"],
-    sync: ["Sync with friends", "Invite with a QR code. End-to-end encrypted."],
+    add: ["Add an expense in seconds", "In euros or in the local currency — or just say it"],
+    owes: ["Know who owes whom", "Settle up, and record a payment between two people"],
+    split: ["Only for some of you?", "Choose who an expense is for: the balances follow"],
     group: ["Every expense, neatly organised", "Expenses, balances and statistics for each group"],
-    groups: ["All your groups in one place", "Trips, home and events, each with its photo or color"],
-    stats: ["Stay on budget", "What's left, and how much a day keeps you on track"],
+    sync: ["Sync with friends", "Invite with a QR code. Photos and receipts travel too."],
+    import: ["Coming from Splitwise?", "Import your group: people, expenses and balances"],
     dark: ["Light or dark, your style", "A clean, soft design in both themes"] },
-  it: { badge: "NOVITÀ 2.5", device: "Pixel di Anna",
+  it: { badge: "NOVITÀ 2.6",
     home: ["Dividi le spese di viaggio con gli amici", "Il tuo gruppo e le ultime spese a colpo d'occhio"],
-    add: ["Aggiungi una spesa in pochi secondi", "Tocca chi ha pagato e la categoria — o dettala a voce"],
-    owes: ["Scopri chi deve a chi", "Saldi e conguagli calcolati per te"],
-    sync: ["Sincronizza con gli amici", "Invita con un QR code. Crittografia end-to-end."],
+    add: ["Aggiungi una spesa in pochi secondi", "In euro o nella valuta del posto — o dettala a voce"],
+    owes: ["Scopri chi deve a chi", "Salda i conti e registra un pagamento tra due persone"],
+    split: ["Solo per alcuni di voi?", "Scegli per chi è una spesa: i saldi si adeguano"],
     group: ["Ogni spesa, in ordine", "Spese, saldi e statistiche per ogni gruppo"],
-    groups: ["Tutti i tuoi gruppi in un posto", "Viaggi, casa ed eventi, ognuno con la sua foto o colore"],
-    stats: ["Resta nel budget", "Quanto resta, e quanto puoi spendere al giorno"],
+    sync: ["Sincronizza con gli amici", "Invita con un QR code. Viaggiano anche foto e scontrini."],
+    import: ["Arrivi da Splitwise?", "Importa il tuo gruppo: persone, spese e saldi"],
     dark: ["Chiaro o scuro, a tuo gusto", "Un design pulito e morbido in entrambi i temi"] },
-  es: { badge: "NUEVO EN 2.5", device: "Pixel de Anna",
+  es: { badge: "NUEVO EN 2.6",
     home: ["Divide los gastos del viaje con amigos", "Tu grupo y sus últimos gastos de un vistazo"],
-    add: ["Añade un gasto en segundos", "Toca quién pagó y la categoría — o díctalo"],
-    owes: ["Sabe quién debe a quién", "Saldos y liquidaciones calculados por ti"],
-    sync: ["Sincroniza con tus amigos", "Invita con un código QR. Cifrado de extremo a extremo."],
+    add: ["Añade un gasto en segundos", "En euros o en la moneda local — o díctalo"],
+    owes: ["Sabe quién debe a quién", "Salda cuentas y registra un pago entre dos personas"],
+    split: ["¿Solo para algunos?", "Elige para quién es un gasto: los saldos lo siguen"],
     group: ["Cada gasto, bien organizado", "Gastos, saldos y estadísticas de cada grupo"],
-    groups: ["Todos tus grupos en un lugar", "Viajes, casa y eventos, cada uno con su foto o color"],
-    stats: ["No te pases del presupuesto", "Cuánto queda y cuánto puedes gastar al día"],
+    sync: ["Sincroniza con tus amigos", "Invita con un código QR. También viajan fotos y tickets."],
+    import: ["¿Vienes de Splitwise?", "Importa tu grupo: personas, gastos y saldos"],
     dark: ["Claro u oscuro, a tu estilo", "Un diseño limpio y suave en ambos temas"] },
-  pt: { badge: "NOVO NA 2.5", device: "Pixel da Anna",
+  pt: { badge: "NOVO NA 2.6",
     home: ["Divida os custos da viagem com amigos", "Seu grupo e as últimas despesas num relance"],
-    add: ["Adicione uma despesa em segundos", "Toque em quem pagou e na categoria — ou fale"],
-    owes: ["Saiba quem deve a quem", "Saldos e acertos calculados para você"],
-    sync: ["Sincronize com amigos", "Convide com um QR code. Criptografia de ponta a ponta."],
+    add: ["Adicione uma despesa em segundos", "Em euros ou na moeda local — ou fale"],
+    owes: ["Saiba quem deve a quem", "Acerte as contas e registre um pagamento entre duas pessoas"],
+    split: ["Só para alguns de vocês?", "Escolha para quem é a despesa: os saldos acompanham"],
     group: ["Cada despesa, bem organizada", "Despesas, saldos e estatísticas de cada grupo"],
-    groups: ["Todos os seus grupos num só lugar", "Viagens, casa e eventos, cada um com sua foto ou cor"],
-    stats: ["Fique dentro do orçamento", "Quanto resta e quanto você pode gastar por dia"],
+    sync: ["Sincronize com amigos", "Convide com um QR code. Fotos e recibos também vão junto."],
+    import: ["Vindo do Splitwise?", "Importe seu grupo: pessoas, despesas e saldos"],
     dark: ["Claro ou escuro, do seu jeito", "Um design limpo e suave nos dois temas"] },
-  zh: { badge: "2.5 新功能", device: "Anna 的 Pixel",
+  zh: { badge: "2.6 新功能",
     home: ["和朋友轻松分摊旅行费用", "群组和最近支出，一目了然"],
-    add: ["几秒钟记一笔", "点选付款人和类别，或者直接说出来"],
-    owes: ["清楚谁欠谁", "余额和结算自动计算"],
-    sync: ["与朋友同步", "扫码邀请，端到端加密"],
+    add: ["几秒钟记一笔", "用欧元或当地货币，或者直接说出来"],
+    owes: ["清楚谁欠谁", "结算余额，记录两人之间的付款"],
+    split: ["只为部分人？", "选择这笔支出为谁，余额随之调整"],
     group: ["每笔费用，井井有条", "每个群组的支出、结余和统计"],
-    groups: ["所有群组集中一处", "旅行、家庭和活动，各有专属照片或颜色"],
-    stats: ["控制预算", "剩余多少，每天还能花多少"],
+    sync: ["与朋友同步", "扫码邀请，照片和小票也一起同步"],
+    import: ["从 Splitwise 迁移？", "导入你的群组：成员、支出和余额"],
     dark: ["浅色深色，随你喜欢", "两种主题下都简洁柔和"] },
 };
-
 const q = new URLSearchParams(location.search);
 const lang = q.get("lang") || "en";
 const idx = +(q.get("i") || 0);
@@ -123,15 +126,6 @@ img.onload = async () => {
   await document.fonts.ready;
   const c = document.getElementById("screen").getContext("2d");
   c.drawImage(img, 0, 0);
-  // Cover another app's status-bar notification icon with the background just right of it.
-  c.drawImage(img, 205, 50, 50, 55, 145, 50, 50, 55);
-  if (shot.fixQr) {
-    // Emulator-only warning under the QR code ("This device is an Android
-    // emulator…"): paint it over with the sheet's background. Rows measured
-    // on raw/04-qr.png (1280x2856, 2.4 Invite sheet): 2178-2262.
-    c.fillStyle = "#f3f3f3";
-    c.fillRect(30, 2165, 1220, 112);
-  }
   document.body.dataset.ready = "1";
 };
 img.src = shot.file;
