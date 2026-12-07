@@ -41,6 +41,18 @@ void main() {
     );
     expect(groupNameFromFile('spese-casa-2026.csv'), 'Spese casa 2026');
     expect(groupNameFromFile('trip.csv'), 'Trip');
+    // Caravella's own export.
+    expect(groupNameFromFile('20261206_lisbon_export.csv'), 'Lisbon');
+  });
+
+  test('the warnings say "1 row", not "1 rows"', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(en.import_warn_skipped(1), startsWith('1 row without'));
+    expect(en.import_warn_skipped(2), startsWith('2 rows without'));
+    expect(en.import_warn_currency(1), startsWith('1 expense in another'));
+    final it = lookupAppLocalizations(const Locale('it'));
+    expect(it.import_warn_several(1), startsWith('1 spesa pagata'));
+    expect(it.import_warn_parts(3), startsWith('3 spese con'));
   });
 
   testWidgets('the columns found, and the first rows as they come in', (
@@ -126,7 +138,7 @@ void main() {
     expect(find.text('repayments'), findsOneWidget);
     expect(find.textContaining('EUR'), findsWidgets);
     expect(
-      find.textContaining('1 expenses in other currencies'),
+      find.textContaining('1 expense in another currency'),
       findsOneWidget,
     );
     expect(find.textContaining('one expense per person'), findsOneWidget);

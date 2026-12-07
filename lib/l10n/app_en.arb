@@ -1588,13 +1588,13 @@
   ,"@import_stat_payments": {"description": "Import preview: label under the number of repayments"}
   ,"import_stat_total": "total"
   ,"@import_stat_total": {"description": "Import preview: label under the total"}
-  ,"import_warn_currency": "{count} expenses in other currencies left out: the file doesn’t convert them."
+  ,"import_warn_currency": "{count, plural, one {{count} expense in another currency left out: the file doesn’t convert it.} other {{count} expenses in other currencies left out: the file doesn’t convert them.}}"
   ,"@import_warn_currency": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
-  ,"import_warn_parts": "{count} expenses with unequal shares became one expense per person: the balances stay the same."
+  ,"import_warn_parts": "{count, plural, one {{count} expense with unequal shares became one expense per person: the balances stay the same.} other {{count} expenses with unequal shares became one expense per person: the balances stay the same.}}"
   ,"@import_warn_parts": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
-  ,"import_warn_several": "{count} expenses paid by more than one person: the balances stay the same, the total may differ."
+  ,"import_warn_several": "{count, plural, one {{count} expense paid by more than one person: the balances stay the same, the total may differ.} other {{count} expenses paid by more than one person: the balances stay the same, the total may differ.}}"
   ,"@import_warn_several": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
-  ,"import_warn_skipped": "{count} rows without a date or an amount left out."
+  ,"import_warn_skipped": "{count, plural, one {{count} row without a date or an amount left out.} other {{count} rows without a date or an amount left out.}}"
   ,"@import_warn_skipped": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
   ,"import_warn_everyone": "Each expense is split among everyone: change “For whom” in the expense if needed."
   ,"@import_warn_everyone": {"description": "CSV import preview: no split column"}

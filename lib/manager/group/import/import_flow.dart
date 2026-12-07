@@ -109,10 +109,11 @@ String readText(List<int> bytes) {
 }
 
 /// A group name from a file name: "splitwise_lisbon_2026-11-30.csv" →
-/// "lisbon".
+/// "Lisbon", and Caravella's own "20261206_lisbon_export.csv" → "Lisbon".
 String groupNameFromFile(String fileName) {
   var name = fileName.replaceFirst(RegExp(r'\.[^.]+$'), '');
   name = name
+      .replaceFirst(RegExp(r'^\d{4}[-_]?\d{2}[-_]?\d{2}[_-]'), '')
       .replaceAll(RegExp(r'[_-]?\d{4}[-_]?\d{2}[-_]?\d{2}.*$'), '')
       .replaceAll(RegExp(r'^splitwise', caseSensitive: false), '')
       .replaceAll(RegExp(r'[_-]?export$', caseSensitive: false), '')
