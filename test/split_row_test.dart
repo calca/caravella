@@ -7,7 +7,7 @@ import 'package:io_caravella_egm/manager/details/widgets/expense_day_row.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// #733: the expense form's "Split among everyone ›" row and its sheet,
+/// #733: the expense form's "For whom" pills,
 /// and who an expense is for in the list and the CSV.
 void main() {
   final anna = ExpenseParticipant(name: 'Anna', id: 'anna');
@@ -26,14 +26,14 @@ void main() {
     ),
   );
 
-  Future<List<List<String>?>> row(
+  Future<List<List<String>?>> picker(
     WidgetTester tester, {
     List<String>? sharedWith,
   }) async {
     final changes = <List<String>?>[];
     await tester.pumpWidget(
       wrap(
-        SplitRow(
+        SplitPicker(
           participants: people,
           sharedWith: sharedWith,
           amount: 12,
@@ -45,44 +45,44 @@ void main() {
     return changes;
   }
 
-  testWidgets('says who it is for', (tester) async {
-    await row(tester);
-    expect(find.text('Split among everyone'), findsOneWidget);
-    await row(tester, sharedWith: ['luca']);
-    expect(find.text('For Luca'), findsOneWidget);
-    await row(tester, sharedWith: ['luca', 'marco', 'sara']);
-    expect(find.text('For Luca, Marco and Sara'), findsOneWidget);
+  testWidgets('the row says who it is for', (tester) async {
+    await tester.pumpWidget(wrap(const SizedBox()));
+    final loc = AppLocalizations.of(tester.element(find.byType(SizedBox)));
+    expect(SplitText.row(loc, people, people), 'Split among everyone');
+    expect(SplitText.row(loc, [luca], people), 'For Luca');
+    expect(
+      SplitText.row(loc, [luca, marco, sara], people),
+      'For Luca, Marco and Sara',
+    );
   });
 
-  testWidgets('the sheet: only Luca, with his share', (tester) async {
-    final changes = await row(tester);
-    await tester.tap(find.text('Split among everyone'));
-    await tester.pumpAndSettle();
-    expect(find.text('For whom'), findsOneWidget);
-
-    // Untick everyone, then tick Luca.
-    await tester.tap(find.text('Everyone'));
-    await tester.pump();
-    final done = find.widgetWithText(FilledButton, 'Done');
-    expect(tester.widget<FilledButton>(done).onPressed, isNull);
+  testWidgets('for everyone: a tap makes it for that person', (tester) async {
+    final changes = await picker(tester);
+    expect(find.text('FOR WHOM'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'3\.00.* per person')), findsOneWidget);
     await tester.tap(find.text('Luca'));
-    await tester.pump();
-    expect(find.textContaining('12.00'), findsOneWidget);
-    await tester.tap(done);
-    await tester.pumpAndSettle();
     expect(changes, [
       ['luca'],
     ]);
   });
 
-  testWidgets('everyone ticked: nothing stored', (tester) async {
-    final changes = await row(tester, sharedWith: ['luca']);
-    await tester.tap(find.text('For Luca'));
-    await tester.pumpAndSettle();
+  testWidgets('for some: taps add and remove people', (tester) async {
+    var changes = await picker(tester, sharedWith: ['luca']);
+    expect(find.textContaining('12.00'), findsOneWidget);
+    await tester.tap(find.text('Marco'));
+    expect(changes, [
+      ['luca', 'marco'],
+    ]);
+
+    // Removing the last one, or tapping Everyone: back to everyone.
+    changes = await picker(tester, sharedWith: ['luca']);
+    await tester.tap(find.text('Luca'));
     await tester.tap(find.text('Everyone'));
-    await tester.pump();
-    await tester.tap(find.widgetWithText(FilledButton, 'Done'));
-    await tester.pumpAndSettle();
+    expect(changes, [null, null]);
+
+    // Everyone ticked one by one: nothing stored.
+    changes = await picker(tester, sharedWith: ['anna', 'luca', 'marco']);
+    await tester.tap(find.text('Sara'));
     expect(changes, [null]);
   });
 

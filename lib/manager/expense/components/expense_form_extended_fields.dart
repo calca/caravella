@@ -7,13 +7,14 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/date_selector_widget.dart';
 import '../widgets/note_input_widget.dart';
+import '../widgets/split_row.dart';
 import '../widgets/attachment_input_widget.dart';
 import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
 import '../state/expense_form_controller.dart';
 
-/// The "Details" part of the expense form: date, place, attachments and
-/// note as pills. A pill is dashed while its value is still to add; the
+/// The "Details" part of the expense form: date, place, attachments, note
+/// and who it is for (#733) as pills. A pill is dashed while its value is still to add; the
 /// attachments list and the note field appear below, each under its own
 /// section label, once there is something in them (or the note pill is
 /// tapped — left empty, the note folds back into its pill).
@@ -33,6 +34,10 @@ class ExpenseFormExtendedFields extends StatefulWidget {
   /// when there are some (e.g. a scanned receipt), so the photo shows.
   final VoidCallback? onMoreDetails;
 
+  /// The group's people and currency, for "For whom" (#733).
+  final List<ExpenseParticipant> participants;
+  final String currency;
+
   const ExpenseFormExtendedFields({
     super.key,
     required this.controller,
@@ -45,6 +50,8 @@ class ExpenseFormExtendedFields extends StatefulWidget {
     required this.onSaveExpense,
     this.isReadOnly = false,
     this.onMoreDetails,
+    this.participants = const [],
+    this.currency = '',
   });
 
   @override
@@ -54,6 +61,7 @@ class ExpenseFormExtendedFields extends StatefulWidget {
 
 class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
   bool _noteOpened = false;
+  bool _splitOpened = false;
 
   ExpenseFormController get _controller => widget.controller;
 
@@ -103,6 +111,9 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     final enabled = !widget.isReadOnly;
     final hasAttachments = state.attachments.isNotEmpty;
     final showNote = _noteOpened || _controller.noteController.text.isNotEmpty;
+    final canSplit = widget.participants.length >= 2;
+    final splitSome = state.sharedWith != null;
+    final showSplit = canSplit && (_splitOpened || splitSome);
 
     final moreDetails = widget.onMoreDetails;
     if (moreDetails != null) {
@@ -122,11 +133,30 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             ),
           ],
           const SizedBox(height: AppSpacing.sm),
-          FormPill(
-            icon: Icons.tune_rounded,
-            label: gloc.expense_more_details,
-            style: FormPillStyle.add,
-            onTap: moreDetails,
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: 0,
+            children: [
+              if (canSplit && splitSome)
+                FormPill(
+                  icon: Icons.groups_outlined,
+                  label: SplitText.row(
+                    gloc,
+                    ExpenseDetails.splitOf(
+                      state.sharedWith,
+                      widget.participants,
+                    ),
+                    widget.participants,
+                  ),
+                  onTap: moreDetails,
+                ),
+              FormPill(
+                icon: Icons.tune_rounded,
+                label: gloc.expense_more_details,
+                style: FormPillStyle.add,
+                onTap: moreDetails,
+              ),
+            ],
           ),
         ],
       );
@@ -169,6 +199,13 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
           style: FormPillStyle.add,
           onTap: _openNote,
         ),
+      if (canSplit && !showSplit && enabled)
+        FormPill(
+          icon: Icons.groups_outlined,
+          label: gloc.split_everyone,
+          style: FormPillStyle.add,
+          onTap: () => setState(() => _splitOpened = true),
+        ),
     ];
 
     return Column(
@@ -189,6 +226,19 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             onAttachmentAdded: _controller.addAttachment,
             onAttachmentRemoved: _removeAttachment,
             onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
+            enabled: enabled,
+          ),
+        if (showSplit)
+          SplitPicker(
+            participants: widget.participants,
+            sharedWith: state.sharedWith,
+            amount: state.groupAmount,
+            currency: widget.currency,
+            onChanged: (ids) {
+              // Back to everyone folds it into its pill again.
+              if (ids == null) setState(() => _splitOpened = false);
+              _controller.updateSharedWith(ids);
+            },
             enabled: enabled,
           ),
         if (showNote) ...[

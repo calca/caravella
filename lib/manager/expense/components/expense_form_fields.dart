@@ -8,7 +8,6 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/amount_input_widget.dart';
 import '../widgets/category_dialog.dart';
 import '../widgets/participant_selector_widget.dart';
-import '../widgets/split_row.dart';
 import '../widgets/category_selector_widget.dart';
 import '../state/expense_form_controller.dart';
 
@@ -272,15 +271,6 @@ class ExpenseFormFields extends StatelessWidget {
           ),
           controller.isPaidByValid,
           controller.paidByTouched,
-        ),
-        // Who it's for (#733): everyone unless chosen.
-        SplitRow(
-          participants: participants,
-          sharedWith: controller.state.sharedWith,
-          amount: controller.state.groupAmount,
-          currency: currency ?? '',
-          onChanged: controller.updateSharedWith,
-          enabled: !isReadOnly,
         ),
         _buildFieldWithStatus(
           context,
