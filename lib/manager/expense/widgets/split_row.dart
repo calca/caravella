@@ -89,6 +89,15 @@ class SplitPicker extends StatelessWidget {
     );
   }
 
+  /// "12.00 € for Luca" for one person, else "4.00 € per person".
+  static String _share(
+    gen.AppLocalizations gloc,
+    List<ExpenseParticipant> among,
+    String amount,
+  ) => among.length == 1
+      ? gloc.split_share_one(amount, among.single.name)
+      : gloc.stats_per_person(amount);
+
   @override
   Widget build(BuildContext context) {
     final gloc = gen.AppLocalizations.of(context);
@@ -98,7 +107,9 @@ class SplitPicker extends StatelessWidget {
     final amount = this.amount;
     final share = amount == null || amount <= 0 || among.isEmpty
         ? null
-        : gloc.stats_per_person(
+        : _share(
+            gloc,
+            among,
             CurrencyDisplay.formatLocalizedText(
               amount / among.length,
               currency,

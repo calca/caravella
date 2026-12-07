@@ -1513,6 +1513,7 @@
   ,"split_names_and": "{first}和{last}"
   ,"split_title": "为谁"
   ,"split_all": "所有人"
+  ,"split_share_one": "{name} 承担 {amount}"
   ,"balances_share_footer_total": "总计 {total}"
   ,"csv_split_among": "平分人"
   ,"import_from": "导入自…"

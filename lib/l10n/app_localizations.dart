@@ -6066,6 +6066,12 @@ abstract class AppLocalizations {
   /// **'Everyone'**
   String get split_all;
 
+  /// Expense form, next to For whom when it is for one person: their share, e.g. 12.00 € for Luca
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {name}'**
+  String split_share_one(String amount, String name);
+
   /// Shared balances summary footer when some expenses are split among only some people, so there is no single share per person
   ///
   /// In en, this message translates to:

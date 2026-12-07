@@ -68,7 +68,7 @@ void main() {
 
   testWidgets('for some: taps add and remove people', (tester) async {
     var changes = await picker(tester, sharedWith: ['luca']);
-    expect(find.textContaining('12.00'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'12\.00.* for Luca')), findsOneWidget);
     await tester.tap(find.text('Marco'));
     expect(changes, [
       ['luca', 'marco'],

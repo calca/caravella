@@ -111,7 +111,7 @@ void main() {
         matching: find.text('Bruno'),
       ),
     );
-    expect(find.textContaining(RegExp(r'80\.00.* per person')), findsOneWidget);
+    expect(find.textContaining(RegExp(r'80\.00.* for Bruno')), findsOneWidget);
     await _tap(tester, find.text('Save'), frames: 20);
     expect(find.textContaining('for Bruno'), findsWidgets);
     await _tap(tester, find.text('Balances'), frames: 20);

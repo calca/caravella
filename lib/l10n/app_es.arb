@@ -1215,6 +1215,7 @@
   ,"split_names_and": "{first} y {last}"
   ,"split_title": "Para quién"
   ,"split_all": "Todos"
+  ,"split_share_one": "{amount} para {name}"
   ,"balances_share_footer_total": "Total {total}"
   ,"csv_split_among": "Dividido entre"
   ,"import_from": "Importar de…"

@@ -1193,6 +1193,7 @@
   ,"split_names_and": "{first} e {last}"
   ,"split_title": "Per chi"
   ,"split_all": "Tutti"
+  ,"split_share_one": "{amount} a {name}"
   ,"balances_share_footer_total": "Totale {total}"
   ,"csv_split_among": "Divisa tra"
   ,"import_from": "Importa da…"

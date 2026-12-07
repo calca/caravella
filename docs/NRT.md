@@ -119,7 +119,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 6.3 | Untick it | It is back as it was |
 | 6.4 | Tick a suggested payment and save a smaller amount | Paid in part: the rest is still suggested |
 | 6.5 | Record a payment (last row): pick who gives, to whom, an amount | The giver isn't offered as receiver; Save is off until all is set. Saved, it is among the payments made, and only those two balances move. Nothing in the expense list, totals or statistics |
-| 6.6 | New expense: Pizza 12 €, paid by Anna; More details, tap "Split among everyone", tap Luca | "For whom" opens under the details, in the same page, with Luca chosen and "12.00 € per person"; "Paid by Anna" without a per-person amount. Saved: the list says "Anna · Food · for Luca"; in Balances Luca owes Anna 12 € more, no one else moves; the "Share per person" card is gone |
+| 6.6 | New expense: Pizza 12 €, paid by Anna; More details, tap "Split among everyone", tap Luca | "For whom" opens under the details, in the same page, with Luca chosen and "12.00 € for Luca"; "Paid by Anna" without a per-person amount. Saved: the list says "Anna · Food · for Luca"; in Balances Luca owes Anna 12 € more, no one else moves; the "Share per person" card is gone |
 | 6.7 | The same group synced with a phone still on 2.5 | Before the Pizza, syncing works as usual. After it, the 2.5 phone says to update Caravella and keeps its data; once updated, it gets the Pizza "for Luca" |
 
 ## 7. Statistics
