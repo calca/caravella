@@ -68,14 +68,14 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 2.6 | Cards: a group with a colour, one with none, one with a light photo and one with a dark photo, in both themes | Each card is in a tint of its colour (grey without one) with readable text and the type's icon faint in the corner; under a photo the card takes the photo's tone and the photo fades in over it, never popping in |
 | 2.7 | Groups tab with five or more groups, one of them the favorite | A grid of same-size tiles, most recent activity first; the favorite has a heart on its chip and no wide card on top |
 | 2.8 | Open a group | No spinner or dot in the middle of the screen before the page |
-| 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group whose balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
+| 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group and opens it; its balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
 | 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates), then Caravella's own CSV export | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. The re-imported export keeps who each expense is for |
 
 ## 3. Expenses
 
 | # | Step | Expected |
 |---|---|---|
-| 3.1 | Quick sheet: amount, description, paid by, category, Add | Saved. Totals, Today and the list update |
+| 3.1 | Quick sheet: amount, then the keyboard's Next/Enter, description, paid by, category, Add | Enter on the amount moves to the description, with no "Enter a name" error. Saved. Totals, Today and the list update |
 | 3.2 | Quick sheet, then **More details** | The full page opens with what was typed, and the keyboard stays down |
 | 3.3 | Full form: date, place, note, two attachments (photo and file) | All saved and shown, each attachment once, when the expense is reopened |
 | 3.4 | Open an expense | The top reads like the expense: group · date on a small line, the description as the title, the amount large with its currency after ("42 €"), then "Paid by … · … per person". No "Edit expense" title. Save is grey |

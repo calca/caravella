@@ -214,7 +214,10 @@ class ExpenseFormFields extends StatelessWidget {
             return null;
           },
           onSaved: (v) {},
-          onSubmitted: onSaveExpense,
+          // Enter saves only a complete expense; otherwise it just moves on
+          // to the name (TextInputAction.next), instead of saving and
+          // flagging the name the user is about to type.
+          onSubmitted: controller.isFormValid ? onSaveExpense : null,
           enabled: !isReadOnly,
         ),
         controller.isAmountValid,
