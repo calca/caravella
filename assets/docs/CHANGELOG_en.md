@@ -1,7 +1,7 @@
 ## 2.6.0 (14.12.2026)
 
 - **New**: Import from another app: Groups › + › "Import from…" creates a group from a Splitwise export or any CSV file, with a preview before anything is created
-- **New**: Expenses for only some people: under "Paid by", choose who an expense is for, like a pizza for Luca or a taxi for two; balances and exports follow
+- **New**: Expenses for only some people: in the expense details, choose who an expense is for, like a pizza for Luca or a taxi for two; balances and exports follow
 - **New**: Settle up › Record a payment: any payment between two people, for a loan or a refund; a suggested payment can now be paid in part too
 - **New**: Shared groups: photos and attachments travel between your phones (Wi-Fi; photos over Bluetooth too; Google Drive between your own devices), and backups now keep them
 - **New**: Share another group with a phone you already sync with, no new QR code: the other phone accepts or declines from its Groups page

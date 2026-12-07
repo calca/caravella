@@ -1,7 +1,7 @@
 ## 2.6.0 (14.12.2026)
 
 - **Novidade**: Importe de outro app: Grupos › + › «Importar de…» cria um grupo a partir de uma exportação do Splitwise ou de qualquer arquivo CSV, com uma prévia antes de criar qualquer coisa
-- **Novidade**: Despesas só para algumas pessoas: em «Pago por», escolha para quem é a despesa, como uma pizza para o Luca ou um táxi para dois; saldos e exportações acompanham
+- **Novidade**: Despesas só para algumas pessoas: nos detalhes da despesa, escolha para quem é, como uma pizza para o Luca ou um táxi para dois; saldos e exportações acompanham
 - **Novidade**: Acerto de contas › Registrar um pagamento: qualquer pagamento entre duas pessoas, por um empréstimo ou uma devolução; agora um pagamento sugerido também pode ser pago em parte
 - **Novidade**: Grupos compartilhados: fotos e anexos viajam entre os telefones de vocês (Wi-Fi; fotos também por Bluetooth; Google Drive entre seus dispositivos), e agora os backups os guardam
 - **Novidade**: Compartilhe outro grupo com um telefone já pareado, sem um novo QR: o outro telefone aceita ou recusa na sua página de Grupos
