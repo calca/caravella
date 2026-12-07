@@ -40,5 +40,6 @@ abstract class CloudBackupStore {
   /// The backups kept, newest first.
   Future<List<CloudBackupEntry>> list();
 
-  Future<List<int>> download(String id);
+  /// Downloads the backup [id] into [file], a piece at a time.
+  Future<void> download(String id, File file);
 }

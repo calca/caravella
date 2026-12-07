@@ -29,7 +29,7 @@ class _FakeStore implements CloudBackupStore {
   Future<List<CloudBackupEntry>> list() async =>
       reachable ? const [] : throw Exception('offline');
   @override
-  Future<List<int>> download(String id) => throw UnimplementedError();
+  Future<void> download(String id, File file) => throw UnimplementedError();
 }
 
 /// Settings → Data, Google Drive section. Outcomes show in the rows, not in

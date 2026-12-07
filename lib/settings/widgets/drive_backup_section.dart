@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../backup/drive_backup_service.dart';
 import '../backup/restore_groups.dart';
@@ -145,20 +148,31 @@ class _DriveBackupSectionState extends State<DriveBackupSection> {
 
     BackupContents? backup;
     var newer = false;
-    await _run(_DriveRow.restore, () async {
-      try {
-        backup = BackupArchive.read(await _store!.download(picked.id));
-      } on NewerFormatException {
-        // Not a Drive failure: this app is too old for the backup.
-        newer = true;
+    // Downloaded to a file and read from it a piece at a time: a backup
+    // with photos can weigh hundreds of MB.
+    final zip = File(
+      '${(await getTemporaryDirectory()).path}/drive_restore_${picked.id}.zip',
+    );
+    try {
+      await _run(_DriveRow.restore, () async {
+        try {
+          await _store!.download(picked.id, zip);
+          backup = await BackupArchive.readFile(zip.path);
+        } on NewerFormatException {
+          // Not a Drive failure: this app is too old for the backup.
+          newer = true;
+        }
+      });
+      if (newer && mounted) {
+        AppToast.show(context, loc.import_error_newer, type: ToastType.error);
+        return;
       }
-    });
-    if (newer && mounted) {
-      AppToast.show(context, loc.import_error_newer, type: ToastType.error);
-      return;
-    }
-    if (backup != null && mounted) {
-      await restoreBackupGroups(context, loc, backup!);
+      if (backup != null && mounted) {
+        await restoreBackupGroups(context, loc, backup!);
+      }
+    } finally {
+      await backup?.close();
+      if (zip.existsSync()) zip.deleteSync();
     }
   }
 
