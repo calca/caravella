@@ -69,7 +69,8 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 2.7 | Groups tab with five or more groups, one of them the favorite | A grid of same-size tiles, most recent activity first; the favorite has a heart on its chip and no wide card on top |
 | 2.8 | Open a group | No spinner or dot in the middle of the screen before the page |
 | 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group whose balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
-| 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates), then Caravella's own CSV export | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. The re-imported export keeps who each expense is for |
+| 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates) | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. A file with one row left out says "1 row …", not "1 rows" |
+| 2.11 | Export a group as CSV (one person who never paid, one expense for some people), then Groups + › Import from… › CSV file with that file | The group is named as the original ("Lisbon", not "20261206_lisbon_export"); every person is there, including who never paid; each expense is for the same people; the balances match the original group |
 
 ## 3. Expenses
 
@@ -138,7 +139,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 8.4 | Backup, then delete a group, then restore the backup | The group is back with its expenses, payments, budget and second currency |
 | 8.5 | Check for updates (Play build) | No crash. An available update shows no version line |
 | 8.6 | Predictive back: drag slowly from the left edge on the group page, the expense form and Settings, then let go or drag back | The page underneath shows as the current one shrinks; letting go goes back, dragging back stays. A group without a name and an expense with unsaved changes still hold you back |
-| 8.7 | Sheets: General › Currency › the list, Background › Color, Budget › the pencil; an attachment's sources; voice in the expense sheet | Each opens inside the same sheet (a second screen with a back arrow, or in place), never a sheet on top of another. Every sheet opens and closes with the same gentle motion |
+| 8.7 | Sheets: General › Currency › the list, Background › Color, Budget › the pencil; an attachment's sources; voice in the expense sheet; "Split among everyone" in the expense details | Each opens inside the same sheet (a second screen with a back arrow, or in place), never a sheet on top of another. Every sheet opens and closes with the same gentle motion |
 
 ## 9. Sync
 

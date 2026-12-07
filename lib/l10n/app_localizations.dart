@@ -6213,25 +6213,25 @@ abstract class AppLocalizations {
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses in other currencies left out: the file doesn’t convert them.'**
+  /// **'{count, plural, one {{count} expense in another currency left out: the file doesn’t convert it.} other {{count} expenses in other currencies left out: the file doesn’t convert them.}}'**
   String import_warn_currency(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses with unequal shares became one expense per person: the balances stay the same.'**
+  /// **'{count, plural, one {{count} expense with unequal shares became one expense per person: the balances stay the same.} other {{count} expenses with unequal shares became one expense per person: the balances stay the same.}}'**
   String import_warn_parts(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses paid by more than one person: the balances stay the same, the total may differ.'**
+  /// **'{count, plural, one {{count} expense paid by more than one person: the balances stay the same, the total may differ.} other {{count} expenses paid by more than one person: the balances stay the same, the total may differ.}}'**
   String import_warn_several(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} rows without a date or an amount left out.'**
+  /// **'{count, plural, one {{count} row without a date or an amount left out.} other {{count} rows without a date or an amount left out.}}'**
   String import_warn_skipped(int count);
 
   /// CSV import preview: no split column

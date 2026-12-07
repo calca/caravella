@@ -3512,22 +3512,52 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count spese in altre valute non importate: il file non le converte.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese in altre valute non importate: il file non le converte.',
+      one:
+          '$count spesa in un’altra valuta non importata: il file non la converte.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count spese con quote diverse sono diventate una spesa per persona: i saldi restano uguali.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese con quote diverse sono diventate una spesa per persona: i saldi restano uguali.',
+      one:
+          '$count spesa con quote diverse è diventata una spesa per persona: i saldi restano uguali.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count spese pagate da più persone: i saldi restano uguali, il totale può cambiare.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese pagate da più persone: i saldi restano uguali, il totale può cambiare.',
+      one:
+          '$count spesa pagata da più persone: i saldi restano uguali, il totale può cambiare.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count righe senza data o importo non importate.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe senza data o importo non importate.',
+      one: '$count riga senza data o importo non importata.',
+    );
+    return '$_temp0';
   }
 
   @override

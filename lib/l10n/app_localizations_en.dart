@@ -3499,22 +3499,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count expenses in other currencies left out: the file doesn’t convert them.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses in other currencies left out: the file doesn’t convert them.',
+      one:
+          '$count expense in another currency left out: the file doesn’t convert it.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count expenses with unequal shares became one expense per person: the balances stay the same.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses with unequal shares became one expense per person: the balances stay the same.',
+      one:
+          '$count expense with unequal shares became one expense per person: the balances stay the same.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count expenses paid by more than one person: the balances stay the same, the total may differ.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses paid by more than one person: the balances stay the same, the total may differ.',
+      one:
+          '$count expense paid by more than one person: the balances stay the same, the total may differ.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count rows without a date or an amount left out.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows without a date or an amount left out.',
+      one: '$count row without a date or an amount left out.',
+    );
+    return '$_temp0';
   }
 
   @override

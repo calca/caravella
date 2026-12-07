@@ -126,8 +126,12 @@ void main() {
       categories: [food],
       expenses: expenses,
     );
+    // Everyone paid something and it is all for everyone: no column.
     expect(
-      CsvExporter.generate(g([pizza()]), loc),
+      CsvExporter.generate(
+        g([for (final p in people) pizza().copyWith(id: p.id, paidBy: p)]),
+        loc,
+      ),
       isNot(contains('Split among')),
     );
     final csv = CsvExporter.generate(
@@ -139,6 +143,20 @@ void main() {
     ).split('\n');
     expect(csv.first, endsWith(',Split among'));
     expect(csv[1], endsWith(',Luca; Marco'));
-    expect(csv[2], endsWith(',Everyone'));
+    // By name, so importing the file again keeps who never paid.
+    expect(csv[2], endsWith(',Anna; Luca; Marco; Sara'));
+    final table = CsvTable.parse(csv.join('\n'));
+    final draft = CsvImport.read(
+      table,
+      CsvImport.detect(table.header),
+      payer: 'Anna',
+    );
+    expect(draft.participants.map((p) => p.name), [
+      'Anna',
+      'Luca',
+      'Marco',
+      'Sara',
+    ]);
+    expect(draft.expenses[1].sharedWith, isNull);
   });
 }
