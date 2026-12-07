@@ -3506,22 +3506,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count despesas em outras moedas não importadas: o arquivo não as converte.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count despesas em outras moedas não importadas: o arquivo não as converte.',
+      one:
+          '$count despesa em outra moeda não importada: o arquivo não a converte.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count despesas com partes diferentes viraram uma despesa por pessoa: os saldos continuam iguais.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count despesas com partes diferentes viraram uma despesa por pessoa: os saldos continuam iguais.',
+      one:
+          '$count despesa com partes diferentes virou uma despesa por pessoa: os saldos continuam iguais.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count despesas pagas por mais de uma pessoa: os saldos continuam iguais, o total pode mudar.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count despesas pagas por mais de uma pessoa: os saldos continuam iguais, o total pode mudar.',
+      one:
+          '$count despesa paga por mais de uma pessoa: os saldos continuam iguais, o total pode mudar.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count linhas sem data ou valor não importadas.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count linhas sem data ou valor não importadas.',
+      one: '$count linha sem data ou valor não importada.',
+    );
+    return '$_temp0';
   }
 
   @override
