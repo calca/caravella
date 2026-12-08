@@ -6443,24 +6443,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get settings_font_system;
-
-  /// Appearance: how the large amounts look (#874)
-  ///
-  /// In en, this message translates to:
-  /// **'Numbers'**
-  String get settings_numbers;
-
-  /// Numbers choice: in the app's font
-  ///
-  /// In en, this message translates to:
-  /// **'Normal'**
-  String get settings_numbers_normal;
-
-  /// Numbers choice: equal-width digits, like a receipt
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt'**
-  String get settings_numbers_receipt;
 }
 
 class _AppLocalizationsDelegate

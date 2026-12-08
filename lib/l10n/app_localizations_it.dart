@@ -3692,13 +3692,4 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_font_system => 'Sistema';
-
-  @override
-  String get settings_numbers => 'Numeri';
-
-  @override
-  String get settings_numbers_normal => 'Normali';
-
-  @override
-  String get settings_numbers_receipt => 'Scontrino';
 }

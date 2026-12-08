@@ -99,22 +99,7 @@ class _CaravellaAppState extends State<CaravellaApp> {
 
   void _changeFont(AppFont font) {
     TypographyPreferences.saveFont(font);
-    setState(
-      () => _typography = TypographyPreferences(
-        font: font,
-        figures: _typography.figures,
-      ),
-    );
-  }
-
-  void _changeFigures(AmountFigures figures) {
-    TypographyPreferences.saveFigures(figures);
-    setState(
-      () => _typography = TypographyPreferences(
-        font: _typography.font,
-        figures: figures,
-      ),
-    );
+    setState(() => _typography = TypographyPreferences(font: font));
   }
 
   Future<void> _loadDynamicColorPreference() async {
@@ -146,7 +131,6 @@ class _CaravellaAppState extends State<CaravellaApp> {
             onDynamicColorChange: _changeDynamicColor,
             typography: _typography,
             onFontChange: _changeFont,
-            onFiguresChange: _changeFigures,
             child: ToastProvider.create(
               child: MaterialApp(
                 title: AppConfig.appName,
@@ -156,12 +140,10 @@ class _CaravellaAppState extends State<CaravellaApp> {
                       ? lightDynamic
                       : null,
                   font: _typography.font,
-                  figures: _typography.figures,
                 ),
                 darkTheme: CaravellaThemes.createDarkTheme(
                   dynamicColorScheme: _dynamicColorEnabled ? darkDynamic : null,
                   font: _typography.font,
-                  figures: _typography.figures,
                 ),
                 themeMode: _themeMode,
                 navigatorKey: navigatorKey,

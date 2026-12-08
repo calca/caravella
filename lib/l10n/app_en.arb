@@ -1666,10 +1666,4 @@
   ,"@settings_font_readable": {"description": "Font choice: Atkinson Hyperlegible, easiest to read"}
   ,"settings_font_system": "System"
   ,"@settings_font_system": {"description": "Font choice: the phone's own font"}
-  ,"settings_numbers": "Numbers"
-  ,"@settings_numbers": {"description": "Appearance: how the large amounts look (#874)"}
-  ,"settings_numbers_normal": "Normal"
-  ,"@settings_numbers_normal": {"description": "Numbers choice: in the app's font"}
-  ,"settings_numbers_receipt": "Receipt"
-  ,"@settings_numbers_receipt": {"description": "Numbers choice: equal-width digits, like a receipt"}
 }

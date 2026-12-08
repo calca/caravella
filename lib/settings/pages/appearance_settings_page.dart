@@ -3,8 +3,8 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
-/// "Appearance" settings subpage: theme, font and figures (#874), dynamic
-/// color, language.
+/// "Appearance" settings subpage: theme, font (#874), dynamic color,
+/// language.
 class AppearanceSettingsPage extends StatelessWidget {
   final void Function(String)? onLocaleChanged;
 
@@ -35,15 +35,6 @@ class AppearanceSettingsPage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: _buildFontSelector(context, loc),
-              ),
-            ],
-          ),
-          SettingsGroup(
-            label: loc.settings_numbers,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: _buildFiguresSelector(context, loc),
               ),
             ],
           ),
@@ -112,7 +103,7 @@ class AppearanceSettingsPage extends StatelessWidget {
   }) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    // Read once, as its name: not the sample ("Aa", "12.40") nor the
+    // Read once, as its name: not the sample ("Aa") nor the
     // label twice. excludeSemantics drops the InkWell's tap: given here.
     return Semantics(
       button: true,
@@ -188,44 +179,6 @@ class AppearanceSettingsPage extends StatelessWidget {
           label: label,
           selected: font == current,
           onTap: () => typography?.changeFont(font),
-        ),
-    ]);
-  }
-
-  /// Normal or Receipt: a sample amount in each.
-  Widget _buildFiguresSelector(BuildContext context, gen.AppLocalizations loc) {
-    final typography = TypographyNotifier.of(context);
-    final font = typography?.font ?? AppFont.caravella;
-    final current = typography?.figures ?? AmountFigures.normal;
-    final theme = Theme.of(context);
-    final sample = CurrencyDisplay.formatLocalizedText(
-      12.4,
-      '',
-      Localizations.maybeLocaleOf(context),
-    ).trim();
-    final options = <(AmountFigures, String)>[
-      (AmountFigures.normal, loc.settings_numbers_normal),
-      (AmountFigures.receipt, loc.settings_numbers_receipt),
-    ];
-    return _optionRow([
-      for (final (figures, label) in options)
-        _buildThemeOption(
-          context,
-          leading: Text(
-            sample,
-            style: TextStyle(
-              fontFamily:
-                  AppTypography.amountFamilyOf(font, figures) ??
-                  theme.textTheme.bodyMedium?.fontFamily,
-              fontSize: 20,
-              fontWeight: FontWeight.w700,
-              height: 1,
-              color: theme.colorScheme.onSurface,
-            ),
-          ),
-          label: label,
-          selected: figures == current,
-          onTap: () => typography?.changeFigures(figures),
         ),
     ]);
   }

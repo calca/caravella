@@ -14,19 +14,12 @@ class AppTypography {
   /// Atkinson Hyperlegible Next, the "Readable" font (#874).
   static const String readableFamily = 'AtkinsonHyperlegibleNext';
 
-  /// Space Mono, the "Receipt" figures for amounts (#874).
-  static const String receiptFamily = 'SpaceMono';
-
   /// The family for [font]; null for the platform's own.
   static String? familyOf(AppFont font) => switch (font) {
     AppFont.caravella => fontFamily,
     AppFont.readable => readableFamily,
     AppFont.system => null,
   };
-
-  /// The family of the large amounts: the text's own, or Space Mono.
-  static String? amountFamilyOf(AppFont font, AmountFigures figures) =>
-      figures == AmountFigures.receipt ? receiptFamily : familyOf(font);
 }
 
 class AppTextStyles {
@@ -52,15 +45,16 @@ class AppTextStyles {
   /// group creation wizard steps.
   static const TextStyle emojiDisplay = TextStyle(fontSize: 72);
 
-  static TextStyle? sectionTitle(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(fontWeight: FontWeight.w600);
+  static TextStyle? sectionTitle(BuildContext context) => Theme.of(
+    context,
+  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
   static TextStyle? listItem(BuildContext context) =>
       Theme.of(context).textTheme.bodyMedium;
-  static TextStyle? listItemStrong(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(fontWeight: FontWeight.w600);
-  static TextStyle? subtle(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium
-          ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+  static TextStyle? listItemStrong(BuildContext context) => Theme.of(
+    context,
+  ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+  static TextStyle? subtle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .bodyMedium
+      ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
 }

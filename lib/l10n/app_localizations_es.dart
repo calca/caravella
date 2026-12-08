@@ -3695,13 +3695,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_font_system => 'Sistema';
-
-  @override
-  String get settings_numbers => 'Números';
-
-  @override
-  String get settings_numbers_normal => 'Normales';
-
-  @override
-  String get settings_numbers_receipt => 'Recibo';
 }

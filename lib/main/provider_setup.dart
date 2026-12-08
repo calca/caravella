@@ -60,7 +60,6 @@ class ProviderSetup {
     required Function(bool) onDynamicColorChange,
     TypographyPreferences typography = const TypographyPreferences(),
     void Function(AppFont)? onFontChange,
-    void Function(AmountFigures)? onFiguresChange,
   }) {
     return LocaleNotifier(
       locale: locale,
@@ -73,9 +72,7 @@ class ProviderSetup {
           changeDynamicColor: onDynamicColorChange,
           child: TypographyNotifier(
             font: typography.font,
-            figures: typography.figures,
             changeFont: onFontChange ?? (_) {},
-            changeFigures: onFiguresChange ?? (_) {},
             child: child,
           ),
         ),

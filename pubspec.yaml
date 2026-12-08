@@ -175,7 +175,6 @@ flutter:
     - assets/docs/
     # Font licenses, shown in Licenses (#874)
     - assets/fonts/OFL-AtkinsonHyperlegibleNext.txt
-    - assets/fonts/OFL-SpaceMono.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -215,9 +214,4 @@ flutter:
         - asset: assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf
-          weight: 700
-    - family: SpaceMono
-      fonts:
-        - asset: assets/fonts/SpaceMono-Regular.ttf
-        - asset: assets/fonts/SpaceMono-Bold.ttf
           weight: 700

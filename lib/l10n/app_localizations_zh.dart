@@ -3539,13 +3539,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_font_system => '系统';
-
-  @override
-  String get settings_numbers => '数字';
-
-  @override
-  String get settings_numbers_normal => '常规';
-
-  @override
-  String get settings_numbers_receipt => '小票';
 }

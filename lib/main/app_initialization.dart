@@ -159,14 +159,12 @@ class AppInitialization {
   /// The bundled fonts' OFL licenses, listed in Settings › Licenses (#874).
   static void registerFontLicenses() {
     LicenseRegistry.addLicense(() async* {
-      for (final (name, file) in const [
-        ('Atkinson Hyperlegible Next', 'OFL-AtkinsonHyperlegibleNext.txt'),
-        ('Space Mono', 'OFL-SpaceMono.txt'),
-      ]) {
-        yield LicenseEntryWithLineBreaks([
-          name,
-        ], await rootBundle.loadString('assets/fonts/$file'));
-      }
+      yield LicenseEntryWithLineBreaks(
+        ['Atkinson Hyperlegible Next'],
+        await rootBundle.loadString(
+          'assets/fonts/OFL-AtkinsonHyperlegibleNext.txt',
+        ),
+      );
     });
   }
 

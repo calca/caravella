@@ -10,14 +10,13 @@ import 'package:io_caravella_egm/settings/pages/appearance_settings_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pdf/src/pdf/font/ttf_parser.dart';
 
-/// #874: Settings › Appearance › Font and Numbers.
+/// #874: Settings › Appearance › Font.
 void main() {
-  testWidgets('font and numbers tiles change the choice', (tester) async {
+  testWidgets('the font tiles change the choice', (tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final fonts = <AppFont>[];
-    final figures = <AmountFigures>[];
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,
@@ -26,31 +25,24 @@ void main() {
         theme: CaravellaThemes.light,
         home: TypographyNotifier(
           font: AppFont.caravella,
-          figures: AmountFigures.normal,
           changeFont: fonts.add,
-          changeFigures: figures.add,
           child: const AppearanceSettingsPage(),
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.text('FONT'), findsOneWidget);
-    expect(find.text('NUMBERS'), findsOneWidget);
+    expect(find.text('NUMBERS'), findsNothing);
     // Each "Aa" in its own font.
     final samples = tester
         .widgetList<Text>(find.text('Aa'))
         .map((t) => t.style?.fontFamily)
         .toList();
     expect(samples.take(2), ['Montserrat', 'AtkinsonHyperlegibleNext']);
-    final amount = tester.widget<Text>(find.text('12.40').last);
-    expect(amount.style?.fontFamily, 'SpaceMono');
 
     await tester.tap(find.text('Readable'));
-    await tester.ensureVisible(find.text('Receipt'));
-    await tester.tap(find.text('Receipt'));
     await tester.pump();
     expect(fonts, [AppFont.readable]);
-    expect(figures, [AmountFigures.receipt]);
     // The picked one isn't picked again.
     await tester.tap(find.text('Caravella'));
     expect(fonts, [AppFont.readable]);
@@ -62,8 +54,6 @@ void main() {
     for (final file in [
       'AtkinsonHyperlegibleNext-Regular',
       'AtkinsonHyperlegibleNext-Bold',
-      'SpaceMono-Regular',
-      'SpaceMono-Bold',
     ]) {
       final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
       final ttf = TtfParser(ByteData.view(Uint8List.fromList(bytes).buffer));
