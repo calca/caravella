@@ -237,7 +237,7 @@
   "settings_select_language": "Language",
   "settings_theme": "Theme",
   "settings_appearance": "Appearance",
-  "settings_appearance_desc": "Language, theme and dynamic color",
+  "settings_appearance_desc": "Theme, font, language",
   "settings_dynamic_color": "Dynamic color",
   "settings_dynamic_color_desc": "Use colors from your wallpaper",
   "settings_privacy": "Privacy",
@@ -1658,4 +1658,12 @@
   ,"@pdf_select_directory_title": {"description": "Folder picker title when saving the PDF"}
   ,"pdf_error": "Couldn’t create the PDF"
   ,"@pdf_error": {"description": "Toast when the PDF couldn't be made or saved"}
+  ,"settings_font": "Font"
+  ,"@settings_font": {"description": "Appearance: the app's font (#874)"}
+  ,"settings_font_caravella": "Caravella"
+  ,"@settings_font_caravella": {"description": "Font choice: Montserrat, Caravella's own"}
+  ,"settings_font_readable": "Readable"
+  ,"@settings_font_readable": {"description": "Font choice: Atkinson Hyperlegible, easiest to read"}
+  ,"settings_font_system": "System"
+  ,"@settings_font_system": {"description": "Font choice: the phone's own font"}
 }

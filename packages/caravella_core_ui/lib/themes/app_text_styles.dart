@@ -1,13 +1,25 @@
+import 'package:caravella_core/caravella_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single source of truth for typography tokens shared across the app.
 class AppTypography {
   AppTypography._();
 
-  /// The app-wide font family. Referenced by [CaravellaThemes] for both the
-  /// [TextTheme] and the top-level [ThemeData.fontFamily] fallback — never
-  /// hardcode the family name elsewhere.
+  /// The app-wide font family by default (Caravella's own). Referenced by
+  /// [CaravellaThemes] for both the [TextTheme] and the top-level
+  /// [ThemeData.fontFamily] fallback — never hardcode the family name
+  /// elsewhere.
   static const String fontFamily = 'Montserrat';
+
+  /// Atkinson Hyperlegible Next, the "Readable" font (#874).
+  static const String readableFamily = 'AtkinsonHyperlegibleNext';
+
+  /// The family for [font]; null for the platform's own.
+  static String? familyOf(AppFont font) => switch (font) {
+    AppFont.caravella => fontFamily,
+    AppFont.readable => readableFamily,
+    AppFont.system => null,
+  };
 }
 
 class AppTextStyles {

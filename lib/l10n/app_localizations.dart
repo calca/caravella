@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_appearance_desc.
   ///
   /// In en, this message translates to:
-  /// **'Language, theme and dynamic color'**
+  /// **'Theme, font, language'**
   String get settings_appearance_desc;
 
   /// No description provided for @settings_dynamic_color.
@@ -6419,6 +6419,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn’t create the PDF'**
   String get pdf_error;
+
+  /// Appearance: the app's font (#874)
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get settings_font;
+
+  /// Font choice: Montserrat, Caravella's own
+  ///
+  /// In en, this message translates to:
+  /// **'Caravella'**
+  String get settings_font_caravella;
+
+  /// Font choice: Atkinson Hyperlegible, easiest to read
+  ///
+  /// In en, this message translates to:
+  /// **'Readable'**
+  String get settings_font_readable;
+
+  /// Font choice: the phone's own font
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get settings_font_system;
 }
 
 class _AppLocalizationsDelegate

@@ -227,7 +227,7 @@
   "settings_select_language": "Idioma",
   "settings_theme": "Tema",
   "settings_appearance": "Apariencia",
-  "settings_appearance_desc": "Idioma, tema y color dinámico",
+  "settings_appearance_desc": "Tema, fuente, idioma",
   "settings_dynamic_color": "Color dinámico",
   "settings_dynamic_color_desc": "Usar colores del fondo de pantalla",
   "settings_privacy": "Privacidad",
@@ -1274,4 +1274,8 @@
   ,"pdf_footer": "Creado con Caravella · {date}"
   ,"pdf_select_directory_title": "Seleccionar carpeta para guardar el PDF"
   ,"pdf_error": "No se pudo crear el PDF"
+  ,"settings_font": "Fuente"
+  ,"settings_font_caravella": "Caravella"
+  ,"settings_font_readable": "Legible"
+  ,"settings_font_system": "Sistema"
 }

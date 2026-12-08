@@ -24,9 +24,9 @@ void main() {
     await initializeDateFormatting('it');
     dir = Directory.systemTemp.createTempSync('pdf_report');
     photo = '${dir.path}/receipt.jpg';
-    File(photo).writeAsBytesSync(
-      img.encodeJpg(img.Image(width: 1600, height: 1200)),
-    );
+    File(
+      photo,
+    ).writeAsBytesSync(img.encodeJpg(img.Image(width: 1600, height: 1200)));
     File('${dir.path}/invoice.pdf').writeAsStringSync('%PDF-1.4');
   });
 
@@ -175,7 +175,23 @@ void main() {
     expect(pages.allMatches(String.fromCharCodes(withPictures)).length, 3);
     // The 1600 px picture went in at 900 px, not as it was.
     expect(withPictures.length - plain.length, lessThan(200 * 1024));
+    // Readable: Atkinson, with Montserrat for the arrows it lacks.
+    final readable = await PdfReportExporter.render(
+      PdfReportExporter.content(report, en, withAttachments: false),
+      File(
+        'assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf',
+      ).readAsBytesSync(),
+      File('assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf').readAsBytesSync(),
+      fallback: font('Regular'),
+    );
+    expect(
+      String.fromCharCodes(readable),
+      contains('AtkinsonHyperlegibleNext'),
+    );
     final out = Platform.environment['PDF_REPORT_OUT'];
-    if (out != null) File(out).writeAsBytesSync(withPictures);
+    if (out != null) {
+      File(out).writeAsBytesSync(withPictures);
+      File(out.replaceAll('.pdf', '-readable.pdf')).writeAsBytesSync(readable);
+    }
   });
 }

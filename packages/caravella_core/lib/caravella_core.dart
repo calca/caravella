@@ -99,6 +99,7 @@ export 'state/expense_group_notifier.dart';
 export 'state/flag_secure_notifier.dart';
 export 'state/locale_notifier.dart';
 export 'state/theme_mode_notifier.dart';
+export 'state/typography_notifier.dart';
 export 'state/user_name_notifier.dart';
 
 // Proprietary (Google Mobile Services) integrations — implemented in caravella_gms

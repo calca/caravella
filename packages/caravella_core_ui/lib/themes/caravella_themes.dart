@@ -1,4 +1,6 @@
+import 'package:caravella_core/caravella_core.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'app_radius.dart';
 import 'app_text_styles.dart';
 import 'form_theme.dart';
@@ -174,7 +176,10 @@ extension CaravellaSemanticColors on ColorScheme {
 
 class CaravellaThemes {
   // TextTheme ottimizzato
-  static TextTheme _createTextTheme(ColorScheme colorScheme) {
+  static TextTheme _createTextTheme(
+    ColorScheme colorScheme, {
+    String? family = AppTypography.fontFamily,
+  }) {
     return TextTheme(
       // Headlines
       headlineLarge: TextStyle(
@@ -243,14 +248,18 @@ class CaravellaThemes {
         color: colorScheme.onSurfaceVariant,
         fontSize: 11,
       ),
-    ).apply(fontFamily: AppTypography.fontFamily);
+    ).apply(fontFamily: family);
   }
 
   // Helper method to create theme with dynamic or fallback color scheme
   static ThemeData _createThemeData({
     required ColorScheme colorScheme,
     required ColorScheme fallbackColorScheme,
+    AppFont font = AppFont.caravella,
   }) {
+    final family = AppTypography.familyOf(font);
+    TextTheme textTheme(ColorScheme scheme) =>
+        _createTextTheme(scheme, family: family);
     // Ensure surface containers have distinct values
     // If dynamic color doesn't provide them, use fallback values
     final scheme = colorScheme.copyWith(
@@ -276,8 +285,8 @@ class CaravellaThemes {
     );
     return ThemeData(
       colorScheme: scheme,
-      fontFamily: AppTypography.fontFamily,
-      textTheme: _createTextTheme(scheme),
+      fontFamily: family,
+      textTheme: textTheme(scheme),
       useMaterial3: true,
       scaffoldBackgroundColor: scheme.surface,
       // Round floating buttons everywhere, like the "+" beside the floating
@@ -304,10 +313,10 @@ class CaravellaThemes {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dialog),
         ),
-        titleTextStyle: _createTextTheme(
+        titleTextStyle: textTheme(
           scheme,
         ).titleLarge?.copyWith(color: scheme.onSurface),
-        contentTextStyle: _createTextTheme(
+        contentTextStyle: textTheme(
           scheme,
         ).bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       ),
@@ -347,20 +356,28 @@ class CaravellaThemes {
   }
 
   // Create light theme with optional dynamic colors
-  static ThemeData createLightTheme({ColorScheme? dynamicColorScheme}) {
+  static ThemeData createLightTheme({
+    ColorScheme? dynamicColorScheme,
+    AppFont font = AppFont.caravella,
+  }) {
     final colorScheme = dynamicColorScheme ?? lightColorScheme;
     return _createThemeData(
       colorScheme: colorScheme,
       fallbackColorScheme: lightColorScheme,
+      font: font,
     );
   }
 
   // Create dark theme with optional dynamic colors
-  static ThemeData createDarkTheme({ColorScheme? dynamicColorScheme}) {
+  static ThemeData createDarkTheme({
+    ColorScheme? dynamicColorScheme,
+    AppFont font = AppFont.caravella,
+  }) {
     final colorScheme = dynamicColorScheme ?? darkColorScheme;
     return _createThemeData(
       colorScheme: colorScheme,
       fallbackColorScheme: darkColorScheme,
+      font: font,
     );
   }
 
