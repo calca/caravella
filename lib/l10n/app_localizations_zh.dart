@@ -3422,4 +3422,67 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String settle_pay_title(String from, String amount, String to) {
+    return '$from 付给 $to $amount';
+  }
+
+  @override
+  String settle_pay_with(String service) {
+    return '用 $service 付款';
+  }
+
+  @override
+  String get settle_pay_note => 'Caravella 只会打开应用或复制信息：在那里付款，然后标记为已付。';
+
+  @override
+  String settle_pay_copy(String what) {
+    return '复制$what';
+  }
+
+  @override
+  String get settle_pay_copied => '已复制';
+
+  @override
+  String get settle_pay_hint => '付款或标记为已付';
+
+  @override
+  String payouts_title(String name) {
+    return '$name 怎么收款？';
+  }
+
+  @override
+  String get payouts_hint => '添加 IBAN、PayPal、Revolut 或 Satispay：会显示在提醒和这里。';
+
+  @override
+  String get payouts_add => '添加收款方式';
+
+  @override
+  String payouts_edit(String name) {
+    return '编辑 $name 的收款方式';
+  }
+
+  @override
+  String get payouts_sheet_hint => '群组里的每个人都能看到。Caravella 从不转账。';
+
+  @override
+  String get payouts_hint_paypal => '用户名或 paypal.me 链接';
+
+  @override
+  String get payouts_hint_revolut => '@标签或 revolut.me 链接';
+
+  @override
+  String get payouts_hint_satispay => '手机号码';
+
+  @override
+  String get payouts_hint_iban => '可带空格';
+
+  @override
+  String get payouts_invalid => '格式似乎不对';
+
+  @override
+  String payouts_remove(String service) {
+    return '移除 $service';
+  }
 }

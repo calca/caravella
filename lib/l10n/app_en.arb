@@ -1604,4 +1604,38 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
+  ,"settle_pay_title": "{from} gives {amount} to {to}"
+  ,"@settle_pay_title": {"description": "Pay sheet title (#876): who pays whom how much", "placeholders": {"from": {"type": "String"}, "amount": {"type": "String"}, "to": {"type": "String"}}}
+  ,"settle_pay_with": "Pay with {service}"
+  ,"@settle_pay_with": {"description": "Button opening PayPal or Revolut", "placeholders": {"service": {"type": "String"}}}
+  ,"settle_pay_note": "Caravella only opens the app or copies the details: you pay there, then mark it as paid."
+  ,"@settle_pay_note": {"description": "Under the pay buttons"}
+  ,"settle_pay_copy": "Copy {what}"
+  ,"@settle_pay_copy": {"description": "Tooltip: copy the IBAN or phone number", "placeholders": {"what": {"type": "String"}}}
+  ,"settle_pay_copied": "Copied"
+  ,"@settle_pay_copied": {"description": "Toast after copying"}
+  ,"settle_pay_hint": "Pay or mark as paid"
+  ,"@settle_pay_hint": {"description": "Screen reader hint of a payment to make"}
+  ,"payouts_title": "How does {name} get paid?"
+  ,"@payouts_title": {"description": "How a person gets paid (#876)", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_hint": "Add IBAN, PayPal, Revolut or Satispay: they go in the reminder and here."
+  ,"@payouts_hint": {"description": "In the pay sheet when the person has no ways"}
+  ,"payouts_add": "Add a way"
+  ,"@payouts_add": {"description": "Button opening the ways sheet"}
+  ,"payouts_edit": "Edit how {name} gets paid"
+  ,"@payouts_edit": {"description": "Link to edit a person’s ways", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_sheet_hint": "Everyone in the group sees them. Caravella never moves money."
+  ,"@payouts_sheet_hint": {"description": "In the ways sheet"}
+  ,"payouts_hint_paypal": "Name or paypal.me link"
+  ,"@payouts_hint_paypal": {"description": "PayPal field hint"}
+  ,"payouts_hint_revolut": "@tag or revolut.me link"
+  ,"@payouts_hint_revolut": {"description": "Revolut field hint"}
+  ,"payouts_hint_satispay": "Phone number"
+  ,"@payouts_hint_satispay": {"description": "Satispay field hint"}
+  ,"payouts_hint_iban": "With or without spaces"
+  ,"@payouts_hint_iban": {"description": "IBAN field hint"}
+  ,"payouts_invalid": "This doesn’t look right"
+  ,"@payouts_invalid": {"description": "A way that cannot be read"}
+  ,"payouts_remove": "Remove {service}"
+  ,"@payouts_remove": {"description": "Tooltip: clear one way", "placeholders": {"service": {"type": "String"}}}
 }

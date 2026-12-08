@@ -326,6 +326,28 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     _groupNotifier?.notifyGroupUpdated(trip.id);
   }
 
+  /// How one person gets paid (#876), from Settle up.
+  Future<void> _savePayouts(String participantId, List<Payout> payouts) async {
+    final trip = _trip;
+    if (trip == null) return;
+    setState(
+      () => _trip = trip.copyWith(
+        payouts: {...trip.payouts, participantId: payouts}
+          ..removeWhere((_, ways) => ways.isEmpty),
+      ),
+    );
+    final saved = await ExpenseGroupStorageV2.updateParticipantPayouts(
+      trip.id,
+      participantId,
+      payouts,
+    );
+    if (!saved) {
+      LoggerService.warning('Payouts not saved', name: 'ui.balances');
+    }
+    await _refreshGroup();
+    _groupNotifier?.notifyGroupUpdated(trip.id);
+  }
+
   /// The budget card of the statistics: the budget sheet (and from there
   /// its settings), or, without a budget, its settings to set one.
   Future<void> _showBudget() async {
@@ -714,7 +736,11 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         participants: trip.participants,
       ),
       1 => SliverToBoxAdapter(
-        child: GroupBalancesView(group: trip, onPaymentsChanged: _savePayments),
+        child: GroupBalancesView(
+          group: trip,
+          onPaymentsChanged: _savePayments,
+          onPayoutsChanged: _savePayouts,
+        ),
       ),
       _ => SliverToBoxAdapter(
         child: GroupStatisticsView(

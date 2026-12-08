@@ -3572,4 +3572,70 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String settle_pay_title(String from, String amount, String to) {
+    return '$from dà $amount a $to';
+  }
+
+  @override
+  String settle_pay_with(String service) {
+    return 'Paga con $service';
+  }
+
+  @override
+  String get settle_pay_note =>
+      'Caravella apre solo l’app o copia i dati: il pagamento lo fai lì, poi segnalo come pagato.';
+
+  @override
+  String settle_pay_copy(String what) {
+    return 'Copia $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copiato';
+
+  @override
+  String get settle_pay_hint => 'Paga o segna come pagato';
+
+  @override
+  String payouts_title(String name) {
+    return 'Come riceve i soldi $name?';
+  }
+
+  @override
+  String get payouts_hint =>
+      'Aggiungi IBAN, PayPal, Revolut o Satispay: finiscono nel promemoria e qui.';
+
+  @override
+  String get payouts_add => 'Aggiungi un modo';
+
+  @override
+  String payouts_edit(String name) {
+    return 'Modifica come riceve i soldi $name';
+  }
+
+  @override
+  String get payouts_sheet_hint =>
+      'Li vede chi condivide il gruppo. Caravella non muove soldi.';
+
+  @override
+  String get payouts_hint_paypal => 'Nome o link paypal.me';
+
+  @override
+  String get payouts_hint_revolut => '@tag o link revolut.me';
+
+  @override
+  String get payouts_hint_satispay => 'Numero di telefono';
+
+  @override
+  String get payouts_hint_iban => 'Con o senza spazi';
+
+  @override
+  String get payouts_invalid => 'Non sembra corretto';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Togli $service';
+  }
 }

@@ -3559,4 +3559,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String settle_pay_title(String from, String amount, String to) {
+    return '$from gives $amount to $to';
+  }
+
+  @override
+  String settle_pay_with(String service) {
+    return 'Pay with $service';
+  }
+
+  @override
+  String get settle_pay_note =>
+      'Caravella only opens the app or copies the details: you pay there, then mark it as paid.';
+
+  @override
+  String settle_pay_copy(String what) {
+    return 'Copy $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copied';
+
+  @override
+  String get settle_pay_hint => 'Pay or mark as paid';
+
+  @override
+  String payouts_title(String name) {
+    return 'How does $name get paid?';
+  }
+
+  @override
+  String get payouts_hint =>
+      'Add IBAN, PayPal, Revolut or Satispay: they go in the reminder and here.';
+
+  @override
+  String get payouts_add => 'Add a way';
+
+  @override
+  String payouts_edit(String name) {
+    return 'Edit how $name gets paid';
+  }
+
+  @override
+  String get payouts_sheet_hint =>
+      'Everyone in the group sees them. Caravella never moves money.';
+
+  @override
+  String get payouts_hint_paypal => 'Name or paypal.me link';
+
+  @override
+  String get payouts_hint_revolut => '@tag or revolut.me link';
+
+  @override
+  String get payouts_hint_satispay => 'Phone number';
+
+  @override
+  String get payouts_hint_iban => 'With or without spaces';
+
+  @override
+  String get payouts_invalid => 'This doesn’t look right';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Remove $service';
+  }
 }

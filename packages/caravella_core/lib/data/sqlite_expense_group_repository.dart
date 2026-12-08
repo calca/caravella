@@ -31,7 +31,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 19;
+  static const int _databaseVersion = 20;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -433,6 +433,18 @@ class SqliteExpenseGroupRepository
       }
       LoggerService.info(
         'Database migration to v19 complete',
+        name: 'storage.sqlite',
+      );
+    }
+    if (oldVersion < 20) {
+      // How each person gets paid (2.7, #876), as JSON; null for none. As
+      // for v18, an earlier step may have rebuilt the table already.
+      final columns = await db.rawQuery('PRAGMA table_info($kTableGroups)');
+      if (!columns.any((c) => c['name'] == 'payouts')) {
+        await db.execute('ALTER TABLE $kTableGroups ADD COLUMN payouts TEXT');
+      }
+      LoggerService.info(
+        'Database migration to v20 complete',
         name: 'storage.sqlite',
       );
     }
