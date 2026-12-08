@@ -3,318 +3,109 @@ package io.caravella.egm
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import io.caravella.egm.appfunctions.AppFunctionStorageReader
+import androidx.core.view.WindowCompat
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
-// The app's own teal brand colors (packages/caravella_core_ui/lib/themes/caravella_themes.dart),
-// used as a fallback ColorScheme when Material You dynamic color isn't available
-// (API <31), so the widget's config screen matches the rest of the app instead of
-// falling back to Compose Material3's generic purple baseline.
-private val CaravellaLightColorScheme = lightColorScheme(
-    primary = Color(0xFF009688),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFB2DFDB),
-    onPrimaryContainer = Color(0xFF000000),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF000000),
-)
-
-private val CaravellaDarkColorScheme = darkColorScheme(
-    primary = Color(0xFF80CBC4),
-    onPrimary = Color(0xFF003D36),
-    primaryContainer = Color(0xFF00695C),
-    onPrimaryContainer = Color(0xFFFFFFFF),
-    surface = Color(0xFF181A1B),
-    onSurface = Color(0xFFEAEAEA),
-)
-
-@Composable
-private fun caravellaColorScheme(darkTheme: Boolean): ColorScheme {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return if (darkTheme) CaravellaDarkColorScheme else CaravellaLightColorScheme
-    }
-    val context = LocalContext.current
-    return try {
-        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    } catch (_: Exception) {
-        if (darkTheme) CaravellaDarkColorScheme else CaravellaLightColorScheme
-    }
-}
-
-class HomeWidgetConfigureActivity : ComponentActivity() {
-    private var appWidgetId: Int = AppWidgetManager.INVALID_APPWIDGET_ID
+/**
+ * The widget's setup (#863, canvas WidgetConfA): a sheet over the launcher,
+ * drawn by Flutter on the `widgetConfigMain` entrypoint, with the app's
+ * groups (photo or color, my balance), a background slider and a live
+ * preview of the widget. Started by the launcher when the widget is added
+ * and by the widget's pencil to change it.
+ *
+ * Arguments to Dart: the widget's group id (empty for a new one), its
+ * background opacity, its size in dp and whether the wallpaper wants dark
+ * text ("dark") or white ("light"). Dart answers on [CHANNEL] with
+ * `save` (the choice) or `cancel`.
+ */
+class HomeWidgetConfigureActivity : FlutterActivity() {
+    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-
-        setResult(Activity.RESULT_CANCELED)
-
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
             AppWidgetManager.INVALID_APPWIDGET_ID,
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
-
-        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
-            finish()
-            return
-        }
-
-        setContent {
-            MaterialTheme(colorScheme = caravellaColorScheme(darkTheme = isSystemInDarkTheme())) {
-                Scaffold { innerPadding ->
-                    HomeWidgetConfigureScreen(
-                        appWidgetId = appWidgetId,
-                        modifier = Modifier.padding(innerPadding),
-                        onConfigSaved = { groupId, groupTitle, groupCurrency ->
-                            HomeWidgetPrefs.saveWidgetConfig(
-                                context = this,
-                                appWidgetId = appWidgetId,
-                                groupId = groupId,
-                                groupTitle = groupTitle,
-                                groupCurrency = groupCurrency,
-                            )
-
-                            // Awaited so the widget is guaranteed refreshed before finish() —
-                            // the fire-and-forget variant used elsewhere can otherwise lose
-                            // the race when this screen was reached via the widget's own
-                            // in-app CTA rather than the system's configure contract, which
-                            // has no automatic post-configure refresh to fall back on.
-                            HomeWidgetProvider.updateAllWidgetsAndAwait(this)
-
-                            val resultIntent = Intent().putExtra(
-                                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                                appWidgetId,
-                            )
-                            setResult(Activity.RESULT_OK, resultIntent)
-                            finish()
-                        },
-                    )
-                }
-            }
-        }
-    }
-}
-
-private sealed interface HomeWidgetConfigureUiState {
-    data object Loading : HomeWidgetConfigureUiState
-    data class Loaded(val groups: List<AppFunctionStorageReader.GroupSummary>) : HomeWidgetConfigureUiState
-}
-
-@Composable
-private fun HomeWidgetConfigureScreen(
-    appWidgetId: Int,
-    modifier: Modifier = Modifier,
-    onConfigSaved: suspend (String, String, String) -> Unit,
-) {
-    val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
-    var uiState by remember { mutableStateOf<HomeWidgetConfigureUiState>(HomeWidgetConfigureUiState.Loading) }
-    var selectedGroupId by remember {
-        mutableStateOf(HomeWidgetPrefs.getWidgetConfig(context, appWidgetId)?.groupId)
-    }
-    var isSaving by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        val groups = withContext(Dispatchers.IO) { AppFunctionStorageReader.getActiveGroups(context) }
-        uiState = HomeWidgetConfigureUiState.Loaded(groups)
+        super.onCreate(savedInstanceState)
+        WindowCompat.enableEdgeToEdge(window)
+        // Leaving without saving (back, a tap on the launcher) cancels: the
+        // launcher then drops a widget it was adding.
+        setResult(Activity.RESULT_CANCELED, resultIntent())
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) finish()
     }
 
-    val selectedGroup = (uiState as? HomeWidgetConfigureUiState.Loaded)
-        ?.groups
-        ?.firstOrNull { it.id == selectedGroupId }
+    override fun getDartEntrypointFunctionName(): String = "widgetConfigMain"
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            text = context.getString(R.string.widget_config_title),
-            style = MaterialTheme.typography.titleMedium,
+    override fun getDartEntrypointArgs(): List<String> {
+        val config = HomeWidgetPrefs.getWidgetConfig(this, appWidgetId)
+        val options = AppWidgetManager.getInstance(this).getAppWidgetOptions(appWidgetId)
+        // Portrait: the narrowest width and the tallest height.
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        return listOf(
+            config?.groupId ?: "",
+            HomeWidgetPrefs.getOpacity(this, appWidgetId).toString(),
+            if (width > 0) width.toString() else "",
+            if (height > 0) height.toString() else "",
+            if (wallpaperPrefersDarkText(this)) "dark" else "light",
         )
+    }
 
-        when (val state = uiState) {
-            HomeWidgetConfigureUiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CircularProgressIndicator()
-                }
-            }
+    override fun getBackgroundMode(): BackgroundMode = BackgroundMode.transparent
 
-            is HomeWidgetConfigureUiState.Loaded -> {
-                if (state.groups.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(text = context.getString(R.string.widget_config_empty))
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    ) {
-                        itemsIndexed(state.groups, key = { _, group -> group.id }) { index, group ->
-                            val isSelected = selectedGroupId == group.id
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .then(
-                                        if (isSelected) {
-                                            Modifier.background(
-                                                MaterialTheme.colorScheme.primaryContainer,
-                                                RoundedCornerShape(12.dp),
-                                            )
-                                        } else {
-                                            Modifier
-                                        },
-                                    )
-                                    .semantics {
-                                        role = Role.Button
-                                        contentDescription = context.getString(
-                                            R.string.widget_config_select_group_a11y,
-                                            group.title,
-                                            group.currency,
-                                        )
-                                    }
-                                    .clickable { selectedGroupId = group.id }
-                                    .padding(vertical = 12.dp, horizontal = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = group.title,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                    )
-                                    Text(
-                                        text = context.getString(
-                                            R.string.widget_config_currency_label,
-                                            group.currency,
-                                        ),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                    )
-                                }
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                            }
-                            if (index < state.groups.lastIndex) {
-                                HorizontalDivider()
-                            }
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "save" -> {
+                        val groupId = call.argument<String>("groupId")
+                        val groupTitle = call.argument<String>("groupTitle")
+                        if (groupId == null || groupTitle == null) {
+                            result.error("ARGS", "groupId and groupTitle are needed", null)
+                            return@setMethodCallHandler
+                        }
+                        HomeWidgetPrefs.saveWidgetConfig(
+                            context = this,
+                            appWidgetId = appWidgetId,
+                            groupId = groupId,
+                            groupTitle = groupTitle,
+                            groupCurrency = call.argument<String>("groupCurrency") ?: "€",
+                        )
+                        HomeWidgetPrefs.saveOpacity(
+                            this,
+                            appWidgetId,
+                            call.argument<Int>("opacity") ?: HomeWidgetPrefs.DEFAULT_OPACITY,
+                        )
+                        result.success(null)
+                        CoroutineScope(Dispatchers.Main).launch {
+                            // Redrawn before closing: from the pencil there's
+                            // no refresh by the launcher to fall back on.
+                            HomeWidgetProvider.updateAllWidgetsAndAwait(this@HomeWidgetConfigureActivity)
+                            setResult(Activity.RESULT_OK, resultIntent())
+                            finish()
                         }
                     }
+                    "cancel" -> {
+                        result.success(null)
+                        finish()
+                    }
+                    else -> result.notImplemented()
                 }
             }
-        }
+    }
 
-        val saveButtonDescription = if (selectedGroup == null) {
-            context.getString(R.string.widget_config_save_disabled)
-        } else {
-            context.getString(R.string.widget_config_save)
-        }
+    private fun resultIntent() =
+        Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
 
-        // Previously this reason was only exposed via contentDescription
-        // (screen readers only); sighted users saw a greyed-out button with
-        // no visible explanation.
-        if (selectedGroup == null) {
-            Text(
-                text = context.getString(R.string.widget_config_save_disabled),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-
-        Button(
-            onClick = {
-                selectedGroup?.let { group ->
-                    isSaving = true
-                    coroutineScope.launch {
-                        onConfigSaved(
-                            group.id,
-                            group.title,
-                            group.currency,
-                        )
-                    }
-                }
-            },
-            enabled = selectedGroup != null && !isSaving,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentDescription = saveButtonDescription
-                },
-        ) {
-            Text(text = context.getString(R.string.widget_config_save))
-        }
+    companion object {
+        const val CHANNEL = "io.caravella.egm/widget_config"
     }
 }

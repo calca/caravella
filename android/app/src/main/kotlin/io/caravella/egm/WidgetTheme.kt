@@ -1,5 +1,7 @@
 package io.caravella.egm
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -47,10 +49,8 @@ internal fun ColorProvider(day: Color, night: Color): ColorProvider {
 // effect (same 0xE6 value) shipped back when the real bug was full
 // transparency on every device, made it impossible to tell intended alpha
 // from the bug, and was reverted to fully opaque as a debugging step.
-internal val WidgetSurfaceColor = ColorProvider(
-    Color(0xE6FFFFFF), // Light mode
-    Color(0xE6181A1B), // Dark mode
-)
+internal val WidgetSurfaceLight = Color(0xE6FFFFFF)
+internal val WidgetSurfaceDark = Color(0xE6181A1B)
 
 internal val EmphasisTextColor = ColorProvider(
     Color(0xFF1D1A24), // Light mode
@@ -101,4 +101,26 @@ internal fun widgetAccentColors(context: Context): WidgetAccentColors {
     } catch (_: Exception) {
         FallbackWidgetAccentColors
     }
+}
+
+/**
+ * Whether the wallpaper is light enough for dark text, as Android tells
+ * launchers (Android 12+; false before, or when it can't tell). A widget
+ * whose background is mostly see-through takes its text color from this.
+ */
+internal fun wallpaperPrefersDarkText(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    return try {
+        val colors = WallpaperManager.getInstance(context)
+            .getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return false
+        colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
+    } catch (_: Exception) {
+        false
+    }
+}
+
+/** Text over the wallpaper: dark on a light one, else white. */
+internal fun onWallpaperTextColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0xFF1D1B20) else Color.White
+    return ColorProvider(color, color)
 }

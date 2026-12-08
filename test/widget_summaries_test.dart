@@ -58,6 +58,37 @@ void main() {
     expect(even.caption, isEmpty);
   });
 
+  test('with one person to settle with, they are named', () {
+    final g = trip([spent(anna, 80, 'a')]);
+    expect(of(g, 'Anna').detail, 'Luca ti deve');
+    expect(of(g, 'Luca').detail, 'devi a Anna');
+    // Settled, or not in the group: nobody to name.
+    expect(
+      of(trip([spent(anna, 40, 'a'), spent(luca, 40, 'b')]), 'Anna').detail,
+      isEmpty,
+    );
+    expect(of(g, 'Marco').detail, isEmpty);
+  });
+
+  test('with more people to settle with, nobody is named', () {
+    final marco = ExpenseParticipant(name: 'Marco', id: 'marco');
+    final g = trip([
+      spent(anna, 90, 'a'),
+    ]).copyWith(participants: [anna, luca, marco]);
+    expect(of(g, 'Anna').headline, '+60,00 €');
+    expect(of(g, 'Anna').detail, isEmpty);
+  });
+
+  test('the latest expenses, newest first, at most four', () {
+    final g = trip([
+      for (var day = 1; day <= 6; day++)
+        spent(anna, day * 10, 'd$day').copyWith(date: DateTime(2026, 12, day)),
+    ]);
+    final recent = of(g, 'Anna').recent;
+    expect(recent.map((r) => r.name), ['d6', 'd5', 'd4', 'd3']);
+    expect(recent.first.amount, '60,00 €');
+  });
+
   test('payments made count', () {
     final g = trip([spent(anna, 80, 'a')]).copyWith(
       payments: [

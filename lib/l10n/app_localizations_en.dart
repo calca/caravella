@@ -3571,4 +3571,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widget_total => 'in total';
+
+  @override
+  String widget_owe_to(String name) {
+    return 'you owe $name';
+  }
+
+  @override
+  String widget_owed_by(String name) {
+    return '$name owes you';
+  }
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Group';
+
+  @override
+  String get widget_config_background => 'Background';
+
+  @override
+  String get widget_config_transparent => 'Transparent';
+
+  @override
+  String get widget_config_solid => 'Solid';
+
+  @override
+  String get widget_config_done => 'Done';
+
+  @override
+  String get widget_config_empty =>
+      'No active group yet: create one in the app';
+
+  @override
+  String get widget_config_preview => 'Widget preview';
 }

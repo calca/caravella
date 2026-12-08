@@ -1612,4 +1612,24 @@
   ,"@widget_settled": {"description": "Home-screen widget: my balance is zero"}
   ,"widget_total": "in total"
   ,"@widget_total": {"description": "Home-screen widget, under the group total when the group has no balance for me (only me, or my name is not in the group)"}
+  ,"widget_owe_to": "you owe {name}"
+  ,"@widget_owe_to": {"description": "Home-screen widget, wider sizes: I owe one person only, e.g. you owe Marco", "placeholders": {"name": {"type": "String"}}}
+  ,"widget_owed_by": "{name} owes you"
+  ,"@widget_owed_by": {"description": "Home-screen widget, wider sizes: one person only owes me, e.g. Marco owes you", "placeholders": {"name": {"type": "String"}}}
+  ,"widget_config_title": "Widget"
+  ,"@widget_config_title": {"description": "Widget setup sheet title"}
+  ,"widget_config_group": "Group"
+  ,"@widget_config_group": {"description": "Widget setup sheet: label above the list of groups"}
+  ,"widget_config_background": "Background"
+  ,"@widget_config_background": {"description": "Widget setup sheet: label of the background opacity slider"}
+  ,"widget_config_transparent": "Transparent"
+  ,"@widget_config_transparent": {"description": "Widget setup sheet: left end of the background slider"}
+  ,"widget_config_solid": "Solid"
+  ,"@widget_config_solid": {"description": "Widget setup sheet: right end of the background slider"}
+  ,"widget_config_done": "Done"
+  ,"@widget_config_done": {"description": "Widget setup sheet: saves and closes"}
+  ,"widget_config_empty": "No active group yet: create one in the app"
+  ,"@widget_config_empty": {"description": "Widget setup sheet when there is no active group"}
+  ,"widget_config_preview": "Widget preview"
+  ,"@widget_config_preview": {"description": "Widget setup sheet: screen reader label of the live preview"}
 }
