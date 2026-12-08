@@ -1604,4 +1604,58 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
+  ,"export_pdf_description": "Report to read and print"
+  ,"@export_pdf_description": {"description": "Export sheet: what the PDF format is for"}
+  ,"pdf_report_title": "PDF report"
+  ,"@pdf_report_title": {"description": "Title of the PDF report options sheet (#870)"}
+  ,"pdf_period_all": "All"
+  ,"@pdf_period_all": {"description": "PDF report period: the whole group"}
+  ,"pdf_period_month": "One month"
+  ,"@pdf_period_month": {"description": "PDF report period: one calendar month"}
+  ,"pdf_period_dates": "Dates…"
+  ,"@pdf_period_dates": {"description": "PDF report period: a date range picked by the user"}
+  ,"pdf_period_summary": "{expenses, plural, one{1 expense} other{{expenses} expenses}} · {total}"
+  ,"@pdf_period_summary": {"description": "PDF report sheet: what the chosen period holds", "placeholders": {"expenses": {"type": "int"}, "total": {"type": "String"}}}
+  ,"pdf_period_empty": "No expenses in this period"
+  ,"@pdf_period_empty": {"description": "PDF report sheet: nothing in the chosen period"}
+  ,"pdf_attachments": "Receipts and photos"
+  ,"@pdf_attachments": {"description": "PDF report option: include the receipts and photos"}
+  ,"pdf_attachments_hint": "At the end, small · a heavier file (about {size})"
+  ,"@pdf_attachments_hint": {"description": "Under the receipts option: where they go and the estimated file size", "placeholders": {"size": {"type": "String"}}}
+  ,"pdf_total_spent": "Total spent"
+  ,"@pdf_total_spent": {"description": "PDF report: total of the period's expenses"}
+  ,"pdf_expenses": "Expenses"
+  ,"@pdf_expenses": {"description": "PDF report: expenses heading and count label"}
+  ,"pdf_payments": "Payments"
+  ,"@pdf_payments": {"description": "PDF report: payments made in Settle up"}
+  ,"pdf_by_person": "Per person"
+  ,"@pdf_by_person": {"description": "PDF report: heading of the per-person table"}
+  ,"pdf_person": "Person"
+  ,"@pdf_person": {"description": "PDF report table column"}
+  ,"pdf_paid": "Paid"
+  ,"@pdf_paid": {"description": "PDF report table column: what the person paid"}
+  ,"pdf_share": "Their share"
+  ,"@pdf_share": {"description": "PDF report table column: the person's share"}
+  ,"pdf_balance": "Balance"
+  ,"@pdf_balance": {"description": "PDF report table column: what the person gets back or owes"}
+  ,"pdf_all_even": "Everyone is even"
+  ,"@pdf_all_even": {"description": "PDF report: nobody owes anything"}
+  ,"pdf_description": "Description"
+  ,"@pdf_description": {"description": "PDF report table column: the expense's name"}
+  ,"pdf_paid_by": "Paid by"
+  ,"@pdf_paid_by": {"description": "PDF report table column: who paid the expense"}
+  ,"pdf_for_whom": "for {names}"
+  ,"@pdf_for_whom": {"description": "PDF report: under an expense split among only some people", "placeholders": {"names": {"type": "String"}}}
+  ,"pdf_people": "{count, plural, one{1 person} other{{count} people}}"
+  ,"@pdf_people": {"description": "PDF report header: how many people", "placeholders": {"count": {"type": "int"}}}
+  ,"pdf_attachment_missing": "{name} · not on this phone"
+  ,"@pdf_attachment_missing": {"description": "PDF report: an attachment not downloaded to this phone", "placeholders": {"name": {"type": "String"}}}
+  ,"pdf_attachment_listed": "{name} · not included"
+  ,"@pdf_attachment_listed": {"description": "PDF report: an attached file listed by name only (a PDF)", "placeholders": {"name": {"type": "String"}}}
+  ,"pdf_footer": "Made with Caravella · {date}"
+  ,"@pdf_footer": {"description": "PDF report footer, with the date it was made", "placeholders": {"date": {"type": "String"}}}
+  ,"pdf_select_directory_title": "Select folder to save the PDF"
+  ,"@pdf_select_directory_title": {"description": "Folder picker title when saving the PDF"}
+  ,"pdf_error": "Couldn’t create the PDF"
+  ,"@pdf_error": {"description": "Toast when the PDF couldn't be made or saved"}
 }

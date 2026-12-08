@@ -3572,4 +3572,112 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String get export_pdf_description => 'Report da leggere e stampare';
+
+  @override
+  String get pdf_report_title => 'Report PDF';
+
+  @override
+  String get pdf_period_all => 'Tutto';
+
+  @override
+  String get pdf_period_month => 'Un mese';
+
+  @override
+  String get pdf_period_dates => 'Date…';
+
+  @override
+  String pdf_period_summary(int expenses, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses spese',
+      one: '1 spesa',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get pdf_period_empty => 'Nessuna spesa in questo periodo';
+
+  @override
+  String get pdf_attachments => 'Ricevute e foto';
+
+  @override
+  String pdf_attachments_hint(String size) {
+    return 'In fondo, in piccolo · il file pesa di più (circa $size)';
+  }
+
+  @override
+  String get pdf_total_spent => 'Spesa totale';
+
+  @override
+  String get pdf_expenses => 'Spese';
+
+  @override
+  String get pdf_payments => 'Pagamenti';
+
+  @override
+  String get pdf_by_person => 'Riepilogo per persona';
+
+  @override
+  String get pdf_person => 'Persona';
+
+  @override
+  String get pdf_paid => 'Ha pagato';
+
+  @override
+  String get pdf_share => 'Sua quota';
+
+  @override
+  String get pdf_balance => 'Saldo';
+
+  @override
+  String get pdf_all_even => 'Tutti in pari';
+
+  @override
+  String get pdf_description => 'Descrizione';
+
+  @override
+  String get pdf_paid_by => 'Pagata da';
+
+  @override
+  String pdf_for_whom(String names) {
+    return 'per $names';
+  }
+
+  @override
+  String pdf_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count persone',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdf_attachment_missing(String name) {
+    return '$name · non disponibile su questo telefono';
+  }
+
+  @override
+  String pdf_attachment_listed(String name) {
+    return '$name · non incluso';
+  }
+
+  @override
+  String pdf_footer(String date) {
+    return 'Creato con Caravella · $date';
+  }
+
+  @override
+  String get pdf_select_directory_title =>
+      'Seleziona cartella per salvare il PDF';
+
+  @override
+  String get pdf_error => 'Impossibile creare il PDF';
 }

@@ -3559,4 +3559,111 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get export_pdf_description => 'Report to read and print';
+
+  @override
+  String get pdf_report_title => 'PDF report';
+
+  @override
+  String get pdf_period_all => 'All';
+
+  @override
+  String get pdf_period_month => 'One month';
+
+  @override
+  String get pdf_period_dates => 'Dates…';
+
+  @override
+  String pdf_period_summary(int expenses, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses expenses',
+      one: '1 expense',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get pdf_period_empty => 'No expenses in this period';
+
+  @override
+  String get pdf_attachments => 'Receipts and photos';
+
+  @override
+  String pdf_attachments_hint(String size) {
+    return 'At the end, small · a heavier file (about $size)';
+  }
+
+  @override
+  String get pdf_total_spent => 'Total spent';
+
+  @override
+  String get pdf_expenses => 'Expenses';
+
+  @override
+  String get pdf_payments => 'Payments';
+
+  @override
+  String get pdf_by_person => 'Per person';
+
+  @override
+  String get pdf_person => 'Person';
+
+  @override
+  String get pdf_paid => 'Paid';
+
+  @override
+  String get pdf_share => 'Their share';
+
+  @override
+  String get pdf_balance => 'Balance';
+
+  @override
+  String get pdf_all_even => 'Everyone is even';
+
+  @override
+  String get pdf_description => 'Description';
+
+  @override
+  String get pdf_paid_by => 'Paid by';
+
+  @override
+  String pdf_for_whom(String names) {
+    return 'for $names';
+  }
+
+  @override
+  String pdf_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdf_attachment_missing(String name) {
+    return '$name · not on this phone';
+  }
+
+  @override
+  String pdf_attachment_listed(String name) {
+    return '$name · not included';
+  }
+
+  @override
+  String pdf_footer(String date) {
+    return 'Made with Caravella · $date';
+  }
+
+  @override
+  String get pdf_select_directory_title => 'Select folder to save the PDF';
+
+  @override
+  String get pdf_error => 'Couldn’t create the PDF';
 }
