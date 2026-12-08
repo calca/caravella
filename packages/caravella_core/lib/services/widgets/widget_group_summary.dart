@@ -21,6 +21,17 @@ class WidgetGroupSummary {
   /// A copy of the group's photo sized for the widget, or null.
   final String? photoPath;
 
+  /// The caption naming the other person when there's only one to settle
+  /// with ("you owe Marco", "Marco owes you"), for the wider widgets; empty
+  /// otherwise.
+  final String detail;
+
+  /// The latest expenses, newest first (at most [recentCount]), for the
+  /// widgets tall and wide enough to list them.
+  final List<WidgetRecentExpense> recent;
+
+  static const int recentCount = 4;
+
   const WidgetGroupSummary({
     required this.groupId,
     required this.title,
@@ -31,6 +42,8 @@ class WidgetGroupSummary {
     required this.textLight,
     required this.textDark,
     this.photoPath,
+    this.detail = '',
+    this.recent = const [],
   });
 
   /// The key the widget reads it from.
@@ -45,5 +58,18 @@ class WidgetGroupSummary {
     'textLight': textLight,
     'textDark': textDark,
     if (photoPath != null) 'photo': photoPath,
+    if (detail.isNotEmpty) 'detail': detail,
+    'recent': [for (final r in recent) r.toJson()],
   };
+}
+
+/// One line of the widget's list: the expense's name and its amount,
+/// formatted by the app.
+class WidgetRecentExpense {
+  final String name;
+  final String amount;
+
+  const WidgetRecentExpense({required this.name, required this.amount});
+
+  Map<String, dynamic> toJson() => {'name': name, 'amount': amount};
 }

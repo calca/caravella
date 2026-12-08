@@ -64,6 +64,7 @@ abstract final class WidgetSummaries {
     final self = me(group, userName);
     final String headline;
     final String caption;
+    var detail = '';
     if (self != null && group.participants.length >= 2) {
       // What's still to settle, payments counted: positive, I get back.
       final cents = ((outstandingBalances(group)[self.id] ?? 0) * 100).round();
@@ -77,6 +78,7 @@ abstract final class WidgetSummaries {
         headline = '−${money(-cents / 100)}';
         caption = gloc.widget_owe;
       }
+      if (cents != 0) detail = _detail(group, self, cents > 0, gloc);
     } else {
       final total = group.expenses.fold(0.0, (s, e) => s + (e.amount ?? 0));
       headline = money(total);
@@ -92,7 +94,35 @@ abstract final class WidgetSummaries {
       textLight: light.onSurface.toARGB32(),
       textDark: dark.onSurface.toARGB32(),
       photoPath: photoPath,
+      detail: detail,
+      recent: [
+        for (final e
+            in ([...group.expenses]..sort((a, b) => b.date.compareTo(a.date)))
+                .take(WidgetGroupSummary.recentCount))
+          WidgetRecentExpense(name: e.name ?? '', amount: money(e.amount ?? 0)),
+      ],
     );
+  }
+
+  /// "you owe Marco" / "Marco owes you" when there's only one person to
+  /// settle with; empty with more.
+  static String _detail(
+    ExpenseGroup group,
+    ExpenseParticipant self,
+    bool owed,
+    gen.AppLocalizations gloc,
+  ) {
+    final others = {
+      for (final s in computeSettlements(group))
+        if (s.fromId == self.id) s.toId else if (s.toId == self.id) s.fromId,
+    };
+    if (others.length != 1) return '';
+    final name = group.participants
+        .where((p) => p.id == others.single)
+        .firstOrNull
+        ?.name;
+    if (name == null) return '';
+    return owed ? gloc.widget_owed_by(name) : gloc.widget_owe_to(name);
   }
 
   /// The group's color laid over the surface, as the card in Home; the

@@ -5,12 +5,6 @@
     <string name="widget_description">Your balance in a group, and + to add an expense</string>
     <string name="widget_select_group">Select expense group</string>
     <string name="widget_unconfigured_title">Widget not configured</string>
-    <string name="widget_config_title">Select the expense group for this widget</string>
-    <string name="widget_config_empty">No active expense groups available</string>
-    <string name="widget_config_save">Save</string>
-    <string name="widget_config_save_disabled">Select a group to save</string>
-    <string name="widget_config_select_group_a11y">Select group %1$s with currency %2$s</string>
-    <string name="widget_config_currency_label">Currency: %1$s</string>
 
     <!-- Widget preview (shown in widget picker) -->
     <string name="widget_preview_group_name">My Trip</string>

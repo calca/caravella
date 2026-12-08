@@ -3434,4 +3434,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widget_total => '总计';
+
+  @override
+  String widget_owe_to(String name) {
+    return '你欠 $name';
+  }
+
+  @override
+  String widget_owed_by(String name) {
+    return '$name 欠你';
+  }
+
+  @override
+  String get widget_config_title => '小组件';
+
+  @override
+  String get widget_config_group => '群组';
+
+  @override
+  String get widget_config_background => '背景';
+
+  @override
+  String get widget_config_transparent => '透明';
+
+  @override
+  String get widget_config_solid => '不透明';
+
+  @override
+  String get widget_config_done => '完成';
+
+  @override
+  String get widget_config_empty => '还没有进行中的群组：请先在应用中创建一个';
+
+  @override
+  String get widget_config_preview => '小组件预览';
 }

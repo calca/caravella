@@ -3584,4 +3584,39 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get widget_total => 'in tutto';
+
+  @override
+  String widget_owe_to(String name) {
+    return 'devi a $name';
+  }
+
+  @override
+  String widget_owed_by(String name) {
+    return '$name ti deve';
+  }
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Gruppo';
+
+  @override
+  String get widget_config_background => 'Sfondo';
+
+  @override
+  String get widget_config_transparent => 'Trasparente';
+
+  @override
+  String get widget_config_solid => 'Pieno';
+
+  @override
+  String get widget_config_done => 'Fatto';
+
+  @override
+  String get widget_config_empty =>
+      'Ancora nessun gruppo attivo: creane uno nell’app';
+
+  @override
+  String get widget_config_preview => 'Anteprima del widget';
 }

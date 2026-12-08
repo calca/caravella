@@ -6281,6 +6281,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in total'**
   String get widget_total;
+
+  /// Home-screen widget, wider sizes: I owe one person only, e.g. you owe Marco
+  ///
+  /// In en, this message translates to:
+  /// **'you owe {name}'**
+  String widget_owe_to(String name);
+
+  /// Home-screen widget, wider sizes: one person only owes me, e.g. Marco owes you
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you'**
+  String widget_owed_by(String name);
+
+  /// Widget setup sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Widget'**
+  String get widget_config_title;
+
+  /// Widget setup sheet: label above the list of groups
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get widget_config_group;
+
+  /// Widget setup sheet: label of the background opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get widget_config_background;
+
+  /// Widget setup sheet: left end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get widget_config_transparent;
+
+  /// Widget setup sheet: right end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get widget_config_solid;
+
+  /// Widget setup sheet: saves and closes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get widget_config_done;
+
+  /// Widget setup sheet when there is no active group
+  ///
+  /// In en, this message translates to:
+  /// **'No active group yet: create one in the app'**
+  String get widget_config_empty;
+
+  /// Widget setup sheet: screen reader label of the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Widget preview'**
+  String get widget_config_preview;
 }
 
 class _AppLocalizationsDelegate

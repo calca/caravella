@@ -48,10 +48,10 @@ abstract final class QuickAddChannel {
   }
 }
 
-/// The `quickAddMain` entrypoint (#863): what the app's start does that the
-/// sheet needs (storage, secure screen, language, theme), then only the
-/// quick-add sheet for the group in [args], over the launcher.
-Future<void> runQuickAdd(List<String> args) async {
+/// What the app's start does that a sheet over the launcher needs (the
+/// widget's quick add and its setup, each on its own engine): storage,
+/// secure screen, the widget summaries. No sync, shortcuts or App Functions.
+Future<void> initOverlay() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppInitialization.configureGmsIntegrations();
   AppInitialization.configureErrorHandling();
@@ -60,9 +60,37 @@ Future<void> runQuickAdd(List<String> args) async {
   AppInitialization.configureSystemUI();
   await AppInitialization.initFlagSecure();
   await AppInitialization.initStorage();
-  // What the widgets show, redrawn after the save.
+  // What the widgets show, redrawn after a change.
   PlatformHomeWidgetManager.summaries = WidgetSummaries.build;
+}
 
+/// Runs [home] as an [OverlayApp] in the app's language and theme.
+Future<void> runOverlay(
+  Widget home, {
+  List<NavigatorObserver>? observers,
+}) async {
+  final prefs = await SharedPreferences.getInstance();
+  runApp(
+    OverlayApp(
+      locale:
+          prefs.getString('selected_locale') ??
+          LocalePreferences.deviceDefault(),
+      themeMode: switch (prefs.getString('theme_mode')) {
+        'light' => ThemeMode.light,
+        'dark' => ThemeMode.dark,
+        _ => ThemeMode.system,
+      },
+      dynamicColor: prefs.getBool('dynamic_color_enabled') ?? false,
+      observers: observers ?? const [],
+      home: home,
+    ),
+  );
+}
+
+/// The `quickAddMain` entrypoint (#863): only the quick-add sheet for the
+/// group in [args], over the launcher.
+Future<void> runQuickAdd(List<String> args) async {
+  await initOverlay();
   final group = args.isEmpty
       ? null
       : await ExpenseGroupStorageV2.getTripById(args.first);
@@ -74,39 +102,26 @@ Future<void> runQuickAdd(List<String> args) async {
     await QuickAddChannel.openApp();
     return;
   }
-
-  final prefs = await SharedPreferences.getInstance();
-  runApp(
-    QuickAddApp(
-      group: group,
-      locale:
-          prefs.getString('selected_locale') ??
-          LocalePreferences.deviceDefault(),
-      themeMode: switch (prefs.getString('theme_mode')) {
-        'light' => ThemeMode.light,
-        'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
-      },
-      dynamicColor: prefs.getBool('dynamic_color_enabled') ?? false,
-    ),
-  );
+  await runOverlay(QuickAddPage(group: group), observers: [quickAddRoutes]);
 }
 
-/// The quick add's app: the providers the expense sheet reads (no sync:
-/// this engine doesn't start one), the app's theme and language, and a
-/// see-through page under the sheet.
-class QuickAddApp extends StatelessWidget {
-  final ExpenseGroup group;
+/// An app for a sheet over the launcher: the providers the expense sheet
+/// reads (no sync: this engine doesn't start one), the app's theme and
+/// language, and [home], a see-through page.
+class OverlayApp extends StatelessWidget {
   final String locale;
   final ThemeMode themeMode;
   final bool dynamicColor;
+  final List<NavigatorObserver> observers;
+  final Widget home;
 
-  const QuickAddApp({
+  const OverlayApp({
     super.key,
-    required this.group,
     required this.locale,
     required this.themeMode,
     required this.dynamicColor,
+    required this.home,
+    this.observers = const [],
   });
 
   @override
@@ -146,8 +161,8 @@ class QuickAddApp extends StatelessWidget {
               supportedLocales: gen.AppLocalizations.supportedLocales,
               localizationsDelegates: appLocalizationsDelegates,
               builder: (context, child) => AppFrame(child: child),
-              navigatorObservers: [quickAddRoutes],
-              home: QuickAddPage(group: group),
+              navigatorObservers: observers,
+              home: home,
             ),
           ),
         ),
