@@ -6257,6 +6257,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Export sheet: what the PDF format is for
+  ///
+  /// In en, this message translates to:
+  /// **'Report to read and print'**
+  String get export_pdf_description;
+
+  /// Title of the PDF report options sheet (#870)
+  ///
+  /// In en, this message translates to:
+  /// **'PDF report'**
+  String get pdf_report_title;
+
+  /// PDF report period: the whole group
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pdf_period_all;
+
+  /// PDF report period: one calendar month
+  ///
+  /// In en, this message translates to:
+  /// **'One month'**
+  String get pdf_period_month;
+
+  /// PDF report period: a date range picked by the user
+  ///
+  /// In en, this message translates to:
+  /// **'Dates…'**
+  String get pdf_period_dates;
+
+  /// PDF report sheet: what the chosen period holds
+  ///
+  /// In en, this message translates to:
+  /// **'{expenses, plural, one{1 expense} other{{expenses} expenses}} · {total}'**
+  String pdf_period_summary(int expenses, String total);
+
+  /// PDF report sheet: nothing in the chosen period
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses in this period'**
+  String get pdf_period_empty;
+
+  /// PDF report option: include the receipts and photos
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts and photos'**
+  String get pdf_attachments;
+
+  /// Under the receipts option: where they go and the estimated file size
+  ///
+  /// In en, this message translates to:
+  /// **'At the end, small · a heavier file (about {size})'**
+  String pdf_attachments_hint(String size);
+
+  /// PDF report: total of the period's expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Total spent'**
+  String get pdf_total_spent;
+
+  /// PDF report: expenses heading and count label
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get pdf_expenses;
+
+  /// PDF report: payments made in Settle up
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get pdf_payments;
+
+  /// PDF report: heading of the per-person table
+  ///
+  /// In en, this message translates to:
+  /// **'Per person'**
+  String get pdf_by_person;
+
+  /// PDF report table column
+  ///
+  /// In en, this message translates to:
+  /// **'Person'**
+  String get pdf_person;
+
+  /// PDF report table column: what the person paid
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get pdf_paid;
+
+  /// PDF report table column: the person's share
+  ///
+  /// In en, this message translates to:
+  /// **'Their share'**
+  String get pdf_share;
+
+  /// PDF report table column: what the person gets back or owes
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get pdf_balance;
+
+  /// PDF report: nobody owes anything
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone is even'**
+  String get pdf_all_even;
+
+  /// PDF report table column: the expense's name
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get pdf_description;
+
+  /// PDF report table column: who paid the expense
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get pdf_paid_by;
+
+  /// PDF report: under an expense split among only some people
+  ///
+  /// In en, this message translates to:
+  /// **'for {names}'**
+  String pdf_for_whom(String names);
+
+  /// PDF report header: how many people
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 person} other{{count} people}}'**
+  String pdf_people(int count);
+
+  /// PDF report: an attachment not downloaded to this phone
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · not on this phone'**
+  String pdf_attachment_missing(String name);
+
+  /// PDF report: an attached file listed by name only (a PDF)
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · not included'**
+  String pdf_attachment_listed(String name);
+
+  /// PDF report footer, with the date it was made
+  ///
+  /// In en, this message translates to:
+  /// **'Made with Caravella · {date}'**
+  String pdf_footer(String date);
+
+  /// Folder picker title when saving the PDF
+  ///
+  /// In en, this message translates to:
+  /// **'Select folder to save the PDF'**
+  String get pdf_select_directory_title;
+
+  /// Toast when the PDF couldn't be made or saved
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t create the PDF'**
+  String get pdf_error;
 }
 
 class _AppLocalizationsDelegate

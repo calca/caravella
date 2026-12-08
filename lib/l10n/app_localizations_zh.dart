@@ -3422,4 +3422,109 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String get export_pdf_description => '可阅读和打印的报告';
+
+  @override
+  String get pdf_report_title => 'PDF 报告';
+
+  @override
+  String get pdf_period_all => '全部';
+
+  @override
+  String get pdf_period_month => '一个月';
+
+  @override
+  String get pdf_period_dates => '日期…';
+
+  @override
+  String pdf_period_summary(int expenses, String total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      expenses,
+      locale: localeName,
+      other: '$expenses 笔支出',
+    );
+    return '$_temp0 · $total';
+  }
+
+  @override
+  String get pdf_period_empty => '此期间没有支出';
+
+  @override
+  String get pdf_attachments => '收据和照片';
+
+  @override
+  String pdf_attachments_hint(String size) {
+    return '以小图附在末尾 · 文件会更大（约 $size）';
+  }
+
+  @override
+  String get pdf_total_spent => '总支出';
+
+  @override
+  String get pdf_expenses => '支出';
+
+  @override
+  String get pdf_payments => '付款';
+
+  @override
+  String get pdf_by_person => '按人汇总';
+
+  @override
+  String get pdf_person => '成员';
+
+  @override
+  String get pdf_paid => '已付';
+
+  @override
+  String get pdf_share => '应摊';
+
+  @override
+  String get pdf_balance => '余额';
+
+  @override
+  String get pdf_all_even => '大家已结清';
+
+  @override
+  String get pdf_description => '描述';
+
+  @override
+  String get pdf_paid_by => '付款人';
+
+  @override
+  String pdf_for_whom(String names) {
+    return '$names 分摊';
+  }
+
+  @override
+  String pdf_people(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 人',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String pdf_attachment_missing(String name) {
+    return '$name · 不在此手机上';
+  }
+
+  @override
+  String pdf_attachment_listed(String name) {
+    return '$name · 未包含';
+  }
+
+  @override
+  String pdf_footer(String date) {
+    return '由 Caravella 生成 · $date';
+  }
+
+  @override
+  String get pdf_select_directory_title => '选择保存 PDF 的文件夹';
+
+  @override
+  String get pdf_error => '无法创建 PDF';
 }

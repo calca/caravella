@@ -2,7 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
+import '../export/pdf_report_exporter.dart';
+
 class ExportOptionsSheet extends StatelessWidget {
+  /// Opens the PDF report's options (#870).
+  final VoidCallback onPdf;
   final VoidCallback onDownloadCsv;
   final VoidCallback onShareCsv;
   final VoidCallback onDownloadOfx;
@@ -17,6 +21,7 @@ class ExportOptionsSheet extends StatelessWidget {
   const ExportOptionsSheet({
     super.key,
     this.empty = false,
+    required this.onPdf,
     required this.onDownloadCsv,
     required this.onShareCsv,
     required this.onDownloadOfx,
@@ -63,6 +68,18 @@ class ExportOptionsSheet extends StatelessWidget {
       child: SettingsGroup(
         topSpacing: 0,
         children: [
+          // First: the format for people; the others are for apps. Not
+          // in Chinese yet: the bundled font has no CJK glyphs (#870).
+          if (PdfReportExporter.supportsLocale(gloc.localeName))
+            SettingsTile(
+              icon: Icons.picture_as_pdf_outlined,
+              title: 'PDF',
+              subtitle: empty
+                  ? gloc.no_expenses_to_export
+                  : gloc.export_pdf_description,
+              enabled: !empty,
+              onTap: empty ? null : onPdf,
+            ),
           row(
             Icons.table_chart_outlined,
             'CSV',
