@@ -215,7 +215,11 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
         if (dirPath == null || !context.mounted) return;
         final filename = PdfReportExporter.buildFilename(choice.report);
         try {
-          final bytes = await _buildPdf(gloc, choice);
+          final bytes = await _buildPdf(
+            gloc,
+            choice,
+            TypographyNotifier.of(context)?.font ?? AppFont.caravella,
+          );
           await File('$dirPath/$filename').writeAsBytes(bytes);
           if (!context.mounted) return;
           AppToast.show(
@@ -243,7 +247,11 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
         final gloc = gen.AppLocalizations.of(context);
         final nav = Navigator.of(sheetCtx);
         try {
-          final bytes = await _buildPdf(gloc, choice);
+          final bytes = await _buildPdf(
+            gloc,
+            choice,
+            TypographyNotifier.of(context)?.font ?? AppFont.caravella,
+          );
           final tempDir = await getTemporaryDirectory();
           final file = File(
             '${tempDir.path}/${PdfReportExporter.buildFilename(choice.report)}',
@@ -276,6 +284,7 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
 Future<Uint8List> _buildPdf(
   gen.AppLocalizations gloc,
   PdfReportChoice choice,
+  AppFont font,
 ) async {
   final watch = Stopwatch()..start();
   final bytes = await PdfReportExporter.build(
@@ -284,6 +293,7 @@ Future<Uint8List> _buildPdf(
       gloc,
       withAttachments: choice.withAttachments,
     ),
+    font: font,
   );
   LoggerService.info(
     'PDF report: ${choice.report.expenses.length} expenses, '

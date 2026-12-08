@@ -666,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance => 'Appearance';
 
   @override
-  String get settings_appearance_desc => 'Language, theme and dynamic color';
+  String get settings_appearance_desc => 'Theme, font, language';
 
   @override
   String get settings_dynamic_color => 'Dynamic color';
@@ -3666,4 +3666,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdf_error => 'Couldn’t create the PDF';
+
+  @override
+  String get settings_font => 'Font';
+
+  @override
+  String get settings_font_caravella => 'Caravella';
+
+  @override
+  String get settings_font_readable => 'Readable';
+
+  @override
+  String get settings_font_system => 'System';
+
+  @override
+  String get settings_numbers => 'Numbers';
+
+  @override
+  String get settings_numbers_normal => 'Normal';
+
+  @override
+  String get settings_numbers_receipt => 'Receipt';
 }

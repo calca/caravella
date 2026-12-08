@@ -195,7 +195,7 @@
   "settings_select_language": "语言",
   "settings_theme": "主题",
   "settings_appearance": "外观",
-  "settings_appearance_desc": "语言、主题和动态颜色",
+  "settings_appearance_desc": "主题、字体、语言",
   "settings_dynamic_color": "动态颜色",
   "settings_dynamic_color_desc": "使用壁纸颜色",
   "settings_data": "数据",
@@ -1572,4 +1572,11 @@
   ,"pdf_footer": "由 Caravella 生成 · {date}"
   ,"pdf_select_directory_title": "选择保存 PDF 的文件夹"
   ,"pdf_error": "无法创建 PDF"
+  ,"settings_font": "字体"
+  ,"settings_font_caravella": "Caravella"
+  ,"settings_font_readable": "易读"
+  ,"settings_font_system": "系统"
+  ,"settings_numbers": "数字"
+  ,"settings_numbers_normal": "常规"
+  ,"settings_numbers_receipt": "小票"
 }

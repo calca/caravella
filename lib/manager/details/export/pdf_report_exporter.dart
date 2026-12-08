@@ -320,10 +320,24 @@ class PdfReportExporter {
 
   /// Lays [content] out in another isolate (a big group with pictures
   /// takes a while) and returns the file's bytes.
-  static Future<Uint8List> build(PdfReportContent content) async {
-    final regular = await _font('assets/fonts/Montserrat-Regular.ttf');
-    final bold = await _font('assets/fonts/Montserrat-Bold.ttf');
-    return Isolate.run(() => render(content, regular, bold));
+  /// In the app's [font] (#874): Readable is Atkinson Hyperlegible; the
+  /// system font can't be embedded, so System is Montserrat like Caravella.
+  static Future<Uint8List> build(
+    PdfReportContent content, {
+    AppFont font = AppFont.caravella,
+  }) async {
+    final name = font == AppFont.readable
+        ? 'AtkinsonHyperlegibleNext'
+        : 'Montserrat';
+    final regular = await _font('assets/fonts/$name-Regular.ttf');
+    final bold = await _font('assets/fonts/$name-Bold.ttf');
+    // Atkinson has no arrows ("Marco → Anna"): Montserrat fills in.
+    final fallback = font == AppFont.readable
+        ? await _font('assets/fonts/Montserrat-Regular.ttf')
+        : null;
+    return Isolate.run(
+      () => render(content, regular, bold, fallback: fallback),
+    );
   }
 
   static Future<Uint8List> _font(String asset) async {
@@ -332,16 +346,21 @@ class PdfReportExporter {
   }
 
   /// The PDF's bytes for [c], with the [regular] and [bold] TrueType
-  /// fonts. Synchronous file reads: it runs in its own isolate.
+  /// fonts, and [fallback] for the characters they lack. Synchronous file
+  /// reads: it runs in its own isolate.
   @visibleForTesting
   static Future<Uint8List> render(
     PdfReportContent c,
     Uint8List regular,
-    Uint8List bold,
-  ) async {
+    Uint8List bold, {
+    Uint8List? fallback,
+  }) async {
     final theme = pw.ThemeData.withFont(
       base: pw.Font.ttf(regular.buffer.asByteData()),
       bold: pw.Font.ttf(bold.buffer.asByteData()),
+      fontFallback: [
+        if (fallback != null) pw.Font.ttf(fallback.buffer.asByteData()),
+      ],
     ).copyWith(defaultTextStyle: const pw.TextStyle(fontSize: 9.5));
     final accent = PdfColor.fromInt(c.accent);
     const ink = PdfColor.fromInt(0xFF1A1A1A);

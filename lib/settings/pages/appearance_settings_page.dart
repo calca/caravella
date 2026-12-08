@@ -3,7 +3,8 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
-/// "Appearance" settings subpage: language, dynamic color, theme.
+/// "Appearance" settings subpage: theme, font and figures (#874), dynamic
+/// color, language.
 class AppearanceSettingsPage extends StatelessWidget {
   final void Function(String)? onLocaleChanged;
 
@@ -25,6 +26,24 @@ class AppearanceSettingsPage extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: _buildThemeSelector(context, loc),
+              ),
+            ],
+          ),
+          SettingsGroup(
+            label: loc.settings_font,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: _buildFontSelector(context, loc),
+              ),
+            ],
+          ),
+          SettingsGroup(
+            label: loc.settings_numbers,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: _buildFiguresSelector(context, loc),
               ),
             ],
           ),
@@ -67,7 +86,12 @@ class AppearanceSettingsPage extends StatelessWidget {
           Expanded(
             child: _buildThemeOption(
               context,
-              icon: option.$3,
+              leading: Icon(
+                option.$3,
+                color: option.$1 == currentMode
+                    ? Theme.of(context).colorScheme.onSurface
+                    : Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               label: option.$2,
               selected: option.$1 == currentMode,
               onTap: () =>
@@ -81,17 +105,21 @@ class AppearanceSettingsPage extends StatelessWidget {
 
   Widget _buildThemeOption(
     BuildContext context, {
-    required IconData icon,
+    required Widget leading,
     required String label,
     required bool selected,
     required VoidCallback onTap,
   }) {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    // Read once, as its name: not the sample ("Aa", "12.40") nor the
+    // label twice. excludeSemantics drops the InkWell's tap: given here.
     return Semantics(
       button: true,
       selected: selected,
       label: label,
+      onTap: selected ? null : onTap,
+      excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: selected ? null : onTap,
@@ -106,10 +134,7 @@ class AppearanceSettingsPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
-              ),
+              SizedBox(height: 28, child: Center(child: leading)),
               const SizedBox(height: 8),
               // Shrinks rather than breaking the word ("Automa / tic")
               // with large text.
@@ -131,6 +156,88 @@ class AppearanceSettingsPage extends StatelessWidget {
       ),
     );
   }
+
+  /// Caravella, Readable, System: each "Aa" written in its own font.
+  Widget _buildFontSelector(BuildContext context, gen.AppLocalizations loc) {
+    final typography = TypographyNotifier.of(context);
+    final current = typography?.font ?? AppFont.caravella;
+    final theme = Theme.of(context);
+    // The platform's own family, for the System sample.
+    final platform = Typography.material2021(
+      platform: theme.platform,
+    ).black.bodyMedium?.fontFamily;
+    final options = <(AppFont, String)>[
+      (AppFont.caravella, loc.settings_font_caravella),
+      (AppFont.readable, loc.settings_font_readable),
+      (AppFont.system, loc.settings_font_system),
+    ];
+    return _optionRow([
+      for (final (font, label) in options)
+        _buildThemeOption(
+          context,
+          leading: Text(
+            'Aa',
+            style: TextStyle(
+              fontFamily: AppTypography.familyOf(font) ?? platform,
+              fontSize: 24,
+              fontWeight: FontWeight.w700,
+              height: 1,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          label: label,
+          selected: font == current,
+          onTap: () => typography?.changeFont(font),
+        ),
+    ]);
+  }
+
+  /// Normal or Receipt: a sample amount in each.
+  Widget _buildFiguresSelector(BuildContext context, gen.AppLocalizations loc) {
+    final typography = TypographyNotifier.of(context);
+    final font = typography?.font ?? AppFont.caravella;
+    final current = typography?.figures ?? AmountFigures.normal;
+    final theme = Theme.of(context);
+    final sample = CurrencyDisplay.formatLocalizedText(
+      12.4,
+      '',
+      Localizations.maybeLocaleOf(context),
+    ).trim();
+    final options = <(AmountFigures, String)>[
+      (AmountFigures.normal, loc.settings_numbers_normal),
+      (AmountFigures.receipt, loc.settings_numbers_receipt),
+    ];
+    return _optionRow([
+      for (final (figures, label) in options)
+        _buildThemeOption(
+          context,
+          leading: Text(
+            sample,
+            style: TextStyle(
+              fontFamily:
+                  AppTypography.amountFamilyOf(font, figures) ??
+                  theme.textTheme.bodyMedium?.fontFamily,
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              height: 1,
+              color: theme.colorScheme.onSurface,
+            ),
+          ),
+          label: label,
+          selected: figures == current,
+          onTap: () => typography?.changeFigures(figures),
+        ),
+    ]);
+  }
+
+  static Widget _optionRow(List<Widget> options) => Row(
+    children: [
+      for (final (i, option) in options.indexed) ...[
+        if (i > 0) const SizedBox(width: 8),
+        Expanded(child: option),
+      ],
+    ],
+  );
 
   Widget _buildDynamicColorRow(BuildContext context, gen.AppLocalizations loc) {
     final dynamicColorNotifier = DynamicColorNotifier.of(context);

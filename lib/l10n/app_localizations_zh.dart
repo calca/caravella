@@ -655,7 +655,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance => '外观';
 
   @override
-  String get settings_appearance_desc => '语言、主题和动态颜色';
+  String get settings_appearance_desc => '主题、字体、语言';
 
   @override
   String get settings_dynamic_color => '动态颜色';
@@ -3527,4 +3527,25 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pdf_error => '无法创建 PDF';
+
+  @override
+  String get settings_font => '字体';
+
+  @override
+  String get settings_font_caravella => 'Caravella';
+
+  @override
+  String get settings_font_readable => '易读';
+
+  @override
+  String get settings_font_system => '系统';
+
+  @override
+  String get settings_numbers => '数字';
+
+  @override
+  String get settings_numbers_normal => '常规';
+
+  @override
+  String get settings_numbers_receipt => '小票';
 }

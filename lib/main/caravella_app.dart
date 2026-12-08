@@ -33,6 +33,7 @@ class _CaravellaAppState extends State<CaravellaApp> {
   String _locale = LocalePreferences.deviceDefault();
   ThemeMode _themeMode = ThemeMode.system;
   bool _dynamicColorEnabled = false;
+  TypographyPreferences _typography = const TypographyPreferences();
 
   @override
   void initState() {
@@ -40,6 +41,7 @@ class _CaravellaAppState extends State<CaravellaApp> {
     _loadLocale();
     _loadThemeMode();
     _loadDynamicColorPreference();
+    _loadTypography();
   }
 
   Future<void> _loadLocale() async {
@@ -90,6 +92,31 @@ class _CaravellaAppState extends State<CaravellaApp> {
     });
   }
 
+  Future<void> _loadTypography() async {
+    final typography = await TypographyPreferences.load();
+    if (mounted) setState(() => _typography = typography);
+  }
+
+  void _changeFont(AppFont font) {
+    TypographyPreferences.saveFont(font);
+    setState(
+      () => _typography = TypographyPreferences(
+        font: font,
+        figures: _typography.figures,
+      ),
+    );
+  }
+
+  void _changeFigures(AmountFigures figures) {
+    TypographyPreferences.saveFigures(figures);
+    setState(
+      () => _typography = TypographyPreferences(
+        font: _typography.font,
+        figures: figures,
+      ),
+    );
+  }
+
   Future<void> _loadDynamicColorPreference() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
@@ -117,20 +144,25 @@ class _CaravellaAppState extends State<CaravellaApp> {
             onThemeChange: _changeTheme,
             dynamicColorEnabled: _dynamicColorEnabled,
             onDynamicColorChange: _changeDynamicColor,
+            typography: _typography,
+            onFontChange: _changeFont,
+            onFiguresChange: _changeFigures,
             child: ToastProvider.create(
               child: MaterialApp(
                 title: AppConfig.appName,
                 debugShowCheckedModeBanner: AppConfig.showDebugBanner,
-                theme: _dynamicColorEnabled && lightDynamic != null
-                    ? CaravellaThemes.createLightTheme(
-                        dynamicColorScheme: lightDynamic,
-                      )
-                    : CaravellaThemes.light,
-                darkTheme: _dynamicColorEnabled && darkDynamic != null
-                    ? CaravellaThemes.createDarkTheme(
-                        dynamicColorScheme: darkDynamic,
-                      )
-                    : CaravellaThemes.dark,
+                theme: CaravellaThemes.createLightTheme(
+                  dynamicColorScheme: _dynamicColorEnabled
+                      ? lightDynamic
+                      : null,
+                  font: _typography.font,
+                  figures: _typography.figures,
+                ),
+                darkTheme: CaravellaThemes.createDarkTheme(
+                  dynamicColorScheme: _dynamicColorEnabled ? darkDynamic : null,
+                  font: _typography.font,
+                  figures: _typography.figures,
+                ),
                 themeMode: _themeMode,
                 navigatorKey: navigatorKey,
                 locale: Locale(_locale),

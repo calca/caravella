@@ -1,4 +1,6 @@
+import 'package:caravella_core/caravella_core.dart';
 import 'package:material_ui/material_ui.dart';
+
 import 'app_radius.dart';
 import 'app_text_styles.dart';
 import 'form_theme.dart';
@@ -174,83 +176,104 @@ extension CaravellaSemanticColors on ColorScheme {
 
 class CaravellaThemes {
   // TextTheme ottimizzato
-  static TextTheme _createTextTheme(ColorScheme colorScheme) {
+  static TextTheme _createTextTheme(
+    ColorScheme colorScheme, {
+    String? family = AppTypography.fontFamily,
+    String? amountFamily = AppTypography.fontFamily,
+  }) {
+    // Amounts (CurrencyDisplay, the amount field) use the display styles:
+    // their family is the figures' one (#874).
+    final amounts = TextStyle(fontFamily: amountFamily);
     return TextTheme(
-      // Headlines
-      headlineLarge: TextStyle(
-        fontWeight: FontWeight.w700,
-        color: colorScheme.onSurface,
-        fontSize: 32,
-      ),
-      headlineMedium: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: colorScheme.onSurface,
-        fontSize: 28,
-      ),
-      headlineSmall: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: colorScheme.onSurface,
-        fontSize: 24,
-      ),
+          // Headlines
+          headlineLarge: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: colorScheme.onSurface,
+            fontSize: 32,
+          ),
+          headlineMedium: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+            fontSize: 28,
+          ),
+          headlineSmall: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+            fontSize: 24,
+          ),
 
-      // Titles
-      titleLarge: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: colorScheme.onSurface,
-        fontSize: 22,
-      ),
-      titleMedium: TextStyle(
-        fontWeight: FontWeight.w500,
-        color: colorScheme.onSurface,
-        fontSize: 16,
-      ),
-      titleSmall: TextStyle(
-        fontWeight: FontWeight.w500,
-        color: colorScheme.onSurface,
-        fontSize: 14,
-      ),
+          // Titles
+          titleLarge: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+            fontSize: 22,
+          ),
+          titleMedium: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurface,
+            fontSize: 16,
+          ),
+          titleSmall: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurface,
+            fontSize: 14,
+          ),
 
-      // Body
-      bodyLarge: TextStyle(
-        fontWeight: FontWeight.w400,
-        color: colorScheme.onSurface,
-        fontSize: 16,
-      ),
-      bodyMedium: TextStyle(
-        fontWeight: FontWeight.w400,
-        color: colorScheme.onSurface,
-        fontSize: 14,
-      ),
-      bodySmall: TextStyle(
-        fontWeight: FontWeight.w400,
-        color: colorScheme.onSurfaceVariant,
-        fontSize: 12,
-      ),
+          // Body
+          bodyLarge: TextStyle(
+            fontWeight: FontWeight.w400,
+            color: colorScheme.onSurface,
+            fontSize: 16,
+          ),
+          bodyMedium: TextStyle(
+            fontWeight: FontWeight.w400,
+            color: colorScheme.onSurface,
+            fontSize: 14,
+          ),
+          bodySmall: TextStyle(
+            fontWeight: FontWeight.w400,
+            color: colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
 
-      // Labels
-      labelLarge: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: colorScheme.onSurface,
-        fontSize: 14,
-      ),
-      labelMedium: TextStyle(
-        fontWeight: FontWeight.w500,
-        color: colorScheme.onSurfaceVariant,
-        fontSize: 12,
-      ),
-      labelSmall: TextStyle(
-        fontWeight: FontWeight.w500,
-        color: colorScheme.onSurfaceVariant,
-        fontSize: 11,
-      ),
-    ).apply(fontFamily: AppTypography.fontFamily);
+          // Labels
+          labelLarge: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+            fontSize: 14,
+          ),
+          labelMedium: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurfaceVariant,
+            fontSize: 12,
+          ),
+          labelSmall: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurfaceVariant,
+            fontSize: 11,
+          ),
+        )
+        .apply(fontFamily: family)
+        .copyWith(
+          displayLarge: amounts,
+          displayMedium: amounts,
+          displaySmall: amounts,
+        );
   }
 
   // Helper method to create theme with dynamic or fallback color scheme
   static ThemeData _createThemeData({
     required ColorScheme colorScheme,
     required ColorScheme fallbackColorScheme,
+    AppFont font = AppFont.caravella,
+    AmountFigures figures = AmountFigures.normal,
   }) {
+    final family = AppTypography.familyOf(font);
+    TextTheme textTheme(ColorScheme scheme) => _createTextTheme(
+      scheme,
+      family: family,
+      amountFamily: AppTypography.amountFamilyOf(font, figures),
+    );
     // Ensure surface containers have distinct values
     // If dynamic color doesn't provide them, use fallback values
     final scheme = colorScheme.copyWith(
@@ -276,8 +299,8 @@ class CaravellaThemes {
     );
     return ThemeData(
       colorScheme: scheme,
-      fontFamily: AppTypography.fontFamily,
-      textTheme: _createTextTheme(scheme),
+      fontFamily: family,
+      textTheme: textTheme(scheme),
       useMaterial3: true,
       scaffoldBackgroundColor: scheme.surface,
       // Round floating buttons everywhere, like the "+" beside the floating
@@ -304,10 +327,10 @@ class CaravellaThemes {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.dialog),
         ),
-        titleTextStyle: _createTextTheme(
+        titleTextStyle: textTheme(
           scheme,
         ).titleLarge?.copyWith(color: scheme.onSurface),
-        contentTextStyle: _createTextTheme(
+        contentTextStyle: textTheme(
           scheme,
         ).bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
       ),
@@ -347,20 +370,32 @@ class CaravellaThemes {
   }
 
   // Create light theme with optional dynamic colors
-  static ThemeData createLightTheme({ColorScheme? dynamicColorScheme}) {
+  static ThemeData createLightTheme({
+    ColorScheme? dynamicColorScheme,
+    AppFont font = AppFont.caravella,
+    AmountFigures figures = AmountFigures.normal,
+  }) {
     final colorScheme = dynamicColorScheme ?? lightColorScheme;
     return _createThemeData(
       colorScheme: colorScheme,
       fallbackColorScheme: lightColorScheme,
+      font: font,
+      figures: figures,
     );
   }
 
   // Create dark theme with optional dynamic colors
-  static ThemeData createDarkTheme({ColorScheme? dynamicColorScheme}) {
+  static ThemeData createDarkTheme({
+    ColorScheme? dynamicColorScheme,
+    AppFont font = AppFont.caravella,
+    AmountFigures figures = AmountFigures.normal,
+  }) {
     final colorScheme = dynamicColorScheme ?? darkColorScheme;
     return _createThemeData(
       colorScheme: colorScheme,
       fallbackColorScheme: darkColorScheme,
+      font: font,
+      figures: figures,
     );
   }
 
