@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'payouts_sheet.dart';
 import 'record_payment_sheet.dart';
+import 'settle_pay_sheet.dart';
 
 /// Balances of a group: for each participant what they get back (bar to the
 /// right, primary) or owe (bar to the left, lighter primary — no alarming
@@ -20,17 +22,26 @@ import 'record_payment_sheet.dart';
 /// any payment between two people (#838). The new payments go to
 /// [onPaymentsChanged]; without it the rows are read-only.
 ///
+/// How each person gets paid (#876): under a payment still to make, the
+/// receiver's ways ("PayPal · IBAN"); tapping the payment opens the pay
+/// sheet ([SettlePaySheet]) — open PayPal, copy the IBAN, mark as paid, or
+/// add the receiver's ways ([PayoutsSheet]), saved through
+/// [onPayoutsChanged]. The reminder carries them too.
+///
 /// [share] defaults to the system share sheet (overridable in tests).
 class GroupBalancesView extends StatelessWidget {
   final ExpenseGroup group;
   final Future<void> Function(String text) share;
   final Future<void> Function(List<SettlePayment> payments)? onPaymentsChanged;
+  final Future<void> Function(String participantId, List<Payout> payouts)?
+  onPayoutsChanged;
 
   const GroupBalancesView({
     super.key,
     required this.group,
     this.share = _systemShare,
     this.onPaymentsChanged,
+    this.onPayoutsChanged,
   });
 
   static Future<void> _systemShare(String text) =>
@@ -115,6 +126,59 @@ class GroupBalancesView extends StatelessWidget {
       }
     }
 
+    // A payment still to make, tapped: pay it, mark it, or say how the
+    // receiver gets paid (#876).
+    Future<void> pay(
+      Settlement st,
+      ExpenseParticipant from,
+      ExpenseParticipant to,
+    ) async {
+      final action = await showSettlePaySheet(
+        context,
+        group: group,
+        from: from,
+        to: to,
+        amount: st.amount,
+        money: money(st.amount),
+      );
+      if (!context.mounted) return;
+      switch (action) {
+        case SettlePayAction.markPaid:
+          await record(from: st.fromId, to: st.toId, amount: st.amount);
+        case SettlePayAction.editPayouts:
+          final ways = await showPayoutsSheet(
+            context,
+            name: to.name,
+            current: group.payoutsOf(to.id),
+          );
+          if (ways != null) await onPayoutsChanged?.call(to.id, ways);
+        case null:
+      }
+    }
+
+    // The reminder, with how the receiver gets paid.
+    String reminder(
+      Settlement st,
+      ExpenseParticipant from,
+      ExpenseParticipant to,
+    ) => [
+      gloc.balance_reminder_message(
+        from.name,
+        group.title,
+        money(st.amount),
+        to.name,
+      ),
+      if (group.payoutsOf(to.id) case final ways when ways.isNotEmpty) ...[
+        '',
+        for (final w in ways)
+          w.reminderLine(
+            amount: st.amount,
+            currencyCode: group.currencyCode,
+            holder: to.name,
+          ),
+      ],
+    ].join('\n');
+
     Widget card(List<Widget> children) => CardOutline(
       borderRadius: BorderRadius.circular(20),
       child: Material(
@@ -190,15 +254,13 @@ class GroupBalancesView extends StatelessWidget {
                       to.name,
                       money(settlements[i].amount),
                     ),
+                    ways: payoutsLabel(group.payoutsOf(to.id)),
+                    onTap: onChanged == null
+                        ? null
+                        : () => pay(settlements[i], from, to),
+                    tapHint: gloc.settle_pay_hint,
                     shareTooltip: '${gloc.send_reminder}: ${from.name}',
-                    onShare: () => share(
-                      gloc.balance_reminder_message(
-                        from.name,
-                        group.title,
-                        money(settlements[i].amount),
-                        to.name,
-                      ),
-                    ),
+                    onShare: () => share(reminder(settlements[i], from, to)),
                     toggleTooltip: gloc.settle_mark_paid,
                     // The sheet, filled in: paid in full with one tap on
                     // Save, or in part (#838).
@@ -531,6 +593,13 @@ class _SettleRow extends StatelessWidget {
   final String currency;
   final String semanticLabel;
   final String? paidLabel;
+
+  /// How [to] gets paid, under the names ("PayPal · IBAN"); empty for none.
+  final String ways;
+
+  /// Opens the pay sheet; null for a payment already made.
+  final VoidCallback? onTap;
+  final String? tapHint;
   final String? shareTooltip;
   final VoidCallback? onShare;
   final String toggleTooltip;
@@ -544,6 +613,9 @@ class _SettleRow extends StatelessWidget {
     required this.semanticLabel,
     required this.toggleTooltip,
     this.paidLabel,
+    this.ways = '',
+    this.onTap,
+    this.tapHint,
     this.shareTooltip,
     this.onShare,
     this.onToggle,
@@ -567,48 +639,65 @@ class _SettleRow extends StatelessWidget {
         children: [
           Expanded(
             child: Semantics(
-              label: semanticLabel,
+              label: ways.isEmpty || isPaid
+                  ? semanticLabel
+                  : '$semanticLabel, $ways',
+              hint: onTap == null ? null : tapHint,
+              button: onTap != null,
+              onTap: onTap,
               excludeSemantics: true,
-              child: Row(
-                children: [
-                  ParticipantAvatar(participant: from, size: 36),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: from.name),
-                              const TextSpan(text: '  →  '),
-                              TextSpan(text: to.name),
-                            ],
-                          ),
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w600)
-                              .merge(done),
-                        ),
-                        if (paidLabel case final label?)
-                          Text(
-                            label,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: s.primary,
-                              fontWeight: FontWeight.w600,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: Row(
+                  children: [
+                    ParticipantAvatar(participant: from, size: 36),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: from.name),
+                                const TextSpan(text: '  →  '),
+                                TextSpan(text: to.name),
+                              ],
                             ),
+                            style: theme.textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w600)
+                                .merge(done),
                           ),
-                      ],
+                          if (paidLabel case final label?)
+                            Text(
+                              label,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: s.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            )
+                          else if (ways.isNotEmpty)
+                            Text(
+                              ways,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: s.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  CurrencyDisplay(
-                    value: amount,
-                    currency: currency,
-                    valueFontSize: 20,
-                    currencyFontSize: 13,
-                    showDecimals: true,
-                    color: isPaid ? s.onSurfaceVariant : null,
-                  ),
-                ],
+                    CurrencyDisplay(
+                      value: amount,
+                      currency: currency,
+                      valueFontSize: 20,
+                      currencyFontSize: 13,
+                      showDecimals: true,
+                      color: isPaid ? s.onSurfaceVariant : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

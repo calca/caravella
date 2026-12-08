@@ -273,6 +273,7 @@ class ConflictResolver {
               group = _keepSplits(group, mine);
             }
             if (mine != null) group = _keepCurrencyCode(group, mine);
+            if (mine != null) group = _keepPayouts(group, mine, remoteJson);
           }
 
           // A peer on 2.4 doesn't know payments, budgets or second
@@ -544,6 +545,18 @@ class ConflictResolver {
       ? theirs.copyWith(currencyCode: mine.currencyCode)
       : theirs;
 
+  /// [theirs] with how each person gets paid as [mine] has it, when the
+  /// peer's group has no `payouts` key: an app before 2.7 (#876) doesn't
+  /// know them and sends the group without them. A 2.7 peer always sends
+  /// the key, so one who removed them all sends it empty and that counts.
+  static ExpenseGroup _keepPayouts(
+    ExpenseGroup theirs,
+    ExpenseGroup mine,
+    Map<String, dynamic> theirJson,
+  ) => theirJson.containsKey('payouts') || mine.payouts.isEmpty
+      ? theirs
+      : theirs.copyWith(payouts: mine.payouts);
+
   /// [theirs] with who each expense is split among as [mine] has it: a peer
   /// before 2.6 (#733) doesn't know it and sends its expenses without it.
   static ExpenseGroup _keepSplits(ExpenseGroup theirs, ExpenseGroup mine) {
@@ -584,6 +597,7 @@ class ConflictResolver {
     );
     if (keepLocalSplits) theirs = _keepSplits(theirs, mine);
     theirs = _keepCurrencyCode(theirs, mine);
+    theirs = _keepPayouts(theirs, mine, remoteJson);
 
     final myStamps = {
       for (final row in await txn.query(
@@ -867,6 +881,7 @@ class ConflictResolver {
     'second_currency': SqliteGroupMapper.toJsonColumn(
       group.secondCurrency?.toJson(),
     ),
+    'payouts': SqliteGroupMapper.payoutsToColumn(group),
     'device_id': deviceId,
     'updated_at': updatedAt,
     'meta_updated_at': metaUpdatedAt,

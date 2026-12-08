@@ -4,6 +4,7 @@ import 'expense_participant.dart';
 import 'expense_category.dart';
 import 'expense_group_type.dart';
 import 'group_budget.dart';
+import 'payout.dart';
 import 'second_currency.dart';
 import 'settle_payment.dart';
 
@@ -43,6 +44,10 @@ class ExpenseGroup {
   /// is guessed from the symbol.
   final String? currencyCode;
 
+  /// How each person gets paid (#876), by participant id: PayPal, Revolut,
+  /// Satispay, IBAN. Shown in Settle up and added to the reminders.
+  final Map<String, List<Payout>> payouts;
+
   ExpenseGroup({
     required this.title,
     required this.expenses,
@@ -65,6 +70,7 @@ class ExpenseGroup {
     this.budget,
     this.secondCurrency,
     this.currencyCode,
+    this.payouts = const {},
   }) : timestamp = timestamp ?? DateTime.now(),
        id = id ?? const Uuid().v4();
 
@@ -113,6 +119,7 @@ class ExpenseGroup {
       budget: GroupBudget.fromJson(json['budget']),
       secondCurrency: SecondCurrency.fromJson(json['secondCurrency']),
       currencyCode: json['currencyCode'] as String?,
+      payouts: payoutsFromJson(json['payouts']),
     );
   }
 
@@ -138,7 +145,14 @@ class ExpenseGroup {
     'payments': payments.map((p) => p.toJson()).toList(),
     'budget': budget?.toJson(),
     'secondCurrency': secondCurrency?.toJson(),
+    // Always there, even empty: a group without the key comes from an app
+    // before 2.7, which doesn't know them (see ConflictResolver).
+    'payouts': payoutsToJson(payouts),
   };
+
+  /// How [participantId] gets paid; empty when they haven't said.
+  List<Payout> payoutsOf(String participantId) =>
+      payouts[participantId] ?? const [];
 
   ExpenseGroup copyWith({
     String? id,
@@ -163,6 +177,7 @@ class ExpenseGroup {
     Object? budget = _notProvided,
     Object? secondCurrency = _notProvided,
     Object? currencyCode = _notProvided,
+    Map<String, List<Payout>>? payouts,
   }) {
     return ExpenseGroup(
       id: id ?? this.id,
@@ -193,6 +208,7 @@ class ExpenseGroup {
       currencyCode: currencyCode == _notProvided
           ? this.currencyCode
           : currencyCode as String?,
+      payouts: payouts ?? this.payouts,
     );
   }
 

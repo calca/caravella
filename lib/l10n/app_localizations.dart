@@ -6257,6 +6257,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Pay sheet title (#876): who pays whom how much
+  ///
+  /// In en, this message translates to:
+  /// **'{from} gives {amount} to {to}'**
+  String settle_pay_title(String from, String amount, String to);
+
+  /// Button opening PayPal or Revolut
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with {service}'**
+  String settle_pay_with(String service);
+
+  /// Under the pay buttons
+  ///
+  /// In en, this message translates to:
+  /// **'Caravella only opens the app or copies the details: you pay there, then mark it as paid.'**
+  String get settle_pay_note;
+
+  /// Tooltip: copy the IBAN or phone number
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {what}'**
+  String settle_pay_copy(String what);
+
+  /// Toast after copying
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get settle_pay_copied;
+
+  /// Screen reader hint of a payment to make
+  ///
+  /// In en, this message translates to:
+  /// **'Pay or mark as paid'**
+  String get settle_pay_hint;
+
+  /// How a person gets paid (#876)
+  ///
+  /// In en, this message translates to:
+  /// **'How does {name} get paid?'**
+  String payouts_title(String name);
+
+  /// In the pay sheet when the person has no ways
+  ///
+  /// In en, this message translates to:
+  /// **'Add IBAN, PayPal, Revolut or Satispay: they go in the reminder and here.'**
+  String get payouts_hint;
+
+  /// Button opening the ways sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Add a way'**
+  String get payouts_add;
+
+  /// Link to edit a person’s ways
+  ///
+  /// In en, this message translates to:
+  /// **'Edit how {name} gets paid'**
+  String payouts_edit(String name);
+
+  /// In the ways sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group sees them. Caravella never moves money.'**
+  String get payouts_sheet_hint;
+
+  /// PayPal field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Name or paypal.me link'**
+  String get payouts_hint_paypal;
+
+  /// Revolut field hint
+  ///
+  /// In en, this message translates to:
+  /// **'@tag or revolut.me link'**
+  String get payouts_hint_revolut;
+
+  /// Satispay field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get payouts_hint_satispay;
+
+  /// IBAN field hint
+  ///
+  /// In en, this message translates to:
+  /// **'With or without spaces'**
+  String get payouts_hint_iban;
+
+  /// A way that cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t look right'**
+  String get payouts_invalid;
+
+  /// Tooltip: clear one way
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {service}'**
+  String payouts_remove(String service);
 }
 
 class _AppLocalizationsDelegate

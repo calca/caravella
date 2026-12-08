@@ -3,6 +3,7 @@ import '../services/logging/logger_service.dart';
 import '../services/storage/preferences_service.dart';
 import '../model/expense_group.dart';
 import '../model/settle_payment.dart';
+import '../model/payout.dart';
 import '../model/group_budget.dart';
 import '../model/expense_details.dart';
 import '../model/expense_participant.dart';
@@ -177,6 +178,32 @@ class ExpenseGroupStorageV2 {
     if (result.isFailure) {
       LoggerService.warning(
         'Failed to save the payments of group $groupId: ${result.error}',
+        name: 'storage',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  /// Saves how [participantId] gets paid (#876; empty: no ways) on the
+  /// stored group [groupId], keeping the rest of it as stored. Returns false
+  /// when it couldn't.
+  static Future<bool> updateParticipantPayouts(
+    String groupId,
+    String participantId,
+    List<Payout> payouts,
+  ) async {
+    final current = await getTripById(groupId);
+    if (current == null) return false;
+    final result = await _repository.saveGroup(
+      current.copyWith(
+        payouts: {...current.payouts, participantId: payouts}
+          ..removeWhere((_, ways) => ways.isEmpty),
+      ),
+    );
+    if (result.isFailure) {
+      LoggerService.warning(
+        'Failed to save the payouts of group $groupId: ${result.error}',
         name: 'storage',
       );
       return false;
