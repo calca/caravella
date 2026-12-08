@@ -204,9 +204,9 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
             // total, the group's tint or photo, in the app's language. Until
             // the app has run once since the update, the group's total.
             val summary = readSummary(context, config.groupId)
-            val addExpenseAction = homeWidgetActionStartActivity<MainActivity>(
-                context,
-                widgetTapUri("add_expense", config.groupId, summary?.title ?: config.groupTitle),
+            // "+": the quick-add sheet over the launcher, not the app.
+            val addExpenseAction = glanceActionStartActivity(
+                QuickAddActivity.intent(context, config.groupId),
             )
             val openGroupAction = homeWidgetActionStartActivity<MainActivity>(
                 context,
