@@ -1225,4 +1225,8 @@
   ,"import_create": "Crea gruppo"
   ,"import_other_category": "Altro"
   ,"import_nothing": "Nessuna spesa trovata in questo file"
+  ,"attachment_needs_update": "È sul telefono che l’ha aggiunto: arriva quando quel telefono aggiorna Caravella."
+  ,"authorship_you": "te"
+  ,"authorship_this_phone": "su questo telefono"
+  ,"authorship_on_phone": "sul telefono {device}"
 }

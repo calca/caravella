@@ -3559,4 +3559,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get attachment_needs_update =>
+      'It’s on the phone that added it: it arrives once that phone updates Caravella.';
+
+  @override
+  String get authorship_you => 'you';
+
+  @override
+  String get authorship_this_phone => 'on this phone';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'on the phone $device';
+  }
 }

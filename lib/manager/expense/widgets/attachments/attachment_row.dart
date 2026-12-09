@@ -38,7 +38,15 @@ class AttachmentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!FileRefs.isRemote(filePath)) return _row(context, null);
+    if (!FileRefs.isRemote(filePath)) {
+      // A path from a phone before 2.6, which sends where the file is on
+      // it, not what it is: shown as on another phone, not as a file that
+      // won't open. It comes once that phone updates (2.6 sends refs).
+      return _row(
+        context,
+        File(filePath).existsSync() ? null : const _Remote(null, legacy: true),
+      );
+    }
     final arriving = _arrivingFiles(context);
     final hash = FileRefs.hashOf(filePath);
     return FutureBuilder<FileRef?>(
@@ -94,7 +102,9 @@ class AttachmentRow extends StatelessWidget {
           ? onTap
           : () => AppToast.show(
               context,
-              video
+              remote.legacy
+                  ? gloc.attachment_needs_update
+                  : video
                   ? gloc.attachment_video_stays
                   : arriving
                   ? gloc.attachment_arriving_toast
@@ -221,5 +231,8 @@ class _Remote {
   /// Whether it is arriving now.
   final bool arriving;
 
-  const _Remote(this.ref, {this.arriving = false});
+  /// A path from a phone before 2.6 that isn't on this phone.
+  final bool legacy;
+
+  const _Remote(this.ref, {this.arriving = false, this.legacy = false});
 }

@@ -1604,4 +1604,12 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
+  ,"attachment_needs_update": "It’s on the phone that added it: it arrives once that phone updates Caravella."
+  ,"@attachment_needs_update": {"description": "Toast on an attachment from a phone before 2.6 that is not on this one"}
+  ,"authorship_you": "you"
+  ,"@authorship_you": {"description": "Expense page, who added/edited it: authorship_you"}
+  ,"authorship_this_phone": "on this phone"
+  ,"@authorship_this_phone": {"description": "Expense page, who added/edited it: authorship_this_phone"}
+  ,"authorship_on_phone": "on the phone {device}"
+  ,"@authorship_on_phone": {"description": "Expense page, who added/edited it: authorship_on_phone", "placeholders": {"device": {"type": "String"}}}
 }

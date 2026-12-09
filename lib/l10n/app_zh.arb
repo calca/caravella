@@ -1545,4 +1545,8 @@
   ,"import_create": "创建群组"
   ,"import_other_category": "其他"
   ,"import_nothing": "此文件中未找到支出"
+  ,"attachment_needs_update": "它在添加它的手机上：那部手机更新 Caravella 后就会到达。"
+  ,"authorship_you": "你"
+  ,"authorship_this_phone": "在这部手机上"
+  ,"authorship_on_phone": "在手机 {device} 上"
 }

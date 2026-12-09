@@ -1247,4 +1247,8 @@
   ,"import_create": "Crear grupo"
   ,"import_other_category": "Otros"
   ,"import_nothing": "No se encontró ningún gasto en este archivo"
+  ,"attachment_needs_update": "Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella."
+  ,"authorship_you": "ti"
+  ,"authorship_this_phone": "en este teléfono"
+  ,"authorship_on_phone": "en el teléfono {device}"
 }
