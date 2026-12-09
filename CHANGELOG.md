@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share another group with a phone you already sync with, without a new QR code: Invite shows the paired phones with Share; the other phone gets a request, which waits on its Groups page with Accept / Decline (Wi-Fi; phones on 2.5 still need the QR code) (#808)
 
 ### Changed
+- Expense details follow one rule: the date first, then what you haven't added yet as dashed buttons (place, attachment, note, who it's for), then what you have, each under its own title
+- Balances show each person's whole name, with the bar under it; the Groups + menu has its three choices the same width
+- An expense says who added or changed it and on which phone ("on this phone" for your own); an attachment from a phone still on 2.5 shows it's on that phone instead of failing to open
 - No more dots on the settings button or on What's new: anything that wants your attention (news after an update, a sync problem, a group offered or received) is said once with a toast, then waits where it belongs
 - Sync history (Settings › Synchronization › History) is kept when the app restarts: it used to start empty every time (#810)
 - Expense page: when another phone changes or deletes the expense you're editing, it says so at the top, with Show theirs / Keep mine (or Keep it / Close), instead of your save silently overwriting their change (#826)

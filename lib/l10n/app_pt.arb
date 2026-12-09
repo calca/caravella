@@ -1223,4 +1223,8 @@
   ,"import_create": "Criar grupo"
   ,"import_other_category": "Outros"
   ,"import_nothing": "Nenhuma despesa encontrada neste arquivo"
+  ,"attachment_needs_update": "Está no telefone que o adicionou: chega quando esse telefone atualizar o Caravella."
+  ,"authorship_you": "você"
+  ,"authorship_this_phone": "neste telefone"
+  ,"authorship_on_phone": "no telefone {device}"
 }

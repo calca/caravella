@@ -3422,4 +3422,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String get attachment_needs_update => '它在添加它的手机上：那部手机更新 Caravella 后就会到达。';
+
+  @override
+  String get authorship_you => '你';
+
+  @override
+  String get authorship_this_phone => '在这部手机上';
+
+  @override
+  String authorship_on_phone(String device) {
+    return '在手机 $device 上';
+  }
 }

@@ -3572,4 +3572,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String get attachment_needs_update =>
+      'È sul telefono che l’ha aggiunto: arriva quando quel telefono aggiorna Caravella.';
+
+  @override
+  String get authorship_you => 'te';
+
+  @override
+  String get authorship_this_phone => 'su questo telefono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'sul telefono $device';
+  }
 }

@@ -3575,4 +3575,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
+
+  @override
+  String get attachment_needs_update =>
+      'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
+
+  @override
+  String get authorship_you => 'ti';
+
+  @override
+  String get authorship_this_phone => 'en este teléfono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'en el teléfono $device';
+  }
 }

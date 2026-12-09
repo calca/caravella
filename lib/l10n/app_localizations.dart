@@ -6257,6 +6257,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
 }
 
 class _AppLocalizationsDelegate

@@ -13,11 +13,12 @@ import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
 import '../state/expense_form_controller.dart';
 
-/// The "Details" part of the expense form: date, place, attachments, note
-/// and who it is for (#733) as pills. A pill is dashed while its value is still to add; the
-/// attachments list and the note field appear below, each under its own
-/// section label, once there is something in them (or the note pill is
-/// tapped — left empty, the note folds back into its pill).
+/// The "Details" part of the expense form (canvas Fix26 C): the date first,
+/// under its title; then what isn't there yet as dashed pills under
+/// "Details" (place, attachment, note, who it is for, #733); then what is,
+/// each under its own title: first the ones a pill opens right here (note,
+/// for whom), so they appear under the finger, then place and attachments. A note or split opened and left empty folds back
+/// into its pill.
 class ExpenseFormExtendedFields extends StatefulWidget {
   final ExpenseFormController controller;
   final DateTime? tripStartDate;
@@ -162,26 +163,15 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       );
     }
 
+    // Canvas Fix26 C (2026-12-09): one rule for every detail — what isn't
+    // there yet is a dashed pill under "Details"; what is there is a
+    // section with its title: note and for whom first, as a pill opens them
+    // here (at the bottom the note opened far from it), then place and
+    // attachments. The date, always set, comes first. (Before, some pills opened something on top and others
+    // turned into sections below.)
+    final hasPlace = state.location != null;
     final pills = <Widget>[
-      DateSelectorWidget(
-        selectedDate: state.date,
-        tripStartDate: widget.tripStartDate,
-        tripEndDate: widget.tripEndDate,
-        onDateSelected: _controller.updateDate,
-        locale: widget.locale,
-        enabled: enabled,
-      ),
-      if (enabled || state.location != null)
-        KeyedSubtree(
-          key: _controller.locationFieldKey,
-          child: LocationInputWidget(
-            initialLocation: state.location,
-            onLocationChanged: _controller.updateLocation,
-            isRetrieving: state.isRetrievingLocation,
-            onRetrievalStatusChanged: _controller.setLocationRetrieving,
-            enabled: enabled,
-          ),
-        ),
+      if (!hasPlace && enabled) _place(enabled),
       if (!hasAttachments && enabled)
         AttachmentInputWidget(
           asPill: true,
@@ -211,36 +201,28 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormSectionLabel(gloc.expense_details_section),
+        FormSectionLabel(gloc.date),
         Wrap(
-          spacing: AppSpacing.xs,
-          // FormPill's own touch margin already spaces the rows.
-          runSpacing: 0,
-          children: pills,
+          children: [
+            DateSelectorWidget(
+              selectedDate: state.date,
+              tripStartDate: widget.tripStartDate,
+              tripEndDate: widget.tripEndDate,
+              onDateSelected: _controller.updateDate,
+              locale: widget.locale,
+              enabled: enabled,
+            ),
+          ],
         ),
-        if (hasAttachments)
-          AttachmentInputWidget(
-            groupId: widget.groupId,
-            groupName: widget.groupName,
-            attachments: state.attachments,
-            onAttachmentAdded: _controller.addAttachment,
-            onAttachmentRemoved: _removeAttachment,
-            onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
-            enabled: enabled,
+        if (pills.isNotEmpty) ...[
+          FormSectionLabel(gloc.expense_details_section),
+          Wrap(
+            spacing: AppSpacing.xs,
+            // FormPill's own touch margin already spaces the rows.
+            runSpacing: 0,
+            children: pills,
           ),
-        if (showSplit)
-          SplitPicker(
-            participants: widget.participants,
-            sharedWith: state.sharedWith,
-            amount: state.groupAmount,
-            currency: widget.currency,
-            onChanged: (ids) {
-              // Back to everyone folds it into its pill again.
-              if (ids == null) setState(() => _splitOpened = false);
-              _controller.updateSharedWith(ids);
-            },
-            enabled: enabled,
-          ),
+        ],
         if (showNote) ...[
           FormSectionLabel(gloc.note),
           KeyedSubtree(
@@ -258,9 +240,48 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             ),
           ),
         ],
+        if (showSplit)
+          SplitPicker(
+            participants: widget.participants,
+            sharedWith: state.sharedWith,
+            amount: state.groupAmount,
+            currency: widget.currency,
+            onChanged: (ids) {
+              // Back to everyone folds it into its pill again.
+              if (ids == null) setState(() => _splitOpened = false);
+              _controller.updateSharedWith(ids);
+            },
+            enabled: enabled,
+          ),
+        if (hasPlace) ...[
+          FormSectionLabel(gloc.location),
+          Wrap(children: [_place(enabled)]),
+        ],
+        if (hasAttachments)
+          AttachmentInputWidget(
+            groupId: widget.groupId,
+            groupName: widget.groupName,
+            attachments: state.attachments,
+            onAttachmentAdded: _controller.addAttachment,
+            onAttachmentRemoved: _removeAttachment,
+            onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
+            enabled: enabled,
+          ),
       ],
     );
   }
+
+  /// The place: a dashed pill while there is none, its section once set.
+  Widget _place(bool enabled) => KeyedSubtree(
+    key: _controller.locationFieldKey,
+    child: LocationInputWidget(
+      initialLocation: _controller.state.location,
+      onLocationChanged: _controller.updateLocation,
+      isRetrieving: _controller.state.isRetrievingLocation,
+      onRetrievalStatusChanged: _controller.setLocationRetrieving,
+      enabled: enabled,
+    ),
+  );
 
   void _openAttachmentViewer(BuildContext context, String path) {
     // Only the files on this phone: one still on another phone has nothing
