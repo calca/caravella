@@ -69,11 +69,24 @@ class DeltaBuilder {
 
   /// Builds an outgoing delta for the given [peerId].
   ///
-  /// Only groups modified after the last sync with [peerId] are included.
+  /// Only groups modified after what [peerId] acknowledged reading are
+  /// included (`peer_sync_state.acked_until`; all of them before it ever
+  /// did — after pairing, or after the upgrade to 2.6). The delta's
+  /// `timestamp` is taken before reading the groups, so acknowledging it
+  /// never skips a change made while it was built. It says the newest
+  /// format this app reads (`reads`) and how far it read the peer's deltas
+  /// (`acked`), so the peer knows what reached this phone: a delta refused
+  /// (a newer format) or that failed is sent again.
+  ///
+  /// Before 2.6 the start was the last time a delta came *from* the peer,
+  /// so a change the peer refused or never got was lost.
+  ///
   /// Each group is fully serialized via [ExpenseGroup.toJson()] so the
   /// receiver can reconstruct the complete model.
   Future<Map<String, dynamic>> buildDelta(Database db, String peerId) async {
-    final lastSync = await _syncDao.getLastSyncTime(peerId) ?? 0;
+    final timestamp = SyncClock.nowMs();
+    final state = await _syncDao.getPeerSyncState(peerId);
+    final lastSync = state.ackedUntil ?? 0;
 
     LoggerService.debug(
       'Building delta for peer=$peerId since=$lastSync',
@@ -85,7 +98,14 @@ class DeltaBuilder {
     // to — see SyncDao.grantGroupAccess.
     final changedRows = await _syncDao.getGroupsDeltaSince(lastSync, peerId);
     final deletedRows = await _syncDao.getDeletedGroupsSince(lastSync, peerId);
-    final delta = await _assemble(db, changedRows, deletedRows);
+    final delta = await _assemble(
+      db,
+      changedRows,
+      deletedRows,
+      timestamp: timestamp,
+    );
+    delta['reads'] = schemaVersion;
+    if (state.receivedUntil case final acked?) delta['acked'] = acked;
     // The groups taken off the peer here, so it stops sharing them too
     // (2.6; older apps ignore the key).
     final revoked = await _syncDao.getRevokedGroupIds(peerId);
@@ -122,8 +142,9 @@ class DeltaBuilder {
   Future<Map<String, dynamic>> _assemble(
     DatabaseExecutor db,
     List<Map<String, dynamic>> changedRows,
-    List<Map<String, dynamic>> deletedRows,
-  ) async {
+    List<Map<String, dynamic>> deletedRows, {
+    int? timestamp,
+  }) async {
     // Load full group objects for each changed row
     final groups = <Map<String, dynamic>>[];
     for (final row in changedRows) {
@@ -181,7 +202,7 @@ class DeltaBuilder {
       'schema': schemaFor(groups),
       'device_id': identity.deviceId,
       'device_name': identity.deviceName,
-      'timestamp': SyncClock.nowMs(),
+      'timestamp': timestamp ?? SyncClock.nowMs(),
       'groups': groups,
       'deleted_groups': deletedGroups,
     };

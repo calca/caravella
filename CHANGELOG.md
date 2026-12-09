@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Export: tapping a format's name shares it, like its first button (it did nothing). The invite and the "not paired" message point to Settings › Synchronization › Join a group, where it is in 2.6
+- Shared groups between phones on different versions: a change the other phone couldn't read yet (an expense for only some people, sent to a phone still on 2.5) was lost for it, even after its update, and the two phones could end up with different balances. Now it's sent again until the other phone reads it, the first exchange after updating sends everything once (photos and attachments added on 2.5 travel too), and pairing again re-sends both groups in full
 - Search: the hint no longer runs under the rounded end of the search field on narrow phones (Galaxy S25)
 
 ## [2.5.2] - 2026-12-05
