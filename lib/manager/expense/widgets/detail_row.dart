@@ -1,7 +1,7 @@
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One row of the expense's Details card (canvas D2-bis, 2026-12-09): the
+/// One row of the expense's Details (canvas D2-bis, 2026-12-09): the
 /// detail's icon where a title used to be, then its content in full.
 /// Tappable when [onTap] is set (the date, the place, a collapsed split).
 class DetailRow extends StatelessWidget {
@@ -26,9 +26,9 @@ class DetailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 52),
+      constraints: const BoxConstraints(minHeight: 48),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           crossAxisAlignment: alignTop
               ? CrossAxisAlignment.start

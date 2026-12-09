@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share another group with a phone you already sync with, without a new QR code: Invite shows the paired phones with Share; the other phone gets a request, which waits on its Groups page with Accept / Decline (Wi-Fi; phones on 2.5 still need the QR code) (#808)
 
 ### Changed
-- Expense details are one card: a row per detail (date, who it's for, place, attachments, note) with its icon and everything in full, edited in place; what you haven't added yet is a row of small buttons at the bottom of the card
+- Expense details are a row per detail (date, who it's for, place, attachments, note) with its icon and everything in full, edited in place; what you haven't added yet is a row of small buttons at the bottom
 - Balances show each person's whole name, with the bar under it; the Groups + menu has its three choices the same width
 - An expense says who added or changed it and on which phone ("on this phone" for your own); an attachment from a phone still on 2.5 shows it's on that phone instead of failing to open
 - No more dots on the settings button or on What's new: anything that wants your attention (news after an update, a sync problem, a group offered or received) is said once with a toast, then waits where it belongs

@@ -167,7 +167,8 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       );
     }
 
-    // Canvas D2-bis (2026-12-09): one card, a row per detail with its
+    // Canvas D2-bis (2026-12-09), on the page without a card: a row per
+    // detail with its
     // icon where a title was and its content in full — date, for whom,
     // place, attachments, note, in that order; what isn't there yet is a
     // row of small dashed pills at the bottom of the same card. Tapping one
@@ -313,42 +314,27 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
 
     final theme = Theme.of(context);
     final line = CardOutline.colorFor(theme.brightness);
-    final radius = BorderRadius.circular(20);
+    // On the page itself, like the rest of the form: no card behind it
+    // (with everything in it, the white card made the section too big).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FormSectionLabel(gloc.expense_details_section),
-        CardOutline(
-          borderRadius: radius,
-          child: Material(
-            color: theme.colorScheme.raisedSurface,
-            borderRadius: radius,
-            clipBehavior: Clip.antiAlias,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, row) in rows.indexed) ...[
-                    if (i > 0) Divider(height: 1, indent: 36, color: line),
-                    row,
-                  ],
-                  if (missing.isNotEmpty) ...[
-                    Divider(height: 1, color: line),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      child: Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: 0,
-                        children: missing,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+        for (final (i, row) in rows.indexed) ...[
+          if (i > 0) Divider(height: 1, indent: 36, color: line),
+          row,
+        ],
+        if (missing.isNotEmpty) ...[
+          Divider(height: 1, color: line),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: 0,
+              children: missing,
             ),
           ),
-        ),
+        ],
       ],
     );
   }
