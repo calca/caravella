@@ -8,7 +8,9 @@
 - **Mejoras**: La sincronización es una sola página; desliza el Inicio hacia abajo para sincronizar, y el círculo del grupo respira mientras se sincroniza
 - **Mejoras**: Cuando otro teléfono cambia el gasto que estás editando, lo ves y eliges: el suyo o el tuyo
 - **Mejoras**: Archivar un grupo o quitarlo de un teléfono ahora llega también a los demás teléfonos
+- **Mejoras**: Detalles del gasto más claros: una fila para fecha, para quién, lugar, adjuntos y nota, todo a la vista; en Saldos, los nombres completos
 - **Correcciones**: El historial de sincronización se conserva tras reiniciar, y el texto de la búsqueda cabe en teléfonos estrechos
+- **Correcciones**: Teléfonos con versiones distintas ya no pierden un cambio que el otro aún no podía leer: llega tras actualizar
 
 ## 2.5.2 (05.12.2026)
 

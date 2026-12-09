@@ -8,7 +8,9 @@
 - **Miglioramenti**: La sincronizzazione è una pagina sola; tira giù la Home per sincronizzare, e il cerchio del gruppo respira mentre si sincronizza
 - **Miglioramenti**: Quando un altro telefono cambia la spesa che stai modificando, lo vedi e scegli: la sua o la tua
 - **Miglioramenti**: Archiviare un gruppo o toglierlo da un telefono ora arriva anche agli altri telefoni
+- **Miglioramenti**: Dettagli della spesa più chiari: una riga per data, per chi, luogo, allegati e nota, tutto in vista; nei Saldi i nomi interi
 - **Correzioni**: La cronologia della sincronizzazione resta dopo un riavvio, e il suggerimento della ricerca sta nei telefoni stretti
+- **Correzioni**: Telefoni con versioni diverse non perdono più una modifica che l’altro non sapeva ancora leggere: arriva dopo l’aggiornamento
 
 ## 2.5.2 (05.12.2026)
 

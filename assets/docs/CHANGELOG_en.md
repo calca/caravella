@@ -8,7 +8,9 @@
 - **Improvements**: Synchronization is one page; pull Home down to sync, and a group's circle breathes while it syncs
 - **Improvements**: When another phone changes the expense you're editing, you see it and choose: theirs or yours
 - **Improvements**: Archiving a group or taking it off a phone now reaches the other phones too
+- **Improvements**: Clearer expense details: a row each for date, who it's for, place, attachments and note, everything in view; Balances show each whole name
 - **Fixes**: Sync history is kept after a restart, and the search hint fits on narrow phones
+- **Fixes**: Phones on different versions no longer lose a change the other couldn't read yet: it arrives after the update
 
 ## 2.5.2 (05.12.2026)
 
