@@ -434,6 +434,20 @@ class ConflictResolver {
       lastSeen: SyncClock.nowMs(),
     );
 
+    // What each side read (2.6 rc): this delta, unless a group couldn't be
+    // read here — then the peer sends it again; and how far the peer read
+    // this phone's (its `acked`), where the next delta to it starts.
+    if (!problems.any((p) => p.reason == SyncProblemReason.unreadable)) {
+      await _syncDao.noteReceived(
+        peerId,
+        parsed['timestamp'] as int,
+        reads: parsed['reads'] is int ? parsed['reads'] as int : null,
+      );
+    }
+    if (parsed['acked'] is int) {
+      await _syncDao.noteAcked(peerId, parsed['acked'] as int);
+    }
+
     final result = SyncResult(
       applied: applied,
       skipped: skipped,
@@ -582,7 +596,18 @@ class ConflictResolver {
       ExpenseGroup.fromJson(remoteJson),
       remoteJson['_files'],
     );
-    if (keepLocalSplits) theirs = _keepSplits(theirs, mine);
+    // An older app's copy has no split: ours is kept on the expenses it
+    // takes, and those count as changed here now (below), so they go back
+    // to it with the split — otherwise both phones keep a different copy
+    // with the same time, and neither ever gives way.
+    final splitKept = <String>{};
+    if (keepLocalSplits) {
+      final before = {for (final e in theirs.expenses) e.id: e.sharedWith};
+      theirs = _keepSplits(theirs, mine);
+      for (final e in theirs.expenses) {
+        if (e.sharedWith != null && before[e.id] == null) splitKept.add(e.id);
+      }
+    }
     theirs = _keepCurrencyCode(theirs, mine);
 
     final myStamps = {
@@ -602,6 +627,7 @@ class ConflictResolver {
       ))
         row['expense_id'] as String: row['deleted_at'] as int,
     };
+    final now = SyncClock.nowMs();
     final myMetaAt =
         local['meta_updated_at'] as int? ?? local['updated_at'] as int? ?? 0;
     final metaFromThem = remoteMetaAt > myMetaAt;
@@ -636,7 +662,7 @@ class ConflictResolver {
       if (takeTheirs) changed = true;
       if (tombstones.remove(id) != null) changed = true;
       expenses.add(takeTheirs ? their : my!);
-      stamps[id] = at;
+      stamps[id] = takeTheirs && splitKept.contains(id) ? now : at;
     }
     if (!changed) return false;
 
@@ -669,7 +695,6 @@ class ConflictResolver {
 
     // A new local change: `updated_at` moves to now, so the merged group
     // goes on to the other devices this one syncs with.
-    final now = SyncClock.nowMs();
     await SqliteGroupWriter.write(
       txn,
       merged,

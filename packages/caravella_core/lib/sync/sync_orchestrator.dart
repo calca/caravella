@@ -80,6 +80,11 @@ class SyncOrchestrator {
   /// a pairing request over Wi-Fi is accepted only for one of them.
   final Map<String, int> _openInvites = {};
 
+  /// The delta this phone built to start an exchange with each peer, and
+  /// when: noted delivered when the answer is applied (see
+  /// [SyncManager.deliveredTo]).
+  final Map<String, (Map<String, dynamic>, int)> _built = {};
+
   /// What the last snapshot uploaded to Google Drive in this session held
   /// (each group's sync times): one holding the same isn't uploaded again.
   String? _lastCloudUpload;
@@ -1061,13 +1066,28 @@ class SyncOrchestrator {
     final outgoing = sent == null
         ? await _outgoingDelta(peerId)
         : <String, dynamic>{};
+    // Built to send first (this phone starts the exchange): kept to note it
+    // delivered once the answer comes back.
+    if (remoteDelta.isEmpty && sent == null) {
+      _built[peerId] = (outgoing, SyncClock.nowMs());
+    }
     if (remoteDelta.isNotEmpty) {
+      // Once this one is applied, the delta this phone sent (it started
+      // the exchange) or is answering with has reached the peer.
+      final started = _built.remove(peerId);
+      final delivered = switch (started) {
+        (final delta, final at)
+            when sent != null || SyncClock.nowMs() - at < 120000 =>
+          delta,
+        _ => outgoing,
+      };
       try {
         await _syncManager.syncWithPeer(
           peerId,
           remoteDelta,
           channel,
           sent: sent ?? BluetoothUpdate.countChanges(outgoing),
+          delivered: delivered,
         );
       } catch (e, st) {
         LoggerService.error(
