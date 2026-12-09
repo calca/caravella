@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Not paired any more: pair it again from “Sync with others”';
+      'Not paired any more: pair it again from Settings › Synchronization';
 
   @override
   String get sync_problem_peer_error =>
@@ -2628,7 +2628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'On the other phone: Settings › Synchronization › Sync with others › Join a group';
+      'On the other phone: Settings › Synchronization › Join a group';
 
   @override
   String get sync_invite_nearby_title => 'Visible to nearby phones';

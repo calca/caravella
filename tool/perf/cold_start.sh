@@ -18,7 +18,11 @@ sleep 4
 times=""
 i=0
 while [ "$i" -lt "$runs" ]; do
-  t=$(adb -s "$device" shell am start -W -S -n "$activity" | awk '/TotalTime/ {print $2}' | tr -d '\r')
+  # TotalTime; Android 12 (Pixel 3) prints only WaitTime, which also
+  # counts stopping the previous process: used when TotalTime is missing.
+  t=$(adb -s "$device" shell am start -W -S -n "$activity" |
+    awk '/TotalTime/ {t=$2} /WaitTime/ {w=$2} END {print (t != "" ? t : w)}' |
+    tr -d '\r')
   echo "$t"
   times="$times $t"
   i=$((i + 1))

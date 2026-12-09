@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android App Functions (AI agents such as Gemini, Android 16+, off by default in Settings › Privacy) follow Android's quality guidelines (#819): Caravella now gives agents an app description (what it does, which function gives the group ids, amounts in the group's currency, nothing is edited or deleted); `getGroupBalance` is now `getGroupTotal`, since it returns the total spent, not who owes whom; `addExpense` takes a `description` (the expense's name) instead of `note`, and no longer copies it into the note; an expense's date is a real date in the phone's time zone. When the data can't be read, agents are told so instead of "group not found" or "no groups"; a blank group id, a negative or non-numeric amount and a group without participants each get their own error
 
 ### Fixed
+- Export: tapping a format's name shares it, like its first button (it did nothing). The invite and the "not paired" message point to Settings › Synchronization › Join a group, where it is in 2.6
 - Search: the hint no longer runs under the rounded end of the search field on narrow phones (Galaxy S25)
 
 ## [2.5.2] - 2026-12-05
