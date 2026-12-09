@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/manager/details/pages/tabs/usecase/date_range_formatter.dart';
+import 'detail_row.dart';
 
 class DateSelectorWidget extends StatelessWidget {
   final DateTime? selectedDate;
@@ -11,6 +13,10 @@ class DateSelectorWidget extends StatelessWidget {
   final String locale;
   final bool enabled;
 
+  /// A row of the Details card ("Today, Wednesday 9 December") instead of
+  /// a pill.
+  final bool asRow;
+
   const DateSelectorWidget({
     super.key,
     required this.selectedDate,
@@ -19,6 +25,7 @@ class DateSelectorWidget extends StatelessWidget {
     this.tripStartDate,
     this.tripEndDate,
     this.enabled = true,
+    this.asRow = false,
   });
 
   @override
@@ -52,6 +59,18 @@ class DateSelectorWidget extends StatelessWidget {
       if (picked != null) {
         onDateSelected(picked);
       }
+    }
+
+    if (asRow) {
+      final long = date == null
+          ? dateText
+          : DateFormat.MMMMEEEEd(locale).format(date);
+      return DetailRow(
+        icon: Icons.event_outlined,
+        semanticsLabel: semanticLabel,
+        onTap: enabled ? pickDate : null,
+        child: DetailText(isToday ? '${gloc.today}, $long' : long),
+      );
     }
 
     return FormPill(

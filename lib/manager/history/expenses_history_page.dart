@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
 import '../group/pages/group_creation_wizard_page.dart';
+import '../details/pages/expense_group_detail_page.dart';
 import 'widgets/expense_group_empty_states.dart';
 import 'widgets/group_photo_card.dart';
 import '../../home/search/group_search_page.dart';
@@ -211,7 +212,15 @@ class _ExpesensHistoryPageState extends State<ExpesensHistoryPage> {
     if (!mounted || choice == null) return;
     if (choice == _AddGroup.import) {
       final id = await openImport(context);
-      if (id != null && mounted) await _loadTrips();
+      if (id == null || !mounted) return;
+      await _loadTrips();
+      // Like the wizard: straight into the new group.
+      final group = await ExpenseGroupStorageV2.getTripById(id);
+      if (group == null || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ExpenseGroupDetailPage(trip: group)),
+      );
+      if (mounted) await _loadTrips();
       return;
     }
     if (choice == _AddGroup.join && orchestrator != null) {

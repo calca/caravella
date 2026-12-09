@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title
@@ -6066,6 +6066,12 @@ abstract class AppLocalizations {
   /// **'Everyone'**
   String get split_all;
 
+  /// Expense form, next to For whom when it is for one person: their share, e.g. 12.00 € for Luca
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {name}'**
+  String split_share_one(String amount, String name);
+
   /// Shared balances summary footer when some expenses are split among only some people, so there is no single share per person
   ///
   /// In en, this message translates to:
@@ -6207,25 +6213,25 @@ abstract class AppLocalizations {
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses in other currencies left out: the file doesn’t convert them.'**
+  /// **'{count, plural, one {{count} expense in another currency left out: the file doesn’t convert it.} other {{count} expenses in other currencies left out: the file doesn’t convert them.}}'**
   String import_warn_currency(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses with unequal shares became one expense per person: the balances stay the same.'**
+  /// **'{count, plural, one {{count} expense with unequal shares became one expense per person: the balances stay the same.} other {{count} expenses with unequal shares became one expense per person: the balances stay the same.}}'**
   String import_warn_parts(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} expenses paid by more than one person: the balances stay the same, the total may differ.'**
+  /// **'{count, plural, one {{count} expense paid by more than one person: the balances stay the same, the total may differ.} other {{count} expenses paid by more than one person: the balances stay the same, the total may differ.}}'**
   String import_warn_several(int count);
 
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count} rows without a date or an amount left out.'**
+  /// **'{count, plural, one {{count} row without a date or an amount left out.} other {{count} rows without a date or an amount left out.}}'**
   String import_warn_skipped(int count);
 
   /// CSV import preview: no split column
@@ -6251,6 +6257,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
 }
 
 class _AppLocalizationsDelegate

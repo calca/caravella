@@ -8,12 +8,15 @@ Divide gastos de grupo, mira quién debe a quién y sincroniza con tus amigos.
 
 Caravella es la forma más sencilla de dividir gastos con amigos, familia y compañeros de piso. Crea un grupo para un viaje, un piso compartido o un evento, añade lo que gasta cada uno y Caravella te dice quién debe a quién — sin hojas de cálculo y sin discusiones.
 
-NUEVO EN 2.6: IMPORTAR, DIVIDIR Y FOTOS
-• Importa un grupo de Splitwise o de cualquier hoja CSV, con una vista previa antes de crearlo
-• Un gasto solo para algunas personas: una pizza para Luca, un taxi para dos
-• Registra cualquier pago entre dos personas, por un préstamo o una devolución, también en parte
-• Fotos y tickets viajan entre los teléfonos del grupo, y las copias de seguridad los guardan
-• Comparte otro grupo con un teléfono ya emparejado, sin un nuevo QR
+NUEVO EN 2.6: QUIÉN DEBE QUÉ, TAMBIÉN EN LOS CASOS REALES
+• Un gasto solo para algunos: la pizza de Luca, el taxi que tomasteis dos
+• Registra un pago entre dos personas, por un préstamo o un reembolso
+• Importa un grupo de Splitwise, con personas, gastos y saldos
+• Las fotos y los tickets viajan cifrados entre los móviles del grupo y están en tus copias de seguridad
+
+GRATIS, SIN LÍMITES
+• Sin límite de gastos al día, sin anuncios, sin cuenta
+• Lectura de tickets, gráficos, búsqueda y monedas incluidos, sin suscripción
 
 UN DISEÑO CLARO Y TRANQUILO
 • Un Inicio más claro: tu grupo con el total y la tendencia del gasto, y debajo los últimos gastos
@@ -25,6 +28,7 @@ UN DISEÑO CLARO Y TRANQUILO
 SINCRONIZA CON TUS AMIGOS
 • Comparte un grupo con quienes viajan contigo por Wi-Fi o Bluetooth
 • Vincula los dispositivos una sola vez con un código QR — todo va cifrado de extremo a extremo
+• Comparte otro grupo con un móvil ya emparejado, sin un nuevo código QR
 • Mantén sincronizados tus teléfonos y tabletas a través de tu Google Drive: todos tus grupos, sin vincular (versión de Play)
 • La sincronización es opcional y nunca pasa por nuestros servidores
 
@@ -36,6 +40,7 @@ AÑADE GASTOS EN SEGUNDOS
 
 SABE QUIÉN DEBE A QUIÉN
 • Saldos y liquidaciones calculados automáticamente
+• Presupuesto del grupo y una segunda moneda para viajes al extranjero
 • Ritmo de gasto, gráficos y récords para cada grupo
 • Desglose por participante y categoría
 • Busca grupos y gastos, con filtros y vista de calendario

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:caravella_core/caravella_core.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 
@@ -40,25 +42,23 @@ class GoogleDriveBackupStore implements CloudBackupStore {
   @override
   Future<CloudBackupEntry> upload(
     String fileName,
-    List<int> bytes, {
+    File file, {
     int keep = 5,
   }) async {
     final api = await _api();
+    final length = await file.length();
     final created = await api.files.create(
       drive.File()
         ..name = fileName
         ..parents = ['appDataFolder'],
       uploadMedia: drive.Media(
-        Stream.value(bytes),
-        bytes.length,
+        file.openRead(),
+        length,
         contentType: 'application/zip',
       ),
       $fields: 'id, name, createdTime, size',
     );
-    LoggerService.info(
-      'Uploaded backup $fileName (${bytes.length} bytes)',
-      name: _tag,
-    );
+    LoggerService.info('Uploaded backup $fileName ($length bytes)', name: _tag);
 
     final all = await _list(api);
     for (final old in all.skip(keep)) {
@@ -86,7 +86,7 @@ class GoogleDriveBackupStore implements CloudBackupStore {
   }
 
   @override
-  Future<List<int>> download(String id) async {
+  Future<void> download(String id, File file) async {
     final api = await _api();
     final media =
         await api.files.get(
@@ -94,10 +94,9 @@ class GoogleDriveBackupStore implements CloudBackupStore {
               downloadOptions: drive.DownloadOptions.fullMedia,
             )
             as drive.Media;
-    return media.stream.fold<List<int>>(
-      <int>[],
-      (acc, chunk) => acc..addAll(chunk),
-    );
+    // Straight to the file: folding the stream into a List<int> took
+    // 8 bytes of memory per byte of backup.
+    await media.stream.pipe(file.openWrite());
   }
 
   CloudBackupEntry _entry(drive.File f) => CloudBackupEntry(

@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Not paired any more: pair it again from “Sync with others”';
+      'Not paired any more: pair it again from Settings › Synchronization';
 
   @override
   String get sync_problem_peer_error =>
@@ -2628,7 +2628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'On the other phone: Settings › Synchronization › Sync with others › Join a group';
+      'On the other phone: Settings › Synchronization › Join a group';
 
   @override
   String get sync_invite_nearby_title => 'Visible to nearby phones';
@@ -3418,6 +3418,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get split_all => 'Everyone';
 
   @override
+  String split_share_one(String amount, String name) {
+    return '$amount for $name';
+  }
+
+  @override
   String balances_share_footer_total(String total) {
     return 'Total $total';
   }
@@ -3494,22 +3499,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count expenses in other currencies left out: the file doesn’t convert them.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses in other currencies left out: the file doesn’t convert them.',
+      one:
+          '$count expense in another currency left out: the file doesn’t convert it.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count expenses with unequal shares became one expense per person: the balances stay the same.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses with unequal shares became one expense per person: the balances stay the same.',
+      one:
+          '$count expense with unequal shares became one expense per person: the balances stay the same.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count expenses paid by more than one person: the balances stay the same, the total may differ.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count expenses paid by more than one person: the balances stay the same, the total may differ.',
+      one:
+          '$count expense paid by more than one person: the balances stay the same, the total may differ.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count rows without a date or an amount left out.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows without a date or an amount left out.',
+      one: '$count row without a date or an amount left out.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3524,4 +3559,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get attachment_needs_update =>
+      'It’s on the phone that added it: it arrives once that phone updates Caravella.';
+
+  @override
+  String get authorship_you => 'you';
+
+  @override
+  String get authorship_this_phone => 'on this phone';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'on the phone $device';
+  }
+
+  @override
+  String get attachment_short => 'Attachment';
 }

@@ -73,8 +73,10 @@ void main() {
         ),
       ),
     );
-    Future<void> settle() async {
-      for (var i = 0; i < 6; i++) {
+    // Real I/O (SQLite, the orchestrator) runs outside fake time: wait for
+    // what should show, up to 5 s, not a fixed few frames (slow CI).
+    Future<void> settleUntil(bool Function() done) async {
+      for (var i = 0; i < 80 && !done(); i++) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 60)),
         );
@@ -82,13 +84,13 @@ void main() {
       }
     }
 
-    await settle();
+    await settleUntil(() => find.text('Ski').evaluate().isNotEmpty);
     expect(find.text('Ski'), findsOneWidget);
     expect(find.text('Pixel 9 di Anna wants to share it'), findsOneWidget);
     expect(find.text('Accept'), findsOneWidget);
 
     await tester.tap(find.text('Decline'));
-    await settle();
+    await settleUntil(() => find.text('Ski').evaluate().isEmpty);
 
     expect(find.text('Ski'), findsNothing);
     expect(await tester.runAsync(orchestrator.getGroupOffers), isEmpty);

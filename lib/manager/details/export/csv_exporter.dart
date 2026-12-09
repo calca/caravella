@@ -13,9 +13,15 @@ class CsvExporter {
     // Two more columns only when some expense was entered in the second
     // currency: what the receipt said, and in which currency.
     final withOriginal = group.expenses.any((e) => e.original != null);
-    // And one when some expense is for only some people (#733): who.
+    // And one with who each expense is for (#733), by name, when some
+    // expense is for only some people or someone never paid: without it,
+    // importing the file again would lose them (only payers and the
+    // names in this column become people).
     final people = group.participants;
-    final withSplit = group.expenses.any((e) => e.isSplitAmongSome(people));
+    final payers = {for (final e in group.expenses) e.paidBy.id};
+    final withSplit =
+        group.expenses.any((e) => e.isSplitAmongSome(people)) ||
+        people.any((p) => !payers.contains(p.id));
 
     // Intestazione localizzata
     buffer.writeln(
@@ -55,12 +61,7 @@ class CsvExporter {
             },
             e.original?.code ?? '',
           ],
-          if (withSplit)
-            _escape(
-              e.isSplitAmongSome(people)
-                  ? e.splitAmong(people).map((p) => p.name).join('; ')
-                  : loc.split_all,
-            ),
+          if (withSplit) _escape(_names(e.splitAmong(people))),
         ].join(','),
       );
     }
@@ -81,6 +82,13 @@ class CsvExporter {
         .replaceAll(RegExp(r'_+'), '_')
         .trim();
     return '${date}_${safeTitle}_export.csv';
+  }
+
+  /// "Luca; Marco". One name with a comma ("Rossi, Mario") ends with ";",
+  /// so the import doesn't take it for two people.
+  static String _names(List<ExpenseParticipant> who) {
+    final names = who.map((p) => p.name).join('; ');
+    return who.length == 1 && names.contains(',') ? '$names;' : names;
   }
 
   static String _escape(String value) {

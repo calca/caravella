@@ -466,56 +466,33 @@ class _BalanceRow extends StatelessWidget {
       ),
     );
 
-    // Large text: name and amount on one line, the bar under them, so
-    // neither is cut ("So…", "+217." / "30 €").
-    final large = MediaQuery.textScalerOf(context).scale(14) / 14 >= 1.3;
-
+    // Name, amount on one line; "paid" and the bar under them, from the
+    // name's column (not under the avatar): the name has the whole line, so
+    // it isn't cut ("gianlui…", found on the phones on 2026-12-09).
     return Semantics(
       label: semanticLabel,
       excludeSemantics: true,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
-        child: large
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      avatar,
-                      const SizedBox(width: 10),
-                      Expanded(child: name),
-                      const SizedBox(width: 8),
-                      amount,
-                    ],
-                  ),
-                  paid,
-                  const SizedBox(height: 8),
-                  bar,
-                ],
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      avatar,
-                      const SizedBox(width: 10),
-                      SizedBox(width: 64, child: name),
-                      Expanded(child: bar),
-                      const SizedBox(width: 10),
-                      SizedBox(
-                        width: 92,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerRight,
-                          child: amount,
-                        ),
-                      ),
-                    ],
-                  ),
-                  paid,
-                ],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                avatar,
+                const SizedBox(width: 10),
+                Expanded(child: name),
+                const SizedBox(width: 8),
+                amount,
+              ],
+            ),
+            paid,
+            Padding(
+              padding: const EdgeInsets.only(left: 42, top: 8),
+              child: bar,
+            ),
+          ],
+        ),
       ),
     );
   }

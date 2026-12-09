@@ -2585,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Ya no está emparejado: vuelve a emparejarlo desde «Sincroniza con otros»';
+      'Ya no está emparejado: vuelve a emparejarlo desde Configuración › Sincronización';
 
   @override
   String get sync_problem_peer_error =>
@@ -2639,7 +2639,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'En el otro teléfono: Configuración › Sincronización › Sincroniza con otros › Unirse a un grupo';
+      'En el otro teléfono: Configuración › Sincronización › Unirse a un grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visible para teléfonos cercanos';
@@ -3214,7 +3214,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Para intercambiar este grupo hace falta sincronizar por Wi-Fi.';
 
   @override
-  String get sync_turn_on_wifi => 'Activar Wi-Fi';
+  String get sync_turn_on_wifi => 'Activar sincronización Wi-Fi';
 
   @override
   String get sync_more_options => 'Más opciones';
@@ -3251,7 +3251,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sync_offer_share => 'Compartir';
 
   @override
-  String get sync_offer_pending => 'Solicitud enviada · espera a que acepte';
+  String get sync_offer_pending => 'Solicitud enviada · esperando a que acepte';
 
   @override
   String get sync_offer_declined => 'No aceptado';
@@ -3331,7 +3331,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sync_pull_done => 'Sincronizado';
 
   @override
-  String get sync_pull_nobody => 'Ningún teléfono en esta Wi-Fi';
+  String get sync_pull_nobody => 'No se encontró ningún teléfono en esta Wi-Fi';
 
   @override
   String sync_pull_to_fix(int count) {
@@ -3433,6 +3433,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get split_all => 'Todos';
 
   @override
+  String split_share_one(String amount, String name) {
+    return '$amount para $name';
+  }
+
+  @override
   String balances_share_footer_total(String total) {
     return 'Total $total';
   }
@@ -3510,22 +3515,52 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count gastos en otras monedas no importados: el archivo no los convierte.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gastos en otras monedas no importados: el archivo no los convierte.',
+      one:
+          '$count gasto en otra moneda no importado: el archivo no lo convierte.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count gastos con partes distintas se convirtieron en un gasto por persona: los saldos no cambian.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gastos con partes distintas se convirtieron en un gasto por persona: los saldos no cambian.',
+      one:
+          '$count gasto con partes distintas se convirtió en un gasto por persona: los saldos no cambian.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count gastos pagados por varias personas: los saldos no cambian, el total puede variar.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count gastos pagados por varias personas: los saldos no cambian, el total puede variar.',
+      one:
+          '$count gasto pagado por varias personas: los saldos no cambian, el total puede variar.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count filas sin fecha o importe no importadas.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count filas sin fecha o importe no importadas.',
+      one: '$count fila sin fecha o importe no importada.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3540,4 +3575,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
+
+  @override
+  String get attachment_needs_update =>
+      'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
+
+  @override
+  String get authorship_you => 'ti';
+
+  @override
+  String get authorship_this_phone => 'en este teléfono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'en el teléfono $device';
+  }
+
+  @override
+  String get attachment_short => 'Adjunto';
 }

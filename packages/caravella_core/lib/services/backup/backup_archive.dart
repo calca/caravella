@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive.dart';
+import 'package:archive/archive_io.dart'
+    show InputFileStream, OutputFileStream, ZipFileEncoder;
 import 'package:path/path.dart' as p;
 
 import '../../data/expense_group_storage_v2.dart';
@@ -20,11 +22,22 @@ typedef RestoredFilePath =
 
 /// What a backup holds: the groups, and their files by the path the
 /// groups had for them on the phone that made it (#715).
+///
+/// Read from a file ([BackupArchive.readFile]) the files stay in it, read
+/// only as each is restored: [close] releases it.
 class BackupContents {
   final List<ExpenseGroup> groups;
-  final Map<String, List<int>> files;
+  final Map<String, ArchiveFile> files;
+  final Future<void> Function()? _close;
 
-  const BackupContents(this.groups, [this.files = const {}]);
+  const BackupContents(
+    this.groups, [
+    this.files = const {},
+    Future<void> Function()? close,
+  ]) : _close = close;
+
+  /// Releases the backup file it reads from, if any.
+  Future<void> close() async => _close?.call();
 }
 
 /// The backup file: every group as JSON in a zip (one entry named
@@ -106,35 +119,95 @@ class BackupArchive {
     return ZipEncoder().encode(archive);
   }
 
-  /// A zip of every stored group and its files, or `null` when there are
-  /// no groups. Built in another isolate: the files make it big.
-  static Future<List<int>?> createFromStorage() async {
+  /// Writes the backup of every stored group and its files to [zipPath].
+  /// `false` when there are no groups (nothing is written).
+  static Future<bool> writeFromStorage(String zipPath) async {
     final groups = await ExpenseGroupStorageV2.getAllGroups();
-    if (groups.isEmpty) return null;
-    final files = await filesOf(groups);
-    final json = groups.map((g) => g.toJson()).toList();
-    return Isolate.run(() => _zip(json, files));
+    if (groups.isEmpty) return false;
+    await write(zipPath, groups, await filePathsOf(groups));
+    return true;
   }
 
-  /// The files of [groups] this phone has: their photos and attachments,
-  /// not videos nor placeholders of files on another phone, by path.
-  static Future<Map<String, List<int>>> filesOf(
+  /// Writes the zip of [groups] and the files at [paths] to [zipPath],
+  /// in another isolate. The files are copied into it a piece at a time,
+  /// never read whole: memory stays small however much the photos and
+  /// PDFs weigh (#715; building the zip in memory took about three times
+  /// their size). Same content as [encode].
+  static Future<void> write(
+    String zipPath,
     List<ExpenseGroup> groups,
+    List<String> paths,
   ) async {
-    final files = <String, List<int>>{};
+    final json = groups.map((g) => g.toJson()).toList();
+    final skipped = await Isolate.run(() => _writeZip(zipPath, json, paths));
+    for (final reason in skipped) {
+      LoggerService.warning(
+        'File left out of the backup: $reason',
+        name: 'settings.backup',
+      );
+    }
+  }
+
+  /// Returns why each file left out was (logged by the caller: the logger
+  /// lives in the main isolate).
+  static Future<List<String>> _writeZip(
+    String zipPath,
+    List<Map<String, dynamic>> groups,
+    List<String> paths,
+  ) async {
+    final encoder = ZipFileEncoder()
+      // Photos and PDFs are compressed already.
+      ..create(zipPath, level: ZipFileEncoder.store);
+    final skipped = <String>[];
+    try {
+      final entries = <String, String>{};
+      var n = 0;
+      for (final path in paths) {
+        final entry = 'files/$n/${FileRefs.displayName(path)}';
+        try {
+          await encoder.addFile(File(path), entry, ZipFileEncoder.store);
+        } on FileSystemException catch (e) {
+          // Gone since it was listed: the backup goes on without it.
+          skipped.add('$e');
+          continue;
+        }
+        entries[path] = entry;
+        n++;
+      }
+      final jsonBytes = utf8.encode(
+        jsonEncode({
+          'format': _formatFor(groups),
+          'groups': groups,
+          if (entries.isNotEmpty) 'files': entries,
+        }),
+      );
+      encoder.addArchiveFile(
+        ArchiveFile(ExpenseGroupStorageV2.fileName, jsonBytes.length, jsonBytes)
+          ..compression = CompressionType.deflate,
+      );
+    } finally {
+      await encoder.close();
+    }
+    return skipped;
+  }
+
+  /// The paths of the files of [groups] this phone has, each once: their
+  /// photos and attachments, not videos nor placeholders of files on
+  /// another phone.
+  static Future<List<String>> filePathsOf(List<ExpenseGroup> groups) async {
+    final paths = <String>{};
     for (final group in groups) {
       for (final path in [
         ?group.file,
         for (final expense in group.expenses) ...expense.attachments,
       ]) {
-        if (files.containsKey(path) ||
+        if (paths.contains(path) ||
             FileRefs.isRemote(path) ||
             FileTransfer.isVideo(path)) {
           continue;
         }
         try {
-          final file = File(path);
-          if (await file.exists()) files[path] = await file.readAsBytes();
+          if (await File(path).exists()) paths.add(path);
         } catch (e) {
           LoggerService.warning(
             'File left out of the backup: $e',
@@ -143,8 +216,17 @@ class BackupArchive {
         }
       }
     }
-    return files;
+    return paths.toList();
   }
+
+  /// The files of [groups] this phone has (see [filePathsOf]), read, by
+  /// path: for [encode]. A real backup uses [write].
+  static Future<Map<String, List<int>>> filesOf(
+    List<ExpenseGroup> groups,
+  ) async => {
+    for (final path in await filePathsOf(groups))
+      path: await File(path).readAsBytes(),
+  };
 
   /// The groups in a backup: a zip from [encode] or, when [isZip] is false,
   /// the bare JSON file. Throws [FormatException] if there are none, and
@@ -155,19 +237,43 @@ class BackupArchive {
   /// The groups in a backup and, from a zip made since 2.6, their files.
   /// Throws as [decode].
   static BackupContents read(List<int> bytes, {bool isZip = true}) {
-    late final String json;
-    Archive? archive;
-    if (isZip) {
-      archive = ZipDecoder().decodeBytes(bytes);
-      final entry = archive.findFile(ExpenseGroupStorageV2.fileName);
-      if (entry == null) {
-        throw const FormatException('Backup file not found in archive');
-      }
-      json = utf8.decode(entry.content as List<int>);
-    } else {
-      json = utf8.decode(bytes);
+    if (!isZip) return _parse(utf8.decode(bytes), null);
+    final archive = ZipDecoder().decodeBytes(bytes);
+    return _parse(_json(archive), archive);
+  }
+
+  /// [read] for a backup file at [path], without loading it: the zip is
+  /// read a piece at a time, and its files only when restored (see
+  /// [BackupContents.close]). Throws as [decode].
+  static Future<BackupContents> readFile(
+    String path, {
+    bool isZip = true,
+  }) async {
+    if (!isZip) return _parse(await File(path).readAsString(), null);
+    final input = InputFileStream(path);
+    try {
+      final archive = ZipDecoder().decodeStream(input);
+      return _parse(_json(archive), archive, input.close);
+    } catch (_) {
+      await input.close();
+      rethrow;
     }
-    final files = <String, List<int>>{};
+  }
+
+  static String _json(Archive archive) {
+    final entry = archive.findFile(ExpenseGroupStorageV2.fileName);
+    if (entry == null) {
+      throw const FormatException('Backup file not found in archive');
+    }
+    return utf8.decode(entry.content as List<int>);
+  }
+
+  static BackupContents _parse(
+    String json,
+    Archive? archive, [
+    Future<void> Function()? close,
+  ]) {
+    final files = <String, ArchiveFile>{};
     final decoded = jsonDecode(json);
     final List<dynamic> list;
     if (decoded is List<dynamic>) {
@@ -185,7 +291,7 @@ class BackupArchive {
       if (archive != null && entries is Map<String, dynamic>) {
         for (final MapEntry(key: path, value: name) in entries.entries) {
           final entry = name is String ? archive.findFile(name) : null;
-          if (entry != null) files[path] = entry.content as List<int>;
+          if (entry != null) files[path] = entry;
         }
       }
     } else {
@@ -197,7 +303,7 @@ class BackupArchive {
     if (groups.isEmpty) {
       throw const FormatException('No groups found in backup');
     }
-    return BackupContents(groups, files);
+    return BackupContents(groups, files, close);
   }
 
   /// Saves [groups] in one go: all of them or, if one fails, none (it
@@ -210,7 +316,7 @@ class BackupArchive {
   /// saved for them go too.
   static Future<({List<ExpenseGroup> saved, String? error})> restore(
     List<ExpenseGroup> groups, {
-    Map<String, List<int>> files = const {},
+    Map<String, ArchiveFile> files = const {},
     RestoredFilePath? pathFor,
   }) async {
     final written = <String, String>{};
@@ -242,14 +348,14 @@ class BackupArchive {
   /// once).
   static Future<ExpenseGroup> _withFiles(
     ExpenseGroup group,
-    Map<String, List<int>> files,
+    Map<String, ArchiveFile> files,
     Map<String, String> written,
     RestoredFilePath? pathFor,
   ) async {
     if (files.isEmpty) return group;
     Future<String> place(String path) async {
-      final bytes = files[path];
-      if (bytes == null || await File(path).exists()) return path;
+      final entry = files[path];
+      if (entry == null || await File(path).exists()) return path;
       if (written[path] case final done?) return done;
       final name = FileRefs.displayName(path);
       final target = pathFor != null
@@ -259,9 +365,14 @@ class BackupArchive {
               group.id,
               p.basename(name),
             );
-      final file = File(target);
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(bytes, flush: true);
+      await File(target).parent.create(recursive: true);
+      // Copied out a piece at a time, not loaded whole.
+      final out = OutputFileStream(target);
+      try {
+        entry.writeContent(out);
+      } finally {
+        await out.close();
+      }
       return written[path] = target;
     }
 

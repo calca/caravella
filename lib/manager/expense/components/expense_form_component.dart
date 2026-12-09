@@ -283,6 +283,8 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
                 onSaveExpense: () => _orchestrator.saveExpense(context),
                 isReadOnly: widget.config.isReadOnly,
                 onMoreDetails: _isQuickAdd ? _orchestrator.expand : null,
+                participants: _lifecycleManager.participants,
+                currency: widget.config.currency ?? '',
               ),
             ),
             if (widget.config.showActionsRow) ...[

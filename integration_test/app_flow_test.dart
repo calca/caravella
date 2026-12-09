@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:io_caravella_egm/main.dart' as app;
+import 'package:io_caravella_egm/manager/details/widgets/record_payment_sheet.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The main flows of the real app on a device, from a fresh install: the
 /// welcome screen, a new group with two people, an expense added from Home,
-/// the balances and Settle up, then the expense changed and deleted.
+/// the balances and Settle up, the expense changed and made for one person
+/// only, a payment recorded, then the expense deleted. (Import needs the
+/// system file picker: its pages are covered by widget tests.)
 ///
 /// Runs on an emulator in the pre-release workflow (each rc), not in every
 /// PR's CI. Locally, on a running emulator or phone, with the dev flavor
@@ -95,8 +99,63 @@ void main() {
       findsOneWidget,
     );
 
-    // Delete it: nothing left to settle, the total back to zero.
+    // For Bruno only (#733): Anna paid his dinner, he owes all of it.
     await _tap(tester, find.text('Expenses'));
+    await _tap(tester, find.text('Dinner').first, frames: 16);
+    await _tapVisible(tester, find.text('Split among everyone'));
+    expect(find.text('FOR WHOM'), findsOneWidget);
+    await _tapVisible(
+      tester,
+      find.descendant(
+        of: find.byType(SplitPicker),
+        matching: find.text('Bruno'),
+      ),
+    );
+    expect(find.textContaining(RegExp(r'80\.00.* for Bruno')), findsOneWidget);
+    await _tap(tester, find.text('Save'), frames: 20);
+    expect(find.textContaining('for Bruno'), findsWidgets);
+    await _tap(tester, find.text('Balances'), frames: 20);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 80\.00')),
+      findsOneWidget,
+    );
+
+    // Record a payment (#838): Bruno gives Anna 30, 50 left to settle.
+    await _tapVisible(tester, find.text('Record a payment'));
+    final sheet = find.byType(RecordPaymentSheet);
+    await _tap(
+      tester,
+      find.descendant(of: sheet, matching: find.text('Bruno')),
+    );
+    // "To whom" leaves Bruno out: its Anna is the last one.
+    await _tap(
+      tester,
+      find.descendant(of: sheet, matching: find.text('Anna')).last,
+    );
+    await tester.enterText(
+      find.descendant(of: sheet, matching: find.byType(TextField)),
+      '30',
+    );
+    await _settle(tester);
+    await _tap(
+      tester,
+      find.descendant(of: sheet, matching: find.text('Save')),
+      frames: 20,
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 50\.00')),
+      findsOneWidget,
+    );
+
+    // Delete it: nothing left to settle, the total back to zero. The page
+    // scrolled down to "Record a payment": fling it back to the tabs.
+    await tester.fling(
+      find.byType(Scrollable).first,
+      const Offset(0, 1500),
+      3000,
+    );
+    await _settle(tester);
+    await _tap(tester, find.text('Expenses').hitTestable(), frames: 12);
     await _tap(tester, find.text('Dinner').first, frames: 16);
     // Share and Delete are in the ⋯ menu.
     await _tap(tester, find.byTooltip('More options'));
@@ -119,6 +178,18 @@ Future<void> _tap(WidgetTester tester, Finder finder, {int frames = 8}) async {
   expect(finder, findsWidgets, reason: 'nothing to tap: $finder');
   await tester.tap(finder.first);
   await _settle(tester, frames);
+}
+
+/// Scrolls [finder] into view, then taps it.
+Future<void> _tapVisible(
+  WidgetTester tester,
+  Finder finder, {
+  int frames = 8,
+}) async {
+  expect(finder, findsWidgets, reason: 'nothing to tap: $finder');
+  await tester.ensureVisible(finder.first);
+  await _settle(tester, 2);
+  await _tap(tester, finder, frames: frames);
 }
 
 /// The number shown right after the [label] text (e.g. "Total" → "60.00").

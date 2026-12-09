@@ -171,11 +171,18 @@ abstract final class CsvImport {
       names.person(who.isEmpty ? payer : who);
     }
     if (rows.isEmpty) names.person(payer);
-    List<String> splitNames(List<String> row) => [
-      for (final n in cell(row, CsvField.splitAmong).split(RegExp('[;,]')))
-        if (n.trim().isNotEmpty && !everyone.contains(n.trim().toLowerCase()))
-          n.trim(),
-    ];
+    // "Luca; Marco" (Caravella's export) splits on ";" only, so a name
+    // with a comma ("Rossi, Mario") stays one person; "Luca, Marco" from
+    // another spreadsheet splits on ",".
+    List<String> splitNames(List<String> row) {
+      final text = cell(row, CsvField.splitAmong);
+      return [
+        for (final n in text.split(text.contains(';') ? ';' : ','))
+          if (n.trim().isNotEmpty && !everyone.contains(n.trim().toLowerCase()))
+            n.trim(),
+      ];
+    }
+
     for (final (row, _, _) in rows) {
       splitNames(row).forEach(names.person);
     }

@@ -8,12 +8,15 @@ Divida despesas em grupo, veja quem deve a quem e sincronize com amigos.
 
 O Caravella é o jeito mais simples de dividir despesas com amigos, família e colegas de casa. Crie um grupo para uma viagem, uma casa compartilhada ou um evento, adicione o que cada um gasta e o Caravella mostra quem deve a quem — sem planilhas e sem discussões.
 
-NOVO NA 2.6: IMPORTAR, DIVIDIR E FOTOS
-• Importe um grupo do Splitwise ou de qualquer planilha CSV, com uma prévia antes de criá-lo
-• Uma despesa só para algumas pessoas: uma pizza para o Luca, um táxi para dois
-• Registre qualquer pagamento entre duas pessoas, por um empréstimo ou uma devolução, até em parte
-• Fotos e recibos viajam entre os telefones do grupo, e os backups os guardam
-• Compartilhe outro grupo com um telefone já pareado, sem um novo QR
+NOVO NA 2.6: QUEM DEVE O QUÊ, TAMBÉM NOS CASOS REAIS
+• Uma despesa só para alguns: a pizza do Luca, o táxi que só dois pegaram
+• Registre um pagamento entre duas pessoas, para um empréstimo ou um reembolso
+• Importe um grupo do Splitwise, com pessoas, despesas e saldos
+• Fotos e recibos viajam criptografados entre os celulares do grupo e estão nos seus backups
+
+GRÁTIS, SEM LIMITES
+• Sem limite de despesas por dia, sem anúncios, sem conta
+• Leitura de recibos, gráficos, busca e moedas incluídos, sem assinatura
 
 UM DESIGN CLARO E CALMO
 • Um Início mais claro: seu grupo com o total e a evolução dos gastos, e abaixo as últimas despesas
@@ -25,6 +28,7 @@ UM DESIGN CLARO E CALMO
 SINCRONIZE COM AMIGOS
 • Compartilhe um grupo com quem viaja com você por Wi-Fi ou Bluetooth
 • Pareie os dispositivos uma única vez com um QR code — tudo com criptografia de ponta a ponta
+• Compartilhe outro grupo com um celular já pareado, sem um novo QR code
 • Mantenha seus celulares e tablets sincronizados pelo seu Google Drive: todos os seus grupos, sem pareamento (versão Play)
 • A sincronização é opcional e nunca passa pelos nossos servidores
 
@@ -36,6 +40,7 @@ ADICIONE DESPESAS EM SEGUNDOS
 
 SAIBA QUEM DEVE A QUEM
 • Saldos e acertos calculados automaticamente
+• Orçamento do grupo e uma segunda moeda para viagens ao exterior
 • Ritmo de gastos, gráficos e recordes para cada grupo
 • Detalhamento por participante e categoria
 • Busque grupos e despesas, com filtros e visualização em calendário

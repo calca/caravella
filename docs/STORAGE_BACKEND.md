@@ -12,7 +12,7 @@ For where this fits in the wider codebase, see [caravella_core reference § Stor
 
 ## Backend 1: SQLite (default) — `SqliteExpenseGroupRepository`
 
-`packages/caravella_core/lib/data/sqlite_expense_group_repository.dart`. Uses `sqflite`, database file `expense_groups.db`, `_databaseVersion = 16`. Schema creation lives in `sqlite_schema.dart` (`createSqliteSchema`), table name constants in `sqlite_tables.dart`. No in-memory caching — every call reconstructs full `ExpenseGroup` objects via `SqliteGroupMapper` (`loadAllGroups`/`loadGroupById`/`mapToGroup`): four queries per group (people, categories, expenses, and all the group's attachments in one join; before 2.5 the attachments were one query per expense, 446 ms for 10 groups of 500 expenses against 15 ms now). `getActiveGroups`, `getArchivedGroups` and `getPinnedGroup` filter in SQL (`loadAllGroups(where:)`), so the other groups aren't read; `getGroupCount` (`ExpenseGroupStorageV2.hasGroups`) counts without reading, which is how Home knows archived groups exist without loading them.
+`packages/caravella_core/lib/data/sqlite_expense_group_repository.dart`. Uses `sqflite`, database file `expense_groups.db`, `_databaseVersion = 20`. Schema creation lives in `sqlite_schema.dart` (`createSqliteSchema`), table name constants in `sqlite_tables.dart`. No in-memory caching — every call reconstructs full `ExpenseGroup` objects via `SqliteGroupMapper` (`loadAllGroups`/`loadGroupById`/`mapToGroup`): four queries per group (people, categories, expenses, and all the group's attachments in one join; before 2.5 the attachments were one query per expense, 446 ms for 10 groups of 500 expenses against 15 ms now). `getActiveGroups`, `getArchivedGroups` and `getPinnedGroup` filter in SQL (`loadAllGroups(where:)`), so the other groups aren't read; `getGroupCount` (`ExpenseGroupStorageV2.hasGroups`) counts without reading, which is how Home knows archived groups exist without loading them.
 
 **Schema** (from `createSqliteSchema`):
 
@@ -75,11 +75,15 @@ paired_device_groups(device_id TEXT NOT NULL, group_id TEXT NOT NULL, granted_at
 
 **Schema v16, `group_offers`.** Groups a paired device offered to share (device, group, title, who, people and expenses, when), waiting on the Groups page for an answer; see [Sync Architecture](SYNC_ARCHITECTURE.md#sharing-another-group-with-a-paired-device). The upgrade only creates the table.
 
+**Schema v20, `peer_sync_state`.** What each paired device acknowledged reading (2.6 rc): the cursor deltas to it start from, how far this phone read its, and the newest format it reads. Created empty, so after the upgrade the first delta to each device is a full one (see [Sync Architecture](SYNC_ARCHITECTURE.md), "Acknowledgements").
+
 **Schema v19, `groups.currency_code`.** The group currency's ISO code ("AUD") next to its symbol (`currency`, "$", which several currencies share), since 2.6; NULL for groups made before, whose code `GroupFormController` still guesses from the symbol. A new group, an import (#818) and a currency chosen in the group's settings store it; editing an older group without choosing a currency doesn't store a guess. The upgrade adds the column unless an earlier step rebuilt the table with the current schema.
 
 **Schema v18, `expenses.shared_with`.** Who an expense is split among (#733): a JSON list of participant ids, NULL for everyone (every expense before 2.6). The upgrade adds the column, unless an earlier step of the same upgrade already rebuilt the table with the current schema. `ExpenseDetails.splitAmong` reads it against the group's people (ids no longer in the group are left out; none left means everyone).
 
 **Schema v17, `file_refs`.** The files of the groups as sync knows them (#813): the SHA-256, size and name of each file on this phone (one row per `local_path`, with its modification time, so a file is hashed once), and of the files another phone has and this one doesn't yet (no `local_path`, one row per hash, with the owner's id and name). A group refers to the latter with a placeholder path `caravella-file:<sha256>/<name>`; see [Sync Architecture](SYNC_ARCHITECTURE.md) and `FileRefs`. The upgrade only creates the table.
+
+**Upgrade tests.** `test/sqlite_v2…v6_upgrade_test.dart` build the old tables by hand; `test/sqlite_v13_upgrade_test.dart` opens a real 2.5.2 database (`test/fixtures/sqlite_v13_2_5_2.db`, made on the 2.5.2 app from the demo backup: an archived and a deleted group, a ticked payment, a budget, a second currency, an attachment) and checks that the upgrade keeps every group, expense, total, payment and balance as 2.5.2 showed them. When a release raises the schema, add a fixture from the previous release the same way.
 
 Indexes: `idx_groups_timestamp(timestamp DESC)`, `idx_groups_pinned(pinned, archived)`, `idx_participants_group`, `idx_categories_group`, `idx_expenses_group`, `idx_expenses_date(date DESC)`, `idx_groups_updated_at`, `idx_groups_deleted`.
 

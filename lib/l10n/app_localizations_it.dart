@@ -2582,7 +2582,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Non è più abbinato: abbinalo di nuovo da «Sincronizza con altri»';
+      'Non è più abbinato: abbinalo di nuovo da Impostazioni › Sincronizzazione';
 
   @override
   String get sync_problem_peer_error =>
@@ -2635,7 +2635,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'Sull’altro telefono: Impostazioni › Sincronizzazione › Sincronizza con altri › Unisciti a un gruppo';
+      'Sull’altro telefono: Impostazioni › Sincronizzazione › Unisciti a un gruppo';
 
   @override
   String get sync_invite_nearby_title => 'Visibile ai telefoni vicini';
@@ -3210,7 +3210,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Per scambiare questo gruppo serve la sincronizzazione via Wi-Fi.';
 
   @override
-  String get sync_turn_on_wifi => 'Attiva il Wi-Fi';
+  String get sync_turn_on_wifi => 'Attiva la sincronizzazione Wi-Fi';
 
   @override
   String get sync_more_options => 'Altre opzioni';
@@ -3247,7 +3247,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sync_offer_share => 'Condividi';
 
   @override
-  String get sync_offer_pending => 'Richiesta inviata · aspetta che accetti';
+  String get sync_offer_pending => 'Richiesta inviata · in attesa che accetti';
 
   @override
   String get sync_offer_declined => 'Non accettato';
@@ -3430,6 +3430,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get split_all => 'Tutti';
 
   @override
+  String split_share_one(String amount, String name) {
+    return '$amount a $name';
+  }
+
+  @override
   String balances_share_footer_total(String total) {
     return 'Totale $total';
   }
@@ -3507,22 +3512,52 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String import_warn_currency(int count) {
-    return '$count spese in altre valute non importate: il file non le converte.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese in altre valute non importate: il file non le converte.',
+      one:
+          '$count spesa in un’altra valuta non importata: il file non la converte.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_parts(int count) {
-    return '$count spese con quote diverse sono diventate una spesa per persona: i saldi restano uguali.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese con quote diverse sono diventate una spesa per persona: i saldi restano uguali.',
+      one:
+          '$count spesa con quote diverse è diventata una spesa per persona: i saldi restano uguali.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_several(int count) {
-    return '$count spese pagate da più persone: i saldi restano uguali, il totale può cambiare.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count spese pagate da più persone: i saldi restano uguali, il totale può cambiare.',
+      one:
+          '$count spesa pagata da più persone: i saldi restano uguali, il totale può cambiare.',
+    );
+    return '$_temp0';
   }
 
   @override
   String import_warn_skipped(int count) {
-    return '$count righe senza data o importo non importate.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count righe senza data o importo non importate.',
+      one: '$count riga senza data o importo non importata.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -3537,4 +3572,22 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String get attachment_needs_update =>
+      'È sul telefono che l’ha aggiunto: arriva quando quel telefono aggiorna Caravella.';
+
+  @override
+  String get authorship_you => 'te';
+
+  @override
+  String get authorship_this_phone => 'su questo telefono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'sul telefono $device';
+  }
+
+  @override
+  String get attachment_short => 'Allegato';
 }

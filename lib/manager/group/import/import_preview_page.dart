@@ -115,17 +115,35 @@ class _ImportPreviewPageState extends State<ImportPreviewPage> {
     final empty = draft.expenses.isEmpty && draft.payments.isEmpty;
     final canCreate = !empty && !_saving && _name.text.trim().isNotEmpty;
 
-    Widget figure(String value, String label) => Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
+    // One line each: a narrow column shrinks the figure and its label
+    // instead of breaking "repayments" in the middle; the total, the
+    // longest, gets twice the room.
+    Widget figure(String value, String label, {int flex = 1}) => Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                maxLines: 1,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-          Text(label, style: AppTextStyles.subtle(context)),
-        ],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: AppTextStyles.subtle(context),
+              ),
+            ),
+          ],
+        ),
       ),
     );
 
@@ -188,6 +206,7 @@ class _ImportPreviewPageState extends State<ImportPreviewPage> {
                         Localizations.maybeLocaleOf(context),
                       ),
                       gloc.import_stat_total,
+                      flex: 2,
                     ),
                   ],
                 ),

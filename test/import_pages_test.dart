@@ -41,6 +41,18 @@ void main() {
     );
     expect(groupNameFromFile('spese-casa-2026.csv'), 'Spese casa 2026');
     expect(groupNameFromFile('trip.csv'), 'Trip');
+    // Caravella's own export.
+    expect(groupNameFromFile('20261206_lisbon_export.csv'), 'Lisbon');
+  });
+
+  test('the warnings say "1 row", not "1 rows"', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    expect(en.import_warn_skipped(1), startsWith('1 row without'));
+    expect(en.import_warn_skipped(2), startsWith('2 rows without'));
+    expect(en.import_warn_currency(1), startsWith('1 expense in another'));
+    final it = lookupAppLocalizations(const Locale('it'));
+    expect(it.import_warn_several(1), startsWith('1 spesa pagata'));
+    expect(it.import_warn_parts(3), startsWith('3 spese con'));
   });
 
   testWidgets('the columns found, and the first rows as they come in', (
@@ -126,13 +138,15 @@ void main() {
     expect(find.text('repayments'), findsOneWidget);
     expect(find.textContaining('EUR'), findsWidgets);
     expect(
-      find.textContaining('1 expenses in other currencies'),
+      find.textContaining('1 expense in another currency'),
       findsOneWidget,
     );
     expect(find.textContaining('one expense per person'), findsOneWidget);
 
     await tester.tap(find.text('Create group'));
-    for (var i = 0; i < 5 && created == null; i++) {
+    // The group is saved to a real SQLite file: up to 5 s on a busy CI
+    // runner (it took more than the 0.5 s once waited here).
+    for (var i = 0; i < 50 && created == null; i++) {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
@@ -147,5 +161,35 @@ void main() {
     expect(group.currencyCode, 'EUR');
     expect(group.payments, hasLength(1));
     expect(group.expenses, hasLength(4));
+  });
+
+  testWidgets('the figures stay on one line on a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3; // 360 × 800 dp
+    addTearDown(tester.view.reset);
+    final draft = SplitwiseImport.read(
+      CsvTable.parse(
+        'Date,Description,Category,Cost,Currency,Anna,Luca\n'
+        '2026-11-12,Flights,Transport,1278,EUR,639,-639\n'
+        '2026-11-13,Pizza,Food,100,EUR,50,-50\n'
+        '2026-11-20,Luca paid Anna,Payment,20,EUR,-20,20\n',
+      ),
+    );
+    await tester.pumpWidget(
+      app(
+        ImportPreviewPage(
+          draft: draft,
+          fileName: 'splitwise_lisbon_2026-11-28.csv',
+          title: 'Import from Splitwise',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // One line of 12–14 px text, not "repayment" / "s" on two.
+    final style = tester.widget<Text>(find.text('repayments')).style;
+    final line = (style?.fontSize ?? 14) * (style?.height ?? 1.5) + 1;
+    expect(tester.getSize(find.text('repayments')).height, lessThan(line));
+    expect(tester.getSize(find.textContaining('1378')).height, lessThan(40));
+    expect(tester.takeException(), isNull);
   });
 }

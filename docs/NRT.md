@@ -41,6 +41,7 @@ adb -s $DEV install /tmp/old/build/app/outputs/flutter-apk/app-staging-debug.apk
 | 0.2 | `adb -s $DEV install -r /tmp/new/build/app/outputs/flutter-apk/app-staging-debug.apk`, then open the app | No crash, no empty Home. Every group, expense, attachment (each once, not repeated) and payment is there, the archived group is still archived, the deleted one doesn't come back. The totals and balances are the same as before the upgrade |
 | 0.3 | Edit an expense and a group, then force-stop and reopen | The changes are kept |
 | 0.4 | Restore the 2.4 backup made in 0.1 | It is restored |
+| 0.5 | On the new version make two backups, one with an expense for only some people and one without; uninstall, install the old version again and restore each | With an expense for some people: "This backup comes from a newer Caravella", nothing replaced. Without: every group is restored (attachments excepted: the old version ignores the backup's files) |
 
 Then uninstall and go on with the rc's own APK, as in the setup.
 
@@ -68,14 +69,15 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 2.6 | Cards: a group with a colour, one with none, one with a light photo and one with a dark photo, in both themes | Each card is in a tint of its colour (grey without one) with readable text and the type's icon faint in the corner; under a photo the card takes the photo's tone and the photo fades in over it, never popping in |
 | 2.7 | Groups tab with five or more groups, one of them the favorite | A grid of same-size tiles, most recent activity first; the favorite has a heart on its chip and no wide card on top |
 | 2.8 | Open a group | No spinner or dot in the middle of the screen before the page |
-| 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group whose balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
-| 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates), then Caravella's own CSV export | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. The re-imported export keeps who each expense is for |
+| 2.9 | Groups + › Import from… › Splitwise, pick a real Splitwise group export | The preview shows the group's name, people, expenses, repayments and total; Create group adds a new group and opens it; its balances match Splitwise's to the cent. A file that isn't a Splitwise export says so |
+| 2.10 | Groups + › Import from… › CSV file, pick a spreadsheet saved as CSV (`;` and day-first dates) | The columns are recognized; changing one updates the first rows; without "paid by", Next waits for who paid. A file with one row left out says "1 row …", not "1 rows" |
+| 2.11 | Export a group as CSV (one person who never paid, one expense for some people), then Groups + › Import from… › CSV file with that file | The group is named as the original ("Lisbon", not "20261206_lisbon_export"); every person is there, including who never paid; each expense is for the same people; the balances match the original group |
 
 ## 3. Expenses
 
 | # | Step | Expected |
 |---|---|---|
-| 3.1 | Quick sheet: amount, description, paid by, category, Add | Saved. Totals, Today and the list update |
+| 3.1 | Quick sheet: amount, then the keyboard's Next/Enter, description, paid by, category, Add | Enter on the amount moves to the description, with no "Enter a name" error. Saved. Totals, Today and the list update |
 | 3.2 | Quick sheet, then **More details** | The full page opens with what was typed, and the keyboard stays down |
 | 3.3 | Full form: date, place, note, two attachments (photo and file) | All saved and shown, each attachment once, when the expense is reopened |
 | 3.4 | Open an expense | The top reads like the expense: group · date on a small line, the description as the title, the amount large with its currency after ("42 €"), then "Paid by … · … per person". No "Edit expense" title. Save is grey |
@@ -119,7 +121,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 6.3 | Untick it | It is back as it was |
 | 6.4 | Tick a suggested payment and save a smaller amount | Paid in part: the rest is still suggested |
 | 6.5 | Record a payment (last row): pick who gives, to whom, an amount | The giver isn't offered as receiver; Save is off until all is set. Saved, it is among the payments made, and only those two balances move. Nothing in the expense list, totals or statistics |
-| 6.6 | New expense: Pizza 12 €, paid by Anna; tap "Split among everyone", untick Everyone, tick Luca, Done | The row reads "For Luca" with his avatar; "Paid by Anna" without a per-person amount. Saved: the list says "Anna · Food · for Luca"; in Balances Luca owes Anna 12 € more, no one else moves; the "Share per person" card is gone |
+| 6.6 | New expense: Pizza 12 €, paid by Anna; More details, tap "Split among everyone", tap Luca | "For whom" opens under the details, in the same page, with Luca chosen and "12.00 € for Luca"; "Paid by Anna" without a per-person amount. Saved: the list says "Anna · Food · for Luca"; in Balances Luca owes Anna 12 € more, no one else moves; the "Share per person" card is gone |
 | 6.7 | The same group synced with a phone still on 2.5 | Before the Pizza, syncing works as usual. After it, the 2.5 phone says to update Caravella and keeps its data; once updated, it gets the Pizza "for Luca" |
 
 ## 7. Statistics
@@ -138,7 +140,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 8.4 | Backup, then delete a group, then restore the backup | The group is back with its expenses, payments, budget and second currency |
 | 8.5 | Check for updates (Play build) | No crash. An available update shows no version line |
 | 8.6 | Predictive back: drag slowly from the left edge on the group page, the expense form and Settings, then let go or drag back | The page underneath shows as the current one shrinks; letting go goes back, dragging back stays. A group without a name and an expense with unsaved changes still hold you back |
-| 8.7 | Sheets: General › Currency › the list, Background › Color, Budget › the pencil; an attachment's sources; voice in the expense sheet | Each opens inside the same sheet (a second screen with a back arrow, or in place), never a sheet on top of another. Every sheet opens and closes with the same gentle motion |
+| 8.7 | Sheets: General › Currency › the list, Background › Color, Budget › the pencil; an attachment's sources; voice in the expense sheet; "Split among everyone" in the expense details | Each opens inside the same sheet (a second screen with a back arrow, or in place), never a sheet on top of another. Every sheet opens and closes with the same gentle motion |
 
 ## 9. Sync
 
