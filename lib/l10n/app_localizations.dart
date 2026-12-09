@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title

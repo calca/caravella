@@ -58,7 +58,9 @@ void main() {
     );
     expect(find.text('Sara’s tablet'), findsOneWidget);
     expect(
-      find.text('Not paired any more: pair it again from “Sync with others”'),
+      find.text(
+        'Not paired any more: pair it again from Settings › Synchronization',
+      ),
       findsOneWidget,
     );
   });

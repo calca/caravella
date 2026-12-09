@@ -2585,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Ya no está emparejado: vuelve a emparejarlo desde «Sincroniza con otros»';
+      'Ya no está emparejado: vuelve a emparejarlo desde Configuración › Sincronización';
 
   @override
   String get sync_problem_peer_error =>
@@ -2639,7 +2639,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'En el otro teléfono: Configuración › Sincronización › Sincroniza con otros › Unirse a un grupo';
+      'En el otro teléfono: Configuración › Sincronización › Unirse a un grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visible para teléfonos cercanos';

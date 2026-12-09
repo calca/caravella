@@ -1096,7 +1096,7 @@
   ,"sync_unknown_device": "Unknown device"
   ,"sync_problem_not_shared": "{device} sent this group, but it isn’t shared with that device here: share it again"
   ,"sync_problem_unreadable": "Couldn’t be read: update Caravella on both devices"
-  ,"sync_problem_not_paired": "Not paired any more: pair it again from “Sync with others”"
+  ,"sync_problem_not_paired": "Not paired any more: pair it again from Settings › Synchronization"
   ,"sync_problem_peer_error": "The other device answered with an error: try again later"
   ,"sync_problem_cloud": "Couldn’t reach Google Drive: check the connection"
   ,"sync_problem_failed": "Sync didn’t go through"
@@ -1120,7 +1120,7 @@
   ,"@sync_invite_button_desc_wifi": {"description": "Invite/Join sync flow: sync invite button desc wifi"}
   ,"sync_invite_title": "Invite to «{title}»"
   ,"@sync_invite_title": {"description": "Invite/Join sync flow: sync invite title", "placeholders": {"title": {"type": "String"}}}
-  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Sync with others › Join a group"
+  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Join a group"
   ,"@sync_invite_other_phone": {"description": "Invite/Join sync flow: sync invite other phone"}
   ,"sync_invite_nearby_title": "Visible to nearby phones"
   ,"@sync_invite_nearby_title": {"description": "Invite/Join sync flow: sync invite nearby title"}
