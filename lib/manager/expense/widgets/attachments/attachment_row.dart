@@ -25,11 +25,16 @@ class AttachmentRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onRemove;
 
+  /// Its own side margin (16); off in a row of the Details card, which has
+  /// the card's.
+  final bool inset;
+
   const AttachmentRow({
     super.key,
     required this.filePath,
     required this.onTap,
     this.onRemove,
+    this.inset = true,
   });
 
   static const double _previewSize = 40;
@@ -114,8 +119,8 @@ class AttachmentRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 64),
         child: Padding(
           padding: EdgeInsetsDirectional.only(
-            start: 16,
-            end: onRemove == null ? 16 : 4,
+            start: inset ? 16 : 0,
+            end: onRemove == null ? (inset ? 16 : 0) : 4,
             top: 8,
             bottom: 8,
           ),

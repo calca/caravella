@@ -6281,6 +6281,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'on the phone {device}'**
   String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
 }
 
 class _AppLocalizationsDelegate
