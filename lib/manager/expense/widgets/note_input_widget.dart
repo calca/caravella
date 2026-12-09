@@ -10,6 +10,9 @@ class NoteInputWidget extends StatelessWidget {
   final VoidCallback? onFieldSubmitted;
   final bool enabled;
 
+  /// In a row of the Details card: no box, it grows from one line.
+  final bool bare;
+
   const NoteInputWidget({
     super.key,
     required this.controller,
@@ -18,6 +21,7 @@ class NoteInputWidget extends StatelessWidget {
     this.textInputAction,
     this.onFieldSubmitted,
     this.enabled = true,
+    this.bare = false,
   });
 
   @override
@@ -34,15 +38,17 @@ class NoteInputWidget extends StatelessWidget {
         enabled: enabled,
         maxLines: null,
         // Longer than the description: room for a few lines at a glance.
-        minLines: 4,
+        minLines: bare ? 1 : 4,
         style: textStyle ?? FormTheme.getMultilineTextStyle(context),
-        decoration: FormTheme.getCardDecoration(
-          fillColor: s.raisedSurface,
-          borderColor: CardOutline.colorFor(theme.brightness),
-          focusColor: s.primary,
-          errorColor: s.error,
-          hintText: gloc.note_hint,
-        ),
+        decoration: bare
+            ? InputDecoration.collapsed(hintText: gloc.note_hint)
+            : FormTheme.getCardDecoration(
+                fillColor: s.raisedSurface,
+                borderColor: CardOutline.colorFor(theme.brightness),
+                focusColor: s.primary,
+                errorColor: s.error,
+                hintText: gloc.note_hint,
+              ),
         textInputAction: textInputAction ?? TextInputAction.newline,
         onFieldSubmitted: onFieldSubmitted != null
             ? (_) => onFieldSubmitted!()

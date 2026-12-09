@@ -24,6 +24,14 @@ class AttachmentInputWidget extends StatefulWidget {
   /// expense form swaps it for the full strip once there is one).
   final bool asPill;
 
+  /// In a row of the Details card: no title or outline, the rows and the
+  /// add pill only.
+  final bool bare;
+
+  /// The pill's label instead of "Add attachment" ("Attachment", next to
+  /// "Place" and "Note" in the Details card).
+  final String? pillLabel;
+
   const AttachmentInputWidget({
     super.key,
     required this.groupId,
@@ -34,6 +42,8 @@ class AttachmentInputWidget extends StatefulWidget {
     required this.onAttachmentTapped,
     this.enabled = true,
     this.asPill = false,
+    this.bare = false,
+    this.pillLabel,
   });
 
   @override
@@ -87,7 +97,7 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
               )
             : null,
         // Same pill as under the list once there is one.
-        label: loc.attachment_source,
+        label: widget.pillLabel ?? loc.attachment_source,
         style: FormPillStyle.add,
         onTap: widget.enabled && !busy ? _toggleSources : null,
       );
@@ -101,54 +111,59 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
     final attachments = _stateManager.attachments;
     final busy = _stateManager.isProcessing;
     final radius = BorderRadius.circular(16);
+    final list = Column(
+      children: [
+        for (var i = 0; i < attachments.length; i++) ...[
+          if (i > 0)
+            Divider(
+              height: 1,
+              indent: 52,
+              color: CardOutline.colorFor(theme.brightness),
+            ),
+          AttachmentRow(
+            inset: !widget.bare,
+            filePath: attachments[i],
+            onTap: () => widget.onAttachmentTapped(attachments[i]),
+            onRemove: widget.enabled
+                ? () {
+                    _stateManager.removeAttachment(i);
+                    widget.onAttachmentRemoved(i);
+                  }
+                : null,
+          ),
+        ],
+      ],
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: FormSectionLabel(loc.attachments)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-              child: Text(
-                '${_stateManager.count}/${_stateManager.maxAttachments}',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+        if (widget.bare)
+          list
+        else ...[
+          Row(
+            children: [
+              Expanded(child: FormSectionLabel(loc.attachments)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
+                child: Text(
+                  '${_stateManager.count}/${_stateManager.maxAttachments}',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-            ),
-          ],
-        ),
-        CardOutline(
-          borderRadius: radius,
-          child: Material(
-            color: theme.colorScheme.raisedSurface,
+            ],
+          ),
+          CardOutline(
             borderRadius: radius,
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (var i = 0; i < attachments.length; i++) ...[
-                  if (i > 0)
-                    Divider(
-                      height: 1,
-                      indent: 68,
-                      endIndent: 16,
-                      color: CardOutline.colorFor(theme.brightness),
-                    ),
-                  AttachmentRow(
-                    filePath: attachments[i],
-                    onTap: () => widget.onAttachmentTapped(attachments[i]),
-                    onRemove: widget.enabled
-                        ? () {
-                            _stateManager.removeAttachment(i);
-                            widget.onAttachmentRemoved(i);
-                          }
-                        : null,
-                  ),
-                ],
-              ],
+            child: Material(
+              color: theme.colorScheme.raisedSurface,
+              borderRadius: radius,
+              clipBehavior: Clip.antiAlias,
+              child: list,
             ),
           ),
-        ),
+        ],
         if (widget.enabled && (_stateManager.canAddMore || busy))
           Padding(
             padding: const EdgeInsets.only(top: 4),

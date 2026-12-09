@@ -59,6 +59,10 @@ class SplitPicker extends StatelessWidget {
   final ValueChanged<List<String>?> onChanged;
   final bool enabled;
 
+  /// The "For whom" title with the share; off in the Details card, whose
+  /// row says it.
+  final bool showTitle;
+
   const SplitPicker({
     super.key,
     required this.participants,
@@ -67,6 +71,7 @@ class SplitPicker extends StatelessWidget {
     required this.currency,
     required this.onChanged,
     this.enabled = true,
+    this.showTitle = true,
   });
 
   void _toggle(ExpenseParticipant p) {
@@ -90,7 +95,7 @@ class SplitPicker extends StatelessWidget {
   }
 
   /// "12.00 € for Luca" for one person, else "4.00 € per person".
-  static String _share(
+  static String shareText(
     gen.AppLocalizations gloc,
     List<ExpenseParticipant> among,
     String amount,
@@ -107,7 +112,7 @@ class SplitPicker extends StatelessWidget {
     final amount = this.amount;
     final share = amount == null || amount <= 0 || among.isEmpty
         ? null
-        : _share(
+        : shareText(
             gloc,
             among,
             CurrencyDisplay.formatLocalizedText(
@@ -119,24 +124,25 @@ class SplitPicker extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            FormSectionLabel(gloc.split_title),
-            if (share != null)
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 8, bottom: 8),
-                  child: Text(
-                    share,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+        if (showTitle)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              FormSectionLabel(gloc.split_title),
+              if (share != null)
+                Flexible(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8, bottom: 8),
+                    child: Text(
+                      share,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: 0,

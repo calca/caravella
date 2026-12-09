@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../../widgets/detail_row.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
@@ -19,6 +20,10 @@ class LocationInputWidget extends StatefulWidget {
   final Function(bool)? onRetrievalStatusChanged;
   final bool enabled;
 
+  /// Once there is a place, a row of the Details card (name and address)
+  /// instead of a pill.
+  final bool asRow;
+
   const LocationInputWidget({
     super.key,
     this.initialLocation,
@@ -27,6 +32,7 @@ class LocationInputWidget extends StatefulWidget {
     this.isRetrieving = false,
     this.onRetrievalStatusChanged,
     this.enabled = true,
+    this.asRow = false,
   });
 
   @override
@@ -231,6 +237,18 @@ class _LocationInputWidgetState extends State<LocationInputWidget> {
           (location.latitude != null && location.longitude != null
               ? '${location.latitude!.toStringAsFixed(4)}, ${location.longitude!.toStringAsFixed(4)}'
               : gloc.location);
+      if (widget.asRow) {
+        final address = location.address;
+        return DetailRow(
+          icon: Icons.place_outlined,
+          semanticsLabel: '${gloc.location}: $displayText',
+          onTap: widget.enabled ? _showLocationDetails : null,
+          child: DetailText(
+            displayText,
+            sub: address != null && address != displayText ? address : null,
+          ),
+        );
+      }
       return ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 240),
         child: FormPill(

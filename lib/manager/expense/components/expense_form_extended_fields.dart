@@ -8,6 +8,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/date_selector_widget.dart';
 import '../widgets/note_input_widget.dart';
 import '../widgets/split_row.dart';
+import '../widgets/detail_row.dart';
 import '../widgets/attachment_input_widget.dart';
 import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
@@ -63,6 +64,9 @@ class ExpenseFormExtendedFields extends StatefulWidget {
 class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
   bool _noteOpened = false;
   bool _splitOpened = false;
+
+  /// The split's row shows the people to pick (not its summary).
+  bool _splitEditing = false;
 
   ExpenseFormController get _controller => widget.controller;
 
@@ -163,18 +167,42 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       );
     }
 
-    // Canvas Fix26 C (2026-12-09): one rule for every detail — what isn't
-    // there yet is a dashed pill under "Details"; what is there is a
-    // section with its title: note and for whom first, as a pill opens them
-    // here (at the bottom the note opened far from it), then place and
-    // attachments. The date, always set, comes first. (Before, some pills opened something on top and others
-    // turned into sections below.)
+    // Canvas D2-bis (2026-12-09): one card, a row per detail with its
+    // icon where a title was and its content in full — date, for whom,
+    // place, attachments, note, in that order; what isn't there yet is a
+    // row of small dashed pills at the bottom of the same card. Tapping one
+    // makes it its row, in its place.
     final hasPlace = state.location != null;
-    final pills = <Widget>[
+    final among = ExpenseDetails.splitOf(state.sharedWith, widget.participants);
+    final amount = state.groupAmount;
+    final each = amount == null || amount <= 0 || among.isEmpty
+        ? null
+        : CurrencyDisplay.formatLocalizedText(
+            amount / among.length,
+            widget.currency,
+            Localizations.maybeLocaleOf(context),
+          );
+    final share = each == null
+        ? null
+        : SplitPicker.shareText(gloc, among, each);
+    // Under "For Luca", the amount alone ("12.00 € for Luca" said it twice).
+    final shareUnder = among.length == 1 ? each : share;
+    final missing = <Widget>[
+      if (canSplit && !showSplit && enabled)
+        FormPill(
+          icon: Icons.groups_outlined,
+          label: gloc.split_title,
+          style: FormPillStyle.add,
+          onTap: () => setState(() {
+            _splitOpened = true;
+            _splitEditing = true;
+          }),
+        ),
       if (!hasPlace && enabled) _place(enabled),
       if (!hasAttachments && enabled)
         AttachmentInputWidget(
           asPill: true,
+          pillLabel: gloc.attachment_short,
           groupId: widget.groupId,
           groupName: widget.groupName,
           attachments: state.attachments,
@@ -189,45 +217,86 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
           style: FormPillStyle.add,
           onTap: _openNote,
         ),
-      if (canSplit && !showSplit && enabled)
-        FormPill(
-          icon: Icons.groups_outlined,
-          label: gloc.split_everyone,
-          style: FormPillStyle.add,
-          onTap: () => setState(() => _splitOpened = true),
-        ),
     ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        FormSectionLabel(gloc.date),
-        Wrap(
-          children: [
-            DateSelectorWidget(
-              selectedDate: state.date,
-              tripStartDate: widget.tripStartDate,
-              tripEndDate: widget.tripEndDate,
-              onDateSelected: _controller.updateDate,
-              locale: widget.locale,
-              enabled: enabled,
-            ),
-          ],
-        ),
-        if (pills.isNotEmpty) ...[
-          FormSectionLabel(gloc.expense_details_section),
-          Wrap(
-            spacing: AppSpacing.xs,
-            // FormPill's own touch margin already spaces the rows.
-            runSpacing: 0,
-            children: pills,
+    final rows = <Widget>[
+      DateSelectorWidget(
+        asRow: true,
+        selectedDate: state.date,
+        tripStartDate: widget.tripStartDate,
+        tripEndDate: widget.tripEndDate,
+        onDateSelected: _controller.updateDate,
+        locale: widget.locale,
+        enabled: enabled,
+      ),
+      if (showSplit)
+        _splitEditing && enabled
+            ? TapRegion(
+                // A tap outside folds it back into its summary.
+                onTapOutside: (_) => setState(() => _splitEditing = false),
+                child: DetailRow(
+                  icon: Icons.groups_outlined,
+                  alignTop: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DetailText(gloc.split_title, sub: share),
+                      SplitPicker(
+                        showTitle: false,
+                        participants: widget.participants,
+                        sharedWith: state.sharedWith,
+                        amount: state.groupAmount,
+                        currency: widget.currency,
+                        onChanged: (ids) {
+                          // Back to everyone folds it into its pill again.
+                          if (ids == null) {
+                            setState(() {
+                              _splitOpened = false;
+                              _splitEditing = false;
+                            });
+                          }
+                          _controller.updateSharedWith(ids);
+                        },
+                        enabled: enabled,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : DetailRow(
+                icon: Icons.groups_outlined,
+                onTap: enabled
+                    ? () => setState(() => _splitEditing = true)
+                    : null,
+                child: DetailText(
+                  SplitText.row(gloc, among, widget.participants),
+                  sub: shareUnder,
+                ),
+              ),
+      if (hasPlace) _place(enabled, asRow: true),
+      if (hasAttachments)
+        DetailRow(
+          icon: Icons.attach_file_rounded,
+          alignTop: true,
+          child: AttachmentInputWidget(
+            bare: true,
+            groupId: widget.groupId,
+            groupName: widget.groupName,
+            attachments: state.attachments,
+            onAttachmentAdded: _controller.addAttachment,
+            onAttachmentRemoved: _removeAttachment,
+            onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
+            enabled: enabled,
           ),
-        ],
-        if (showNote) ...[
-          FormSectionLabel(gloc.note),
-          KeyedSubtree(
+        ),
+      if (showNote)
+        DetailRow(
+          icon: Icons.sticky_note_2_outlined,
+          alignTop: true,
+          child: KeyedSubtree(
             key: _controller.noteFieldKey,
             child: NoteInputWidget(
+              bare: true,
               controller: _controller.noteController,
               focusNode: _controller.noteFocus,
               textInputAction: widget.isFormValid
@@ -239,42 +308,56 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               enabled: enabled,
             ),
           ),
-        ],
-        if (showSplit)
-          SplitPicker(
-            participants: widget.participants,
-            sharedWith: state.sharedWith,
-            amount: state.groupAmount,
-            currency: widget.currency,
-            onChanged: (ids) {
-              // Back to everyone folds it into its pill again.
-              if (ids == null) setState(() => _splitOpened = false);
-              _controller.updateSharedWith(ids);
-            },
-            enabled: enabled,
+        ),
+    ];
+
+    final theme = Theme.of(context);
+    final line = CardOutline.colorFor(theme.brightness);
+    final radius = BorderRadius.circular(20);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FormSectionLabel(gloc.expense_details_section),
+        CardOutline(
+          borderRadius: radius,
+          child: Material(
+            color: theme.colorScheme.raisedSurface,
+            borderRadius: radius,
+            clipBehavior: Clip.antiAlias,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, row) in rows.indexed) ...[
+                    if (i > 0) Divider(height: 1, indent: 36, color: line),
+                    row,
+                  ],
+                  if (missing.isNotEmpty) ...[
+                    Divider(height: 1, color: line),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: 0,
+                        children: missing,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
           ),
-        if (hasPlace) ...[
-          FormSectionLabel(gloc.location),
-          Wrap(children: [_place(enabled)]),
-        ],
-        if (hasAttachments)
-          AttachmentInputWidget(
-            groupId: widget.groupId,
-            groupName: widget.groupName,
-            attachments: state.attachments,
-            onAttachmentAdded: _controller.addAttachment,
-            onAttachmentRemoved: _removeAttachment,
-            onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
-            enabled: enabled,
-          ),
+        ),
       ],
     );
   }
 
-  /// The place: a dashed pill while there is none, its section once set.
-  Widget _place(bool enabled) => KeyedSubtree(
+  /// The place: a dashed pill while there is none, its row once set.
+  Widget _place(bool enabled, {bool asRow = false}) => KeyedSubtree(
     key: _controller.locationFieldKey,
     child: LocationInputWidget(
+      asRow: asRow,
       initialLocation: _controller.state.location,
       onLocationChanged: _controller.updateLocation,
       isRetrieving: _controller.state.isRetrievingLocation,

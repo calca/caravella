@@ -3436,4 +3436,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String authorship_on_phone(String device) {
     return '在手机 $device 上';
   }
+
+  @override
+  String get attachment_short => '附件';
 }

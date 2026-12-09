@@ -3590,4 +3590,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String authorship_on_phone(String device) {
     return 'en el teléfono $device';
   }
+
+  @override
+  String get attachment_short => 'Adjunto';
 }

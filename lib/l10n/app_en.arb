@@ -1612,4 +1612,6 @@
   ,"@authorship_this_phone": {"description": "Expense page, who added/edited it: authorship_this_phone"}
   ,"authorship_on_phone": "on the phone {device}"
   ,"@authorship_on_phone": {"description": "Expense page, who added/edited it: authorship_on_phone", "placeholders": {"device": {"type": "String"}}}
+  ,"attachment_short": "Attachment"
+  ,"@attachment_short": {"description": "Expense Details card: the pill adding an attachment, next to Place and Note"}
 }
