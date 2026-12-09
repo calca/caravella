@@ -7,13 +7,11 @@ import 'package:material_ui/material_ui.dart';
 enum ExpenseKind { expense, income, payment }
 
 /// Where the form shows its title, "New expense ▾", which opens
-/// [ExpenseKindSheet].
+/// [ExpenseKindSheet]. Not in the quick-add sheet: the kind sheet would
+/// open on top of it.
 enum ExpenseKindTitleMode {
-  /// No title (the page draws its own, or the form is in a list).
+  /// No title (the page draws its own, or the form is in the sheet).
   none,
-
-  /// The quick-add sheet: a smaller title at the top.
-  sheet,
 
   /// The full page: the group's name above, the title large.
   page,

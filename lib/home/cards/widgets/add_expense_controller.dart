@@ -48,7 +48,6 @@ class AddExpenseController {
     notifier.setCurrentGroup(currentGroup);
 
     final parentContext = context;
-    final nav = Navigator.of(context);
     // Set once "More details" hands over to the full page, which then owns
     // the current group: the sheet closing underneath must not clear it.
     var expanded = false;
@@ -108,8 +107,6 @@ class AddExpenseController {
             onParticipantAdded: (participantName) async {
               await notifier.addParticipant(participantName);
             },
-            onRecordPayment: (state) =>
-                _recordPayment(nav, currentGroup, state),
             onExpand: (currentState) {
               expanded = true;
               _expandToFullPage(context, currentGroup, currentState);
@@ -466,8 +463,6 @@ class _ExpenseEntrySheetWithState extends StatefulWidget {
   final void Function(ExpenseFormState)? onExpand;
   final bool showGroupHeader;
   final ExpenseDetails? initialExpense;
-  final void Function(ExpenseFormState)? onRecordPayment;
-
   const _ExpenseEntrySheetWithState({
     required this.group,
     required this.onExpenseSaved,
@@ -477,7 +472,6 @@ class _ExpenseEntrySheetWithState extends StatefulWidget {
     this.onExpand,
     this.showGroupHeader = true,
     this.initialExpense,
-    this.onRecordPayment,
   });
 
   @override
@@ -513,7 +507,6 @@ class _ExpenseEntrySheetWithStateState
       showGroupHeader: widget.showGroupHeader,
       onFormValidityChanged: _updateFormValidity,
       initialExpense: widget.initialExpense,
-      onRecordPayment: widget.onRecordPayment,
     );
   }
 }

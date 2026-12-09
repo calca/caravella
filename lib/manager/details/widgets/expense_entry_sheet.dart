@@ -3,7 +3,6 @@ import 'package:caravella_core/caravella_core.dart';
 import '../../expense/components/expense_form_component.dart';
 import '../../expense/components/expense_form_config.dart';
 import '../../expense/state/expense_form_state.dart';
-import '../../expense/widgets/expense_kind.dart';
 import '../../expense/widgets/expense_form_actions_widget.dart';
 
 /// Unified sheet for creating or editing an expense.
@@ -22,9 +21,6 @@ class ExpenseEntrySheet extends StatefulWidget {
   final void Function(bool)? onFormValidityChanged;
   final void Function(VoidCallback?)? onSaveCallbackChanged;
 
-  /// See [ExpenseFormConfig.onRecordPayment].
-  final void Function(ExpenseFormState)? onRecordPayment;
-
   const ExpenseEntrySheet({
     super.key,
     required this.group,
@@ -38,7 +34,6 @@ class ExpenseEntrySheet extends StatefulWidget {
     this.showGroupHeader = true,
     this.onFormValidityChanged,
     this.onSaveCallbackChanged,
-    this.onRecordPayment,
   });
 
   @override
@@ -52,7 +47,6 @@ class _ExpenseEntrySheetState extends State<ExpenseEntrySheet> {
   VoidCallback? _voiceCallback;
   VoidCallback? _scanCallback;
   VoidCallback? _scanFromGalleryCallback;
-  bool _income = false;
 
   @override
   void initState() {
@@ -130,12 +124,9 @@ class _ExpenseEntrySheetState extends State<ExpenseEntrySheet> {
                     onDelete: widget.onDelete,
                     scrollController: _scrollController,
                     onExpand: widget.onExpand,
-                    // "New expense ▾": money in or a payment (#877).
-                    kindTitle: isEdit || readOnly
-                        ? ExpenseKindTitleMode.none
-                        : ExpenseKindTitleMode.sheet,
-                    onRecordPayment: widget.onRecordPayment,
-                    onIncomeChanged: (income) => _later(() => _income = income),
+                    // No "New expense ▾" here: its sheet would open on top
+                    // of this one. Money in is on the full page ("More
+                    // details", or from the group's list).
                     isReadOnly: readOnly,
                     onFormValidityChanged: (valid) {
                       widget.onFormValidityChanged?.call(valid);
@@ -167,7 +158,6 @@ class _ExpenseEntrySheetState extends State<ExpenseEntrySheet> {
                   onSave: _saveCallback,
                   isFormValid: _isFormValid,
                   isEdit: isEdit,
-                  income: _income,
                   onDelete: isEdit ? widget.onDelete : null,
                   showVoiceButton: !isEdit,
                   onVoiceTap: _voiceCallback,

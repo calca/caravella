@@ -50,9 +50,12 @@ internal object AppFunctionStorageReader {
     // All SQLite reads go through one of these two views instead of hand-rolled
     // per-function JOINs/WHERE clauses, so "which groups count as active" and
     // "how do expenses join to category/participant names" each live in one
-    // place. group_summary_view backs getActiveGroupsSqlite, getTotalBalanceSqlite
+    // place. group_summary_view_v2 backs getActiveGroupsSqlite, getTotalBalanceSqlite
     // and getWidgetTotalsSqlite; expense_details_view backs getRecentExpensesSqlite.
-    private const val VIEW_GROUP_SUMMARY = "group_summary_view"
+    // v2 (2.7, #877): today and week count spending only, money in (a
+    // negative amount) is left out as in the app; the old view is dropped.
+    private const val VIEW_GROUP_SUMMARY = "group_summary_view_v2"
+    private const val VIEW_GROUP_SUMMARY_OLD = "group_summary_view"
     private const val VIEW_EXPENSE_DETAILS = "expense_details_view"
     private const val DEFAULT_CURRENCY = "€"
 
@@ -211,7 +214,7 @@ internal object AppFunctionStorageReader {
     // ------------------------------------------------------------------
 
     // Every read below goes through openDbReadWrite() rather than a
-    // read-only connection: the shared views (group_summary_view,
+    // read-only connection: the shared views (group_summary_view_v2,
     // expense_details_view) are created lazily on first access via
     // CREATE VIEW IF NOT EXISTS, which needs write access.
     /** The names of [table]'s columns (older databases lack the sync ones). */
@@ -410,6 +413,7 @@ internal object AppFunctionStorageReader {
             // No early return on a remembered "done": the database file can be
             // replaced while the process lives (backup restore, cleared data),
             // taking the views with it. CREATE VIEW IF NOT EXISTS is cheap.
+            db.execSQL("DROP VIEW IF EXISTS $VIEW_GROUP_SUMMARY_OLD")
             if (groupSummaryViewFirstDay != null && groupSummaryViewFirstDay != firstDayOfWeekSqlite) {
                 db.execSQL("DROP VIEW IF EXISTS $VIEW_GROUP_SUMMARY")
             }
@@ -426,7 +430,7 @@ internal object AppFunctionStorageReader {
                     COALESCE(
                         SUM(
                             CASE
-                                WHEN e.local_date = d.today_local THEN e.amount
+                                WHEN e.local_date = d.today_local AND e.amount > 0 THEN e.amount
                                 ELSE 0
                             END
                         ),
@@ -436,7 +440,8 @@ internal object AppFunctionStorageReader {
                         SUM(
                             CASE
                                 WHEN e.local_date >= d.week_start
-                                    AND e.local_date < date(d.week_start, '+7 days') THEN e.amount
+                                    AND e.local_date < date(d.week_start, '+7 days')
+                                    AND e.amount > 0 THEN e.amount
                                 ELSE 0
                             END
                         ),

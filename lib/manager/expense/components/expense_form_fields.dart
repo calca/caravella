@@ -244,19 +244,17 @@ class ExpenseFormFields extends StatelessWidget {
     );
   }
 
-  /// "New expense ▾" / "New money in ▾": in the sheet a title at the top,
-  /// on the page large under the group's name.
+  /// "New expense ▾" / "New money in ▾", large under the group's name (the
+  /// full page).
   Widget _buildKindTitle(BuildContext context, gen.AppLocalizations gloc) {
     final theme = Theme.of(context);
-    final page = kindTitle == ExpenseKindTitleMode.page;
     final title = ExpenseKindTitle(
       text: controller.state.income ? gloc.new_income : gloc.new_expense,
-      style:
-          (page ? theme.textTheme.headlineMedium : theme.textTheme.titleLarge)
-              ?.copyWith(fontWeight: FontWeight.w700),
+      style: theme.textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
       onTap: isReadOnly ? null : () => _pickKind(context),
     );
-    if (!page) return title;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Column(
