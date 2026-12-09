@@ -44,17 +44,25 @@ class DeltaBuilder {
   /// expense, so a 2.5 peer, which would split it among everyone, refuses
   /// it ("update Caravella") while every other delta still reaches it; a
   /// version 2 delta keeps this device's `sharedWith`.
-  static const int schemaVersion = 3;
+  ///
+  /// 4 (2.7): money in (#877), an expense with a negative `amount`. Only a
+  /// delta holding one is version 4, so a 2.6 peer, which can't show or
+  /// edit it, refuses just that one ("update Caravella").
+  static const int schemaVersion = 4;
 
-  /// The version a delta holding [groups] (as JSON) is written with: 3 when
-  /// an expense is split among only some people, else 2.
+  /// The version a delta holding [groups] (as JSON) is written with: 4 with
+  /// money in, 3 when an expense is split among only some people, else 2.
   static int schemaFor(List<Map<String, dynamic>> groups) {
+    var schema = 2;
     for (final group in groups) {
       for (final e in (group['expenses'] as List? ?? const [])) {
-        if (e is Map && e['sharedWith'] != null) return schemaVersion;
+        if (e is! Map) continue;
+        final amount = e['amount'];
+        if (amount is num && amount < 0) return 4;
+        if (e['sharedWith'] != null) schema = 3;
       }
     }
-    return 2;
+    return schema;
   }
 
   final SyncDao _syncDao;

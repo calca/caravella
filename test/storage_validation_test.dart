@@ -209,11 +209,12 @@ void main() {
       );
     });
 
-    test('should reject negative expense amount', () {
+    // A negative amount is money in (#877); zero is nothing.
+    test('should reject a zero expense amount', () {
       final invalidExpense = ExpenseDetails(
         id: 'e2',
         category: category,
-        amount: -10.0,
+        amount: 0,
         paidBy: participant1,
         date: DateTime.now(),
         name: 'Invalid',
@@ -226,7 +227,7 @@ void main() {
       expect(result.isFailure, isTrue);
       expect(result.error, isA<ValidationError>());
       final error = result.error as ValidationError;
-      expect(error.fieldErrors!['expense_0'], contains('must be positive'));
+      expect(error.fieldErrors!['expense_0'], contains('must not be zero'));
     });
 
     test('should reject expense with non-existent participant', () {

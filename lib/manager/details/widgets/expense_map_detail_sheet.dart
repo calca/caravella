@@ -135,7 +135,9 @@ class ExpenseMapDetailSheet extends StatelessWidget {
               amount: expense.amount ?? 0,
               checked: false,
               paidBy: expense.paidBy,
-              category: expense.category.name,
+              category: expense.isIncome
+                  ? gen.AppLocalizations.of(context).kind_income
+                  : expense.category.name,
               date: expense.date,
               currency: currency,
             );

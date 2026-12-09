@@ -151,18 +151,32 @@ abstract final class CsvImport {
     final dayFirst = ImportValues.dayFirst(
       table.rows.map((r) => cell(r, CsvField.date)),
     );
+    // Money in (#877) is a negative amount, as Caravella exports it. A file
+    // whose amounts are mostly negative (a bank statement: spending is a
+    // debit) is read the other way round: its positive rows come back.
+    final amounts = [
+      for (final row in table.rows)
+        ImportValues.amount(cell(row, CsvField.amount)),
+    ];
+    final flip =
+        amounts.where((a) => a != null && a < 0).length >
+        amounts.where((a) => a != null && a > 0).length;
     final rows = <(List<String>, DateTime, double)>[];
-    var skipped = 0;
-    for (final row in table.rows) {
+    var skipped = 0, income = 0;
+    for (final (i, row) in table.rows.indexed) {
       final date = ImportValues.date(
         cell(row, CsvField.date),
         dayFirst: dayFirst,
       );
-      final amount = ImportValues.amount(cell(row, CsvField.amount));
-      if (date == null || amount == null || amount <= 0) {
+      final amount = switch (amounts[i]) {
+        final a? when flip => -a,
+        final a => a,
+      };
+      if (date == null || amount == null || amount == 0) {
         skipped++;
         continue;
       }
+      if (amount < 0) income++;
       rows.add((row, date, amount));
     }
     // Everyone who paid, then whoever a split names.
@@ -218,6 +232,7 @@ abstract final class CsvImport {
       categories: names.categories,
       expenses: expenses,
       skippedRows: skipped,
+      incomeRows: income,
     );
   }
 }

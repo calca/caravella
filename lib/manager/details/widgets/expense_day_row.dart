@@ -39,6 +39,7 @@ class ExpenseDayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final s = theme.colorScheme;
+    final gloc = gen.AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
     final date = expense.date;
     final top = DateFormat(
@@ -54,9 +55,11 @@ class ExpenseDayRow extends StatelessWidget {
             expense,
             participants,
           );
+    // Money in (#877) has no category of its own: it says what it is.
+    final income = expense.isIncome;
     final subtitle = [
       expense.paidBy.name,
-      expense.category.name,
+      income ? gloc.kind_income : expense.category.name,
       ?split,
     ].join(' · ');
 
@@ -67,7 +70,7 @@ class ExpenseDayRow extends StatelessWidget {
         title,
         subtitle,
         DateFormat.MMMMEEEEd(locale).format(date),
-        CurrencyDisplay.formatLocalizedText(
+        CurrencyDisplay.formatEntryText(
           expense.amount ?? 0,
           currency,
           Localizations.maybeLocaleOf(context),
@@ -152,7 +155,9 @@ class ExpenseDayRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   CurrencyDisplay(
-                    value: expense.amount ?? 0,
+                    value: (expense.amount ?? 0).abs(),
+                    prefix: income ? '+' : '',
+                    color: income ? s.success : null,
                     currency: currency,
                     valueFontSize: 20,
                     currencyFontSize: 12,

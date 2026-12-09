@@ -6257,6 +6257,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Expense form: title of the sheet choosing what to add
+  ///
+  /// In en, this message translates to:
+  /// **'What are you adding?'**
+  String get kind_sheet_title;
+
+  /// Expense form: tooltip/label of the title that opens the kind sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Change what you are adding'**
+  String get kind_change;
+
+  /// Kind sheet: an expense
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get kind_expense;
+
+  /// Kind sheet: what an expense is
+  ///
+  /// In en, this message translates to:
+  /// **'Someone paid for the group'**
+  String get kind_expense_hint;
+
+  /// Kind sheet and expense list: money that came back to the group (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get kind_income;
+
+  /// Kind sheet: what money in is
+  ///
+  /// In en, this message translates to:
+  /// **'Money back: a deposit, a refund, a cashback'**
+  String get kind_income_hint;
+
+  /// Kind sheet: a payment between two people
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get kind_payment;
+
+  /// Kind sheet: what a payment is
+  ///
+  /// In en, this message translates to:
+  /// **'From one person to another'**
+  String get kind_payment_hint;
+
+  /// Expense form title for new money in
+  ///
+  /// In en, this message translates to:
+  /// **'New money in'**
+  String get new_income;
+
+  /// Expense form title editing money in
+  ///
+  /// In en, this message translates to:
+  /// **'Edit money in'**
+  String get edit_income;
+
+  /// Expense form label for money in: who received it (instead of Paid by)
+  ///
+  /// In en, this message translates to:
+  /// **'Received by'**
+  String get received_by;
+
+  /// Expense form, money in: what it does to the balances
+  ///
+  /// In en, this message translates to:
+  /// **'{name} holds it: in Balances they owe {amount} to the others.'**
+  String income_effect(String name, String amount);
+
+  /// Group statistics, when there is money in: spending minus money back
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of expenses − {back} back'**
+  String spent_net_detail(String spent, String back);
+
+  /// Quick-add sheet button saving money in (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'Add money in'**
+  String get add_income_button;
+
+  /// Import preview warning: rows with a negative amount become money in (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} row comes in as money in (a refund, a deposit back).} other {{count} rows come in as money in (refunds, deposits back).}}'**
+  String import_warn_income(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -175,8 +175,9 @@ class ExpenseGroupValidator {
     for (int i = 0; i < group.expenses.length; i++) {
       final expense = group.expenses[i];
 
-      if (expense.amount == null || expense.amount! <= 0) {
-        errors['expense_$i'] = 'Expense amount must be positive';
+      // Negative: money in (#877).
+      if (expense.amount == null || expense.amount == 0) {
+        errors['expense_$i'] = 'Expense amount must not be zero';
       }
 
       if (!participantIds.contains(expense.paidBy.id)) {

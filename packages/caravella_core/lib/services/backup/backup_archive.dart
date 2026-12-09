@@ -10,6 +10,7 @@ import 'package:path/path.dart' as p;
 import '../../data/expense_group_storage_v2.dart';
 import '../../data/newer_format_exception.dart';
 import '../../model/expense_group.dart';
+import '../../sync/delta_builder.dart';
 import '../../sync/file_refs.dart';
 import '../../sync/file_transfer.dart';
 import '../logging/logger_service.dart';
@@ -66,17 +67,15 @@ class BackupArchive {
   /// (`sharedWith`, #733). A backup is format 3 only when it holds such an
   /// expense, so 2.5 refuses it rather than splitting it among everyone;
   /// any other backup stays format 2.
-  static const int formatVersion = 3;
+  ///
+  /// 4 (2.7): money in (#877), an expense with a negative `amount`; only a
+  /// backup holding one is format 4, which 2.6 refuses.
+  static const int formatVersion = 4;
 
-  /// The format a backup of [groups] (as JSON) is written with.
-  static int _formatFor(List<Map<String, dynamic>> groups) {
-    for (final group in groups) {
-      for (final e in (group['expenses'] as List? ?? const [])) {
-        if (e is Map && e['sharedWith'] != null) return formatVersion;
-      }
-    }
-    return 2;
-  }
+  /// The format a backup of [groups] (as JSON) is written with: the same
+  /// rule as the sync's ([DeltaBuilder.schemaFor]).
+  static int _formatFor(List<Map<String, dynamic>> groups) =>
+      DeltaBuilder.schemaFor(groups);
 
   /// `caravella_backup_20261019_213000.zip`
   static String fileNameFor(DateTime time) {

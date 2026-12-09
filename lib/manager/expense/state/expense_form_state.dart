@@ -21,6 +21,9 @@ class ExpenseFormState {
   /// it is in the group's own currency.
   final SecondCurrency? entryCurrency;
 
+  /// Money in (#877): [amount] is typed positive and saved negative.
+  final bool income;
+
   // UI state
   final bool isDirty;
   final bool isExpanded;
@@ -44,6 +47,7 @@ class ExpenseFormState {
     this.assignedTo = const [],
     this.sharedWith,
     this.entryCurrency,
+    this.income = false,
     this.isDirty = false,
     this.isExpanded = false,
     this.isRetrievingLocation = false,
@@ -57,6 +61,12 @@ class ExpenseFormState {
   double? get groupAmount => switch ((amount, entryCurrency)) {
     (final a?, final c?) => c.toGroup(a),
     (final a, _) => a,
+  };
+
+  /// [groupAmount] as saved: negative for money in (#877).
+  double? get signedGroupAmount => switch (groupAmount) {
+    final a? when income => -a,
+    final a => a,
   };
 
   /// What the receipt said, when [amount] is in the second currency.
@@ -111,8 +121,10 @@ class ExpenseFormState {
       ),
       // An expense entered in the second currency is edited in it, at the
       // rate it was entered with.
-      amount: expense.original?.amount ?? expense.amount,
+      // Money in is stored negative and typed positive (#877).
+      amount: expense.original?.amount ?? expense.amount?.abs(),
       entryCurrency: expense.original?.currency,
+      income: expense.isIncome,
       paidBy: expense.paidBy,
       date: expense.date,
       location: expense.location,
@@ -136,6 +148,7 @@ class ExpenseFormState {
     List<ExpenseParticipant>? assignedTo,
     Object? sharedWith = _notProvided,
     Object? entryCurrency = _notProvided,
+    bool? income,
     bool? isDirty,
     bool? isExpanded,
     bool? isRetrievingLocation,
@@ -160,6 +173,7 @@ class ExpenseFormState {
       entryCurrency: entryCurrency == _notProvided
           ? this.entryCurrency
           : entryCurrency as SecondCurrency?,
+      income: income ?? this.income,
       isDirty: isDirty ?? this.isDirty,
       isExpanded: isExpanded ?? this.isExpanded,
       isRetrievingLocation: isRetrievingLocation ?? this.isRetrievingLocation,
@@ -176,7 +190,7 @@ class ExpenseFormState {
       id: id,
       category: category!,
       name: name.isEmpty ? null : name,
-      amount: groupAmount,
+      amount: signedGroupAmount,
       paidBy: paidBy!,
       date: date,
       location: location,

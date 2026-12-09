@@ -9,7 +9,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../components/expense_form_component.dart';
 import '../components/expense_form_config.dart';
+import '../state/expense_form_state.dart';
 import '../widgets/expense_authorship_info.dart';
+import '../widgets/expense_kind.dart';
 import '../widgets/expense_form_actions_widget.dart';
 import '../../../sync/expense_fingerprint.dart';
 import '../../../sync/sync_activity.dart';
@@ -26,6 +28,9 @@ class ExpenseFormPage extends StatefulWidget {
   /// See [ExpenseFormConfig.autofocusAmount].
   final bool autofocusAmount;
 
+  /// See [ExpenseFormConfig.onRecordPayment].
+  final void Function(ExpenseFormState state)? onRecordPayment;
+
   const ExpenseFormPage({
     super.key,
     required this.group,
@@ -35,6 +40,7 @@ class ExpenseFormPage extends StatefulWidget {
     this.onParticipantAdded,
     this.onDelete,
     this.autofocusAmount = true,
+    this.onRecordPayment,
   });
 
   @override
@@ -47,6 +53,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
   VoidCallback? _voiceCallback;
   VoidCallback? _scanCallback;
   VoidCallback? _scanFromGalleryCallback;
+  bool _income = false;
 
   /// The page's scroll: the form scrolls a focused field (the note, all of
   /// it) above the keyboard and the Save bar.
@@ -275,9 +282,14 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     final viewInsetsBottom = MediaQuery.of(context).viewInsets.bottom;
     final padding = MediaQuery.paddingOf(context);
     final syncOrchestrator = context.watch<SyncOrchestrator?>();
+    final income = _shown?.isIncome ?? false;
     final title = isReadOnly
-        ? gloc.expense
-        : (isEdit ? gloc.edit_expense : gloc.new_expense);
+        ? (income ? gloc.kind_income : gloc.expense)
+        : (isEdit
+              ? (income ? gloc.edit_income : gloc.edit_expense)
+              : gloc.new_expense);
+    // A new one: the form draws "New expense ▾" (money in, #877).
+    final formTitle = !isEdit && !isReadOnly;
 
     return AppSystemUI.edgeToEdge(
       child: Scaffold(
@@ -334,7 +346,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                         label: title,
                         child: const SizedBox.shrink(),
                       )
-                    else
+                    else if (!formTitle)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         child: Column(
@@ -360,7 +372,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           ],
                         ),
                       ),
-                    if (!isEdit) const SizedBox(height: 16),
+                    if (!isEdit && !formTitle) const SizedBox(height: 16),
                     if (_changedElsewhere case final change?) ...[
                       _ChangedElsewhereNotice(
                         change: change,
@@ -408,6 +420,14 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           isReadOnly: isReadOnly,
                           editHeader: isEdit,
                           headerGroupName: widget.group.title,
+                          kindTitle: formTitle
+                              ? ExpenseKindTitleMode.page
+                              : ExpenseKindTitleMode.none,
+                          onRecordPayment: widget.onRecordPayment,
+                          onIncomeChanged: (income) =>
+                              WidgetsBinding.instance.addPostFrameCallback((_) {
+                                if (mounted) setState(() => _income = income);
+                              }),
                         ),
                       ),
                     ),
@@ -448,6 +468,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           onSave: _isFormValid ? _handleSave : null,
                           isFormValid: _isFormValid,
                           isEdit: isEdit,
+                          income: _income,
                           showExpandButton: false,
                           showVoiceButton: !isEdit,
                           onVoiceTap: _voiceCallback,

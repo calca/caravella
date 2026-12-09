@@ -124,6 +124,9 @@ class _ExpenseEntrySheetState extends State<ExpenseEntrySheet> {
                     onDelete: widget.onDelete,
                     scrollController: _scrollController,
                     onExpand: widget.onExpand,
+                    // No "New expense ▾" here: its sheet would open on top
+                    // of this one. Money in is on the full page ("More
+                    // details", or from the group's list).
                     isReadOnly: readOnly,
                     onFormValidityChanged: (valid) {
                       widget.onFormValidityChanged?.call(valid);

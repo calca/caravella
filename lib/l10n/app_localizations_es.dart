@@ -3575,4 +3575,64 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
+
+  @override
+  String get kind_sheet_title => '¿Qué quieres añadir?';
+
+  @override
+  String get kind_change => 'Cambiar lo que añades';
+
+  @override
+  String get kind_expense => 'Gasto';
+
+  @override
+  String get kind_expense_hint => 'Alguien pagó por el grupo';
+
+  @override
+  String get kind_income => 'Ingreso';
+
+  @override
+  String get kind_income_hint =>
+      'Dinero devuelto: una fianza, un reembolso, un cashback';
+
+  @override
+  String get kind_payment => 'Pago';
+
+  @override
+  String get kind_payment_hint => 'De una persona a otra';
+
+  @override
+  String get new_income => 'Nuevo ingreso';
+
+  @override
+  String get edit_income => 'Editar ingreso';
+
+  @override
+  String get received_by => 'Recibido por';
+
+  @override
+  String income_effect(String name, String amount) {
+    return 'Lo tiene $name: en los saldos debe $amount a los demás.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent de gastos − $back devueltos';
+  }
+
+  @override
+  String get add_income_button => 'Añadir ingreso';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count filas entran como ingresos (reembolsos, fianzas devueltas).',
+      one:
+          '$count fila entra como ingreso (un reembolso, una fianza devuelta).',
+    );
+    return '$_temp0';
+  }
 }

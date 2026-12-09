@@ -27,6 +27,10 @@ class ExpenseFormOrchestrator {
       controller.addListener(_notifyFormValidity);
       _notifyFormValidity(); // Initial state
     }
+    if (config.onIncomeChanged != null) {
+      controller.addListener(_notifyIncome);
+      _notifyIncome();
+    }
 
     // Note: onSaveCallbackChanged listener is now managed by ExpenseFormComponent
     // because it needs BuildContext to create the proper callback.
@@ -84,6 +88,14 @@ class ExpenseFormOrchestrator {
     }
   }
 
+  /// "Payment" in the kind sheet: closes the form (what was typed goes to
+  /// the payment sheet, not saved as an expense) and hands over.
+  void recordPayment(BuildContext context) {
+    final state = controller.state;
+    Navigator.of(context).pop();
+    config.onRecordPayment?.call(state);
+  }
+
   /// Expand to full edit mode
   void expand() {
     controller.expandForm();
@@ -95,10 +107,20 @@ class ExpenseFormOrchestrator {
     if (config.onFormValidityChanged != null) {
       controller.removeListener(_notifyFormValidity);
     }
+    controller.removeListener(_notifyIncome);
     // Note: onSaveCallbackChanged cleanup is now in ExpenseFormComponent
   }
 
   // Private methods
+
+  bool? _income;
+
+  void _notifyIncome() {
+    final income = controller.state.income;
+    if (income == _income) return;
+    _income = income;
+    config.onIncomeChanged?.call(income);
+  }
 
   void _notifyFormValidity() {
     // Editing an expense, nothing to save until something changed.
@@ -109,7 +131,7 @@ class ExpenseFormOrchestrator {
   ExpenseDetails _buildExpenseFromState() {
     return ExpenseDetails(
       name: controller.state.name,
-      amount: controller.state.groupAmount,
+      amount: controller.state.signedGroupAmount,
       original: controller.state.original,
       paidBy: controller.state.paidBy!,
       category: controller.state.category!,

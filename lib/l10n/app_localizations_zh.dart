@@ -3422,4 +3422,60 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String get kind_sheet_title => '要添加什么？';
+
+  @override
+  String get kind_change => '更改添加的类型';
+
+  @override
+  String get kind_expense => '支出';
+
+  @override
+  String get kind_expense_hint => '有人为小组付了钱';
+
+  @override
+  String get kind_income => '收入';
+
+  @override
+  String get kind_income_hint => '退回的钱：押金、退款、返现';
+
+  @override
+  String get kind_payment => '付款';
+
+  @override
+  String get kind_payment_hint => '从一个人给另一个人';
+
+  @override
+  String get new_income => '新收入';
+
+  @override
+  String get edit_income => '编辑收入';
+
+  @override
+  String get received_by => '收款人';
+
+  @override
+  String income_effect(String name, String amount) {
+    return '钱在$name手上：在余额中需付给其他人$amount。';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '支出 $spent − 退回 $back';
+  }
+
+  @override
+  String get add_income_button => '添加收入';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行作为收入导入（退款、退回的押金）。',
+    );
+    return '$_temp0';
+  }
 }
