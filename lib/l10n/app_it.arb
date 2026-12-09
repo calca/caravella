@@ -1239,4 +1239,5 @@
   ,"income_effect": "Li ha in mano {name}: nei saldi deve {amount} agli altri."
   ,"spent_net_detail": "{spent} di spese − {back} tornati"
   ,"add_income_button": "Aggiungi entrata"
+  ,"import_warn_income": "{count, plural, one {{count} riga entra come entrata (un rimborso, una cauzione restituita).} other {{count} righe entrano come entrate (rimborsi, cauzioni restituite).}}"
 }

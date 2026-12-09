@@ -1237,4 +1237,5 @@
   ,"income_effect": "Fica com {name}: nos saldos deve {amount} aos outros."
   ,"spent_net_detail": "{spent} de despesas − {back} de volta"
   ,"add_income_button": "Adicionar entrada"
+  ,"import_warn_income": "{count, plural, one {{count} linha entra como entrada (um reembolso, uma caução devolvida).} other {{count} linhas entram como entradas (reembolsos, cauções devolvidas).}}"
 }

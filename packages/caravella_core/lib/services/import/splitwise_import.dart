@@ -109,14 +109,18 @@ abstract final class SplitwiseImport {
 
     final expenses = <ExpenseDetails>[];
     final payments = <SettlePayment>[];
-    var skipped = 0, otherCurrency = 0, parts = 0, several = 0;
+    var skipped = 0, otherCurrency = 0, parts = 0, several = 0, income = 0;
     for (final row in rows) {
       final date = ImportValues.date(CsvTable.cell(row, 0), dayFirst: dayFirst);
-      final cost = ImportValues.amount(CsvTable.cell(row, 3));
-      if (date == null || cost == null || cost <= 0) {
+      final signedCost = ImportValues.amount(CsvTable.cell(row, 3));
+      if (date == null || signedCost == null || signedCost == 0) {
         skipped++;
         continue;
       }
+      // A negative cost is money back (#877): read as the mirror of an
+      // expense — who has it "paid" — and stored negative.
+      final sign = signedCost < 0 ? -1 : 1;
+      final cost = signedCost.abs();
       final code = CsvTable.cell(row, 4).toUpperCase();
       if (currency != null && code.isNotEmpty && code != currency) {
         otherCurrency++;
@@ -126,6 +130,7 @@ abstract final class SplitwiseImport {
       final net = <ExpenseParticipant, int>{
         for (var i = 0; i < people.length; i++)
           people[i]:
+              sign *
               ((ImportValues.amount(CsvTable.cell(row, _fixed.length + i)) ??
                           0) *
                       100)
@@ -160,6 +165,7 @@ abstract final class SplitwiseImport {
         skipped++;
         continue;
       }
+      if (sign < 0) income++;
       final category = names.category(categoryName, fallback: otherCategory);
       ExpenseDetails expense(
         ExpenseParticipant paidBy,
@@ -168,7 +174,7 @@ abstract final class SplitwiseImport {
         String? suffix,
       }) => ExpenseDetails(
         name: suffix == null ? description : '$description ($suffix)',
-        amount: cents / 100,
+        amount: sign * cents / 100,
         paidBy: paidBy,
         category: category,
         date: date,
@@ -220,6 +226,7 @@ abstract final class SplitwiseImport {
       otherCurrencyRows: otherCurrency,
       splitIntoParts: parts,
       severalPayers: several,
+      incomeRows: income,
     );
   }
 

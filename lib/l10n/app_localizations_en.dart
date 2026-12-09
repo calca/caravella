@@ -3605,4 +3605,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get add_income_button => 'Add money in';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows come in as money in (refunds, deposits back).',
+      one: '$count row comes in as money in (a refund, a deposit back).',
+    );
+    return '$_temp0';
+  }
 }

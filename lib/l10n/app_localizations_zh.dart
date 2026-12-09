@@ -3468,4 +3468,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get add_income_button => '添加收入';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行作为收入导入（退款、退回的押金）。',
+    );
+    return '$_temp0';
+  }
 }

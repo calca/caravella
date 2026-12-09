@@ -6341,6 +6341,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add money in'**
   String get add_income_button;
+
+  /// Import preview warning: rows with a negative amount become money in (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} row comes in as money in (a refund, a deposit back).} other {{count} rows come in as money in (refunds, deposits back).}}'**
+  String import_warn_income(int count);
 }
 
 class _AppLocalizationsDelegate

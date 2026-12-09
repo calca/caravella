@@ -1632,4 +1632,6 @@
   ,"@spent_net_detail": {"description": "Group statistics, when there is money in: spending minus money back", "placeholders": {"spent": {"type": "String"}, "back": {"type": "String"}}}
   ,"add_income_button": "Add money in"
   ,"@add_income_button": {"description": "Quick-add sheet button saving money in (#877)"}
+  ,"import_warn_income": "{count, plural, one {{count} row comes in as money in (a refund, a deposit back).} other {{count} rows come in as money in (refunds, deposits back).}}"
+  ,"@import_warn_income": {"description": "Import preview warning: rows with a negative amount become money in (#877)", "placeholders": {"count": {"type": "int"}}}
 }

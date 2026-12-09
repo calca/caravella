@@ -108,6 +108,7 @@ class _ImportPreviewPageState extends State<ImportPreviewPage> {
         gloc.import_warn_parts(draft.splitIntoParts),
       if (draft.severalPayers > 0)
         gloc.import_warn_several(draft.severalPayers),
+      if (draft.incomeRows > 0) gloc.import_warn_income(draft.incomeRows),
       if (draft.skippedRows > 0) gloc.import_warn_skipped(draft.skippedRows),
       if (!widget.splitColumn && draft.expenses.isNotEmpty)
         gloc.import_warn_everyone,

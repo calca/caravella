@@ -1261,4 +1261,5 @@
   ,"income_effect": "Lo tiene {name}: en los saldos debe {amount} a los demás."
   ,"spent_net_detail": "{spent} de gastos − {back} devueltos"
   ,"add_income_button": "Añadir ingreso"
+  ,"import_warn_income": "{count, plural, one {{count} fila entra como ingreso (un reembolso, una fianza devuelta).} other {{count} filas entran como ingresos (reembolsos, fianzas devueltas).}}"
 }

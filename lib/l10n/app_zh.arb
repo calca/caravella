@@ -1559,4 +1559,5 @@
   ,"income_effect": "钱在{name}手上：在余额中需付给其他人{amount}。"
   ,"spent_net_detail": "支出 {spent} − 退回 {back}"
   ,"add_income_button": "添加收入"
+  ,"import_warn_income": "{count, plural, other {{count} 行作为收入导入（退款、退回的押金）。}}"
 }

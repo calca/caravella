@@ -3622,4 +3622,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get add_income_button => 'Añadir ingreso';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count filas entran como ingresos (reembolsos, fianzas devueltas).',
+      one:
+          '$count fila entra como ingreso (un reembolso, una fianza devuelta).',
+    );
+    return '$_temp0';
+  }
 }
