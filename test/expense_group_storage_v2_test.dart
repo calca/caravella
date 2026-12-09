@@ -85,7 +85,7 @@ void main() {
     );
 
     test(
-      'updateExpenseToGroup: invalid update (negative amount) does not persist change',
+      'updateExpenseToGroup: invalid update (zero amount) does not persist change',
       () async {
         final p1 = ExpenseParticipant(name: 'Alice', id: 'p1');
         final p2 = ExpenseParticipant(name: 'Bob', id: 'p2');
@@ -116,7 +116,8 @@ void main() {
         expect(saveResult.isSuccess, isTrue);
 
         // Prepare an updated expense with invalid amount
-        final updatedExpense = initialExpense.copyWith(amount: -10.0);
+        // Zero: negative is money in (#877).
+        final updatedExpense = initialExpense.copyWith(amount: 0);
 
         // Attempt to update
         await ExpenseGroupStorageV2.updateExpenseToGroup(

@@ -53,8 +53,12 @@ class SpendingPace {
   /// expense in the last [activeWithinDays] days), up to its last expense
   /// otherwise — a weekend from months ago stays a weekend, not a long
   /// period of nothing.
+  ///
+  /// [total] is net of money in (#877); [expenseCount] counts the expenses
+  /// only.
   static SpendingPace? of(ExpenseGroup group, {DateTime? today}) {
-    if (group.expenses.isEmpty) return null;
+    final spent = group.expenses.where((e) => !e.isIncome).length;
+    if (spent == 0) return null;
     final days = group.expenses.map((e) => _day(e.date)).toList()..sort();
     final now = _day(today ?? DateTime.now());
 
@@ -82,7 +86,7 @@ class SpendingPace {
           ? days.map((d) => DateTime(d.year, d.month)).toSet().length
           : days.toSet().length,
       total: group.getTotalExpenses(),
-      expenseCount: group.expenses.length,
+      expenseCount: spent,
     );
   }
 

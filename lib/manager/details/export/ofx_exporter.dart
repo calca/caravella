@@ -52,12 +52,15 @@ class OfxExporter {
 
     for (final expense in group.expenses) {
       buffer.writeln('          <STMTTRN>');
-      buffer.writeln('            <TRNTYPE>DEBIT</TRNTYPE>');
+      // Money in (#877), stored negative, is a credit.
+      buffer.writeln(
+        '            <TRNTYPE>${expense.isIncome ? 'CREDIT' : 'DEBIT'}</TRNTYPE>',
+      );
       buffer.writeln(
         '            <DTPOSTED>${_formatOfxDate(expense.date)}</DTPOSTED>',
       );
       buffer.writeln(
-        '            <TRNAMT>-${CurrencyDisplay.formatCurrencyText(expense.amount ?? 0, '').trim()}</TRNAMT>',
+        '            <TRNAMT>${CurrencyDisplay.formatCurrencyText(-(expense.amount ?? 0), '').trim()}</TRNAMT>',
       );
       buffer.writeln('            <FITID>${expense.id}</FITID>');
       final description = _sanitizeXmlValue(

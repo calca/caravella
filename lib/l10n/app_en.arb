@@ -1604,4 +1604,32 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
+  ,"kind_sheet_title": "What are you adding?"
+  ,"@kind_sheet_title": {"description": "Expense form: title of the sheet choosing what to add"}
+  ,"kind_change": "Change what you are adding"
+  ,"@kind_change": {"description": "Expense form: tooltip/label of the title that opens the kind sheet"}
+  ,"kind_expense": "Expense"
+  ,"@kind_expense": {"description": "Kind sheet: an expense"}
+  ,"kind_expense_hint": "Someone paid for the group"
+  ,"@kind_expense_hint": {"description": "Kind sheet: what an expense is"}
+  ,"kind_income": "Money in"
+  ,"@kind_income": {"description": "Kind sheet and expense list: money that came back to the group (#877)"}
+  ,"kind_income_hint": "Money back: a deposit, a refund, a cashback"
+  ,"@kind_income_hint": {"description": "Kind sheet: what money in is"}
+  ,"kind_payment": "Payment"
+  ,"@kind_payment": {"description": "Kind sheet: a payment between two people"}
+  ,"kind_payment_hint": "From one person to another"
+  ,"@kind_payment_hint": {"description": "Kind sheet: what a payment is"}
+  ,"new_income": "New money in"
+  ,"@new_income": {"description": "Expense form title for new money in"}
+  ,"edit_income": "Edit money in"
+  ,"@edit_income": {"description": "Expense form title editing money in"}
+  ,"received_by": "Received by"
+  ,"@received_by": {"description": "Expense form label for money in: who received it (instead of Paid by)"}
+  ,"income_effect": "{name} holds it: in Balances they owe {amount} to the others."
+  ,"@income_effect": {"description": "Expense form, money in: what it does to the balances", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}}
+  ,"spent_net_detail": "{spent} of expenses − {back} back"
+  ,"@spent_net_detail": {"description": "Group statistics, when there is money in: spending minus money back", "placeholders": {"spent": {"type": "String"}, "back": {"type": "String"}}}
+  ,"add_income_button": "Add money in"
+  ,"@add_income_button": {"description": "Quick-add sheet button saving money in (#877)"}
 }

@@ -3559,4 +3559,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get kind_sheet_title => 'What are you adding?';
+
+  @override
+  String get kind_change => 'Change what you are adding';
+
+  @override
+  String get kind_expense => 'Expense';
+
+  @override
+  String get kind_expense_hint => 'Someone paid for the group';
+
+  @override
+  String get kind_income => 'Money in';
+
+  @override
+  String get kind_income_hint => 'Money back: a deposit, a refund, a cashback';
+
+  @override
+  String get kind_payment => 'Payment';
+
+  @override
+  String get kind_payment_hint => 'From one person to another';
+
+  @override
+  String get new_income => 'New money in';
+
+  @override
+  String get edit_income => 'Edit money in';
+
+  @override
+  String get received_by => 'Received by';
+
+  @override
+  String income_effect(String name, String amount) {
+    return '$name holds it: in Balances they owe $amount to the others.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent of expenses − $back back';
+  }
+
+  @override
+  String get add_income_button => 'Add money in';
 }

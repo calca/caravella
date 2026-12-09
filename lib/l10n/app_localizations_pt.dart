@@ -3566,4 +3566,51 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
+
+  @override
+  String get kind_sheet_title => 'O que você quer adicionar?';
+
+  @override
+  String get kind_change => 'Mudar o que você adiciona';
+
+  @override
+  String get kind_expense => 'Despesa';
+
+  @override
+  String get kind_expense_hint => 'Alguém pagou pelo grupo';
+
+  @override
+  String get kind_income => 'Entrada';
+
+  @override
+  String get kind_income_hint =>
+      'Dinheiro de volta: caução, reembolso, cashback';
+
+  @override
+  String get kind_payment => 'Pagamento';
+
+  @override
+  String get kind_payment_hint => 'De uma pessoa para outra';
+
+  @override
+  String get new_income => 'Nova entrada';
+
+  @override
+  String get edit_income => 'Editar entrada';
+
+  @override
+  String get received_by => 'Recebido por';
+
+  @override
+  String income_effect(String name, String amount) {
+    return 'Fica com $name: nos saldos deve $amount aos outros.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent de despesas − $back de volta';
+  }
+
+  @override
+  String get add_income_button => 'Adicionar entrada';
 }

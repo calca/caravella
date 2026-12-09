@@ -10,6 +10,7 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../../../manager/details/widgets/expense_entry_sheet.dart';
+import '../../../manager/details/widgets/record_payment_sheet.dart';
 import '../../../manager/expense/pages/expense_form_page.dart';
 import '../../../manager/expense/state/expense_form_state.dart';
 import '../../../services/notification_manager.dart';
@@ -47,6 +48,7 @@ class AddExpenseController {
     notifier.setCurrentGroup(currentGroup);
 
     final parentContext = context;
+    final nav = Navigator.of(context);
     // Set once "More details" hands over to the full page, which then owns
     // the current group: the sheet closing underneath must not clear it.
     var expanded = false;
@@ -106,6 +108,8 @@ class AddExpenseController {
             onParticipantAdded: (participantName) async {
               await notifier.addParticipant(participantName);
             },
+            onRecordPayment: (state) =>
+                _recordPayment(nav, currentGroup, state),
             onExpand: (currentState) {
               expanded = true;
               _expandToFullPage(context, currentGroup, currentState);
@@ -246,13 +250,15 @@ class AddExpenseController {
     notifier.setCurrentGroup(currentGroup);
 
     final parentContext = context;
+    // The sheet's context goes once the page is up; the navigator stays.
+    final nav = Navigator.of(context);
 
     ExpenseDetails? partialExpense;
     if (partialState != null) {
       partialExpense = ExpenseDetails(
         id: '',
         name: partialState.name.isEmpty ? null : partialState.name,
-        amount: partialState.groupAmount,
+        amount: partialState.signedGroupAmount,
         original: partialState.original,
         // Nothing picked yet (e.g. a group without participants): the
         // full page starts with nobody / no category selected.
@@ -272,6 +278,7 @@ class AddExpenseController {
           group: currentGroup,
           initialExpense: partialExpense,
           autofocusAmount: !fromSheet,
+          onRecordPayment: (state) => _recordPayment(nav, currentGroup, state),
           onExpenseSaved: (expense) async {
             final expenseWithId = expense.copyWith(
               id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -315,6 +322,38 @@ class AddExpenseController {
       notifier.clearCurrentGroup();
     });
     return route;
+  }
+
+  /// "Payment" in the form's kind sheet: the payment sheet (#838) with who
+  /// paid and the amount typed so far, then saved with the group's
+  /// payments, as from Settle up.
+  Future<void> _recordPayment(
+    NavigatorState nav,
+    ExpenseGroup currentGroup,
+    ExpenseFormState state,
+  ) async {
+    if (!nav.mounted) return;
+    final payment = await showRecordPaymentSheet(
+      nav.context,
+      group: currentGroup,
+      from: state.paidBy?.id,
+      amount: state.groupAmount,
+    );
+    if (payment == null) return;
+    final stored = await ExpenseGroupStorageV2.getTripById(currentGroup.id);
+    final saved = await ExpenseGroupStorageV2.updateGroupPayments(
+      currentGroup.id,
+      [...(stored ?? currentGroup).payments, payment],
+    );
+    if (!saved) {
+      LoggerService.warning('Payment not saved', name: 'ui.expense');
+    }
+    if (!nav.mounted) return;
+    Provider.of<ExpenseGroupNotifier>(
+      nav.context,
+      listen: false,
+    ).notifyGroupUpdated(currentGroup.id);
+    onExpenseAdded();
   }
 }
 
@@ -427,6 +466,7 @@ class _ExpenseEntrySheetWithState extends StatefulWidget {
   final void Function(ExpenseFormState)? onExpand;
   final bool showGroupHeader;
   final ExpenseDetails? initialExpense;
+  final void Function(ExpenseFormState)? onRecordPayment;
 
   const _ExpenseEntrySheetWithState({
     required this.group,
@@ -437,6 +477,7 @@ class _ExpenseEntrySheetWithState extends StatefulWidget {
     this.onExpand,
     this.showGroupHeader = true,
     this.initialExpense,
+    this.onRecordPayment,
   });
 
   @override
@@ -472,6 +513,7 @@ class _ExpenseEntrySheetWithStateState
       showGroupHeader: widget.showGroupHeader,
       onFormValidityChanged: _updateFormValidity,
       initialExpense: widget.initialExpense,
+      onRecordPayment: widget.onRecordPayment,
     );
   }
 }

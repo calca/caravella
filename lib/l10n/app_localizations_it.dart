@@ -3572,4 +3572,50 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nessuna spesa trovata in questo file';
+
+  @override
+  String get kind_sheet_title => 'Cosa vuoi aggiungere?';
+
+  @override
+  String get kind_change => 'Cambia cosa aggiungi';
+
+  @override
+  String get kind_expense => 'Spesa';
+
+  @override
+  String get kind_expense_hint => 'Qualcuno ha pagato per il gruppo';
+
+  @override
+  String get kind_income => 'Entrata';
+
+  @override
+  String get kind_income_hint => 'Soldi tornati: cauzione, rimborso, cashback';
+
+  @override
+  String get kind_payment => 'Pagamento';
+
+  @override
+  String get kind_payment_hint => 'Da una persona a un’altra';
+
+  @override
+  String get new_income => 'Nuova entrata';
+
+  @override
+  String get edit_income => 'Modifica entrata';
+
+  @override
+  String get received_by => 'Ricevuto da';
+
+  @override
+  String income_effect(String name, String amount) {
+    return 'Li ha in mano $name: nei saldi deve $amount agli altri.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent di spese − $back tornati';
+  }
+
+  @override
+  String get add_income_button => 'Aggiungi entrata';
 }

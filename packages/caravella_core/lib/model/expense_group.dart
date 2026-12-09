@@ -208,7 +208,8 @@ class ExpenseGroup {
     return latest.original?.code == second.code;
   }
 
-  /// Total of the group's expenses.
+  /// Total of the group's expenses, net of any money in (#877, negative
+  /// amounts): what the group actually spent.
   double getTotalExpenses() {
     return expenses.fold<double>(
       0,
@@ -216,13 +217,18 @@ class ExpenseGroup {
     );
   }
 
-  /// Total per category of the group,
-  /// keyed by category.
+  /// The money in of the group (#877), as a positive total: what came back.
+  double getIncomeTotal() => expenses
+      .where((e) => e.isIncome)
+      .fold<double>(0, (sum, e) => sum - e.amount!);
+
+  /// Total per category of the group, keyed by category. Spending only:
+  /// money in (#877) has no category of its own.
   Map<ExpenseCategory, double> getCategoryTotals() {
     final totals = <ExpenseCategory, double>{};
     for (final category in categories) {
       totals[category] = expenses
-          .where((e) => e.category.id == category.id)
+          .where((e) => e.category.id == category.id && !e.isIncome)
           .fold<double>(0.0, (sum, e) => sum + (e.amount ?? 0.0));
     }
     return totals;
@@ -254,11 +260,12 @@ class ExpenseGroup {
   double getUncategorizedTotal() {
     final categoryIds = {for (final c in categories) c.id};
     return expenses
-        .where((e) => !categoryIds.contains(e.category.id))
+        .where((e) => !categoryIds.contains(e.category.id) && !e.isIncome)
         .fold<double>(0.0, (sum, e) => sum + (e.amount ?? 0.0));
   }
 
-  /// Returns the total amount spent today (local date).
+  /// Returns the total amount spent today (local date): spending only,
+  /// money in (#877) is not spent.
   /// Accepts an optional [reference] date (defaults to [DateTime.now()]) to aid testability.
   double getTodaySpendingSync([DateTime? reference]) {
     if (expenses.isEmpty) return 0.0;
@@ -266,6 +273,7 @@ class ExpenseGroup {
     return expenses
         .where(
           (e) =>
+              !e.isIncome &&
               e.date.year == now.year &&
               e.date.month == now.month &&
               e.date.day == now.day,
