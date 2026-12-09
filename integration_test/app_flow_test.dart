@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:io_caravella_egm/main.dart' as app;
 import 'package:io_caravella_egm/manager/details/widgets/record_payment_sheet.dart';
@@ -102,8 +103,9 @@ void main() {
     // For Bruno only (#733): Anna paid his dinner, he owes all of it.
     await _tap(tester, find.text('Expenses'));
     await _tap(tester, find.text('Dinner').first, frames: 16);
-    await _tapVisible(tester, find.text('Split among everyone'));
-    expect(find.text('FOR WHOM'), findsOneWidget);
+    // The Details' "For whom" pill opens the people in its row (D2-bis).
+    await _tapVisible(tester, find.widgetWithText(FormPill, 'For whom'));
+    expect(find.byType(SplitPicker), findsOneWidget);
     await _tapVisible(
       tester,
       find.descendant(
