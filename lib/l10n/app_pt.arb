@@ -1228,4 +1228,6 @@
   ,"authorship_this_phone": "neste telefone"
   ,"authorship_on_phone": "no telefone {device}"
   ,"attachment_short": "Anexo"
+  ,"balance_alone_paid": "No total"
+  ,"balances_alone_hint": "Você está sozinho no grupo: adicione alguém para dividir as despesas."
 }

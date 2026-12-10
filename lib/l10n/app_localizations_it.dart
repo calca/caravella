@@ -3590,4 +3590,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get attachment_short => 'Allegato';
+
+  @override
+  String get balance_alone_paid => 'In tutto';
+
+  @override
+  String get balances_alone_hint =>
+      'Sei solo nel gruppo: aggiungi qualcuno per dividere le spese.';
 }

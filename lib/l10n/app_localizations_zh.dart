@@ -3439,4 +3439,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attachment_short => '附件';
+
+  @override
+  String get balance_alone_paid => '合计';
+
+  @override
+  String get balances_alone_hint => '群组里只有你：添加其他人来分摊支出。';
 }

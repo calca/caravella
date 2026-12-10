@@ -3577,4 +3577,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attachment_short => 'Attachment';
+
+  @override
+  String get balance_alone_paid => 'In all';
+
+  @override
+  String get balances_alone_hint =>
+      'You’re the only one in this group: add someone to split the expenses.';
 }

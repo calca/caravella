@@ -165,13 +165,17 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
               textInputAction: TextInputAction.done,
               onSubmitted: _save,
             ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: const Icon(Icons.event_outlined),
-              title: Text(gloc.payment_date),
-              subtitle: Text(today ? '${gloc.today}, $day' : day),
-              onTap: _pickDate,
+            const SizedBox(height: 16),
+            // A chip like who and to whom, and like an expense's date
+            // (canvas Fix26bPagQuando, rc.5).
+            label(gloc.payment_date),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FormPill(
+                icon: Icons.event_outlined,
+                label: today ? '${gloc.today}, $day' : day,
+                onTap: _pickDate,
+              ),
             ),
             if (from != null && to != null && from.id != to.id)
               Padding(
