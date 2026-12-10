@@ -89,8 +89,14 @@ void main() {
     final amount = find.byType(CurrencyDisplay).last;
     final gap = tester.getTopLeft(amount).dy - tester.getBottomLeft(row).dy;
     expect(gap, greaterThan(-1));
-    // Right under the names (rc.7: the 48 px buttons pushed it down).
-    expect(gap, lessThan(6));
+    // Close under the names (rc.7: the 48 px buttons pushed it 13 px down).
+    expect(gap, lessThan(8));
+    // The buttons centered on the amount (rc.8).
+    final clock = find.byTooltip('Mark as paid');
+    expect(
+      (tester.getCenter(clock).dy - tester.getCenter(amount).dy).abs(),
+      lessThan(2),
+    );
   });
 
   testWidgets('Record a payment: When is a chip', (tester) async {
@@ -114,5 +120,22 @@ void main() {
       isTrue,
     );
     expect(find.byType(ListTile), findsNothing);
+  });
+
+  testWidgets('Record a payment from Settle up: who pays whom is fixed', (
+    tester,
+  ) async {
+    final a = ExpenseParticipant(id: 'a', name: 'Anna');
+    final b = ExpenseParticipant(id: 'b', name: 'Luca');
+    final group = _group([a, b], [_expense(100, a)]);
+    await tester.pumpWidget(
+      _wrap(RecordPaymentSheet(group: group, from: 'b', to: 'a', amount: 50)),
+    );
+    expect(find.text('Luca  →  Anna'), findsOneWidget);
+    expect(find.text('Who gives'), findsNothing);
+    expect(find.byType(ChipSelectorRow<ExpenseParticipant>), findsNothing);
+
+    await tester.pumpWidget(_wrap(RecordPaymentSheet(group: group)));
+    expect(find.byType(ChipSelectorRow<ExpenseParticipant>), findsNWidgets(2));
   });
 }
