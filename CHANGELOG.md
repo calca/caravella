@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Android App Functions (AI agents such as Gemini, Android 16+, off by default in Settings › Privacy) follow Android's quality guidelines (#819): Caravella now gives agents an app description (what it does, which function gives the group ids, amounts in the group's currency, nothing is edited or deleted); `getGroupBalance` is now `getGroupTotal`, since it returns the total spent, not who owes whom; `addExpense` takes a `description` (the expense's name) instead of `note`, and no longer copies it into the note; an expense's date is a real date in the phone's time zone. When the data can't be read, agents are told so instead of "group not found" or "no groups"; a blank group id, a negative or non-numeric amount and a group without participants each get their own error
 
 ### Fixed
+- Settle up: the amount sits right under who pays whom, with its buttons centered on it; marking a suggested payment as paid keeps who pays whom fixed (only how much and when can change)
 - Balances: alone in a group, your row shows what you paid in all, with no empty bar and a hint to add someone; with nobody owing anything there are no bars
 - Settle up: who pays whom has the whole line, with the amount and the buttons under it, so long names and big amounts fit
 - Record a payment: When is a chip like the people above it

@@ -589,7 +589,11 @@ class _SettleRow extends StatelessWidget {
           color: s.onSurfaceVariant,
           tooltip: shareTooltip,
           onPressed: share,
-          visualDensity: VisualDensity.compact,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(44, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
         ),
       if (onToggle != null)
         IconButton(
@@ -599,7 +603,11 @@ class _SettleRow extends StatelessWidget {
           icon: Icon(Icons.schedule_rounded, color: s.onSurfaceVariant),
           selectedIcon: Icon(Icons.check_circle_rounded, color: s.primary),
           iconSize: 26,
-          visualDensity: VisualDensity.compact,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(44, 36),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          ),
         ),
     ];
     return Padding(
@@ -631,12 +639,11 @@ class _SettleRow extends StatelessWidget {
               ],
             ),
           ),
-          // Right under the names: compact buttons, so the amount isn't
-          // pushed down by their height (rc.7).
+          // Under the names, the buttons centered on the amount; compact,
+          // so their height doesn't push the amount down (rc.7, rc.8).
           Padding(
             padding: const EdgeInsets.only(left: 48),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: ExcludeSemantics(

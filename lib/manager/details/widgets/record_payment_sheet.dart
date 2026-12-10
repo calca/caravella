@@ -45,6 +45,9 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   final _amount = TextEditingController();
   ExpenseParticipant? _from;
   ExpenseParticipant? _to;
+
+  /// Both people given (a payment from Settle up): shown, not chosen.
+  bool get _fixedPeople => widget.from != null && widget.to != null;
   DateTime _date = DateTime.now();
 
   List<ExpenseParticipant> get _people => widget.group.participants;
@@ -147,17 +150,59 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            label(gloc.payment_from),
-            people(from, (p) {
-              setState(() {
-                _from = p;
-                if (_to?.id == p.id) _to = null;
-              });
-            }),
-            const SizedBox(height: 16),
-            label(gloc.payment_to),
-            people(to, (p) => setState(() => _to = p), without: from),
-            const SizedBox(height: 16),
+            // Opened from a payment in Settle up: who pays whom is that
+            // payment's, not to change (rc.8); only how much and when.
+            if (_fixedPeople && from != null && to != null)
+              Semantics(
+                label: gloc.settlement_pays(from.name, to.name, ''),
+                excludeSemantics: true,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                  child: Row(
+                    children: [
+                      ParticipantAvatar(
+                        participant: from,
+                        size: 32,
+                        decorative: true,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(text: from.name),
+                              const TextSpan(text: '  →  '),
+                              TextSpan(text: to.name),
+                            ],
+                          ),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      ParticipantAvatar(
+                        participant: to,
+                        size: 32,
+                        decorative: true,
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            else ...[
+              label(gloc.payment_from),
+              people(from, (p) {
+                setState(() {
+                  _from = p;
+                  if (_to?.id == p.id) _to = null;
+                });
+              }),
+              const SizedBox(height: 16),
+              label(gloc.payment_to),
+              people(to, (p) => setState(() => _to = p), without: from),
+              const SizedBox(height: 16),
+            ],
             AmountField(
               controller: _amount,
               currency: widget.group.currency,
