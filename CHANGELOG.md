@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Settle up: the amount sits right under who pays whom, not 13 px lower
+
 ## [2.6.0] - 2026-12-14
 
 ### Added
