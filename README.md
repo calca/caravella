@@ -84,21 +84,21 @@ Whether you're on a group trip, sharing an apartment with roommates, or organizi
   <img src="store/screenshots/en/08.jpg" alt="Dark theme" width="200"/>
 </p>
 
-## 🎉 What's New in v2.5.0
+## 🎉 What's New in v2.6.0
+
+- **Import From Other Apps**: Bring a group over from Splitwise or any CSV spreadsheet, with a preview before it's created
+- **Split Among Some**: An expense can be for only some people — a pizza for Luca, a taxi for two
+- **Record a Payment**: Any payment between two people, for a loan or a refund, even in part
+- **Photos That Travel**: Photos and receipts reach every phone a group is shared with, and backups keep them
+- **Simpler Sync**: One Sync page, pull Home to sync, and share another group with a paired phone without a QR code
+
+### v2.5.0
 
 - **Group Budget**: Set a budget in total or per month, week or day, and see what's left, how much a day keeps you within it and when it would run out
 - **Two Currencies**: Add a second currency to a group for trips abroad, with the rate from your card statement
 - **Settle Up, Ticked**: Mark a suggested payment as paid with one tap
 - **Your Devices in Sync**: Google Drive sync between your own devices (Play version)
 - **Clearer and Faster**: Redesigned group cards, a clearer expense page, groups that open at once and sync that never loses an expense
-
-### v2.4.0
-
-- **Share With Friends Nearby**: Invite a device shows a QR code and finds nearby phones over Bluetooth; Join a group reads the code or picks a nearby phone
-- **Privacy Switches**: Turn Wi-Fi and Bluetooth sync on or off; with both off, your phone isn't visible to anyone
-- **Paired Devices**: See when each device last updated, and update it in one tap
-- **Fewer Payments**: Settling up suggests as few payments as possible
-- **Smoother Everyday Use**: Colored groups match photo ones, adding an expense is calmer, and places can be changed on the map
 
 ## 🛠️ Tech Stack & Architecture
 
