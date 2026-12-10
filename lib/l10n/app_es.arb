@@ -1252,4 +1252,6 @@
   ,"authorship_this_phone": "en este teléfono"
   ,"authorship_on_phone": "en el teléfono {device}"
   ,"attachment_short": "Adjunto"
+  ,"balance_alone_paid": "En total"
+  ,"balances_alone_hint": "Estás solo en el grupo: añade a alguien para dividir los gastos."
 }

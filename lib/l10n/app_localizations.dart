@@ -6287,6 +6287,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Attachment'**
   String get attachment_short;
+
+  /// Balances, a group with one person: under their name, the amount on the right is what they paid in all
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get balance_alone_paid;
+
+  /// Balances, a group with one person: under the card
+  ///
+  /// In en, this message translates to:
+  /// **'You’re the only one in this group: add someone to split the expenses.'**
+  String get balances_alone_hint;
 }
 
 class _AppLocalizationsDelegate

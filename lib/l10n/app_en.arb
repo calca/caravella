@@ -1614,4 +1614,8 @@
   ,"@authorship_on_phone": {"description": "Expense page, who added/edited it: authorship_on_phone", "placeholders": {"device": {"type": "String"}}}
   ,"attachment_short": "Attachment"
   ,"@attachment_short": {"description": "Expense Details card: the pill adding an attachment, next to Place and Note"}
+  ,"balance_alone_paid": "In all"
+  ,"balances_alone_hint": "You’re the only one in this group: add someone to split the expenses."
+  ,"@balance_alone_paid": {"description": "Balances, a group with one person: under their name, the amount on the right is what they paid in all"}
+  ,"@balances_alone_hint": {"description": "Balances, a group with one person: under the card"}
 }

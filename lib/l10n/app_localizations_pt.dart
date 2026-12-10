@@ -3584,4 +3584,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get attachment_short => 'Anexo';
+
+  @override
+  String get balance_alone_paid => 'No total';
+
+  @override
+  String get balances_alone_hint =>
+      'Você está sozinho no grupo: adicione alguém para dividir as despesas.';
 }
