@@ -87,10 +87,10 @@ void main() {
     expect(row, findsOneWidget);
     // The amount sits under the names, not beside them.
     final amount = find.byType(CurrencyDisplay).last;
-    expect(
-      tester.getTopLeft(amount).dy,
-      greaterThan(tester.getBottomLeft(row).dy - 1),
-    );
+    final gap = tester.getTopLeft(amount).dy - tester.getBottomLeft(row).dy;
+    expect(gap, greaterThan(-1));
+    // Right under the names (rc.7: the 48 px buttons pushed it down).
+    expect(gap, lessThan(6));
   });
 
   testWidgets('Record a payment: When is a chip', (tester) async {

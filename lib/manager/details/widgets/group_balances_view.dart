@@ -589,6 +589,7 @@ class _SettleRow extends StatelessWidget {
           color: s.onSurfaceVariant,
           tooltip: shareTooltip,
           onPressed: share,
+          visualDensity: VisualDensity.compact,
         ),
       if (onToggle != null)
         IconButton(
@@ -597,11 +598,12 @@ class _SettleRow extends StatelessWidget {
           onPressed: onToggle,
           icon: Icon(Icons.schedule_rounded, color: s.onSurfaceVariant),
           selectedIcon: Icon(Icons.check_circle_rounded, color: s.primary),
-          iconSize: 28,
+          iconSize: 26,
+          visualDensity: VisualDensity.compact,
         ),
     ];
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(top: 10, bottom: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -629,9 +631,12 @@ class _SettleRow extends StatelessWidget {
               ],
             ),
           ),
+          // Right under the names: compact buttons, so the amount isn't
+          // pushed down by their height (rc.7).
           Padding(
             padding: const EdgeInsets.only(left: 48),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: ExcludeSemantics(
