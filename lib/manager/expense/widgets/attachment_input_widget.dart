@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+
 import 'attachments/attachment_row.dart';
 import 'attachments/attachment_state_manager.dart';
 import '../errors/expense_error_handler.dart';
@@ -55,6 +56,10 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
 
   /// The sources are open under the pill.
   bool _choosing = false;
+
+  /// The sources' row, scrolled into view once open (with several details
+  /// above, it opened under the bottom of the page).
+  final _sourcesKey = GlobalKey();
 
   @override
   void initState() {
@@ -207,6 +212,19 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
     setState(() => _choosing = !_choosing);
   }
 
+  /// Once [AnimatedSize] has grown (its `onEnd`), scrolls the page just
+  /// enough to show the sources at its bottom.
+  void _revealSources() {
+    final target = _sourcesKey.currentContext;
+    if (!mounted || !_choosing || target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+    );
+  }
+
   /// Photo, video, gallery and file as pills, under the "add" pill while
   /// [_choosing]; the sheet grows to show them.
   Widget _sources(BuildContext context) {
@@ -228,10 +246,12 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
       alignment: Alignment.topLeft,
+      onEnd: _revealSources,
       child: !_choosing
           ? const SizedBox(width: double.infinity)
           : Padding(
-              padding: const EdgeInsets.only(top: 8),
+              key: _sourcesKey,
+              padding: const EdgeInsets.only(top: 8, bottom: 8),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
