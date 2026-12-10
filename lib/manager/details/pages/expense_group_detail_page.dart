@@ -753,6 +753,10 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     return AppSystemUI.edgeToEdge(
       forceStatusBarLight: forceStatusBarLight,
       child: Scaffold(
+        // No text field here: when a saved expense's page closes with the
+        // keyboard going down, the page resized itself (and laid out its
+        // list again) on every frame of the way back (rc.5).
+        resizeToAvoidBottomInset: false,
         backgroundColor: pageColor,
         body: Stack(
           children: [
