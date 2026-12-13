@@ -1618,4 +1618,6 @@
   ,"balances_alone_hint": "You’re the only one in this group: add someone to split the expenses."
   ,"@balance_alone_paid": {"description": "Balances, a group with one person: under their name, the amount on the right is what they paid in all"}
   ,"@balances_alone_hint": {"description": "Balances, a group with one person: under the card"}
+  ,"remind_person": "Remind {name}"
+  ,"@remind_person": {"description": "Payment sheet opened from Settle up: shares a reminder to the person who pays", "placeholders": {"name": {"type": "String"}}}
 }

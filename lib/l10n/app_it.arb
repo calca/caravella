@@ -1232,4 +1232,5 @@
   ,"attachment_short": "Allegato"
   ,"balance_alone_paid": "In tutto"
   ,"balances_alone_hint": "Sei solo nel gruppo: aggiungi qualcuno per dividere le spese."
+  ,"remind_person": "Ricorda a {name}"
 }

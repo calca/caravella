@@ -1552,4 +1552,5 @@
   ,"attachment_short": "附件"
   ,"balance_alone_paid": "合计"
   ,"balances_alone_hint": "群组里只有你：添加其他人来分摊支出。"
+  ,"remind_person": "提醒{name}"
 }

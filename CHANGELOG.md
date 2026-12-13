@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- Settle up: the amount sits right under who pays whom, with its buttons centered on it; marking a suggested payment as paid keeps who pays whom fixed (only how much and when can change)
+- Settle up: each payment is one clean row — who pays whom, the amount at the right — and tapping it opens the payment with Mark as paid and Remind; there who pays whom is fixed (only how much and when can change)
 
 ## [2.6.0] - 2026-12-14
 

@@ -1254,4 +1254,5 @@
   ,"attachment_short": "Adjunto"
   ,"balance_alone_paid": "En total"
   ,"balances_alone_hint": "Estás solo en el grupo: añade a alguien para dividir los gastos."
+  ,"remind_person": "Recordar a {name}"
 }
