@@ -6299,6 +6299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You’re the only one in this group: add someone to split the expenses.'**
   String get balances_alone_hint;
+
+  /// Payment sheet opened from Settle up: shares a reminder to the person who pays
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remind_person(String name);
 }
 
 class _AppLocalizationsDelegate

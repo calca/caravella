@@ -3445,4 +3445,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get balances_alone_hint => '群组里只有你：添加其他人来分摊支出。';
+
+  @override
+  String remind_person(String name) {
+    return '提醒$name';
+  }
 }

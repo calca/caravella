@@ -13,11 +13,17 @@ Future<SettlePayment?> showRecordPaymentSheet(
   String? from,
   String? to,
   double? amount,
+  Future<void> Function()? onRemind,
 }) => showAppBottomSheet<SettlePayment>(
   context: context,
   isScrollControlled: true,
-  builder: (_) =>
-      RecordPaymentSheet(group: group, from: from, to: to, amount: amount),
+  builder: (_) => RecordPaymentSheet(
+    group: group,
+    from: from,
+    to: to,
+    amount: amount,
+    onRemind: onRemind,
+  ),
 );
 
 /// A payment between two of the group's people (#838): who gives, to whom,
@@ -29,12 +35,17 @@ class RecordPaymentSheet extends StatefulWidget {
   final String? to;
   final double? amount;
 
+  /// A payment from Settle up: "Remind (who pays)" under Mark as paid,
+  /// sending the reminder (canvas Settle3, the row has no buttons).
+  final Future<void> Function()? onRemind;
+
   const RecordPaymentSheet({
     super.key,
     required this.group,
     this.from,
     this.to,
     this.amount,
+    this.onRemind,
   });
 
   @override
@@ -153,41 +164,38 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
             // Opened from a payment in Settle up: who pays whom is that
             // payment's, not to change (rc.8); only how much and when.
             if (_fixedPeople && from != null && to != null)
-              Semantics(
-                label: gloc.settlement_pays(from.name, to.name, ''),
-                excludeSemantics: true,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
-                  child: Row(
-                    children: [
-                      ParticipantAvatar(
-                        participant: from,
-                        size: 32,
-                        decorative: true,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: from.name),
-                              const TextSpan(text: '  →  '),
-                              TextSpan(text: to.name),
-                            ],
-                          ),
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                // The two people as chosen chips, not to change (canvas
+                // Settle3Foglio): the same pills as the pickers below.
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final (i, p) in [from, to].indexed) ...[
+                      if (i == 1)
+                        ExcludeSemantics(
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
-                      ParticipantAvatar(
-                        participant: to,
-                        size: 32,
-                        decorative: true,
+                      FormPill(
+                        label: p.name,
+                        leading: ParticipantAvatar(
+                          participant: p,
+                          size: 28,
+                          decorative: true,
+                        ),
+                        style: FormPillStyle.selected,
+                        inert: true,
+                        semanticsLabel:
+                            '${i == 0 ? gloc.payment_from : gloc.payment_to}: ${p.name}',
                       ),
                     ],
-                  ),
+                  ],
                 ),
               )
             else ...[
@@ -237,8 +245,20 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                 minimumSize: const Size.fromHeight(48),
                 textStyle: theme.textTheme.titleSmall,
               ),
-              child: Text(gloc.save),
+              child: Text(_fixedPeople ? gloc.settle_mark_paid : gloc.save),
             ),
+            if (widget.onRemind case final remind? when from != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: remind,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: theme.textTheme.titleSmall,
+                ),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: Text(gloc.remind_person(from.name)),
+              ),
+            ],
           ],
         ),
       ),

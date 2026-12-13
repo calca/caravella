@@ -85,18 +85,14 @@ void main() {
     // Massimiliano pays Bartolomeo, who paid the hotel.
     final row = find.textContaining('Massimiliano Bellavista  →  Bartolomeo');
     expect(row, findsOneWidget);
-    // The amount sits under the names, not beside them.
+    // P1: the amount at the right of the names, no buttons on the row.
     final amount = find.byType(CurrencyDisplay).last;
-    final gap = tester.getTopLeft(amount).dy - tester.getBottomLeft(row).dy;
-    expect(gap, greaterThan(-1));
-    // Close under the names (rc.7: the 48 px buttons pushed it 13 px down).
-    expect(gap, lessThan(8));
-    // The buttons centered on the amount (rc.8).
-    final clock = find.byTooltip('Mark as paid');
     expect(
-      (tester.getCenter(clock).dy - tester.getCenter(amount).dy).abs(),
-      lessThan(2),
+      tester.getTopLeft(amount).dx,
+      greaterThan(tester.getTopRight(row).dx - 1),
     );
+    expect(find.byTooltip('Mark as paid'), findsNothing);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
   });
 
   testWidgets('Record a payment: When is a chip', (tester) async {
@@ -131,8 +127,10 @@ void main() {
     await tester.pumpWidget(
       _wrap(RecordPaymentSheet(group: group, from: 'b', to: 'a', amount: 50)),
     );
-    expect(find.text('Luca  →  Anna'), findsOneWidget);
+    expect(find.widgetWithText(FormPill, 'Luca'), findsOneWidget);
+    expect(find.widgetWithText(FormPill, 'Anna'), findsOneWidget);
     expect(find.text('Who gives'), findsNothing);
+    expect(find.text('Mark as paid'), findsOneWidget);
     expect(find.byType(ChipSelectorRow<ExpenseParticipant>), findsNothing);
 
     await tester.pumpWidget(_wrap(RecordPaymentSheet(group: group)));
