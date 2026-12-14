@@ -4,5 +4,5 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/widget_preview_cta_background" />
-    <corners android:radius="16dp" />
+    <corners android:radius="22dp" />
 </shape>

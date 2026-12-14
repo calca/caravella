@@ -3568,6 +3568,18 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
 
   @override
+  String get widget_owed => 'te devem';
+
+  @override
+  String get widget_owe => 'você deve';
+
+  @override
+  String get widget_settled => 'Quites';
+
+  @override
+  String get widget_total => 'no total';
+
+  @override
   String get attachment_needs_update =>
       'Está no telefone que o adicionou: chega quando esse telefone atualizar o Caravella.';
 

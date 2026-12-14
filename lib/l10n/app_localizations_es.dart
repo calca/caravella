@@ -3577,6 +3577,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
 
   @override
+  String get widget_owed => 'te deben';
+
+  @override
+  String get widget_owe => 'debes';
+
+  @override
+  String get widget_settled => 'Saldado';
+
+  @override
+  String get widget_total => 'en total';
+
+  @override
   String get attachment_needs_update =>
       'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
 

@@ -3424,6 +3424,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_nothing => '此文件中未找到支出';
 
   @override
+  String get widget_owed => '别人欠你';
+
+  @override
+  String get widget_owe => '你欠';
+
+  @override
+  String get widget_settled => '已结清';
+
+  @override
+  String get widget_total => '总计';
+
+  @override
   String get attachment_needs_update => '它在添加它的手机上：那部手机更新 Caravella 后就会到达。';
 
   @override
