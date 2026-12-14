@@ -104,13 +104,19 @@ class GroupBalancesView extends StatelessWidget {
     ].join('\n');
 
     // A payment recorded in the sheet joins the ones already made.
-    Future<void> record({String? from, String? to, double? amount}) async {
+    Future<void> record({
+      String? from,
+      String? to,
+      double? amount,
+      Future<void> Function()? onRemind,
+    }) async {
       final payment = await showRecordPaymentSheet(
         context,
         group: group,
         from: from,
         to: to,
         amount: amount,
+        onRemind: onRemind,
       );
       if (payment != null && onChanged != null) {
         await onChanged([...group.payments, payment]);
@@ -220,25 +226,34 @@ class GroupBalancesView extends StatelessWidget {
                         to.name,
                         money(settlements[i].amount),
                       ),
-                      shareTooltip: '${gloc.send_reminder}: ${from.name}',
-                      onShare: () => share(
-                        gloc.balance_reminder_message(
-                          from.name,
-                          group.title,
-                          money(settlements[i].amount),
-                          to.name,
-                        ),
-                      ),
-                      toggleTooltip: gloc.settle_mark_paid,
-                      // The sheet, filled in: paid in full with one tap on
-                      // Save, or in part (#838).
-                      onToggle: onChanged == null
-                          ? null
+                      // The whole row opens the payment, filled in: Mark as
+                      // paid in full or in part (#838), or remind who pays.
+                      // Read-only without a callback: the reminder alone.
+                      onTap: onChanged == null
+                          ? () => share(
+                              gloc.balance_reminder_message(
+                                from.name,
+                                group.title,
+                                money(settlements[i].amount),
+                                to.name,
+                              ),
+                            )
                           : () => record(
                               from: settlements[i].fromId,
                               to: settlements[i].toId,
                               amount: settlements[i].amount,
+                              onRemind: () => share(
+                                gloc.balance_reminder_message(
+                                  from.name,
+                                  group.title,
+                                  money(settlements[i].amount),
+                                  to.name,
+                                ),
+                              ),
                             ),
+                      tapHint: onChanged == null
+                          ? gloc.send_reminder
+                          : gloc.settle_mark_paid,
                     ),
               ],
               for (var i = 0; i < paid.length; i++) ...[
@@ -538,9 +553,10 @@ class _BalanceRow extends StatelessWidget {
   }
 }
 
-/// One payment in Settle up: who pays whom and how much; for one still to
-/// make ([paidLabel] null) a reminder to share; at the right, whether it is
-/// paid — a filled check — or still to pay — a clock — tapping to switch.
+/// One payment in Settle up (canvas Settle3 P1): avatar, "who → whom"
+/// (wrapping when long), the amount at the right. One still to make is a
+/// button opening it ([onTap], a chevron at the end); one made is struck
+/// through with [paidLabel] under it and a filled check that ticks it back.
 class _SettleRow extends StatelessWidget {
   final ExpenseParticipant from;
   final ExpenseParticipant to;
@@ -548,9 +564,9 @@ class _SettleRow extends StatelessWidget {
   final String currency;
   final String semanticLabel;
   final String? paidLabel;
-  final String? shareTooltip;
-  final VoidCallback? onShare;
-  final String toggleTooltip;
+  final VoidCallback? onTap;
+  final String? tapHint;
+  final String? toggleTooltip;
   final VoidCallback? onToggle;
 
   const _SettleRow({
@@ -559,10 +575,10 @@ class _SettleRow extends StatelessWidget {
     required this.amount,
     required this.currency,
     required this.semanticLabel,
-    required this.toggleTooltip,
     this.paidLabel,
-    this.shareTooltip,
-    this.onShare,
+    this.onTap,
+    this.tapHint,
+    this.toggleTooltip,
     this.onToggle,
   });
 
@@ -578,94 +594,90 @@ class _SettleRow extends StatelessWidget {
             decorationColor: s.onSurfaceVariant,
           )
         : null;
-    // Canvas Fix26bPareggia A (rc.5): who pays whom on the whole first
-    // line, then the amount and the actions under it, from the names'
-    // column — long names and big amounts no longer squeeze each other.
-    final actions = [
-      if (onShare case final share?)
-        IconButton(
-          icon: const Icon(Icons.ios_share_rounded),
-          iconSize: 20,
-          color: s.onSurfaceVariant,
-          tooltip: shareTooltip,
-          onPressed: share,
-        ),
-      if (onToggle != null)
-        IconButton(
-          tooltip: toggleTooltip,
-          isSelected: isPaid,
-          onPressed: onToggle,
-          icon: Icon(Icons.schedule_rounded, color: s.onSurfaceVariant),
-          selectedIcon: Icon(Icons.check_circle_rounded, color: s.primary),
-          iconSize: 28,
-        ),
-    ];
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
         children: [
-          Semantics(
-            label: semanticLabel,
-            excludeSemantics: true,
-            child: Row(
+          ParticipantAvatar(participant: from, size: 36, decorative: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ParticipantAvatar(participant: from, size: 36),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: from.name),
-                        const TextSpan(text: '  →  '),
-                        TextSpan(text: to.name),
-                      ],
-                    ),
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600)
-                        .merge(done),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: from.name),
+                      const TextSpan(text: '  →  '),
+                      TextSpan(text: to.name),
+                    ],
                   ),
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w600)
+                      .merge(done),
                 ),
+                if (paidLabel case final label?)
+                  Text(
+                    label,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: s.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
               ],
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 48),
-            child: Row(
-              children: [
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: CurrencyDisplay(
-                            value: amount,
-                            currency: currency,
-                            valueFontSize: 20,
-                            currencyFontSize: 13,
-                            showDecimals: true,
-                            color: isPaid ? s.onSurfaceVariant : null,
-                          ),
-                        ),
-                        if (paidLabel case final label?)
-                          Text(
-                            label,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: s.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-                ...actions,
-              ],
-            ),
+          const SizedBox(width: 8),
+          CurrencyDisplay(
+            value: amount,
+            currency: currency,
+            valueFontSize: 20,
+            currencyFontSize: 13,
+            showDecimals: true,
+            color: isPaid ? s.onSurfaceVariant : null,
           ),
+          if (onTap != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Icon(
+                Icons.chevron_right_rounded,
+                color: s.onSurfaceVariant,
+              ),
+            ),
         ],
+      ),
+    );
+    if (isPaid) {
+      return Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              label: semanticLabel,
+              excludeSemantics: true,
+              child: row,
+            ),
+          ),
+          if (onToggle != null)
+            IconButton(
+              tooltip: toggleTooltip,
+              isSelected: true,
+              onPressed: onToggle,
+              icon: Icon(Icons.schedule_rounded, color: s.onSurfaceVariant),
+              selectedIcon: Icon(Icons.check_circle_rounded, color: s.primary),
+            ),
+        ],
+      );
+    }
+    return Semantics(
+      label: semanticLabel,
+      hint: tapHint,
+      button: onTap != null,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: row,
       ),
     );
   }

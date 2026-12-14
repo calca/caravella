@@ -3600,4 +3600,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get balances_alone_hint =>
       'Estás solo en el grupo: añade a alguien para dividir los gastos.';
+
+  @override
+  String remind_person(String name) {
+    return 'Recordar a $name';
+  }
 }
