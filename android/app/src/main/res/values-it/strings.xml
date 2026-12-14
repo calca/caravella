@@ -9,4 +9,7 @@
     <string name="widget_total_caption">in tutto</string>
     <string name="widget_preview_balance">+40,00 €</string>
     <string name="widget_preview_caption">ti devono</string>
+
+    <!-- App Functions: what Android shows the user about them (res/xml/app_metadata.xml) -->
+    <string name="app_functions_display_description">Aggiungi spese ai tuoi gruppi e leggi quanto hai speso</string>
 </resources>

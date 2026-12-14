@@ -26,7 +26,41 @@ flutter build apk --profile --flavor dev --dart-define=FLAVOR=dev
 tool/perf/cold_start.sh <device> build/app/outputs/flutter-apk/app-dev-profile.apk 6
 ```
 
-Time to Home ready (the launch splash stays until Home has its groups). Run it with the data from the first `perf_test` run, and alternate the builds you compare (before/after) to even out the device's drift.
+Time to Home ready (the launch splash stays until Home has its groups). Android 12 (the Pixel 3) gives no `TotalTime`: the script then uses `WaitTime`, which also counts stopping the previous process, so compare it only with itself. Run it with the data from the first `perf_test` run, and alternate the builds you compare (before/after) to even out the device's drift.
+
+**Build the APK after the last `flutter drive`, or copy it aside before.** `flutter drive` writes its own build, with `perf_test.dart` as the entry point, to the same `app-dev-profile.apk`: started on its own it shows "Test finished.", not Home, and its start time means nothing. Check that the app opens on Home before measuring.
+
+## Reference (2026-12-09, Pixel 3, 2.6 before rc)
+
+Pixel 3 (Android 12, Snapdragon 845: Impeller on OpenGL ES, Flutter rejects its Vulkan driver), main (bcc635bd) in profile, the "Perf 1000" data plus 7 groups of the phone test (32 groups):
+
+| Action | Frames | Build avg / p99 / worst | Raster avg / p99 / worst | Over budget (build/raster) |
+|---|---|---|---|---|
+| Open the group | 39 | 2.9 / 59.6 / 59.6 ms | 8.0 / 10.8 / 10.8 ms | 1 / 0 |
+| Scroll the expenses | 619 | 1.6 / 24.7 / 90.4 ms | 7.4 / 11.8 / 13.8 ms | 7 / 0 |
+| Statistics + scroll | 258 | 2.4 / 59.5 / 69.9 ms | 6.4 / 11.3 / 11.3 ms | 5 / 0 |
+| Groups page | 460 | 1.3 / 8.8 / 15.2 ms | 10.0 / 18.4 / 30.0 ms | 0 / 54 |
+
+A baseline for this phone (no 2.5.2 run on it to compare). The Groups page is raster-bound on this GPU (54 frames over 16 ms of 460). Cold start, `WaitTime` (Android 12 gives no `TotalTime`), 10 starts of the profile build: median 3,021 ms, some at 1,803 ms.
+
+A second `flutter drive` run right after the first crashed at start (SIGSEGV on the raster thread, "call to OpenGL ES API with no current context"): the app was started again while the previous one, left running, was still closing. Not seen in 10 profile and 30 release cold starts.
+
+## Reference (2026-12-07, 2.6 before rc)
+
+Emulator API 36 arm64 (Caravella_API36), the same data (24 groups, 1,920 expenses), 2.5.2 and main (734294ca) built in profile on the same emulator. The 2.6 build was installed over the 2.5.2 data (database v13 → v19). Build (UI thread) times only:
+
+| Action | 2.5.2 avg / p99 / worst | 2.6 avg / p99 / worst |
+|---|---|---|
+| Open the group | 1.5 / 16.6 / 16.6 ms | 1.1–1.5 / 12–14 / 12–14 ms |
+| Scroll the expenses | 0.7 / 12.3 / 33 ms | 0.7 / 11–13 / 25–28 ms |
+| Statistics + scroll | 1.1 / 21 / 59 ms | 0.8–1.1 / 15–24 / 22–50 ms |
+| Groups page | 0.4 / 3.0 / 7.1 ms | 0.4 / 1.8–2.3 / 4.1–5.5 ms |
+
+The 2.6 figures are its second and third runs. The first run after the upgrade had one 80 ms frame opening the group: the first start after the database upgrade.
+
+Cold start to Home (median of 10): 2.5.2 1,662 ms, 2.6 1,473 and 1,497 ms (two series), each APK built after the `flutter drive` runs. The emulator is noisy here (single starts from 1.4 to 2.8 s). These numbers come from a different emulator than the API 34 ones below: compare like with like.
+
+Balances with "for whom" (#733: shares scaled by the lcm of the split sizes): 1,000 expenses among 12 people, half of them for only some, `computeSettlements` + `outstandingBalances` take about 1.2 ms, the same as with every expense for everyone (host test, JIT).
 
 ## Reference (2026-11-19, 2.5 rc.17)
 

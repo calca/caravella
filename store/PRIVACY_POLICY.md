@@ -1,6 +1,6 @@
 # Privacy Policy for Caravella
 
-**Last updated: 24 November 2026**
+**Last updated: 14 December 2026**
 
 ## Overview
 
@@ -31,11 +31,11 @@ Caravella is a group expense management application that helps you track shared 
 ### Optional Device Sync
 Caravella can optionally share a group with other people's devices or keep your own devices in sync. Both are off by default and work two ways:
 
-- **Direct device-to-device sync (Wi-Fi / Bluetooth)**: expense and group data for a synced group is exchanged directly between paired devices over your local Wi-Fi network or Bluetooth — never through a server we operate. Data is end-to-end encrypted, and each pairing only grants access to the group it was made for. Anyone you share a group with receives that group's data, including its expenses and participant names, on their device.
-- **Google Drive sync between your own devices (optional, off by default even when device sync is used)**: if you turn on "Sync devices" and sign in with your own Google account, each of your devices stores a full copy of all your groups — every group, including ones you deleted, so the deletion reaches your other devices — in a hidden, app-private folder in *your own* Google Drive, and reads the copies your other devices left there. It covers all your groups at once and needs no pairing, since every device signed in to that account is yours. Photos and attachments are not uploaded. The folder is not visible in your normal Drive file list, not accessible to other apps, and not accessible to us — we never receive or store this data on any server we operate. You can disable this and/or sign out at any time from Settings, and the app itself may not even offer this option — it depends on how the specific build you installed was compiled.
+- **Direct device-to-device sync (Wi-Fi / Bluetooth)**: expense and group data for a synced group is exchanged directly between paired devices over your local Wi-Fi network or Bluetooth — never through a server we operate. Data is end-to-end encrypted, and each pairing only grants access to the group it was made for. Since version 2.6 the group's photo and the expenses' photos and attachments travel too, encrypted the same way (photos over Wi-Fi and Bluetooth, other files over Wi-Fi; no videos, at most 10 MB each, photos shrunk), and a device only hands over the files of groups it shares with the device asking. Anyone you share a group with receives that group's data, including its expenses and participant names, on their device.
+- **Google Drive sync between your own devices (optional, off by default even when device sync is used)**: if you turn on "Sync devices" and sign in with your own Google account, each of your devices stores a full copy of all your groups — every group, including ones you deleted, so the deletion reaches your other devices — in a hidden, app-private folder in *your own* Google Drive, and reads the copies your other devices left there. It covers all your groups at once and needs no pairing, since every device signed in to that account is yours. Since version 2.6 the same folder also keeps your groups' photos and attachments (no videos, at most 10 MB each, photos shrunk), so your other devices get them; files that no group uses any more are removed after 30 days. The folder is not visible in your normal Drive file list, not accessible to other apps, and not accessible to us — we never receive or store this data on any server we operate. You can disable this and/or sign out at any time from Settings, and the app itself may not even offer this option — it depends on how the specific build you installed was compiled.
 
 ### Optional Google Drive Backup
-In builds that offer it, you can back up your data to your own Google Drive, on demand or weekly. Backups are stored in the same hidden, app-private folder of your Google account described above, and we never receive them. Google Drive backup is off until you sign in and turn it on.
+In builds that offer it, you can back up your data to your own Google Drive, on demand or weekly. Backups are stored in the same hidden, app-private folder of your Google account described above, and we never receive them. Since version 2.6 backups, to a file or to Google Drive, include the groups' photos and attachments. Google Drive backup is off until you sign in and turn it on.
 
 ### Location Information
 - **Optional Feature**: Location data is only collected when you explicitly choose to add location information to an expense
@@ -46,7 +46,7 @@ In builds that offer it, you can back up your data to your own Google Drive, on 
 ### Camera and Photos
 - **Optional Feature**: Camera access is only used when you choose to take photos for group backgrounds or expense attachments
 - **User Control**: You can use the app without ever providing camera access
-- **Local Storage**: Photos are stored locally on your device
+- **Local Storage**: Photos are stored locally on your device, and leave it only through the sync, backups and exports you choose
 
 ### Receipt Scanning
 - **Optional Feature**: Receipt scanning only runs when you choose to scan a receipt

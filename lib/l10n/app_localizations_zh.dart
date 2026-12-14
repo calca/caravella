@@ -2507,7 +2507,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sync_problem_unreadable => '无法读取：请在两台设备上更新 Caravella';
 
   @override
-  String get sync_problem_not_paired => '已不再配对：请在“与他人同步”中重新配对';
+  String get sync_problem_not_paired => '已不再配对：请在 设置 › 同步 中重新配对';
 
   @override
   String get sync_problem_peer_error => '另一台设备返回了错误：请稍后再试';
@@ -2553,7 +2553,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sync_invite_other_phone => '在另一部手机上：设置 › 同步 › 与他人同步 › 加入群组';
+  String get sync_invite_other_phone => '在另一部手机上：设置 › 同步 › 加入群组';
 
   @override
   String get sync_invite_nearby_title => '附近的手机可以看到你';
@@ -3468,4 +3468,32 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widget_config_preview => '小组件预览';
+
+  @override
+  String get attachment_needs_update => '它在添加它的手机上：那部手机更新 Caravella 后就会到达。';
+
+  @override
+  String get authorship_you => '你';
+
+  @override
+  String get authorship_this_phone => '在这部手机上';
+
+  @override
+  String authorship_on_phone(String device) {
+    return '在手机 $device 上';
+  }
+
+  @override
+  String get attachment_short => '附件';
+
+  @override
+  String get balance_alone_paid => '合计';
+
+  @override
+  String get balances_alone_hint => '群组里只有你：添加其他人来分摊支出。';
+
+  @override
+  String remind_person(String name) {
+    return '提醒$name';
+  }
 }

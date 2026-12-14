@@ -1096,7 +1096,7 @@
   ,"sync_unknown_device": "Unknown device"
   ,"sync_problem_not_shared": "{device} sent this group, but it isn’t shared with that device here: share it again"
   ,"sync_problem_unreadable": "Couldn’t be read: update Caravella on both devices"
-  ,"sync_problem_not_paired": "Not paired any more: pair it again from “Sync with others”"
+  ,"sync_problem_not_paired": "Not paired any more: pair it again from Settings › Synchronization"
   ,"sync_problem_peer_error": "The other device answered with an error: try again later"
   ,"sync_problem_cloud": "Couldn’t reach Google Drive: check the connection"
   ,"sync_problem_failed": "Sync didn’t go through"
@@ -1120,7 +1120,7 @@
   ,"@sync_invite_button_desc_wifi": {"description": "Invite/Join sync flow: sync invite button desc wifi"}
   ,"sync_invite_title": "Invite to «{title}»"
   ,"@sync_invite_title": {"description": "Invite/Join sync flow: sync invite title", "placeholders": {"title": {"type": "String"}}}
-  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Sync with others › Join a group"
+  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Join a group"
   ,"@sync_invite_other_phone": {"description": "Invite/Join sync flow: sync invite other phone"}
   ,"sync_invite_nearby_title": "Visible to nearby phones"
   ,"@sync_invite_nearby_title": {"description": "Invite/Join sync flow: sync invite nearby title"}
@@ -1632,4 +1632,20 @@
   ,"@widget_config_empty": {"description": "Widget setup sheet when there is no active group"}
   ,"widget_config_preview": "Widget preview"
   ,"@widget_config_preview": {"description": "Widget setup sheet: screen reader label of the live preview"}
+  ,"attachment_needs_update": "It’s on the phone that added it: it arrives once that phone updates Caravella."
+  ,"@attachment_needs_update": {"description": "Toast on an attachment from a phone before 2.6 that is not on this one"}
+  ,"authorship_you": "you"
+  ,"@authorship_you": {"description": "Expense page, who added/edited it: authorship_you"}
+  ,"authorship_this_phone": "on this phone"
+  ,"@authorship_this_phone": {"description": "Expense page, who added/edited it: authorship_this_phone"}
+  ,"authorship_on_phone": "on the phone {device}"
+  ,"@authorship_on_phone": {"description": "Expense page, who added/edited it: authorship_on_phone", "placeholders": {"device": {"type": "String"}}}
+  ,"attachment_short": "Attachment"
+  ,"@attachment_short": {"description": "Expense Details card: the pill adding an attachment, next to Place and Note"}
+  ,"balance_alone_paid": "In all"
+  ,"balances_alone_hint": "You’re the only one in this group: add someone to split the expenses."
+  ,"@balance_alone_paid": {"description": "Balances, a group with one person: under their name, the amount on the right is what they paid in all"}
+  ,"@balances_alone_hint": {"description": "Balances, a group with one person: under the card"}
+  ,"remind_person": "Remind {name}"
+  ,"@remind_person": {"description": "Payment sheet opened from Settle up: shares a reminder to the person who pays", "placeholders": {"name": {"type": "String"}}}
 }

@@ -10,6 +10,11 @@ import 'import_draft.dart';
 /// two: 50; the other: -50). A blank row and a "Total balance" row close
 /// it. Who paid isn't written: it's the one with a positive value.
 ///
+/// The header is in the language of the exporting app ("Data, Descrizione,
+/// Categorie, Costo, Valuta" in Italian), so the file is recognized from
+/// its shape: a date, a cost and a currency code in the first, fourth and
+/// fifth columns, people after them.
+///
 /// Each row becomes, in the currency most rows are in (the others are left
 /// out, counted in [ImportDraft.otherCurrencyRows]):
 /// - a repayment (category "Payment"): a [SettlePayment] from who has
@@ -25,13 +30,56 @@ import 'import_draft.dart';
 abstract final class SplitwiseImport {
   static const _fixed = ['date', 'description', 'category', 'cost', 'currency'];
 
-  /// Whether [table] looks like a Splitwise export.
+  /// The repayment category, in the languages Splitwise exports in.
+  static const _payment = {
+    'payment',
+    'pagamento',
+    'pago',
+    'paiement',
+    'zahlung',
+    'betaling',
+    '付款',
+  };
+
+  static final _currencyCode = RegExp(r'^[A-Za-z]{3}$');
+
+  /// Whether [table] looks like a Splitwise export: the English header, or
+  /// (any language) most rows with a date, a cost and a currency code where
+  /// Splitwise puts them.
   static bool recognizes(CsvTable table) {
     final h = [for (final c in table.header) c.toLowerCase()];
-    return h.length > _fixed.length &&
-        [
-          for (var i = 0; i < _fixed.length; i++) h[i] == _fixed[i],
-        ].every((ok) => ok);
+    if (h.length <= _fixed.length) return false;
+    if ([
+      for (var i = 0; i < _fixed.length; i++) h[i] == _fixed[i],
+    ].every((ok) => ok)) {
+      return true;
+    }
+    final rows = _expenseRows(table);
+    if (rows.isEmpty) return false;
+    final shaped = rows.where(
+      (r) =>
+          (ImportValues.date(CsvTable.cell(r, 0)) != null ||
+              ImportValues.date(CsvTable.cell(r, 0), dayFirst: false) !=
+                  null) &&
+          ImportValues.amount(CsvTable.cell(r, 3)) != null &&
+          _currencyCode.hasMatch(CsvTable.cell(r, 4)),
+    );
+    return shaped.length * 2 > rows.length;
+  }
+
+  /// The rows that are expenses or repayments: without the closing total
+  /// ("Total balance", "Bilancio totale"…: the last row, with no cost).
+  static List<List<String>> _expenseRows(CsvTable table) {
+    final rows = [
+      for (final row in table.rows)
+        if (CsvTable.cell(row, 1).toLowerCase() != 'total balance' &&
+            CsvTable.cell(row, 0).isNotEmpty)
+          row,
+    ];
+    if (rows.isNotEmpty && CsvTable.cell(rows.last, 3).isEmpty) {
+      rows.removeLast();
+    }
+    return rows;
   }
 
   /// The draft of [table]; [otherCategory] names the category of rows
@@ -45,12 +93,7 @@ abstract final class SplitwiseImport {
       for (final name in table.header.sublist(_fixed.length))
         names.person(name),
     ];
-    final rows = [
-      for (final row in table.rows)
-        if (CsvTable.cell(row, 1).toLowerCase() != 'total balance' &&
-            CsvTable.cell(row, 0).isNotEmpty)
-          row,
-    ];
+    final rows = _expenseRows(table);
     final dayFirst = ImportValues.dayFirst(
       rows.map((r) => CsvTable.cell(r, 0)),
       monthFirst: true,
@@ -99,7 +142,7 @@ abstract final class SplitwiseImport {
       final description = CsvTable.cell(row, 1);
       final categoryName = CsvTable.cell(row, 2);
 
-      if (categoryName.toLowerCase() == 'payment') {
+      if (_payment.contains(categoryName.toLowerCase())) {
         for (final (from, to, cents) in _pairs(positives, negatives)) {
           payments.add(
             SettlePayment(

@@ -86,7 +86,7 @@ class GoogleDriveBackupStore implements CloudBackupStore {
   }
 
   @override
-  Future<List<int>> download(String id) async {
+  Future<void> download(String id, File file) async {
     final api = await _api();
     final media =
         await api.files.get(
@@ -94,10 +94,9 @@ class GoogleDriveBackupStore implements CloudBackupStore {
               downloadOptions: drive.DownloadOptions.fullMedia,
             )
             as drive.Media;
-    return media.stream.fold<List<int>>(
-      <int>[],
-      (acc, chunk) => acc..addAll(chunk),
-    );
+    // Straight to the file: folding the stream into a List<int> took
+    // 8 bytes of memory per byte of backup.
+    await media.stream.pipe(file.openWrite());
   }
 
   CloudBackupEntry _entry(drive.File f) => CloudBackupEntry(
