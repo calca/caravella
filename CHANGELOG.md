@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Settle up: each payment is one clean row — who pays whom, the amount at the right — and tapping it opens the payment with Mark as paid and Remind; there who pays whom is fixed (only how much and when can change)
+- A long expense name no longer runs into its amount (Home recent expenses and expense lists)
 - Balances: alone in a group, your row shows what you paid in all, with no empty bar and a hint to add someone; with nobody owing anything there are no bars
 - Settle up: who pays whom has the whole line, with the amount and the buttons under it, so long names and big amounts fit
 - Record a payment: When is a chip like the people above it
