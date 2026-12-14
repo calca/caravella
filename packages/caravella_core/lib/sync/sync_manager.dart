@@ -90,13 +90,15 @@ class SyncManager {
   ///
   /// [checkGrants] false only for Google Drive: see
   /// [ConflictResolver.applyDelta]. [sent] is how many changes this device
-  /// sent the peer in the same exchange, for the history.
+  /// sent the peer in the same exchange, for the history; [delivered] the
+  /// delta it sent, noted with [deliveredTo] once this one is applied.
   Future<SyncResult> syncWithPeer(
     String peerId,
     Map<String, dynamic> remoteDelta,
     String channel, {
     bool checkGrants = true,
     int sent = 0,
+    Map<String, dynamic>? delivered,
   }) async {
     _ensureStarted();
     _eventController.add(SyncStarted(channel));
@@ -111,6 +113,10 @@ class SyncManager {
         checkGrants: checkGrants,
       );
       final result = sent == 0 ? applied : applied.withSent(sent);
+      // Before the event: whoever acts on it builds the next delta.
+      if (delivered != null && delivered.isNotEmpty) {
+        await deliveredTo(peerId, delivered);
+      }
 
       _eventController.add(SyncCompleted(result));
 
@@ -147,6 +153,29 @@ class SyncManager {
     _ensureStarted();
     final db = await _repository.database;
     return _deltaBuilder.buildDelta(db, peerId);
+  }
+
+  /// [delta], built for [peerId], reached it in an exchange that went
+  /// through. An app before 2.6 sends no `acked`: for it this is the
+  /// acknowledgement, as long as [delta] is in a format it reads — one it
+  /// refused (#733's split, money in) is sent again, so it arrives once the
+  /// peer is updated. Newer apps acknowledge in their next delta.
+  Future<void> deliveredTo(String peerId, Map<String, dynamic> delta) async {
+    _ensureStarted();
+    final timestamp = delta['timestamp'];
+    if (timestamp is! int) return;
+    final state = await _syncDao.getPeerSyncState(peerId);
+    if (!state.legacy) return;
+    final schema = delta['schema'] as int? ?? 1;
+    if (schema > state.readsOrLegacy) {
+      LoggerService.info(
+        'Peer $peerId reads up to format ${state.readsOrLegacy}, '
+        'this delta is $schema: sent again next time',
+        name: _tag,
+      );
+      return;
+    }
+    await _syncDao.noteAcked(peerId, timestamp);
   }
 
   /// This device's full snapshot for Google Drive: every group and

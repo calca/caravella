@@ -44,9 +44,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('2.4.1', findRichText: true), findsWidgets);
+      expect(find.textContaining('2.5.1', findRichText: true), findsWidgets);
       // Only the last two minor versions ship; older ones are on the site.
-      expect(find.textContaining('2.3.0', findRichText: true), findsNothing);
+      expect(find.textContaining('2.4.4', findRichText: true), findsNothing);
       await tester.scrollUntilVisible(
         find.byIcon(Icons.open_in_new_rounded),
         300,

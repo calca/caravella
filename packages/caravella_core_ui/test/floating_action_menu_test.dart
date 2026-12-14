@@ -46,6 +46,19 @@ void main() {
     expect(find.text('New group'), findsOneWidget);
   }
 
+  testWidgets('every item is as wide as the widest', (tester) async {
+    await open(tester);
+    double width(String label) => tester
+        .getSize(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Material))
+              .first,
+        )
+        .width;
+    final widths = {width('Join a group'), width('New group')};
+    expect(widths, hasLength(1));
+  });
+
   testWidgets('a choice comes back', (tester) async {
     await open(tester);
     await tester.tap(find.text('Join a group'));

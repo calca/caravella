@@ -140,10 +140,7 @@ class _DataBackupPageState extends State<DataBackupPage> {
       if (!isZip && !filePath.endsWith('.json')) {
         throw const FormatException('Unsupported file format');
       }
-      backup = BackupArchive.read(
-        await File(filePath).readAsBytes(),
-        isZip: isZip,
-      );
+      backup = await BackupArchive.readFile(filePath, isZip: isZip);
     } catch (e, st) {
       LoggerService.error(
         'Failed to read backup',
@@ -160,6 +157,10 @@ class _DataBackupPageState extends State<DataBackupPage> {
       }
       return;
     }
-    if (context.mounted) await restoreBackupGroups(context, loc, backup);
+    try {
+      if (context.mounted) await restoreBackupGroups(context, loc, backup);
+    } finally {
+      await backup.close();
+    }
   }
 }

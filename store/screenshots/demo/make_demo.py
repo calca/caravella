@@ -1,4 +1,15 @@
-"""Generate a Caravella backup JSON with demo groups for store screenshots."""
+"""Generate a Caravella backup JSON with demo groups for store screenshots.
+
+    python3 make_demo.py [package] > caravella_demo.json
+
+The group photos are read from the app's own files folder, where the app
+can read them (a file adb puts in Android/data belongs to the shell):
+
+    adb exec-in run-as io.caravella.egm.dev sh -c \
+      'mkdir -p files/demo && cat > files/demo/norway.jpg' < norway.jpg
+
+Use the dev flavor (`io.caravella.egm.dev`, the default) on an emulator.
+"""
 import json
 import random
 import sys
@@ -6,8 +17,9 @@ import uuid
 from datetime import datetime, timedelta
 
 random.seed(7)
-NOW = datetime(2026, 11, 20, 14, 0)
-PHOTO_DIR = "/storage/emulated/0/Android/data/io.caravella.egm/files/demo"
+NOW = datetime(2026, 12, 7, 14, 0)
+PACKAGE = sys.argv[1] if len(sys.argv) > 1 else "io.caravella.egm.dev"
+PHOTO_DIR = f"/data/user/0/{PACKAGE}/files/demo"
 
 
 def iso(d):
@@ -27,7 +39,8 @@ def cats(*names):
 
 
 def group(title, gtype, ppl, categories, expenses, start, end, photo=None, color=None,
-          pinned=False, sync=False, ts_days=0, budget=None, second=None, originals=None):
+          pinned=False, sync=False, ts_days=0, budget=None, second=None, originals=None,
+          shared=None, payments=None):
     by_name = {p["name"]: p for p in ppl}
     cat_by_name = {c["name"]: c for c in categories}
     exp = []
@@ -43,6 +56,9 @@ def group(title, gtype, ppl, categories, expenses, start, end, photo=None, color
         }
         if place:
             e["location"] = place
+        if shared and name in shared:
+            # 2.6 (#733): for only some people.
+            e["sharedWith"] = [by_name[n]["id"] for n in shared[name]]
         if originals and name in originals and second:
             # Typed in the second currency: the receipt's amount, converted.
             kr = originals[name]
@@ -68,6 +84,13 @@ def group(title, gtype, ppl, categories, expenses, start, end, photo=None, color
         "autoLocationEnabled": False,
         "syncEnabled": sync,
     }
+    if payments:
+        # 2.6 (#838): payments recorded between two people.
+        g["payments"] = [
+            {"id": uid(), "fromId": by_name[a]["id"], "toId": by_name[b]["id"], "amount": amount,
+             "date": iso(NOW - timedelta(days=days_ago))}
+            for a, b, amount, days_ago in payments
+        ]
     if budget:
         g["budget"] = budget
     if second:
@@ -102,6 +125,9 @@ norway = group(
     # 2.5: a second currency, two receipts typed in kr.
     second={"code": "NOK", "symbol": "kr", "rate": 11.63},
     originals={"Ferry to Lysefjord": 1000.0, "Fish soup & bread": 634.0},
+    # 2.6: the kayaks were only for Marco and Sofia; Luca already paid Anna back 40.
+    shared={"Kayak rental": ["Marco", "Sofia"]},
+    payments=[("Luca", "Anna", 40.0, 1)],
 )
 
 bruges = group(
@@ -156,4 +182,6 @@ chicago = group(
     NOW - timedelta(days=26), NOW - timedelta(days=23), color=6, ts_days=20,
 )
 
-json.dump([norway, bruges, ski, flat, chicago], sys.stdout, ensure_ascii=False, indent=1)
+# Format 3: an expense is for only some people (2.6 reads it, 2.5 refuses it).
+json.dump({"format": 3, "groups": [norway, bruges, ski, flat, chicago]}, sys.stdout,
+          ensure_ascii=False, indent=1)
