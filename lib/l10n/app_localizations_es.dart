@@ -2585,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Ya no está emparejado: vuelve a emparejarlo desde «Sincroniza con otros»';
+      'Ya no está emparejado: vuelve a emparejarlo desde Configuración › Sincronización';
 
   @override
   String get sync_problem_peer_error =>
@@ -2639,7 +2639,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'En el otro teléfono: Configuración › Sincronización › Sincroniza con otros › Unirse a un grupo';
+      'En el otro teléfono: Configuración › Sincronización › Unirse a un grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visible para teléfonos cercanos';
@@ -3587,4 +3587,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get widget_total => 'en total';
+
+  @override
+  String get attachment_needs_update =>
+      'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
+
+  @override
+  String get authorship_you => 'ti';
+
+  @override
+  String get authorship_this_phone => 'en este teléfono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'en el teléfono $device';
+  }
+
+  @override
+  String get attachment_short => 'Adjunto';
+
+  @override
+  String get balance_alone_paid => 'En total';
+
+  @override
+  String get balances_alone_hint =>
+      'Estás solo en el grupo: añade a alguien para dividir los gastos.';
+
+  @override
+  String remind_person(String name) {
+    return 'Recordar a $name';
+  }
 }

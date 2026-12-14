@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title
@@ -6281,6 +6281,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in total'**
   String get widget_total;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
+
+  /// Balances, a group with one person: under their name, the amount on the right is what they paid in all
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get balance_alone_paid;
+
+  /// Balances, a group with one person: under the card
+  ///
+  /// In en, this message translates to:
+  /// **'You’re the only one in this group: add someone to split the expenses.'**
+  String get balances_alone_hint;
+
+  /// Payment sheet opened from Settle up: shares a reminder to the person who pays
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remind_person(String name);
 }
 
 class _AppLocalizationsDelegate

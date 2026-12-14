@@ -162,4 +162,34 @@ void main() {
     expect(group.payments, hasLength(1));
     expect(group.expenses, hasLength(4));
   });
+
+  testWidgets('the figures stay on one line on a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3; // 360 × 800 dp
+    addTearDown(tester.view.reset);
+    final draft = SplitwiseImport.read(
+      CsvTable.parse(
+        'Date,Description,Category,Cost,Currency,Anna,Luca\n'
+        '2026-11-12,Flights,Transport,1278,EUR,639,-639\n'
+        '2026-11-13,Pizza,Food,100,EUR,50,-50\n'
+        '2026-11-20,Luca paid Anna,Payment,20,EUR,-20,20\n',
+      ),
+    );
+    await tester.pumpWidget(
+      app(
+        ImportPreviewPage(
+          draft: draft,
+          fileName: 'splitwise_lisbon_2026-11-28.csv',
+          title: 'Import from Splitwise',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // One line of 12–14 px text, not "repayment" / "s" on two.
+    final style = tester.widget<Text>(find.text('repayments')).style;
+    final line = (style?.fontSize ?? 14) * (style?.height ?? 1.5) + 1;
+    expect(tester.getSize(find.text('repayments')).height, lessThan(line));
+    expect(tester.getSize(find.textContaining('1378')).height, lessThan(40));
+    expect(tester.takeException(), isNull);
+  });
 }

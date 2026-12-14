@@ -54,7 +54,8 @@ class _FakeStore implements CloudBackupStore {
   @override
   Future<List<CloudBackupEntry>> list() async => const [];
   @override
-  Future<List<int>> download(String id) async => uploads[id]!;
+  Future<void> download(String id, File file) =>
+      file.writeAsBytes(uploads[id]!);
 }
 
 /// Google Drive backup: "back up now" and the weekly backup at start.

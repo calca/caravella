@@ -89,7 +89,7 @@ void main() {
     );
     final read = BackupArchive.read(BackupArchive.encode(groups, files: files));
     expect(read.groups, hasLength(2));
-    expect(utf8.decode(read.files[menu.path]!), 'menu');
+    expect(utf8.decode(read.files[menu.path]!.content as List<int>), 'menu');
   });
 
   test('a restore saves the files and points the groups at them', () async {
@@ -199,7 +199,7 @@ void main() {
       final read = BackupArchive.read(File(zip).readAsBytesSync());
       expect(read.groups.map((g) => g.id), ['trip', 'ski']);
       expect(read.files.keys, [cover.path, menu.path]);
-      expect(utf8.decode(read.files[menu.path]!), 'menu');
+      expect(utf8.decode(read.files[menu.path]!.content as List<int>), 'menu');
       final archive = ZipDecoder().decodeBytes(File(zip).readAsBytesSync());
       final json =
           jsonDecode(
@@ -252,6 +252,96 @@ void main() {
       final zip = '${dir.path}/backup.zip';
       expect(await BackupArchive.writeFromStorage(zip), isFalse);
       expect(File(zip).existsSync(), isFalse);
+    });
+  });
+
+  group('read from a file, a piece at a time', () {
+    test('a restore puts the files back from the zip on disk', () async {
+      final cover = file('cover.jpg', 'cover');
+      final menu = file('menu.pdf', 'menu');
+      final groups = [
+        trip(cover: cover.path, files: [menu.path]),
+      ];
+      final zip = '${dir.path}/backup.zip';
+      await BackupArchive.write(
+        zip,
+        groups,
+        await BackupArchive.filePathsOf(groups),
+      );
+      // A new phone: the files aren't there.
+      Directory('${dir.path}/old').deleteSync(recursive: true);
+
+      final backup = await BackupArchive.readFile(zip);
+      final result = await BackupArchive.restore(
+        backup.groups,
+        files: backup.files,
+        pathFor: arrivedAt,
+      );
+      await backup.close();
+      expect(result.error, isNull);
+      final saved = (await repo.getGroupById('trip')).unwrap()!;
+      expect(File(saved.file!).readAsStringSync(), 'cover');
+      expect(
+        File(saved.expenses.single.attachments.single).readAsStringSync(),
+        'menu',
+      );
+    });
+
+    test('a big file comes back whole', () async {
+      final big = File('${dir.path}/old/scan.pdf')..createSync(recursive: true);
+      final sink = big.openWrite();
+      final chunk = List<int>.generate(1 << 20, (i) => i % 251);
+      for (var i = 0; i < 24; i++) {
+        sink.add(chunk);
+      }
+      await sink.close();
+      final groups = [
+        trip(files: [big.path]),
+      ];
+      final zip = '${dir.path}/backup.zip';
+      await BackupArchive.write(zip, groups, [big.path]);
+      Directory('${dir.path}/old').deleteSync(recursive: true);
+
+      final backup = await BackupArchive.readFile(zip);
+      await BackupArchive.restore(
+        backup.groups,
+        files: backup.files,
+        pathFor: arrivedAt,
+      );
+      await backup.close();
+      final saved = (await repo.getGroupById('trip')).unwrap()!;
+      final back = File(saved.expenses.single.attachments.single);
+      expect(back.lengthSync(), 24 << 20);
+      final raf = back.openSync()..setPositionSync((7 << 20) + 9);
+      expect(raf.readByteSync(), 9);
+      raf.closeSync();
+    });
+
+    test('a backup from a newer app is refused, the file released', () async {
+      final zip = File('${dir.path}/newer.zip')
+        ..writeAsBytesSync(
+          ZipEncoder().encode(
+            Archive()..addFile(
+              ArchiveFile.string(
+                ExpenseGroupStorageV2.fileName,
+                jsonEncode({'format': 99, 'groups': []}),
+              ),
+            ),
+          ),
+        );
+      await expectLater(
+        BackupArchive.readFile(zip.path),
+        throwsA(isA<NewerFormatException>()),
+      );
+      zip.deleteSync(); // not held open
+    });
+
+    test('a bare JSON file is read too', () async {
+      final json = File('${dir.path}/backup.json')
+        ..writeAsStringSync(jsonEncode([trip().toJson()]));
+      final backup = await BackupArchive.readFile(json.path, isZip: false);
+      expect(backup.groups.single.id, 'trip');
+      expect(backup.files, isEmpty);
     });
   });
 }
