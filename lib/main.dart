@@ -8,6 +8,7 @@ import 'main/caravella_app.dart';
 import 'main/expected_errors.dart';
 import 'home/services/shortcuts_initialization.dart';
 import 'home/services/app_functions_initialization.dart';
+import 'quick_add/quick_add_app.dart';
 
 // Re-export routeObserver for backward compatibility
 export 'main/route_observer.dart';
@@ -46,6 +47,27 @@ void main() async {
       );
     },
   );
+}
+
+/// The home widget's "+" (#863): `QuickAddActivity` starts this instead of
+/// [main], with the group's id, for the quick-add sheet over the launcher.
+@pragma('vm:entry-point')
+void quickAddMain(List<String> args) {
+  LoggerService.initialize(
+    useHistory: false,
+    minLevel: AppConfig.environment == Environment.prod
+        ? LogLevel.warning
+        : LogLevel.debug,
+  );
+  runZonedGuarded(() => runQuickAdd(args), (error, stackTrace) {
+    if (isExpectedNetworkError(error, stackTrace)) return;
+    LoggerService.error(
+      'Uncaught async error in quick add: $error',
+      name: 'app.error',
+      error: error,
+      stackTrace: stackTrace,
+    );
+  });
 }
 
 /// Test entrypoint (avoids async flag secure wait & system chrome constraints in tests)

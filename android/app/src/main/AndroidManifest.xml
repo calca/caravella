@@ -143,6 +143,20 @@
                 android:resource="@xml/caravella_widget_info" />
         </receiver>
 
+        <!-- The widget's "+": the quick-add sheet over the launcher (#863).
+             Its own task, out of Recents, gone when the sheet closes. -->
+        <activity
+            android:name=".QuickAddActivity"
+            android:exported="false"
+            android:enabled="@bool/enable_android_widget"
+            android:taskAffinity="io.caravella.egm.quickadd"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:theme="@style/QuickAddTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize" />
+
         <activity
             android:name=".HomeWidgetConfigureActivity"
             android:exported="true"
