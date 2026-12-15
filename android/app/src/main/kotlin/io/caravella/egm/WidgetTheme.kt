@@ -58,10 +58,10 @@ internal val EmphasisTextColor = ColorProvider(
     Color(0xFFF4EEFF), // Dark mode
 )
 
-/** The "today" pill's fill on the plain surface: [EmphasisTextColor], faint. */
-internal val EmphasisPillColor = ColorProvider(
-    Color(0x241D1A24),
-    Color(0x24F4EEFF),
+/** "Today" on the plain surface: [EmphasisTextColor], faint. */
+internal val EmphasisMutedColor = ColorProvider(
+    Color(0xB31D1A24),
+    Color(0xB3F4EEFF),
 )
 
 // Static palette used when Material You dynamic color isn't available (API <31,
@@ -151,8 +151,8 @@ internal fun onWallpaperTextColor(context: Context): ColorProvider {
     return ColorProvider(color, color)
 }
 
-/** The "today" pill's fill over the wallpaper: the text color, faint. */
-internal fun onWallpaperPillColor(context: Context): ColorProvider {
-    val color = if (wallpaperPrefersDarkText(context)) Color(0x241D1B20) else Color(0x38FFFFFF)
+/** "Today" over the wallpaper: the text color, faint. */
+internal fun onWallpaperMutedColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0xB31D1B20) else Color(0xB3FFFFFF)
     return ColorProvider(color, color)
 }

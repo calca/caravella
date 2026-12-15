@@ -9,11 +9,11 @@ enum WidgetLayout {
   /// 1×1: the total, rounded, and a short name.
   tiny,
 
-  /// One cell tall, 2–4 wide: name and total, "+" at the end; from about
-  /// three cells also the "today" pill.
+  /// One cell tall, 2–4 wide: name, total and the "today" line when tall
+  /// enough, "+" at the end.
   row,
 
-  /// 2×2 to 3×3: name and "+" on top, the total big and the "today" pill
+  /// 2×2 to 3×3: name and "+" on top, the total big and the "today" line
   /// at the bottom.
   square,
 
@@ -53,8 +53,8 @@ double widgetAmountSize(
 /// The Android system font, the one the home screen widget is drawn with.
 const String widgetFontFamily = 'Roboto';
 
-/// Width of the "today" pill's text, the same estimate (11 sp, bold).
-double widgetPillWidth(String label) => label.length * 0.62 * 11 + 18;
+/// A one-row widget has the "today" line under its total from this height.
+const double widgetRowTodayMinHeight = 72;
 
 /// Below this background opacity (percent) the wallpaper shows through:
 /// the text is dark or white for the wallpaper, as Android says it is.
@@ -206,22 +206,22 @@ class WidgetPreview extends StatelessWidget {
       );
     }
 
-    final todayText = summary.todayLabel(DateTime.now());
-    final pillBg = text.withValues(alpha: .14);
-    Widget pill() => Container(
-      height: 22,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: pillBg,
-        borderRadius: BorderRadius.circular(11),
+    // "Today" faint, then what was spent or "—" (canvas WidgetTodayB).
+    Widget todayLine() => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: '${summary.todayCaption}  ',
+            style: style(11).copyWith(color: text.withValues(alpha: .7)),
+          ),
+          TextSpan(
+            text: summary.todayValue(DateTime.now()),
+            style: style(11, bold: true),
+          ),
+        ],
       ),
-      child: Text(
-        todayText,
-        style: style(11, bold: true),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
 
     switch (layout) {
@@ -244,16 +244,11 @@ class WidgetPreview extends StatelessWidget {
           ),
         );
       case WidgetLayout.row:
-        // Name and total; the pill when about three cells leave room.
-        final showPill = size.width >= 230;
-        final room =
-            size.width -
-            26 -
-            36 -
-            8 -
-            (showPill ? widgetPillWidth(todayText) + 8 : 0);
+        // Name, total and, when tall enough, the "today" line.
+        final showToday = size.height >= widgetRowTodayMinHeight;
+        final room = size.width - 26 - 36 - 8;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
+          padding: const EdgeInsets.fromLTRB(16, 6, 10, 6),
           child: Row(
             children: [
               Expanded(
@@ -268,10 +263,10 @@ class WidgetPreview extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                     amount(room, 22),
+                    if (showToday) todayLine(),
                   ],
                 ),
               ),
-              if (showPill) ...[pill(), const SizedBox(width: 8)],
               plus(36),
             ],
           ),
@@ -299,8 +294,8 @@ class WidgetPreview extends StatelessWidget {
               ),
               const Spacer(),
               amount(size.width - 32, 30),
-              const SizedBox(height: 8),
-              pill(),
+              const SizedBox(height: 6),
+              todayLine(),
             ],
           ),
         );
@@ -310,7 +305,7 @@ class WidgetPreview extends StatelessWidget {
           0,
           summary.recent.length,
         );
-        final room = size.width - 32 - 44 - 8 - widgetPillWidth(todayText) - 10;
+        final room = size.width - 32 - 44 - 8;
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -330,13 +325,9 @@ class WidgetPreview extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Flexible(child: amount(room, 28)),
-                            const SizedBox(width: 10),
-                            pill(),
-                          ],
-                        ),
+                        amount(room, 28),
+                        const SizedBox(height: 4),
+                        todayLine(),
                       ],
                     ),
                   ),

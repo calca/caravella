@@ -3568,12 +3568,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
 
   @override
-  String widget_today(String amount) {
-    return '$amount hoje';
-  }
-
-  @override
-  String get widget_today_none => 'nada hoje';
+  String get widget_today_caption => 'Hoje';
 
   @override
   String get widget_config_title => 'Widget';

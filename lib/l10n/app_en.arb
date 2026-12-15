@@ -1604,10 +1604,8 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
-  ,"widget_today": "{amount} today"
-  ,"@widget_today": {"description": "Home-screen widget, in the pill next to the group's total: what was spent today (e.g. 140,50 € today)", "placeholders": {"amount": {"type": "String"}}}
-  ,"widget_today_none": "nothing today"
-  ,"@widget_today_none": {"description": "Home-screen widget, in the pill next to the group's total when nothing was spent today"}
+  ,"widget_today_caption": "Today"
+  ,"@widget_today_caption": {"description": "Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)"}
   ,"widget_config_title": "Widget"
   ,"@widget_config_title": {"description": "Widget setup sheet title"}
   ,"widget_config_group": "Group"

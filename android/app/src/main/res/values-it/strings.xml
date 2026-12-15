@@ -10,7 +10,8 @@
     <!-- Widget preview (shown in widget picker) -->
     <string name="widget_preview_group_name">Il mio viaggio</string>
     <string name="widget_preview_total">254<small><small>,80 €</small></small></string>
-    <string name="widget_preview_today">40,50 € oggi</string>
+    <string name="widget_preview_today_caption">Oggi</string>
+    <string name="widget_preview_today">40,50 €</string>
 
     <!-- App Functions: what Android shows the user about them (res/xml/app_metadata.xml) -->
     <string name="app_functions_display_description">Aggiungi spese ai tuoi gruppi e leggi quanto hai speso</string>

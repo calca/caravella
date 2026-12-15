@@ -58,7 +58,7 @@ void main() {
         totalFraction: ',00 €',
         totalShort: '10 €',
         today: '',
-        todayNone: 'nothing today',
+        todayCaption: 'Today',
         todayDate: '2026-12-15',
         tintLight: 0xFFFFFFFF,
         tintDark: 0xFF000000,

@@ -15,16 +15,20 @@ class WidgetGroupSummary {
   /// The total rounded to the unit, for the 1×1 widget: "1355 €".
   final String totalShort;
 
-  /// "140,50 € today"; empty when nothing was spent on [todayDate].
+  /// What was spent today, "140,50 €"; empty when nothing was spent on
+  /// [todayDate].
   final String today;
 
-  /// "nothing today": shown instead of [today] when it is empty or its day
-  /// has passed.
-  final String todayNone;
+  /// "Today": the faint word before [today] in the line under the total
+  /// (canvas WidgetTodayB).
+  final String todayCaption;
 
   /// The day [today] is for, "2026-12-15": after midnight the widget shows
-  /// [todayNone] without waiting for the app.
+  /// [nothing] without waiting for the app.
   final String todayDate;
+
+  /// Shown after [todayCaption] when nothing was spent today.
+  static const String nothing = '—';
 
   /// Background and text colors (ARGB) for the light and the dark theme,
   /// used when there's no [photoPath].
@@ -49,7 +53,7 @@ class WidgetGroupSummary {
     required this.totalFraction,
     required this.totalShort,
     required this.today,
-    required this.todayNone,
+    required this.todayCaption,
     required this.todayDate,
     required this.tintLight,
     required this.tintDark,
@@ -62,14 +66,14 @@ class WidgetGroupSummary {
   /// The whole total, "1354,80 €".
   String get total => '$totalWhole$totalFraction';
 
-  /// What the pill says on [now]'s day: [today], or [todayNone] when nothing
-  /// was spent or [todayDate] is another day.
-  String todayLabel(DateTime now) {
+  /// The value after [todayCaption] on [now]'s day: [today], or [nothing]
+  /// when nothing was spent or [todayDate] is another day.
+  String todayValue(DateTime now) {
     final date =
         '${now.year.toString().padLeft(4, '0')}-'
         '${now.month.toString().padLeft(2, '0')}-'
         '${now.day.toString().padLeft(2, '0')}';
-    return today.isNotEmpty && date == todayDate ? today : todayNone;
+    return today.isNotEmpty && date == todayDate ? today : nothing;
   }
 
   /// The key the widget reads it from.
@@ -81,7 +85,7 @@ class WidgetGroupSummary {
     'totalFraction': totalFraction,
     'totalShort': totalShort,
     'today': today,
-    'todayNone': todayNone,
+    'todayCaption': todayCaption,
     'todayDate': todayDate,
     'tintLight': tintLight,
     'tintDark': tintDark,

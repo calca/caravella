@@ -3424,12 +3424,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_nothing => '此文件中未找到支出';
 
   @override
-  String widget_today(String amount) {
-    return '今天 $amount';
-  }
-
-  @override
-  String get widget_today_none => '今天没有支出';
+  String get widget_today_caption => '今天';
 
   @override
   String get widget_config_title => '小组件';

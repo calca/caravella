@@ -6258,17 +6258,11 @@ abstract class AppLocalizations {
   /// **'No expense found in this file'**
   String get import_nothing;
 
-  /// Home-screen widget, in the pill next to the group's total: what was spent today (e.g. 140,50 € today)
+  /// Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)
   ///
   /// In en, this message translates to:
-  /// **'{amount} today'**
-  String widget_today(String amount);
-
-  /// Home-screen widget, in the pill next to the group's total when nothing was spent today
-  ///
-  /// In en, this message translates to:
-  /// **'nothing today'**
-  String get widget_today_none;
+  /// **'Today'**
+  String get widget_today_caption;
 
   /// Widget setup sheet title
   ///
