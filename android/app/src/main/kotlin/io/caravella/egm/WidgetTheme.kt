@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.unit.ColorProvider
@@ -106,6 +107,25 @@ internal fun widgetAccentColors(context: Context): WidgetAccentColors {
         )
     } catch (_: Exception) {
         FallbackWidgetAccentColors
+    }
+}
+
+/**
+ * The "+" colors [widgetAccentColors] gives, for the current day/night mode,
+ * as ARGB: the setup's Flutter preview draws its "+" with them. Null before
+ * Android 12 or if the system palette can't be resolved (the preview then
+ * keeps the app's teal, which is the widget's fallback too).
+ */
+internal fun widgetAccentArgb(context: Context): Pair<Int, Int>? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    return try {
+        val night = (context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val scheme = if (night) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        scheme.primary.toArgb() to scheme.onPrimary.toArgb()
+    } catch (_: Exception) {
+        null
     }
 }
 

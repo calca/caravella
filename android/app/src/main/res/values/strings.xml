@@ -4,6 +4,9 @@
     <!-- Home widget -->
     <string name="widget_description">How much a group has spent, in all and today, and + to add an expense</string>
     <string name="widget_select_group">Select expense group</string>
+    <string name="widget_group_gone">This group is no longer here: tap to choose another</string>
+    <string name="widget_group_gone_short">No longer here</string>
+    <string name="widget_select_group_short">Tap to choose</string>
     <string name="widget_unconfigured_title">Widget not configured</string>
 
     <!-- Widget preview (shown in widget picker) -->

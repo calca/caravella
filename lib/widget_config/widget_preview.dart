@@ -75,12 +75,17 @@ class WidgetPreview extends StatelessWidget {
   /// over a mostly see-through background.
   final bool darkWallpaperText;
 
+  /// The "+" fill and text from the system palette, as the widget has them;
+  /// null: the app's primary colors.
+  final (Color, Color)? accent;
+
   const WidgetPreview({
     super.key,
     required this.summary,
     required this.opacity,
     required this.size,
     this.darkWallpaperText = false,
+    this.accent,
   });
 
   @override
@@ -98,8 +103,10 @@ class WidgetPreview extends StatelessWidget {
         : Color(dark ? summary.textDark : summary.textLight);
     final plusBg = onPhoto
         ? Colors.white.withValues(alpha: .92)
-        : scheme.primary;
-    final plusFg = onPhoto ? const Color(0xFF1D1B20) : scheme.onPrimary;
+        : accent?.$1 ?? scheme.primary;
+    final plusFg = onPhoto
+        ? const Color(0xFF1D1B20)
+        : accent?.$2 ?? scheme.onPrimary;
     final layout = WidgetLayout.of(size);
 
     return SizedBox.fromSize(
@@ -339,13 +346,9 @@ class WidgetPreview extends StatelessWidget {
               ),
               const Spacer(),
               for (final r in summary.recent.take(rows))
-                Container(
+                // No rules between the rows: the widget (Glance) has none.
+                SizedBox(
                   height: 26,
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: text.withValues(alpha: .15)),
-                    ),
-                  ),
                   child: Row(
                     children: [
                       Expanded(

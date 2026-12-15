@@ -2,6 +2,9 @@
     <!-- Home widget -->
     <string name="widget_description">Quanto ha speso un gruppo, in tutto e oggi, e + per aggiungere una spesa</string>
     <string name="widget_select_group">Seleziona gruppo spese</string>
+    <string name="widget_group_gone">Questo gruppo non c\'è più: tocca per sceglierne un altro</string>
+    <string name="widget_group_gone_short">Non c\'è più</string>
+    <string name="widget_select_group_short">Tocca per scegliere</string>
     <string name="widget_unconfigured_title">Widget non configurato</string>
 
     <!-- Widget preview (shown in widget picker) -->

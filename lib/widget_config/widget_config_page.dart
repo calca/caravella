@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:caravella_core/caravella_core.dart';
@@ -51,6 +52,10 @@ Future<void> runWidgetConfig(List<String> args) async {
         double.tryParse(arg(3)) ?? WidgetConfigPage.defaultSize.height,
       ),
       darkWallpaperText: arg(4) == 'dark',
+      accent: switch ((int.tryParse(arg(5)), int.tryParse(arg(6)))) {
+        (final fill?, final text?) => (Color(fill), Color(text)),
+        _ => null,
+      },
     ),
   );
 }
@@ -62,10 +67,17 @@ class WidgetConfigPage extends StatefulWidget {
   /// A 2×2 widget on a common launcher grid.
   static const Size defaultSize = Size(170, 186);
 
+  /// The most of the screen's height the preview takes.
+  static const double maxPreviewShare = .25;
+
   final String? groupId;
   final int opacity;
   final Size size;
   final bool darkWallpaperText;
+
+  /// The "+" button's fill and text as the widget draws them (the system
+  /// palette, Android 12+); null keeps the app's colors.
+  final (Color, Color)? accent;
 
   /// The active groups and what the widget would show for each; the app's
   /// storage by default, replaced in tests.
@@ -84,6 +96,7 @@ class WidgetConfigPage extends StatefulWidget {
     this.opacity = 100,
     this.size = defaultSize,
     this.darkWallpaperText = false,
+    this.accent,
     this.load = loadGroups,
     this.onSave = WidgetConfigChannel.save,
     this.onCancel = WidgetConfigChannel.cancel,
@@ -167,6 +180,19 @@ class _WidgetConfigPageState extends State<WidgetConfigPage> {
     final media = MediaQuery.of(context);
     final current = _current;
     final previewTop = media.padding.top + AppSpacing.md;
+    // A big widget (4×3 and up) drawn at its real size would leave the sheet
+    // room for one group: past this share of the screen it is shown smaller,
+    // laid out at its real size so it still wraps as the widget does.
+    final previewScale = math.min(
+      1.0,
+      math.min(
+        media.size.height *
+            WidgetConfigPage.maxPreviewShare /
+            widget.size.height,
+        (media.size.width - AppSpacing.lg * 2) / widget.size.width,
+      ),
+    );
+    final previewSize = widget.size * previewScale;
 
     return PopScope(
       canPop: false,
@@ -193,11 +219,17 @@ class _WidgetConfigPageState extends State<WidgetConfigPage> {
                   label: gloc.widget_config_preview,
                   image: true,
                   child: ExcludeSemantics(
-                    child: WidgetPreview(
-                      summary: current.$2,
-                      opacity: _opacity,
-                      size: widget.size,
-                      darkWallpaperText: widget.darkWallpaperText,
+                    child: SizedBox.fromSize(
+                      size: previewSize,
+                      child: FittedBox(
+                        child: WidgetPreview(
+                          summary: current.$2,
+                          opacity: _opacity,
+                          size: widget.size,
+                          darkWallpaperText: widget.darkWallpaperText,
+                          accent: widget.accent,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -209,7 +241,7 @@ class _WidgetConfigPageState extends State<WidgetConfigPage> {
                   maxHeight:
                       media.size.height -
                       previewTop -
-                      (current == null ? 0 : widget.size.height) -
+                      (current == null ? 0 : previewSize.height) -
                       AppSpacing.xl,
                 ),
                 child: _sheet(context, gloc, scheme),

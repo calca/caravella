@@ -66,7 +66,12 @@ void main() {
       List<String> summaries,
     })
   >
-  pumpSheet(WidgetTester tester, {String? groupId, int opacity = 100}) async {
+  pumpSheet(
+    WidgetTester tester, {
+    String? groupId,
+    int opacity = 100,
+    Size size = WidgetConfigPage.defaultSize,
+  }) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
@@ -82,6 +87,7 @@ void main() {
         home: WidgetConfigPage(
           groupId: groupId,
           opacity: opacity,
+          size: size,
           load: () async => [
             (_group('a', 'Lisbon'), _summary('a', 'Lisbon', '1354')),
             (
@@ -99,6 +105,34 @@ void main() {
     await tester.pumpAndSettle();
     return (saved: saved, cancelled: cancelled, summaries: summaries);
   }
+
+  testWidgets('a big widget\'s preview is shown smaller: the groups fit', (
+    tester,
+  ) async {
+    // A 4×3 on a phone: at its real size it left room for one group.
+    await pumpSheet(tester, size: const Size(330, 420));
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final shown = tester.getSize(
+      find
+          .ancestor(
+            of: find.byType(WidgetPreview),
+            matching: find.byType(SizedBox),
+          )
+          .first,
+    );
+    expect(
+      shown.height,
+      lessThanOrEqualTo(screen.height * WidgetConfigPage.maxPreviewShare + .5),
+    );
+    // Laid out at its real size, only drawn smaller.
+    expect(
+      tester.widget<WidgetPreview>(find.byType(WidgetPreview)).size,
+      const Size(330, 420),
+    );
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.textContaining('Flat 3B'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the widget\'s group is picked, the preview follows the choice', (
     tester,
@@ -185,6 +219,29 @@ void main() {
     expect(shown(tester), contains('1354,40 €'));
     expect(find.text('24,00 € today'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the "+" takes the system palette the widget has', (
+    tester,
+  ) async {
+    const fill = Color(0xFF9C2A4E);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: CaravellaThemes.light,
+        home: Center(
+          child: WidgetPreview(
+            summary: _summary('a', 'Lisbon', '1354'),
+            opacity: 100,
+            size: const Size(170, 186),
+            accent: (fill, Colors.white),
+          ),
+        ),
+      ),
+    );
+    final plus = tester.widget<Container>(
+      find.ancestor(of: find.text('+'), matching: find.byType(Container)).first,
+    );
+    expect((plus.decoration! as BoxDecoration).color, fill);
   });
 
   testWidgets('nothing spent today: the pill says so', (tester) async {

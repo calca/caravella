@@ -54,6 +54,16 @@ void main() {
     expect(s.totalShort, '93 €');
   });
 
+  test('one cell: big totals in thousands or millions, not cut', () {
+    expect(shortAmount(9999.4), '9999');
+    expect(shortAmount(64835), '65k');
+    expect(shortAmount(999499), '999k');
+    expect(shortAmount(999500), '1M');
+    expect(shortAmount(1234567), '1.2M');
+    expect(shortAmount(12345678), '12M');
+    expect(shortAmount(-64835), '-65k');
+  });
+
   test('today: what was spent on the day, with the day', () {
     final g = trip([
       spent(anna, 80, 'a'),

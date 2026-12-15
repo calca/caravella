@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:caravella_core/services/widgets/app_home_widget_service.dart';
+import 'package:caravella_core/services/widgets/widget_group_summary.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +30,55 @@ void main() {
         .setMockMessageHandler(eventChannelName, null);
   });
 
+  test(
+    'saveSummaries drops the groups no longer active and lists the rest',
+    () async {
+      final store = <String, Object?>{};
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (MethodCall call) async {
+            final args = call.arguments as Map;
+            switch (call.method) {
+              case 'saveWidgetData':
+                final data = args['data'];
+                if (data == null) {
+                  store.remove(args['id']);
+                } else {
+                  store[args['id'] as String] = data;
+                }
+                return true;
+              case 'getWidgetData':
+                return store[args['id']] ?? args['defaultValue'];
+            }
+            return null;
+          });
+      WidgetGroupSummary summary(String id) => WidgetGroupSummary(
+        groupId: id,
+        title: id,
+        totalWhole: '10',
+        totalFraction: ',00 €',
+        totalShort: '10 €',
+        today: '',
+        todayNone: 'nothing today',
+        todayDate: '2026-12-15',
+        tintLight: 0xFFFFFFFF,
+        tintDark: 0xFF000000,
+        textLight: 0xFF000000,
+        textDark: 0xFFFFFFFF,
+        recent: const [],
+      );
+
+      await AppHomeWidgetService.saveSummaries([summary('a'), summary('b')]);
+      expect(store[AppHomeWidgetService.activeGroupsKey], 'a,b');
+      expect(store.containsKey(WidgetGroupSummary.keyFor('b')), isTrue);
+
+      // "b" archived: its widget must not keep its last totals.
+      await AppHomeWidgetService.saveSummaries([summary('a')]);
+      expect(store[AppHomeWidgetService.activeGroupsKey], 'a');
+      expect(store.containsKey(WidgetGroupSummary.keyFor('a')), isTrue);
+      expect(store.containsKey(WidgetGroupSummary.keyFor('b')), isFalse);
+    },
+  );
+
   test('updateWidgets invokes native updateWidget method', () async {
     MethodCall? lastCall;
 
@@ -44,7 +94,10 @@ void main() {
     expect(lastCall!.method, 'updateWidget');
     expect(
       lastCall!.arguments,
-      containsPair('qualifiedAndroidName', 'io.caravella.egm.HomeWidgetProvider'),
+      containsPair(
+        'qualifiedAndroidName',
+        'io.caravella.egm.HomeWidgetProvider',
+      ),
     );
   });
 
@@ -70,7 +123,11 @@ void main() {
           return null;
         });
 
-    await AppHomeWidgetService.initializeTapHandling((action, groupId, groupTitle) {
+    await AppHomeWidgetService.initializeTapHandling((
+      action,
+      groupId,
+      groupTitle,
+    ) {
       tappedAction = action;
       tappedGroupId = groupId;
       tappedGroupTitle = groupTitle;
@@ -105,9 +162,16 @@ void main() {
     String? tappedGroupTitle;
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (MethodCall methodCall) async => null);
+        .setMockMethodCallHandler(
+          channel,
+          (MethodCall methodCall) async => null,
+        );
 
-    await AppHomeWidgetService.initializeTapHandling((action, groupId, groupTitle) {
+    await AppHomeWidgetService.initializeTapHandling((
+      action,
+      groupId,
+      groupTitle,
+    ) {
       tappedAction = action;
       tappedGroupId = groupId;
       tappedGroupTitle = groupTitle;
@@ -204,7 +268,10 @@ void main() {
     var callbackCalled = false;
 
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (MethodCall methodCall) async => null);
+        .setMockMethodCallHandler(
+          channel,
+          (MethodCall methodCall) async => null,
+        );
 
     await AppHomeWidgetService.initializeTapHandling((_, _, _) {
       callbackCalled = true;
@@ -238,7 +305,11 @@ void main() {
           return null;
         });
 
-    await AppHomeWidgetService.initializeTapHandling((action, groupId, groupTitle) {
+    await AppHomeWidgetService.initializeTapHandling((
+      action,
+      groupId,
+      groupTitle,
+    ) {
       tappedAction = action;
       tappedGroupId = groupId;
       tappedGroupTitle = groupTitle;

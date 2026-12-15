@@ -22,7 +22,8 @@ import kotlinx.coroutines.launch
  *
  * Arguments to Dart: the widget's group id (empty for a new one), its
  * background opacity, its size in dp and whether the wallpaper wants dark
- * text ("dark") or white ("light"). Dart answers on [CHANNEL] with
+ * text ("dark") or white ("light"), then the "+" button's fill and text
+ * colors as ARGB ints (empty without a system palette). Dart answers on [CHANNEL] with
  * `save` (the choice) or `cancel`.
  */
 class HomeWidgetConfigureActivity : FlutterActivity() {
@@ -49,12 +50,16 @@ class HomeWidgetConfigureActivity : FlutterActivity() {
         // Portrait: the narrowest width and the tallest height.
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+        // The widget's "+" follows the system palette: the preview's too.
+        val accent = widgetAccentArgb(this)
         return listOf(
             config?.groupId ?: "",
             HomeWidgetPrefs.getOpacity(this, appWidgetId).toString(),
             if (width > 0) width.toString() else "",
             if (height > 0) height.toString() else "",
             if (wallpaperPrefersDarkText(this)) "dark" else "light",
+            accent?.first?.let { (it.toLong() and 0xFFFFFFFFL).toString() } ?: "",
+            accent?.second?.let { (it.toLong() and 0xFFFFFFFFL).toString() } ?: "",
         )
     }
 

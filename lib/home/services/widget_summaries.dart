@@ -58,7 +58,7 @@ abstract final class WidgetSummaries {
       title: group.title,
       totalWhole: cut < 0 ? full : full.substring(0, cut),
       totalFraction: cut < 0 ? '' : full.substring(cut),
-      totalShort: '${total.round()} ${group.currency}',
+      totalShort: '${shortAmount(total)} ${group.currency}',
       today: (today * 100).round() == 0 ? '' : gloc.widget_today(money(today)),
       todayNone: gloc.widget_today_none,
       todayDate:
@@ -127,4 +127,18 @@ abstract final class WidgetSummaries {
       return null;
     }
   }
+}
+
+/// The total for a one-cell widget: rounded, and from 10,000 on in
+/// thousands ("64835" → "65k") or millions ("1.2M"), so it fits about
+/// 45 dp at 15 sp instead of being cut.
+@visibleForTesting
+String shortAmount(double total) {
+  final n = total.round();
+  final size = n.abs();
+  if (size < 10000) return '$n';
+  if (size < 999500) return '${(n / 1000).round()}k';
+  final m = n / 1000000;
+  final text = m.abs() < 10 ? m.toStringAsFixed(1) : '${m.round()}';
+  return '${text.endsWith('.0') ? text.substring(0, text.length - 2) : text}M';
 }

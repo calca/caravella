@@ -217,17 +217,33 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
     private fun buildModel(context: Context, appWidgetId: Int): WidgetUiModel {
         val config = HomeWidgetPrefs.getWidgetConfig(context, appWidgetId)
         val opacity = HomeWidgetPrefs.getOpacity(context, appWidgetId)
+        // Tapping anywhere on an unconfigured widget, or on one whose group
+        // is gone, opens the group picker.
+        val configureAction = glanceActionStartActivity(
+            Intent(context, HomeWidgetConfigureActivity::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            },
+        )
+        // The groups the app last saw active; null until it has run since
+        // the update (then nothing can be said about a group being gone).
+        val activeGroups = HomeWidgetPlugin.getData(context)
+            .getString(ACTIVE_GROUPS_KEY, null)?.split(',')?.toSet()
         return if (config == null) {
-            // Tapping anywhere on the unconfigured widget opens the group picker.
-            val configureAction = glanceActionStartActivity(
-                Intent(context, HomeWidgetConfigureActivity::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                },
-            )
             WidgetUiModel(
                 title = context.getString(R.string.widget_unconfigured_title),
                 message = context.getString(R.string.widget_select_group),
+                messageShort = context.getString(R.string.widget_select_group_short),
+                background = DefaultTint,
+                addAction = null,
+                tapAction = configureAction,
+            )
+        } else if (activeGroups != null && config.groupId !in activeGroups) {
+            // Archived or deleted: not its last totals, and no "+" into it.
+            WidgetUiModel(
+                title = config.groupTitle,
+                message = context.getString(R.string.widget_group_gone),
+                messageShort = context.getString(R.string.widget_group_gone_short),
                 background = DefaultTint,
                 addAction = null,
                 tapAction = configureAction,
@@ -372,7 +388,7 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
         }
 
         if (model.message.isNotEmpty()) {
-            // Not set up yet: say so, a tap opens the setup.
+            // Not set up yet, or its group gone: say so, a tap opens the setup.
             Column(
                 modifier = GlanceModifier.fillMaxSize().padding(WidgetCompactPadding),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -384,9 +400,13 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                     maxLines = 2,
                 )
                 Text(
-                    text = model.message,
+                    text = if (layout == Layout.Tiny && model.messageShort.isNotEmpty()) {
+                        model.messageShort
+                    } else {
+                        model.message
+                    },
                     style = TextStyle(color = text, fontSize = 11.sp),
-                    maxLines = 2,
+                    maxLines = 3,
                 )
             }
             return
@@ -399,9 +419,14 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // The app shortens big totals ("65k €"); a step down still
+                // keeps a long currency inside the cell rather than cut.
+                val room = size.width.value - WidgetCompactPadding.value * 2
+                val tinySize = intArrayOf(15, 13, 11)
+                    .firstOrNull { model.totalShort.length * 0.62f * it <= room } ?: 11
                 Text(
                     text = model.totalShort,
-                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 15.sp),
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = tinySize.sp),
                     maxLines = 1,
                 )
                 Text(
@@ -614,6 +639,8 @@ private data class WidgetUiModel(
     val today: String = "",
     /** Not set up yet: what to do, instead of the figures. */
     val message: String = "",
+    /** [message] for a one-cell widget, where the long one is cut. */
+    val messageShort: String = "",
     val recent: List<RecentExpense> = emptyList(),
     val opacity: Int = HomeWidgetPrefs.DEFAULT_OPACITY,
 )
@@ -659,6 +686,9 @@ private fun amountStep(whole: String, fraction: String, width: Float, max: Int):
 
 /** The pill's width for [label]: 11 sp bold, about 0.62 em a letter. */
 private fun pillWidth(label: String): Dp = (label.length * 0.62f * 11f + 18f).dp
+
+/** AppHomeWidgetService.activeGroupsKey: the active groups' ids. */
+private const val ACTIVE_GROUPS_KEY = "widget_active_groups"
 
 /** Today as the app writes it in the summary, "2026-12-15". */
 private fun todayDate(): String = java.time.LocalDate.now().toString()

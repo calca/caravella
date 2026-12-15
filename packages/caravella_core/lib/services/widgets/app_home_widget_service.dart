@@ -38,14 +38,33 @@ class AppHomeWidgetService {
 
   /// Saves what each group's widget shows (read natively by
   /// `HomeWidgetProvider`).
+  ///
+  /// [summaries] are all the active groups: the ones saved before and no
+  /// longer there (archived, deleted) are removed, and the list of active
+  /// ids lets a widget left on such a group say so instead of showing its
+  /// last totals.
   static Future<void> saveSummaries(List<WidgetGroupSummary> summaries) async {
+    final ids = {for (final s in summaries) s.groupId};
+    final before = await HomeWidget.getWidgetData<String>(activeGroupsKey);
+    for (final id in before?.split(',') ?? const <String>[]) {
+      if (id.isNotEmpty && !ids.contains(id)) {
+        await HomeWidget.saveWidgetData<String>(
+          WidgetGroupSummary.keyFor(id),
+          null,
+        );
+      }
+    }
     for (final s in summaries) {
       await HomeWidget.saveWidgetData<String>(
         WidgetGroupSummary.keyFor(s.groupId),
         jsonEncode(s.toJson()),
       );
     }
+    await HomeWidget.saveWidgetData<String>(activeGroupsKey, ids.join(','));
   }
+
+  /// The active groups' ids, comma separated (read by `HomeWidgetProvider`).
+  static const String activeGroupsKey = 'widget_active_groups';
 
   /// Requests Android to refresh all Caravella widgets.
   static Future<void> updateWidgets() async {
