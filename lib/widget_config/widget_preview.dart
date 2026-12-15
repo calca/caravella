@@ -50,6 +50,9 @@ double widgetAmountSize(
   return widgetAmountSteps.last;
 }
 
+/// The Android system font, the one the home screen widget is drawn with.
+const String widgetFontFamily = 'Roboto';
+
 /// Width of the "today" pill's text, the same estimate (11 sp, bold).
 double widgetPillWidth(String label) => label.length * 0.62 * 11 + 18;
 
@@ -140,7 +143,10 @@ class WidgetPreview extends StatelessWidget {
   }
 
   Widget _content(WidgetLayout layout, Color text, Color plusBg, Color plusFg) {
+    // The widget draws with the system font (Glance), not the app's: the
+    // preview uses it too, so names and the pill wrap where they really do.
     TextStyle style(double size, {bool bold = false}) => TextStyle(
+      fontFamily: widgetFontFamily,
       color: text,
       fontSize: size,
       fontWeight: bold ? FontWeight.w700 : FontWeight.w500,
@@ -154,6 +160,7 @@ class WidgetPreview extends StatelessWidget {
       child: Text(
         '+',
         style: TextStyle(
+          fontFamily: widgetFontFamily,
           color: plusFg,
           fontSize: d / 2,
           fontWeight: FontWeight.w700,

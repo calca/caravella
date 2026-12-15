@@ -59,16 +59,20 @@ void main() {
     });
   });
 
-  Future<({List<WidgetConfigChoice> saved, List<bool> cancelled})> pumpSheet(
-    WidgetTester tester, {
-    String? groupId,
-    int opacity = 100,
-  }) async {
+  Future<
+    ({
+      List<WidgetConfigChoice> saved,
+      List<bool> cancelled,
+      List<String> summaries,
+    })
+  >
+  pumpSheet(WidgetTester tester, {String? groupId, int opacity = 100}) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.625;
     addTearDown(tester.view.reset);
     final saved = <WidgetConfigChoice>[];
     final cancelled = <bool>[];
+    final summaries = <String>[];
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: appLocalizationsDelegates,
@@ -87,11 +91,13 @@ void main() {
           ],
           onSave: (c) async => saved.add(c),
           onCancel: () async => cancelled.add(true),
+          saveSummaries: (list) async =>
+              summaries.addAll(list.map((s) => s.groupId)),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    return (saved: saved, cancelled: cancelled);
+    return (saved: saved, cancelled: cancelled, summaries: summaries);
   }
 
   testWidgets('the widget\'s group is picked, the preview follows the choice', (
@@ -116,6 +122,8 @@ void main() {
     expect(r.saved.single.groupId, 'a');
     expect(r.saved.single.groupTitle, 'Lisbon');
     expect(r.saved.single.opacity, 60);
+    // A widget added before the app ran since an update has its data at once.
+    expect(r.summaries, ['a', 'b']);
     expect(r.cancelled, isEmpty);
   });
 
@@ -145,6 +153,7 @@ void main() {
     await tester.pump();
     expect(r.cancelled, [true]);
     expect(r.saved, isEmpty);
+    expect(r.summaries, isEmpty);
   });
 
   Future<void> pumpPreview(

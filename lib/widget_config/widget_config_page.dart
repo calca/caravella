@@ -74,6 +74,10 @@ class WidgetConfigPage extends StatefulWidget {
   final Future<void> Function(WidgetConfigChoice) onSave;
   final Future<void> Function() onCancel;
 
+  /// Stores what the widgets show, so a widget added before the app has run
+  /// since an update draws its group right away.
+  final Future<void> Function(List<WidgetGroupSummary>) saveSummaries;
+
   const WidgetConfigPage({
     super.key,
     this.groupId,
@@ -83,6 +87,7 @@ class WidgetConfigPage extends StatefulWidget {
     this.load = loadGroups,
     this.onSave = WidgetConfigChannel.save,
     this.onCancel = WidgetConfigChannel.cancel,
+    this.saveSummaries = AppHomeWidgetService.saveSummaries,
   });
 
   static Future<List<(ExpenseGroup, WidgetGroupSummary)>> loadGroups() async {
@@ -137,6 +142,16 @@ class _WidgetConfigPageState extends State<WidgetConfigPage> {
     if (current == null || _closing) return;
     _closing = true;
     final (group, _) = current;
+    try {
+      await widget.saveSummaries([for (final g in _groups!) g.$2]);
+    } catch (e, st) {
+      LoggerService.error(
+        'Widget summaries not saved',
+        name: 'widget',
+        error: e,
+        stackTrace: st,
+      );
+    }
     await widget.onSave((
       groupId: group.id,
       groupTitle: group.title,
