@@ -59,8 +59,8 @@ abstract final class WidgetSummaries {
       totalWhole: cut < 0 ? full : full.substring(0, cut),
       totalFraction: cut < 0 ? '' : full.substring(cut),
       totalShort: '${shortAmount(total)} ${group.currency}',
-      today: (today * 100).round() == 0 ? '' : gloc.widget_today(money(today)),
-      todayNone: gloc.widget_today_none,
+      today: (today * 100).round() == 0 ? '' : money(today),
+      todayCaption: gloc.widget_today_caption,
       todayDate:
           '${day.year.toString().padLeft(4, '0')}-'
           '${day.month.toString().padLeft(2, '0')}-'

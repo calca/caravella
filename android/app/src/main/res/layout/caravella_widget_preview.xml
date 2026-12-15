@@ -2,8 +2,9 @@
 <!-- Static preview shown in the widget picker: the live 2x2 layout (Content
      in HomeWidgetProvider.kt, #863) as a plain layout can draw it — group
      name top-start, round "+" top-end, the group's total big at the bottom
-     with what it spent today. Kept in sync by hand: Glance content can't be
-     reused for a previewLayout. Only RemoteViews classes are allowed here
+     and under it "Today" faint with what it spent (canvas WidgetTodayB).
+     Kept in sync by hand: Glance content can't be reused for a
+     previewLayout. Only RemoteViews classes are allowed here
      (no plain View: the picker shows "Can't load widget"). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -49,13 +50,30 @@
             android:textSize="24sp"
             android:textStyle="bold" />
 
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="@string/widget_preview_today"
-            android:textColor="#1D1A24"
-            android:textSize="12sp" />
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="5dp"
+                android:maxLines="1"
+                android:text="@string/widget_preview_today_caption"
+                android:textColor="#B31D1A24"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/widget_preview_today"
+                android:textColor="#1D1A24"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
 
 </FrameLayout>

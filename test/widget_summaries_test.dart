@@ -70,18 +70,18 @@ void main() {
       spent(luca, 12.5, 'b').copyWith(date: DateTime(2026, 11, 30)),
     ]);
     final s = of(g);
-    expect(s.today, '80,00 € oggi');
-    expect(s.todayNone, 'oggi niente');
+    expect(s.today, '80,00 €');
+    expect(s.todayCaption, 'Oggi');
     expect(s.todayDate, '2026-12-01');
-    expect(s.todayLabel(DateTime(2026, 12, 1, 23)), '80,00 € oggi');
+    expect(s.todayValue(DateTime(2026, 12, 1, 23)), '80,00 €');
     // After midnight, before the app writes again.
-    expect(s.todayLabel(DateTime(2026, 12, 2, 0, 5)), 'oggi niente');
+    expect(s.todayValue(DateTime(2026, 12, 2, 0, 5)), '—');
   });
 
-  test('nothing spent today: the pill says so', () {
+  test('nothing spent today: a dash after Oggi', () {
     final s = of(trip([spent(anna, 80, 'a')]), now: DateTime(2026, 12, 5));
     expect(s.today, isEmpty);
-    expect(s.todayLabel(DateTime(2026, 12, 5)), 'oggi niente');
+    expect(s.todayValue(DateTime(2026, 12, 5)), '—');
     expect(s.totalWhole, '80');
   });
 
@@ -90,7 +90,8 @@ void main() {
     final json = of(g).toJson();
     expect(json.keys, isNot(contains('headline')));
     expect(json['totalWhole'], '80');
-    expect(json['today'], '80,00 € oggi');
+    expect(json['today'], '80,00 €');
+    expect(json['todayCaption'], 'Oggi');
   });
 
   test('the latest expenses, newest first, at most four', () {

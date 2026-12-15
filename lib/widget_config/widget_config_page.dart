@@ -401,7 +401,9 @@ class _GroupTile extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final photo = summary.photoPath;
-    final subtitle = '${summary.total} · ${summary.todayLabel(DateTime.now())}';
+    final subtitle =
+        '${summary.total} · ${summary.todayCaption} '
+        '${summary.todayValue(DateTime.now())}';
 
     return Semantics(
       selected: selected,

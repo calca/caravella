@@ -45,6 +45,7 @@ import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
@@ -136,7 +137,7 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
         val accent = widgetAccentColors(context)
         val onWallpaper = onWallpaperTextColor(context)
-        val onWallpaperPill = onWallpaperPillColor(context)
+        val onWallpaperMuted = onWallpaperMutedColor(context)
 
         provideContent {
             // Read on every redraw, not once per session: a running Glance
@@ -180,7 +181,7 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                             layout,
                             size,
                             if (readable) bg.text else onWallpaper,
-                            if (readable) bg.pill else onWallpaperPill,
+                            if (readable) bg.muted else onWallpaperMuted,
                             accent.ctaSurface,
                             accent.ctaText,
                         )
@@ -204,9 +205,9 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                                     .fillMaxSize()
                                     .background(ImageProvider(R.drawable.widget_photo_scrim)),
                             ) {}
-                            Content(model, layout, size, PhotoTextColor, PhotoPillColor, PhotoCtaSurface, PhotoCtaText)
+                            Content(model, layout, size, PhotoTextColor, PhotoMutedColor, PhotoCtaSurface, PhotoCtaText)
                         } else {
-                            Content(model, layout, size, onWallpaper, onWallpaperPill, accent.ctaSurface, accent.ctaText)
+                            Content(model, layout, size, onWallpaper, onWallpaperMuted, accent.ctaSurface, accent.ctaText)
                         }
                     }
                 }
@@ -268,11 +269,12 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                     totalWhole = summary.totalWhole,
                     totalFraction = summary.totalFraction,
                     totalShort = summary.totalShort,
-                    // After midnight "nothing today" without waiting for the app.
+                    todayCaption = summary.todayCaption,
+                    // After midnight "—" without waiting for the app.
                     today = if (summary.today.isNotEmpty() && summary.todayDate == todayDate()) {
                         summary.today
                     } else {
-                        summary.todayNone
+                        NOTHING_TODAY
                     },
                     background = if (photo != null) {
                         WidgetBackground.Photo(photo)
@@ -282,8 +284,8 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                             Color(summary.tintDark),
                             ColorProvider(Color(summary.textLight), Color(summary.textDark)),
                             ColorProvider(
-                                Color(summary.textLight).copy(alpha = PILL_ALPHA),
-                                Color(summary.textDark).copy(alpha = PILL_ALPHA),
+                                Color(summary.textLight).copy(alpha = MUTED_ALPHA),
+                                Color(summary.textDark).copy(alpha = MUTED_ALPHA),
                             ),
                         )
                     },
@@ -315,7 +317,7 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
         layout: Layout,
         size: DpSize,
         text: ColorProvider,
-        pill: ColorProvider,
+        muted: ColorProvider,
         ctaSurface: ColorProvider,
         ctaText: ColorProvider,
     ) {
@@ -368,17 +370,17 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
         }
 
         @Composable
-        fun Pill() {
-            // Empty only before the app has saved its summary.
-            if (model.today.isEmpty()) return
-            Box(
-                modifier = GlanceModifier
-                    .height(22.dp)
-                    .cornerRadius(11.dp)
-                    .background(pill)
-                    .padding(horizontal = 9.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+        fun TodayLine() {
+            // "Today" faint, then what was spent or "—" (canvas
+            // WidgetTodayB). Empty only before the app has saved its summary.
+            if (model.todayCaption.isEmpty()) return
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = model.todayCaption,
+                    style = TextStyle(color = muted, fontWeight = FontWeight.Medium, fontSize = 11.sp),
+                    maxLines = 1,
+                )
+                Spacer(modifier = GlanceModifier.width(5.dp))
                 Text(
                     text = model.today,
                     style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 11.sp),
@@ -437,16 +439,14 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
             }
 
             Layout.Row -> Row(
-                // One cell tall: name and total, the "today" pill from about
-                // three cells, the "+" at the end.
+                // One cell tall: name, total and, when tall enough, the
+                // "today" line under it; the "+" at the end.
                 modifier = GlanceModifier
                     .fillMaxSize()
                     .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val showPill = size.width >= ROW_PILL_MIN_WIDTH
-                val room = size.width - 26.dp - 36.dp - 8.dp -
-                    (if (showPill) pillWidth(model.today) + 8.dp else 0.dp)
+                val room = size.width - 26.dp - 36.dp - 8.dp
                 Column(modifier = GlanceModifier.defaultWeight()) {
                     Text(
                         text = model.title,
@@ -454,17 +454,15 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                         maxLines = 1,
                     )
                     Total(room, 22)
+                    if (size.height >= ROW_TODAY_MIN_HEIGHT) TodayLine()
                 }
-                if (showPill) {
-                    Pill()
-                    Spacer(modifier = GlanceModifier.size(8.dp))
-                }
+                Spacer(modifier = GlanceModifier.size(8.dp))
                 Plus(36.dp)
             }
 
             Layout.Square -> Column(
                 // The name and the "+" on top, the total big and the "today"
-                // pill at the bottom.
+                // line at the bottom.
                 modifier = GlanceModifier.fillMaxSize().padding(16.dp),
             ) {
                 Row(
@@ -481,8 +479,8 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                 }
                 Spacer(modifier = GlanceModifier.defaultWeight())
                 Total(size.width - 32.dp, 30)
-                Spacer(modifier = GlanceModifier.height(8.dp))
-                Pill()
+                Spacer(modifier = GlanceModifier.height(6.dp))
+                TodayLine()
             }
 
             Layout.Large -> Column(
@@ -501,16 +499,9 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                             maxLines = 1,
                         )
                         Spacer(modifier = GlanceModifier.height(6.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            // Takes what the pill leaves, so the pill always shows.
-                            Total(
-                                size.width - 32.dp - WidgetCtaButtonSize - 8.dp - pillWidth(model.today) - 10.dp,
-                                28,
-                                GlanceModifier.defaultWeight(),
-                            )
-                            Spacer(modifier = GlanceModifier.size(10.dp))
-                            Pill()
-                        }
+                        Total(size.width - 32.dp - WidgetCtaButtonSize - 8.dp, 28)
+                        Spacer(modifier = GlanceModifier.height(4.dp))
+                        TodayLine()
                     }
                     Plus(WidgetCtaButtonSize)
                 }
@@ -557,7 +548,7 @@ private data class WidgetSummary(
     val totalFraction: String,
     val totalShort: String,
     val today: String,
-    val todayNone: String,
+    val todayCaption: String,
     val todayDate: String,
     val tintLight: Int,
     val tintDark: Int,
@@ -579,7 +570,7 @@ private fun readSummary(context: Context, groupId: String): WidgetSummary? = try
             totalFraction = json.optString("totalFraction"),
             totalShort = json.optString("totalShort"),
             today = json.optString("today"),
-            todayNone = json.optString("todayNone"),
+            todayCaption = json.optString("todayCaption"),
             todayDate = json.optString("todayDate"),
             tintLight = json.getInt("tintLight"),
             tintDark = json.getInt("tintDark"),
@@ -620,7 +611,7 @@ private sealed interface WidgetBackground {
         val surfaceLight: Color,
         val surfaceDark: Color,
         val text: ColorProvider,
-        val pill: ColorProvider,
+        val muted: ColorProvider,
     ) : WidgetBackground
     data class Photo(val bitmap: Bitmap) : WidgetBackground
 }
@@ -635,7 +626,9 @@ private data class WidgetUiModel(
     val totalFraction: String = "",
     /** Rounded, for 1×1: "1355 €". */
     val totalShort: String = "",
-    /** The pill: "140,50 € today" or "nothing today". */
+    /** "Today", faint before [today]; empty before the app has saved it. */
+    val todayCaption: String = "",
+    /** What was spent today, "140,50 €", or "—". */
     val today: String = "",
     /** Not set up yet: what to do, instead of the figures. */
     val message: String = "",
@@ -656,17 +649,23 @@ private val DefaultTint = WidgetBackground.Tint(
     WidgetSurfaceLight,
     WidgetSurfaceDark,
     EmphasisTextColor,
-    EmphasisPillColor,
+    EmphasisMutedColor,
 )
 
-/** The "today" pill's fill: the text color at this alpha. */
-private const val PILL_ALPHA = 0.14f
+/** "Today" before the amount: the text color at this alpha. */
+private const val MUTED_ALPHA = 0.7f
+
+/** After "Today" when nothing was spent (`WidgetGroupSummary.nothing`). */
+private const val NOTHING_TODAY = "—"
 
 /** The decimals and currency next to the total, at this share of its size. */
 private const val FRACTION_SCALE = 0.55f
 
-/** From this width a one-row widget (about three cells) has the pill too. */
-private val ROW_PILL_MIN_WIDTH = 230.dp
+/**
+ * From this height a one-row widget has the "today" line under its total
+ * (`widgetRowTodayMinHeight` in lib/widget_config/widget_preview.dart).
+ */
+private val ROW_TODAY_MIN_HEIGHT = 72.dp
 
 /**
  * The steps the total's size goes down by when it doesn't fit: never cut.
@@ -684,9 +683,6 @@ private fun amountStep(whole: String, fraction: String, width: Float, max: Int):
     return AMOUNT_STEPS.last()
 }
 
-/** The pill's width for [label]: 11 sp bold, about 0.62 em a letter. */
-private fun pillWidth(label: String): Dp = (label.length * 0.62f * 11f + 18f).dp
-
 /** AppHomeWidgetService.activeGroupsKey: the active groups' ids. */
 private const val ACTIVE_GROUPS_KEY = "widget_active_groups"
 
@@ -697,6 +693,6 @@ private fun todayDate(): String = java.time.LocalDate.now().toString()
 private val RefreshStamp = longPreferencesKey("refresh_stamp")
 
 private val PhotoTextColor = ColorProvider(Color.White, Color.White)
-private val PhotoPillColor = ColorProvider(Color(0x38FFFFFF), Color(0x38FFFFFF))
+private val PhotoMutedColor = ColorProvider(Color(0xB3FFFFFF), Color(0xB3FFFFFF))
 private val PhotoCtaSurface = ColorProvider(Color(0xEBFFFFFF), Color(0xEBFFFFFF))
 private val PhotoCtaText = ColorProvider(Color(0xFF1D1B20), Color(0xFF1D1B20))

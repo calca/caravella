@@ -20,7 +20,7 @@ WidgetGroupSummary _summary(
   String id,
   String title,
   String whole, {
-  String today = '24,00 € today',
+  String today = '24,00 €',
 }) => WidgetGroupSummary(
   groupId: id,
   title: title,
@@ -28,7 +28,7 @@ WidgetGroupSummary _summary(
   totalFraction: ',40 €',
   totalShort: '$whole €',
   today: today,
-  todayNone: 'nothing today',
+  todayCaption: 'Today',
   todayDate: _today(),
   tintLight: 0xFFDCEBE6,
   tintDark: 0xFF20302C,
@@ -208,7 +208,7 @@ void main() {
       .map((t) => t.text.toPlainText())
       .join(' | ');
 
-  testWidgets('2×2: the total big with its decimals, today in the pill', (
+  testWidgets('2×2: the total big with its decimals, today under it', (
     tester,
   ) async {
     await pumpPreview(
@@ -217,7 +217,7 @@ void main() {
       const Size(170, 186),
     );
     expect(shown(tester), contains('1354,40 €'));
-    expect(find.text('24,00 € today'), findsOneWidget);
+    expect(find.text('Today  24,00 €'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -244,13 +244,13 @@ void main() {
     expect((plus.decoration! as BoxDecoration).color, fill);
   });
 
-  testWidgets('nothing spent today: the pill says so', (tester) async {
+  testWidgets('nothing spent today: a dash after Today', (tester) async {
     await pumpPreview(
       tester,
       _summary('a', 'Lisbon', '1354', today: ''),
       const Size(170, 186),
     );
-    expect(find.text('nothing today'), findsOneWidget);
+    expect(find.text('Today  —'), findsOneWidget);
   });
 
   testWidgets('today from another day reads as nothing today', (tester) async {
@@ -260,8 +260,8 @@ void main() {
       totalWhole: '1354',
       totalFraction: ',40 €',
       totalShort: '1354 €',
-      today: '24,00 € today',
-      todayNone: 'nothing today',
+      today: '24,00 €',
+      todayCaption: 'Today',
       todayDate: '2020-01-01',
       tintLight: 0xFFDCEBE6,
       tintDark: 0xFF20302C,
@@ -269,8 +269,8 @@ void main() {
       textDark: 0xFFEEEEEE,
     );
     await pumpPreview(tester, old, const Size(170, 186));
-    expect(find.text('nothing today'), findsOneWidget);
-    expect(find.text('24,00 € today'), findsNothing);
+    expect(find.text('Today  —'), findsOneWidget);
+    expect(find.text('Today  24,00 €'), findsNothing);
   });
 
   testWidgets('1×1: the rounded total and the name', (tester) async {
@@ -281,22 +281,28 @@ void main() {
     );
     expect(find.text('1354 €'), findsOneWidget);
     expect(find.text('Lisbon'), findsOneWidget);
-    expect(find.text('24,00 € today'), findsNothing);
+    expect(find.text('Today  24,00 €'), findsNothing);
   });
 
-  testWidgets('one row: the pill only from about three cells', (tester) async {
+  testWidgets('one row: today under the total when tall enough', (
+    tester,
+  ) async {
     await pumpPreview(
       tester,
       _summary('a', 'Lisbon', '1354'),
-      const Size(170, 90),
+      const Size(260, 64),
     );
-    expect(find.text('24,00 € today'), findsNothing);
-    await pumpPreview(
-      tester,
-      _summary('a', 'Lisbon', '1354'),
-      const Size(260, 90),
-    );
-    expect(find.text('24,00 € today'), findsOneWidget);
+    expect(find.text('Today  24,00 €'), findsNothing);
+    expect(tester.takeException(), isNull);
+    for (final width in [170.0, 260.0, 410.0]) {
+      await pumpPreview(
+        tester,
+        _summary('a', 'Lisbon', '1354'),
+        Size(width, 80),
+      );
+      expect(find.text('Today  24,00 €'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -306,7 +312,7 @@ void main() {
       _summary('a', 'Lisbon', '1354'),
       const Size(410, 206),
     );
-    expect(find.text('24,00 € today'), findsOneWidget);
+    expect(find.text('Today  24,00 €'), findsOneWidget);
     expect(find.text('Pizza'), findsOneWidget);
     expect(find.text('85,98 €'), findsOneWidget);
     expect(tester.takeException(), isNull);
