@@ -1604,18 +1604,10 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
-  ,"widget_owed": "they owe you"
-  ,"@widget_owed": {"description": "Home-screen widget, under my balance when others owe me (e.g. +40,00 € / they owe you)"}
-  ,"widget_owe": "you owe"
-  ,"@widget_owe": {"description": "Home-screen widget, under my balance when I owe (e.g. −12,00 € / you owe)"}
-  ,"widget_settled": "Settled"
-  ,"@widget_settled": {"description": "Home-screen widget: my balance is zero"}
-  ,"widget_total": "in total"
-  ,"@widget_total": {"description": "Home-screen widget, under the group total when the group has no balance for me (only me, or my name is not in the group)"}
-  ,"widget_owe_to": "you owe {name}"
-  ,"@widget_owe_to": {"description": "Home-screen widget, wider sizes: I owe one person only, e.g. you owe Marco", "placeholders": {"name": {"type": "String"}}}
-  ,"widget_owed_by": "{name} owes you"
-  ,"@widget_owed_by": {"description": "Home-screen widget, wider sizes: one person only owes me, e.g. Marco owes you", "placeholders": {"name": {"type": "String"}}}
+  ,"widget_today": "{amount} today"
+  ,"@widget_today": {"description": "Home-screen widget, in the pill next to the group's total: what was spent today (e.g. 140,50 € today)", "placeholders": {"amount": {"type": "String"}}}
+  ,"widget_today_none": "nothing today"
+  ,"@widget_today_none": {"description": "Home-screen widget, in the pill next to the group's total when nothing was spent today"}
   ,"widget_config_title": "Widget"
   ,"@widget_config_title": {"description": "Widget setup sheet title"}
   ,"widget_config_group": "Group"

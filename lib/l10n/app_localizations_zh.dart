@@ -3424,26 +3424,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_nothing => '此文件中未找到支出';
 
   @override
-  String get widget_owed => '别人欠你';
-
-  @override
-  String get widget_owe => '你欠';
-
-  @override
-  String get widget_settled => '已结清';
-
-  @override
-  String get widget_total => '总计';
-
-  @override
-  String widget_owe_to(String name) {
-    return '你欠 $name';
+  String widget_today(String amount) {
+    return '今天 $amount';
   }
 
   @override
-  String widget_owed_by(String name) {
-    return '$name 欠你';
-  }
+  String get widget_today_none => '今天没有支出';
 
   @override
   String get widget_config_title => '小组件';

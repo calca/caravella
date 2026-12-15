@@ -3568,26 +3568,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
 
   @override
-  String get widget_owed => 'te devem';
-
-  @override
-  String get widget_owe => 'você deve';
-
-  @override
-  String get widget_settled => 'Quites';
-
-  @override
-  String get widget_total => 'no total';
-
-  @override
-  String widget_owe_to(String name) {
-    return 'você deve a $name';
+  String widget_today(String amount) {
+    return '$amount hoje';
   }
 
   @override
-  String widget_owed_by(String name) {
-    return '$name te deve';
-  }
+  String get widget_today_none => 'nada hoje';
 
   @override
   String get widget_config_title => 'Widget';

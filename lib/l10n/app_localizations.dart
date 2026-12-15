@@ -6258,41 +6258,17 @@ abstract class AppLocalizations {
   /// **'No expense found in this file'**
   String get import_nothing;
 
-  /// Home-screen widget, under my balance when others owe me (e.g. +40,00 € / they owe you)
+  /// Home-screen widget, in the pill next to the group's total: what was spent today (e.g. 140,50 € today)
   ///
   /// In en, this message translates to:
-  /// **'they owe you'**
-  String get widget_owed;
+  /// **'{amount} today'**
+  String widget_today(String amount);
 
-  /// Home-screen widget, under my balance when I owe (e.g. −12,00 € / you owe)
+  /// Home-screen widget, in the pill next to the group's total when nothing was spent today
   ///
   /// In en, this message translates to:
-  /// **'you owe'**
-  String get widget_owe;
-
-  /// Home-screen widget: my balance is zero
-  ///
-  /// In en, this message translates to:
-  /// **'Settled'**
-  String get widget_settled;
-
-  /// Home-screen widget, under the group total when the group has no balance for me (only me, or my name is not in the group)
-  ///
-  /// In en, this message translates to:
-  /// **'in total'**
-  String get widget_total;
-
-  /// Home-screen widget, wider sizes: I owe one person only, e.g. you owe Marco
-  ///
-  /// In en, this message translates to:
-  /// **'you owe {name}'**
-  String widget_owe_to(String name);
-
-  /// Home-screen widget, wider sizes: one person only owes me, e.g. Marco owes you
-  ///
-  /// In en, this message translates to:
-  /// **'{name} owes you'**
-  String widget_owed_by(String name);
+  /// **'nothing today'**
+  String get widget_today_none;
 
   /// Widget setup sheet title
   ///

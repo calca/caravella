@@ -57,6 +57,12 @@ internal val EmphasisTextColor = ColorProvider(
     Color(0xFFF4EEFF), // Dark mode
 )
 
+/** The "today" pill's fill on the plain surface: [EmphasisTextColor], faint. */
+internal val EmphasisPillColor = ColorProvider(
+    Color(0x241D1A24),
+    Color(0x24F4EEFF),
+)
+
 // Static palette used when Material You dynamic color isn't available (API <31,
 // or the system theme can't be resolved for some reason) — the app's own teal
 // brand colors (packages/caravella_core_ui/lib/themes/caravella_themes.dart),
@@ -122,5 +128,11 @@ internal fun wallpaperPrefersDarkText(context: Context): Boolean {
 /** Text over the wallpaper: dark on a light one, else white. */
 internal fun onWallpaperTextColor(context: Context): ColorProvider {
     val color = if (wallpaperPrefersDarkText(context)) Color(0xFF1D1B20) else Color.White
+    return ColorProvider(color, color)
+}
+
+/** The "today" pill's fill over the wallpaper: the text color, faint. */
+internal fun onWallpaperPillColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0x241D1B20) else Color(0x38FFFFFF)
     return ColorProvider(color, color)
 }

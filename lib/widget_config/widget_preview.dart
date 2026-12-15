@@ -1,19 +1,20 @@
 import 'dart:io';
 
 import 'package:caravella_core/caravella_core.dart';
-import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Which arrangement the home widget uses at a size (in dp), the same
 /// breakpoints as `HomeWidgetProvider.kt` (#863, canvas WidgetResp).
 enum WidgetLayout {
-  /// 1×1: the balance and a short name.
+  /// 1×1: the total, rounded, and a short name.
   tiny,
 
-  /// One cell tall, 2–4 wide: name and balance, "+" at the end.
+  /// One cell tall, 2–4 wide: name and total, "+" at the end; from about
+  /// three cells also the "today" pill.
   row,
 
-  /// 2×2: name and "+" on top, the balance big at the bottom.
+  /// 2×2 to 3×3: name and "+" on top, the total big and the "today" pill
+  /// at the bottom.
   square,
 
   /// 4×2 and larger: the square's content plus the latest expenses.
@@ -27,6 +28,30 @@ enum WidgetLayout {
     return square;
   }
 }
+
+/// The steps the big amount's size goes down by when it doesn't fit: it is
+/// never cut. The same steps and estimate as `HomeWidgetProvider.kt`.
+const List<double> widgetAmountSteps = [30, 28, 24, 20, 17, 15];
+
+/// The largest step, up to [max], at which [whole] then [fraction] (drawn
+/// at 0.55 of it) fit in [width]: about 0.62 em per bold digit.
+double widgetAmountSize(
+  String whole,
+  String fraction,
+  double width,
+  double max,
+) {
+  for (final step in widgetAmountSteps) {
+    if (step > max) continue;
+    if ((whole.length + fraction.length * 0.55) * 0.62 * step <= width) {
+      return step;
+    }
+  }
+  return widgetAmountSteps.last;
+}
+
+/// Width of the "today" pill's text, the same estimate (11 sp, bold).
+double widgetPillWidth(String label) => label.length * 0.62 * 11 + 18;
 
 /// Below this background opacity (percent) the wallpaper shows through:
 /// the text is dark or white for the wallpaper, as Android says it is.
@@ -135,11 +160,55 @@ class WidgetPreview extends StatelessWidget {
         ),
       ),
     );
-    final headline = summary.headline.isEmpty
-        ? summary.title
-        : summary.headline;
-    final caption = summary.caption;
-    final detail = summary.detail.isNotEmpty ? summary.detail : caption;
+    // The total, its decimals and currency smaller, as in Home.
+    Widget amount(double width, double max) {
+      final size = widgetAmountSize(
+        summary.totalWhole,
+        summary.totalFraction,
+        width,
+        max,
+      );
+      // The step comes from an estimate; FittedBox also keeps it inside
+      // the real room, never cut.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: summary.totalWhole,
+                style: style(size, bold: true),
+              ),
+              TextSpan(
+                text: summary.totalFraction,
+                style: style(size * .55, bold: true),
+              ),
+            ],
+          ),
+          maxLines: 1,
+          softWrap: false,
+        ),
+      );
+    }
+
+    final todayText = summary.todayLabel(DateTime.now());
+    final pillBg = text.withValues(alpha: .14);
+    Widget pill() => Container(
+      height: 22,
+      padding: const EdgeInsets.symmetric(horizontal: 9),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: pillBg,
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        todayText,
+        style: style(11, bold: true),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
 
     switch (layout) {
       case WidgetLayout.tiny:
@@ -148,7 +217,9 @@ class WidgetPreview extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              FittedBox(child: Text(headline, style: style(15, bold: true))),
+              FittedBox(
+                child: Text(summary.totalShort, style: style(15, bold: true)),
+              ),
               Text(
                 summary.title,
                 style: style(10),
@@ -159,7 +230,14 @@ class WidgetPreview extends StatelessWidget {
           ),
         );
       case WidgetLayout.row:
-        final wide = size.width >= 280;
+        // Name and total; the pill when about three cells leave room.
+        final showPill = size.width >= 230;
+        final room =
+            size.width -
+            26 -
+            36 -
+            8 -
+            (showPill ? widgetPillWidth(todayText) + 8 : 0);
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 10, 8),
           child: Row(
@@ -175,33 +253,16 @@ class WidgetPreview extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(headline, style: style(22, bold: true)),
-                    ),
+                    amount(room, 22),
                   ],
                 ),
               ),
-              if (wide && detail.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(
-                    detail,
-                    style: style(11),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
+              if (showPill) ...[pill(), const SizedBox(width: 8)],
               plus(36),
             ],
           ),
         );
       case WidgetLayout.square:
-      case WidgetLayout.large:
-        final large = layout == WidgetLayout.large;
-        final rows = large
-            ? ((size.height - 120) / 26).floor().clamp(0, summary.recent.length)
-            : 0;
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -218,63 +279,80 @@ class WidgetPreview extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  plus(large ? 44 : 36),
+                  const SizedBox(width: 8),
+                  plus(36),
                 ],
               ),
-              if (large) ...[
-                const SizedBox(height: 6),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    Text(headline, style: style(28, bold: true)),
-                    const SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        detail,
-                        style: style(12),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                for (final r in summary.recent.take(rows))
-                  Container(
-                    height: 26,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        top: BorderSide(color: text.withValues(alpha: .15)),
-                      ),
-                    ),
-                    child: Row(
+              const Spacer(),
+              amount(size.width - 32, 30),
+              const SizedBox(height: 8),
+              pill(),
+            ],
+          ),
+        );
+      case WidgetLayout.large:
+        // The square's top, then the latest expenses that fit, 26 dp each.
+        final rows = ((size.height - 120) / 26).floor().clamp(
+          0,
+          summary.recent.length,
+        );
+        final room = size.width - 32 - 44 - 8 - widgetPillWidth(todayText) - 10;
+        return Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(
-                          child: Text(
-                            r.name,
-                            style: style(12),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          summary.title,
+                          style: style(14, bold: true),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        Text(r.amount, style: style(12, bold: true)),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Flexible(child: amount(room, 28)),
+                            const SizedBox(width: 10),
+                            pill(),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-              ] else ...[
-                const Spacer(),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(headline, style: style(28, bold: true)),
-                ),
-                if (caption.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xxs),
-                    child: Text(caption, style: style(12)),
+                  const SizedBox(width: 8),
+                  plus(44),
+                ],
+              ),
+              const Spacer(),
+              for (final r in summary.recent.take(rows))
+                Container(
+                  height: 26,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: text.withValues(alpha: .15)),
+                    ),
                   ),
-              ],
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          r.name,
+                          style: style(12),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Text(r.amount, style: style(12, bold: true)),
+                    ],
+                  ),
+                ),
             ],
           ),
         );

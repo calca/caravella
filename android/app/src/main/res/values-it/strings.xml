@@ -1,14 +1,13 @@
 <resources>
     <!-- Home widget -->
-    <string name="widget_description">Il tuo saldo in un gruppo, e + per aggiungere una spesa</string>
+    <string name="widget_description">Quanto ha speso un gruppo, in tutto e oggi, e + per aggiungere una spesa</string>
     <string name="widget_select_group">Seleziona gruppo spese</string>
     <string name="widget_unconfigured_title">Widget non configurato</string>
 
     <!-- Widget preview (shown in widget picker) -->
     <string name="widget_preview_group_name">Il mio viaggio</string>
-    <string name="widget_total_caption">in tutto</string>
-    <string name="widget_preview_balance">+40,00 €</string>
-    <string name="widget_preview_caption">ti devono</string>
+    <string name="widget_preview_total">1354,80 €</string>
+    <string name="widget_preview_today">140,50 € oggi</string>
 
     <!-- App Functions: what Android shows the user about them (res/xml/app_metadata.xml) -->
     <string name="app_functions_display_description">Aggiungi spese ai tuoi gruppi e leggi quanto hai speso</string>

@@ -16,22 +16,36 @@ ExpenseGroup _group(String id, String title) => ExpenseGroup(
   expenses: const [],
 );
 
-WidgetGroupSummary _summary(String id, String title, String headline) =>
-    WidgetGroupSummary(
-      groupId: id,
-      title: title,
-      headline: headline,
-      caption: 'they owe you',
-      detail: 'Marco owes you',
-      tintLight: 0xFFDCEBE6,
-      tintDark: 0xFF20302C,
-      textLight: 0xFF111111,
-      textDark: 0xFFEEEEEE,
-      recent: const [
-        WidgetRecentExpense(name: 'Pizza', amount: '12,00 €'),
-        WidgetRecentExpense(name: 'Ferry', amount: '85,98 €'),
-      ],
-    );
+WidgetGroupSummary _summary(
+  String id,
+  String title,
+  String whole, {
+  String today = '24,00 € today',
+}) => WidgetGroupSummary(
+  groupId: id,
+  title: title,
+  totalWhole: whole,
+  totalFraction: ',40 €',
+  totalShort: '$whole €',
+  today: today,
+  todayNone: 'nothing today',
+  todayDate: _today(),
+  tintLight: 0xFFDCEBE6,
+  tintDark: 0xFF20302C,
+  textLight: 0xFF111111,
+  textDark: 0xFFEEEEEE,
+  recent: const [
+    WidgetRecentExpense(name: 'Pizza', amount: '12,00 €'),
+    WidgetRecentExpense(name: 'Ferry', amount: '85,98 €'),
+  ],
+);
+
+String _today() {
+  final d = DateTime.now();
+  return '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+}
 
 /// The widget's setup sheet (#863, canvas WidgetConfA).
 void main() {
@@ -65,8 +79,11 @@ void main() {
           groupId: groupId,
           opacity: opacity,
           load: () async => [
-            (_group('a', 'Lisbon'), _summary('a', 'Lisbon', '+40,00 €')),
-            (_group('b', 'Flat 3B'), _summary('b', 'Flat 3B', '−12,40 €')),
+            (_group('a', 'Lisbon'), _summary('a', 'Lisbon', '1354')),
+            (
+              _group('b', 'Flat 3B'),
+              _summary('b', 'Flat 3B', '812', today: ''),
+            ),
           ],
           onSave: (c) async => saved.add(c),
           onCancel: () async => cancelled.add(true),
@@ -130,21 +147,108 @@ void main() {
     expect(r.saved, isEmpty);
   });
 
-  testWidgets('the 4×2 preview lists the latest expenses', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: CaravellaThemes.light,
-        home: Center(
-          child: WidgetPreview(
-            summary: _summary('a', 'Lisbon', '+40,00 €'),
-            opacity: 100,
-            size: const Size(410, 206),
-          ),
-        ),
+  Future<void> pumpPreview(
+    WidgetTester tester,
+    WidgetGroupSummary summary,
+    Size size,
+  ) => tester.pumpWidget(
+    MaterialApp(
+      theme: CaravellaThemes.light,
+      home: Center(
+        child: WidgetPreview(summary: summary, opacity: 100, size: size),
       ),
+    ),
+  );
+
+  String shown(WidgetTester tester) => tester
+      .widgetList<RichText>(find.byType(RichText))
+      .map((t) => t.text.toPlainText())
+      .join(' | ');
+
+  testWidgets('2×2: the total big with its decimals, today in the pill', (
+    tester,
+  ) async {
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354'),
+      const Size(170, 186),
     );
-    expect(find.text('Marco owes you'), findsOneWidget);
+    expect(shown(tester), contains('1354,40 €'));
+    expect(find.text('24,00 € today'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('nothing spent today: the pill says so', (tester) async {
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354', today: ''),
+      const Size(170, 186),
+    );
+    expect(find.text('nothing today'), findsOneWidget);
+  });
+
+  testWidgets('today from another day reads as nothing today', (tester) async {
+    final old = WidgetGroupSummary(
+      groupId: 'a',
+      title: 'Lisbon',
+      totalWhole: '1354',
+      totalFraction: ',40 €',
+      totalShort: '1354 €',
+      today: '24,00 € today',
+      todayNone: 'nothing today',
+      todayDate: '2020-01-01',
+      tintLight: 0xFFDCEBE6,
+      tintDark: 0xFF20302C,
+      textLight: 0xFF111111,
+      textDark: 0xFFEEEEEE,
+    );
+    await pumpPreview(tester, old, const Size(170, 186));
+    expect(find.text('nothing today'), findsOneWidget);
+    expect(find.text('24,00 € today'), findsNothing);
+  });
+
+  testWidgets('1×1: the rounded total and the name', (tester) async {
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354'),
+      const Size(90, 90),
+    );
+    expect(find.text('1354 €'), findsOneWidget);
+    expect(find.text('Lisbon'), findsOneWidget);
+    expect(find.text('24,00 € today'), findsNothing);
+  });
+
+  testWidgets('one row: the pill only from about three cells', (tester) async {
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354'),
+      const Size(170, 90),
+    );
+    expect(find.text('24,00 € today'), findsNothing);
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354'),
+      const Size(260, 90),
+    );
+    expect(find.text('24,00 € today'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('4×2: total, today and the latest expenses', (tester) async {
+    await pumpPreview(
+      tester,
+      _summary('a', 'Lisbon', '1354'),
+      const Size(410, 206),
+    );
+    expect(find.text('24,00 € today'), findsOneWidget);
     expect(find.text('Pizza'), findsOneWidget);
     expect(find.text('85,98 €'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a long total steps down instead of being cut', () {
+    expect(widgetAmountSize('1354', ',80 €', 138, 30), 30);
+    expect(widgetAmountSize('1234567', ',80 €', 138, 30), lessThan(30));
+    expect(widgetAmountSize('1234567890', ',80 €', 60, 30), 15);
   });
 }

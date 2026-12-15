@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 > The home-screen widget ships in `dev`/`staging` builds only for now: `prod` (Google Play, GitHub Release, F-Droid) still builds with the widget off, until it is finished for release (#863).
 
 ### Added
-- Home-screen widget (#863): my balance in a group ("+40,00 €, they owe you" / "−12,00 €, you owe" / "Settled", or the group total when I'm not in it), on the group's photo or tint like the Home card, refreshed a second after any change (#864)
+- Home-screen widget (#863): how much a group has spent, in all (big) and today ("140,50 € today", "nothing today" after midnight), as the group's card in Home, on the group's photo or tint, refreshed a second after any change (#864; it showed my balance in the first test build)
 - Widget: the "+" opens the quick-add sheet over the launcher, without opening the app (#871)
-- Widget: any size, from 1×1 to large (with the latest expenses), a background opacity per widget, and a new setup sheet with a live preview (#872)
+- Widget: any size in four layouts (1×1, one row, square, large with the latest expenses; the total gets a step smaller instead of being cut), a background opacity per widget, and a new setup sheet with a live preview (#872)
 
 ## [2.6.0] - 2026-12-14
 
