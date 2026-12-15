@@ -1,10 +1,13 @@
 package io.caravella.egm
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.unit.ColorProvider
@@ -47,14 +50,18 @@ internal fun ColorProvider(day: Color, night: Color): ColorProvider {
 // effect (same 0xE6 value) shipped back when the real bug was full
 // transparency on every device, made it impossible to tell intended alpha
 // from the bug, and was reverted to fully opaque as a debugging step.
-internal val WidgetSurfaceColor = ColorProvider(
-    Color(0xE6FFFFFF), // Light mode
-    Color(0xE6181A1B), // Dark mode
-)
+internal val WidgetSurfaceLight = Color(0xE6FFFFFF)
+internal val WidgetSurfaceDark = Color(0xE6181A1B)
 
 internal val EmphasisTextColor = ColorProvider(
     Color(0xFF1D1A24), // Light mode
     Color(0xFFF4EEFF), // Dark mode
+)
+
+/** The "today" pill's fill on the plain surface: [EmphasisTextColor], faint. */
+internal val EmphasisPillColor = ColorProvider(
+    Color(0x241D1A24),
+    Color(0x24F4EEFF),
 )
 
 // Static palette used when Material You dynamic color isn't available (API <31,
@@ -101,4 +108,51 @@ internal fun widgetAccentColors(context: Context): WidgetAccentColors {
     } catch (_: Exception) {
         FallbackWidgetAccentColors
     }
+}
+
+/**
+ * The "+" colors [widgetAccentColors] gives, for the current day/night mode,
+ * as ARGB: the setup's Flutter preview draws its "+" with them. Null before
+ * Android 12 or if the system palette can't be resolved (the preview then
+ * keeps the app's teal, which is the widget's fallback too).
+ */
+internal fun widgetAccentArgb(context: Context): Pair<Int, Int>? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    return try {
+        val night = (context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val scheme = if (night) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        scheme.primary.toArgb() to scheme.onPrimary.toArgb()
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/**
+ * Whether the wallpaper is light enough for dark text, as Android tells
+ * launchers (Android 12+; false before, or when it can't tell). A widget
+ * whose background is mostly see-through takes its text color from this.
+ */
+internal fun wallpaperPrefersDarkText(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    return try {
+        val colors = WallpaperManager.getInstance(context)
+            .getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return false
+        colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
+    } catch (_: Exception) {
+        false
+    }
+}
+
+/** Text over the wallpaper: dark on a light one, else white. */
+internal fun onWallpaperTextColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0xFF1D1B20) else Color.White
+    return ColorProvider(color, color)
+}
+
+/** The "today" pill's fill over the wallpaper: the text color, faint. */
+internal fun onWallpaperPillColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0x241D1B20) else Color(0x38FFFFFF)
+    return ColorProvider(color, color)
 }

@@ -114,4 +114,31 @@ void main() {
     expect(closed, [null]);
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('with the keyboard up the form fades out where it goes on', (
+    tester,
+  ) async {
+    await pumpQuickAdd(tester);
+    ExpenseEntrySheetState sheet() =>
+        tester.state<ExpenseEntrySheetState>(find.byType(ExpenseEntrySheet));
+    expect(sheet().fadesBottom, isFalse);
+
+    // A keyboard tall enough to leave room for less than the whole form:
+    // its edge fades instead of cutting a row in half.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 2400 * .6);
+    await tester.pump();
+    await tester.pump();
+    expect(sheet().fadesBottom, isTrue);
+
+    // Scrolled to the end, nothing more below: no fade.
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, -2000),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(sheet().fadesBottom, isFalse);
+    tester.view.resetViewInsets();
+    await tester.pump(const Duration(seconds: 1));
+  });
 }

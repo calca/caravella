@@ -3424,16 +3424,36 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_nothing => '此文件中未找到支出';
 
   @override
-  String get widget_owed => '别人欠你';
+  String widget_today(String amount) {
+    return '今天 $amount';
+  }
 
   @override
-  String get widget_owe => '你欠';
+  String get widget_today_none => '今天没有支出';
 
   @override
-  String get widget_settled => '已结清';
+  String get widget_config_title => '小组件';
 
   @override
-  String get widget_total => '总计';
+  String get widget_config_group => '群组';
+
+  @override
+  String get widget_config_background => '背景';
+
+  @override
+  String get widget_config_transparent => '透明';
+
+  @override
+  String get widget_config_solid => '不透明';
+
+  @override
+  String get widget_config_done => '完成';
+
+  @override
+  String get widget_config_empty => '还没有进行中的群组：请先在应用中创建一个';
+
+  @override
+  String get widget_config_preview => '小组件预览';
 
   @override
   String get attachment_needs_update => '它在添加它的手机上：那部手机更新 Caravella 后就会到达。';

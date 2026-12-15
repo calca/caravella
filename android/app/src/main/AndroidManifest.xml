@@ -157,10 +157,16 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- The widget's setup: a Flutter sheet over the launcher (#863). -->
         <activity
             android:name=".HomeWidgetConfigureActivity"
             android:exported="true"
-            android:enabled="@bool/enable_android_widget">
+            android:enabled="@bool/enable_android_widget"
+            android:excludeFromRecents="true"
+            android:theme="@style/QuickAddTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>

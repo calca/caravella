@@ -1,64 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Static preview shown in the widget picker: the live 2x2 layout (Content
-     in HomeWidgetProvider.kt, #863) as a plain View layout can draw it —
-     group name top-start, round "+" top-end, my balance big at the bottom
-     with its caption. Kept in sync by hand: Glance content can't be reused
-     for a previewLayout. -->
+     in HomeWidgetProvider.kt, #863) as a plain layout can draw it — group
+     name top-start, round "+" top-end, the group's total big at the bottom
+     with what it spent today. Kept in sync by hand: Glance content can't be
+     reused for a previewLayout. Only RemoteViews classes are allowed here
+     (no plain View: the picker shows "Can't load widget"). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_preview_card_background">
+    android:background="@drawable/widget_preview_card_background"
+    android:padding="16dp">
 
-    <LinearLayout
+    <TextView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="48dp"
-            android:ellipsize="end"
-            android:maxLines="2"
-            android:text="@string/widget_preview_group_name"
-            android:textColor="#1D1A24"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="@string/widget_preview_balance"
-            android:textColor="#1D1A24"
-            android:textSize="28sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="@string/widget_preview_caption"
-            android:textColor="#1D1A24"
-            android:textSize="12sp" />
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:layout_marginEnd="48dp"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="@string/widget_preview_group_name"
+        android:textColor="#1D1A24"
+        android:textSize="14sp"
+        android:textStyle="bold" />
 
     <TextView
         android:layout_width="44dp"
         android:layout_height="44dp"
         android:layout_gravity="top|end"
-        android:layout_margin="16dp"
         android:background="@drawable/widget_preview_cta_background"
         android:gravity="center"
         android:text="+"
         android:textColor="@android:color/white"
         android:textSize="22sp"
         android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_preview_total"
+            android:textColor="#1D1A24"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="@string/widget_preview_today"
+            android:textColor="#1D1A24"
+            android:textSize="12sp" />
+    </LinearLayout>
 
 </FrameLayout>

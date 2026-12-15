@@ -1,15 +1,30 @@
-/// What the Android home widget shows for a group (#863), worked out by the
-/// app (which knows the balances, the language and the group's colors) and
-/// saved for the widget, which only draws it.
+/// What the Android home widget shows for a group (#863, canvas board
+/// Widget27A): how much the group has spent in all, big, and today, as the
+/// group's card in Home. Worked out by the app (which knows the language,
+/// the currency and the group's colors) and saved for the widget, which only
+/// draws it.
 class WidgetGroupSummary {
   final String groupId;
   final String title;
 
-  /// The big line: "+40,00 €", "−12,00 €", "Settled", or the group's total.
-  final String headline;
+  /// The total, split for drawing the decimals smaller: "1354" and
+  /// ",80 €" (the whole amount is [totalWhole] followed by [totalFraction]).
+  final String totalWhole;
+  final String totalFraction;
 
-  /// Under it: "they owe you", "you owe", "in total"; empty when settled.
-  final String caption;
+  /// The total rounded to the unit, for the 1×1 widget: "1355 €".
+  final String totalShort;
+
+  /// "140,50 € today"; empty when nothing was spent on [todayDate].
+  final String today;
+
+  /// "nothing today": shown instead of [today] when it is empty or its day
+  /// has passed.
+  final String todayNone;
+
+  /// The day [today] is for, "2026-12-15": after midnight the widget shows
+  /// [todayNone] without waiting for the app.
+  final String todayDate;
 
   /// Background and text colors (ARGB) for the light and the dark theme,
   /// used when there's no [photoPath].
@@ -21,29 +36,69 @@ class WidgetGroupSummary {
   /// A copy of the group's photo sized for the widget, or null.
   final String? photoPath;
 
+  /// The latest expenses, newest first (at most [recentCount]), for the
+  /// widgets tall and wide enough to list them.
+  final List<WidgetRecentExpense> recent;
+
+  static const int recentCount = 4;
+
   const WidgetGroupSummary({
     required this.groupId,
     required this.title,
-    required this.headline,
-    required this.caption,
+    required this.totalWhole,
+    required this.totalFraction,
+    required this.totalShort,
+    required this.today,
+    required this.todayNone,
+    required this.todayDate,
     required this.tintLight,
     required this.tintDark,
     required this.textLight,
     required this.textDark,
     this.photoPath,
+    this.recent = const [],
   });
+
+  /// The whole total, "1354,80 €".
+  String get total => '$totalWhole$totalFraction';
+
+  /// What the pill says on [now]'s day: [today], or [todayNone] when nothing
+  /// was spent or [todayDate] is another day.
+  String todayLabel(DateTime now) {
+    final date =
+        '${now.year.toString().padLeft(4, '0')}-'
+        '${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+    return today.isNotEmpty && date == todayDate ? today : todayNone;
+  }
 
   /// The key the widget reads it from.
   static String keyFor(String groupId) => 'group_$groupId';
 
   Map<String, dynamic> toJson() => {
     'title': title,
-    'headline': headline,
-    'caption': caption,
+    'totalWhole': totalWhole,
+    'totalFraction': totalFraction,
+    'totalShort': totalShort,
+    'today': today,
+    'todayNone': todayNone,
+    'todayDate': todayDate,
     'tintLight': tintLight,
     'tintDark': tintDark,
     'textLight': textLight,
     'textDark': textDark,
     if (photoPath != null) 'photo': photoPath,
+    'recent': [for (final r in recent) r.toJson()],
   };
+}
+
+/// One line of the widget's list: the expense's name and its amount,
+/// formatted by the app.
+class WidgetRecentExpense {
+  final String name;
+  final String amount;
+
+  const WidgetRecentExpense({required this.name, required this.amount});
+
+  Map<String, dynamic> toJson() => {'name': name, 'amount': amount};
 }

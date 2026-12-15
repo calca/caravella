@@ -3568,16 +3568,36 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
 
   @override
-  String get widget_owed => 'te devem';
+  String widget_today(String amount) {
+    return '$amount hoje';
+  }
 
   @override
-  String get widget_owe => 'você deve';
+  String get widget_today_none => 'nada hoje';
 
   @override
-  String get widget_settled => 'Quites';
+  String get widget_config_title => 'Widget';
 
   @override
-  String get widget_total => 'no total';
+  String get widget_config_group => 'Grupo';
+
+  @override
+  String get widget_config_background => 'Fundo';
+
+  @override
+  String get widget_config_transparent => 'Transparente';
+
+  @override
+  String get widget_config_solid => 'Sólido';
+
+  @override
+  String get widget_config_done => 'Pronto';
+
+  @override
+  String get widget_config_empty => 'Ainda nenhum grupo ativo: crie um no app';
+
+  @override
+  String get widget_config_preview => 'Prévia do widget';
 
   @override
   String get attachment_needs_update =>

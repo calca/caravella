@@ -6258,29 +6258,65 @@ abstract class AppLocalizations {
   /// **'No expense found in this file'**
   String get import_nothing;
 
-  /// Home-screen widget, under my balance when others owe me (e.g. +40,00 € / they owe you)
+  /// Home-screen widget, in the pill next to the group's total: what was spent today (e.g. 140,50 € today)
   ///
   /// In en, this message translates to:
-  /// **'they owe you'**
-  String get widget_owed;
+  /// **'{amount} today'**
+  String widget_today(String amount);
 
-  /// Home-screen widget, under my balance when I owe (e.g. −12,00 € / you owe)
+  /// Home-screen widget, in the pill next to the group's total when nothing was spent today
   ///
   /// In en, this message translates to:
-  /// **'you owe'**
-  String get widget_owe;
+  /// **'nothing today'**
+  String get widget_today_none;
 
-  /// Home-screen widget: my balance is zero
+  /// Widget setup sheet title
   ///
   /// In en, this message translates to:
-  /// **'Settled'**
-  String get widget_settled;
+  /// **'Widget'**
+  String get widget_config_title;
 
-  /// Home-screen widget, under the group total when the group has no balance for me (only me, or my name is not in the group)
+  /// Widget setup sheet: label above the list of groups
   ///
   /// In en, this message translates to:
-  /// **'in total'**
-  String get widget_total;
+  /// **'Group'**
+  String get widget_config_group;
+
+  /// Widget setup sheet: label of the background opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get widget_config_background;
+
+  /// Widget setup sheet: left end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get widget_config_transparent;
+
+  /// Widget setup sheet: right end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get widget_config_solid;
+
+  /// Widget setup sheet: saves and closes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get widget_config_done;
+
+  /// Widget setup sheet when there is no active group
+  ///
+  /// In en, this message translates to:
+  /// **'No active group yet: create one in the app'**
+  String get widget_config_empty;
+
+  /// Widget setup sheet: screen reader label of the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Widget preview'**
+  String get widget_config_preview;
 
   /// Toast on an attachment from a phone before 2.6 that is not on this one
   ///
