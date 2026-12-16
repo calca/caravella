@@ -95,7 +95,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'Deposit back');
     await tester.pumpAndSettle();
     expect(
-      find.text('Anna holds it: in Balances they owe 90.00 € to the others.'),
+      find.text('Anna holds it: in Balances they owe €90.00 to the others.'),
       findsOneWidget,
     );
 
@@ -174,7 +174,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Anna · Money in'), findsOneWidget);
-    expect(find.text('+120.00', findRichText: true), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'\+120\.00 €')), findsOneWidget);
+    // English: the sign, then the symbol, then the figure ("+€120.00").
+    expect(find.text('+'), findsOneWidget);
+    expect(find.text('120.00', findRichText: true), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'\+€120\.00')), findsOneWidget);
   });
 }

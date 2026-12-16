@@ -1479,8 +1479,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notification_enabled => 'Persistent notification';
 
   @override
-  String notification_daily_spent(String amount, String currency) {
-    return 'Today’s expenses: $amount $currency';
+  String notification_daily_spent(String amount) {
+    return 'Today’s expenses: $amount';
   }
 
   @override

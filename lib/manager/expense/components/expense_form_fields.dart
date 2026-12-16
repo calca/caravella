@@ -5,6 +5,7 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
 import '../widgets/amount_input_widget.dart';
 import '../widgets/category_dialog.dart';
 import '../widgets/participant_selector_widget.dart';
@@ -167,7 +168,7 @@ class ExpenseFormFields extends StatelessWidget {
             sign: income ? '+' : null,
             color: income ? theme.colorScheme.success : null,
             currency: state.entryCurrency?.symbol ?? currency,
-            currencyAfter: true,
+            alignStart: true,
             textStyle: theme.textTheme.displaySmall?.copyWith(
               fontWeight: FontWeight.w700,
               height: 1.05,
@@ -430,9 +431,8 @@ class ExpenseFormFields extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         color: isTouched && !isValid
-            ? Theme.of(
-                context,
-              ).colorScheme.errorContainer.withValues(alpha: 0.08)
+            ? Theme.of(context).colorScheme.errorContainer
+                  .withValues(alpha: 0.08)
             : null,
       ),
       child: field,

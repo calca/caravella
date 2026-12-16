@@ -49,7 +49,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;
@@ -92,7 +93,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;
@@ -135,7 +137,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;

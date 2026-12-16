@@ -89,7 +89,7 @@ void main() {
       expect(find.text(loc.entry_in_currency('€')), findsOneWidget);
 
       await type(tester, '450', 'Ferry');
-      expect(find.text('= 38.69 €'), findsOneWidget);
+      expect(find.text('= €38.69'), findsOneWidget);
 
       save!();
       await tester.pump();
@@ -143,7 +143,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('= 45.00 €'), findsOneWidget);
+      expect(find.text('= €45.00'), findsOneWidget);
       save!();
       await tester.pump();
       expect(saved.single.amount, 45);
@@ -213,7 +213,7 @@ void main() {
       await tester.tap(find.text('Norwegian Krone'));
       await tester.pumpAndSettle();
 
-      expect(find.text('1 € ='), findsOneWidget);
+      expect(find.text('€1 ='), findsOneWidget);
       final done = find.widgetWithText(FilledButton, loc.done);
       expect(tester.widget<FilledButton>(done).onPressed, isNull);
 
@@ -297,7 +297,7 @@ void main() {
       await tester.tap(find.text(loc.currency_change));
       await tester.pumpAndSettle();
       await pick(tester, 'USD', 'United States Dollar');
-      expect(find.text(r'1 $ ='), findsOneWidget);
+      expect(find.text(r'$1 ='), findsOneWidget);
       expect(find.text('11.63'), findsNothing);
       final done = find.widgetWithText(FilledButton, loc.done);
       expect(tester.widget<FilledButton>(done).onPressed, isNull);

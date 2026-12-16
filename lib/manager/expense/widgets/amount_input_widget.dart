@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
 import 'icon_leading_field.dart';
+
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
 class AmountInputWidget extends StatelessWidget {
@@ -25,8 +27,8 @@ class AmountInputWidget extends StatelessWidget {
   /// dashed line under it) instead of a card (the expense page's header).
   final bool headline;
 
-  /// Amount mode: see [AmountField.currencyAfter].
-  final bool currencyAfter;
+  /// Amount mode: see [AmountField.alignStart].
+  final bool alignStart;
 
   /// See [AmountField.sign] and [AmountField.color].
   final String? sign;
@@ -49,7 +51,7 @@ class AmountInputWidget extends StatelessWidget {
     this.textInputAction,
     this.enabled = true,
     this.headline = false,
-    this.currencyAfter = false,
+    this.alignStart = false,
     this.sign,
     this.color,
   });
@@ -138,7 +140,7 @@ class AmountInputWidget extends StatelessWidget {
       textInputAction: textInputAction,
       textStyle: textStyle,
       enabled: enabled,
-      currencyAfter: currencyAfter,
+      alignStart: alignStart,
       sign: sign,
       color: color,
     );

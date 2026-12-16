@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Balances › Settle up: how each person gets paid. Tap a payment still to make: the payment sheet says "How to pay Anna" — PayPal or Revolut open with the amount filled in, the IBAN or phone number is copied with one tap; if Anna hasn't said how yet, "+ Add" asks right there (PayPal, Revolut, Satispay or IBAN). They go in the reminder and sync with the group (a phone still on 2.6 keeps them). Caravella never moves money: it only opens the app or copies the details (#876)
 
 ### Changed
+- Amounts write the currency symbol the way your language does, everywhere: "42,50 €" in Italian, Spanish and Portuguese (Portugal), "€42.50" in English and Chinese, "€ 42,50" in Portuguese (Brazil). The amount fields now match what you read in the lists (they showed "€ 42,50"), and money in reads "+50 €" / "+€50"
 - The home-screen widget is now in every build: Google Play, the GitHub release APK and F-Droid, not only the test builds (`ENABLE_ANDROID_WIDGET` on by default in every flavor, #863)
 
 ## [2.6.0] - 2026-12-14
