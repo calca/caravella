@@ -80,7 +80,37 @@ void main() {
     await tester.pump();
     expect(r.shared.single.report.period.isAll, isTrue);
     expect(r.shared.single.withAttachments, isFalse);
+    expect(r.shared.single.withMap, isFalse);
     expect(r.saved, isEmpty);
+    // No expense has a place: no map to offer.
+    expect(find.text('Map of the expenses'), findsNothing);
+  });
+
+  testWidgets('places: the map can be added, off at first', (tester) async {
+    final placed = group.copyWith(
+      expenses: [
+        ...group.expenses,
+        ExpenseDetails(
+          name: 'Ferry',
+          category: food,
+          amount: 20,
+          paidBy: luca,
+          date: DateTime(2026, 8, 4),
+          location: ExpenseLocation(latitude: 60.39, longitude: 5.32),
+        ),
+      ],
+    );
+    final r = await pump(tester, placed);
+    expect(find.text('Map of the expenses'), findsOneWidget);
+    expect(
+      find.text('1 expense with a place · the map comes from OpenStreetMap'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Map of the expenses'));
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(r.saved.single.withMap, isTrue);
   });
 
   testWidgets('one month: starts on the last one, steps back', (tester) async {

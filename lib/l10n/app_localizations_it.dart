@@ -3788,6 +3788,27 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdf_money_in => 'Entrate';
 
   @override
+  String get pdf_where => 'Dove';
+
+  @override
+  String get pdf_map => 'Mappa delle spese';
+
+  @override
+  String pdf_map_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count spese con un luogo',
+      one: '1 spesa con un luogo',
+    );
+    return '$_temp0 · la mappa arriva da OpenStreetMap';
+  }
+
+  @override
+  String get pdf_map_unavailable =>
+      'Senza connessione: il PDF è uscito senza mappa';
+
+  @override
   String get pdf_expenses => 'Spese';
 
   @override

@@ -6606,6 +6606,30 @@ abstract class AppLocalizations {
   /// **'Money in'**
   String get pdf_money_in;
 
+  /// PDF report: heading of the map of the expenses' places (#870)
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get pdf_where;
+
+  /// PDF report sheet: switch to add the map of the expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the expenses'**
+  String get pdf_map;
+
+  /// Under the map switch: how many expenses have a place, and where the map comes from
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 expense with a place} other{{count} expenses with a place}} · the map comes from OpenStreetMap'**
+  String pdf_map_hint(int count);
+
+  /// Toast: the map could not be downloaded, the PDF was made without it
+  ///
+  /// In en, this message translates to:
+  /// **'No connection: the PDF was made without the map'**
+  String get pdf_map_unavailable;
+
   /// PDF report: expenses heading and count label
   ///
   /// In en, this message translates to:

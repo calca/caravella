@@ -1720,6 +1720,14 @@
   ,"@pdf_total_spent": {"description": "PDF report: total of the period's expenses"}
   ,"pdf_money_in": "Money in"
   ,"@pdf_money_in": {"description": "PDF report: money that came back in the period (#877), next to the total spent"}
+  ,"pdf_where": "Where"
+  ,"@pdf_where": {"description": "PDF report: heading of the map of the expenses' places (#870)"}
+  ,"pdf_map": "Map of the expenses"
+  ,"@pdf_map": {"description": "PDF report sheet: switch to add the map of the expenses"}
+  ,"pdf_map_hint": "{count, plural, one{1 expense with a place} other{{count} expenses with a place}} · the map comes from OpenStreetMap"
+  ,"@pdf_map_hint": {"description": "Under the map switch: how many expenses have a place, and where the map comes from", "placeholders": {"count": {"type": "int"}}}
+  ,"pdf_map_unavailable": "No connection: the PDF was made without the map"
+  ,"@pdf_map_unavailable": {"description": "Toast: the map could not be downloaded, the PDF was made without it"}
   ,"pdf_expenses": "Expenses"
   ,"@pdf_expenses": {"description": "PDF report: expenses heading and count label"}
   ,"pdf_payments": "Payments"

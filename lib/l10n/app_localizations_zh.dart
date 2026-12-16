@@ -3630,6 +3630,25 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdf_money_in => '收入';
 
   @override
+  String get pdf_where => '地点';
+
+  @override
+  String get pdf_map => '支出地图';
+
+  @override
+  String pdf_map_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 笔支出有地点',
+    );
+    return '$_temp0 · 地图来自 OpenStreetMap';
+  }
+
+  @override
+  String get pdf_map_unavailable => '无网络连接：PDF 已生成，但没有地图';
+
+  @override
   String get pdf_expenses => '支出';
 
   @override
