@@ -3635,6 +3635,60 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String settle_pay_copy(String what) {
+    return 'Copiar $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copiado';
+
+  @override
+  String payouts_title(String name) {
+    return '¿Cómo recibe el dinero $name?';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return 'Cómo pagar a $name';
+  }
+
+  @override
+  String get payouts_open => 'Abrir';
+
+  @override
+  String get payouts_add_short => 'Añadir';
+
+  @override
+  String get payouts_add_another => 'Añadir otro modo';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut o Satispay';
+
+  @override
+  String get payouts_sheet_hint =>
+      'Los ve todo el grupo. Caravella nunca mueve dinero.';
+
+  @override
+  String get payouts_hint_paypal => 'Nombre o enlace paypal.me';
+
+  @override
+  String get payouts_hint_revolut => '@tag o enlace revolut.me';
+
+  @override
+  String get payouts_hint_satispay => 'Número de teléfono';
+
+  @override
+  String get payouts_hint_iban => 'Con o sin espacios';
+
+  @override
+  String get payouts_invalid => 'No parece correcto';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Quitar $service';
+  }
+
+  @override
   String get kind_sheet_title => '¿Qué quieres añadir?';
 
   @override

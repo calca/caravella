@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
+import 'payouts_box.dart';
+
 /// Opens [RecordPaymentSheet] for [group] and returns the payment saved,
 /// or null when dismissed. [from], [to] and [amount] fill it in: a payment
 /// suggested by Settle up, which can then be paid in part.
@@ -14,15 +16,21 @@ Future<SettlePayment?> showRecordPaymentSheet(
   String? to,
   double? amount,
   Future<void> Function()? onRemind,
+  List<Payout>? payouts,
+  Future<void> Function(List<Payout> payouts)? onPayoutsChanged,
 }) => showAppBottomSheet<SettlePayment>(
   context: context,
   isScrollControlled: true,
+  // With the keyboard up for a way, the sheet stops under the status bar.
+  useSafeArea: true,
   builder: (_) => RecordPaymentSheet(
     group: group,
     from: from,
     to: to,
     amount: amount,
     onRemind: onRemind,
+    payouts: payouts,
+    onPayoutsChanged: onPayoutsChanged,
   ),
 );
 
@@ -39,6 +47,16 @@ class RecordPaymentSheet extends StatefulWidget {
   /// sending the reminder (canvas Settle3, the row has no buttons).
   final Future<void> Function()? onRemind;
 
+  /// A payment from Settle up: how the receiver gets paid (#876, canvas
+  /// Pay27F1–F3), in a box above Mark as paid ([PayoutsBox]); null: none.
+  final List<Payout>? payouts;
+
+  /// Saves the receiver's ways, added or changed in the box.
+  final Future<void> Function(List<Payout> payouts)? onPayoutsChanged;
+
+  /// Opens a payment link (tests).
+  final PayoutLinkOpener? openLink;
+
   const RecordPaymentSheet({
     super.key,
     required this.group,
@@ -46,6 +64,9 @@ class RecordPaymentSheet extends StatefulWidget {
     this.to,
     this.amount,
     this.onRemind,
+    this.payouts,
+    this.onPayoutsChanged,
+    this.openLink,
   });
 
   @override
@@ -238,6 +259,18 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                   style: AppTextStyles.subtle(context),
                 ),
               ),
+            if (widget.payouts case final ways?
+                when _fixedPeople && to != null) ...[
+              const SizedBox(height: 16),
+              PayoutsBox(
+                name: to.name,
+                payouts: ways,
+                amount: _value ?? widget.amount ?? 0,
+                currencyCode: widget.group.currencyCode,
+                onSaved: widget.onPayoutsChanged,
+                open: widget.openLink,
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _ready ? _save : null,

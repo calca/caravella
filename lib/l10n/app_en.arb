@@ -1638,6 +1638,36 @@
   ,"@balances_alone_hint": {"description": "Balances, a group with one person: under the card"}
   ,"remind_person": "Remind {name}"
   ,"@remind_person": {"description": "Payment sheet opened from Settle up: shares a reminder to the person who pays", "placeholders": {"name": {"type": "String"}}}
+  ,"settle_pay_copy": "Copy {what}"
+  ,"@settle_pay_copy": {"description": "Tooltip: copy the IBAN or phone number", "placeholders": {"what": {"type": "String"}}}
+  ,"settle_pay_copied": "Copied"
+  ,"@settle_pay_copied": {"description": "Toast after copying"}
+  ,"payouts_title": "How does {name} get paid?"
+  ,"@payouts_title": {"description": "How a person gets paid (#876)", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_box_title": "How to pay {name}"
+  ,"@payouts_box_title": {"description": "Payment sheet from Settle up: the box with how the receiver gets paid (#876)", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_open": "Open"
+  ,"@payouts_open": {"description": "Button: open PayPal or Revolut with the payment"}
+  ,"payouts_add_short": "Add"
+  ,"@payouts_add_short": {"description": "Button: add how a person gets paid"}
+  ,"payouts_add_another": "Add another way"
+  ,"@payouts_add_another": {"description": "Button under the ways a person gets paid"}
+  ,"payouts_services": "IBAN, PayPal, Revolut or Satispay"
+  ,"@payouts_services": {"description": "Under How does Anna get paid?: the services"}
+  ,"payouts_sheet_hint": "Everyone in the group sees them. Caravella never moves money."
+  ,"@payouts_sheet_hint": {"description": "In the ways sheet"}
+  ,"payouts_hint_paypal": "Name or paypal.me link"
+  ,"@payouts_hint_paypal": {"description": "PayPal field hint"}
+  ,"payouts_hint_revolut": "@tag or revolut.me link"
+  ,"@payouts_hint_revolut": {"description": "Revolut field hint"}
+  ,"payouts_hint_satispay": "Phone number"
+  ,"@payouts_hint_satispay": {"description": "Satispay field hint"}
+  ,"payouts_hint_iban": "With or without spaces"
+  ,"@payouts_hint_iban": {"description": "IBAN field hint"}
+  ,"payouts_invalid": "This doesn’t look right"
+  ,"@payouts_invalid": {"description": "A way that cannot be read"}
+  ,"payouts_remove": "Remove {service}"
+  ,"@payouts_remove": {"description": "Tooltip: clear one way", "placeholders": {"service": {"type": "String"}}}
   ,"kind_sheet_title": "What are you adding?"
   ,"@kind_sheet_title": {"description": "Expense form: title of the sheet choosing what to add"}
   ,"kind_change": "Change what you are adding"

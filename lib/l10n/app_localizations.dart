@@ -6360,6 +6360,96 @@ abstract class AppLocalizations {
   /// **'Remind {name}'**
   String remind_person(String name);
 
+  /// Tooltip: copy the IBAN or phone number
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {what}'**
+  String settle_pay_copy(String what);
+
+  /// Toast after copying
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get settle_pay_copied;
+
+  /// How a person gets paid (#876)
+  ///
+  /// In en, this message translates to:
+  /// **'How does {name} get paid?'**
+  String payouts_title(String name);
+
+  /// Payment sheet from Settle up: the box with how the receiver gets paid (#876)
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay {name}'**
+  String payouts_box_title(String name);
+
+  /// Button: open PayPal or Revolut with the payment
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get payouts_open;
+
+  /// Button: add how a person gets paid
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get payouts_add_short;
+
+  /// Button under the ways a person gets paid
+  ///
+  /// In en, this message translates to:
+  /// **'Add another way'**
+  String get payouts_add_another;
+
+  /// Under How does Anna get paid?: the services
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN, PayPal, Revolut or Satispay'**
+  String get payouts_services;
+
+  /// In the ways sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group sees them. Caravella never moves money.'**
+  String get payouts_sheet_hint;
+
+  /// PayPal field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Name or paypal.me link'**
+  String get payouts_hint_paypal;
+
+  /// Revolut field hint
+  ///
+  /// In en, this message translates to:
+  /// **'@tag or revolut.me link'**
+  String get payouts_hint_revolut;
+
+  /// Satispay field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get payouts_hint_satispay;
+
+  /// IBAN field hint
+  ///
+  /// In en, this message translates to:
+  /// **'With or without spaces'**
+  String get payouts_hint_iban;
+
+  /// A way that cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t look right'**
+  String get payouts_invalid;
+
+  /// Tooltip: clear one way
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {service}'**
+  String payouts_remove(String service);
+
   /// Expense form: title of the sheet choosing what to add
   ///
   /// In en, this message translates to:

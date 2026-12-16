@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Widget: the "+" opens the quick-add sheet over the launcher, without opening the app (#871)
 - Widget: any size in four layouts (1×1, one row, square, large with the latest expenses; the total gets a step smaller instead of being cut), a background opacity per widget, and a new setup sheet with a live preview (#872)
 - Widget: today is a quiet line under the total in every size ("Today 140,50 €", "Today —" when nothing was spent), no longer a pill that moved around
+- Balances › Settle up: how each person gets paid. Tap a payment still to make: the payment sheet says "How to pay Anna" — PayPal or Revolut open with the amount filled in, the IBAN or phone number is copied with one tap; if Anna hasn't said how yet, "+ Add" asks right there (PayPal, Revolut, Satispay or IBAN). They go in the reminder and sync with the group (a phone still on 2.6 keeps them). Caravella never moves money: it only opens the app or copies the details (#876)
 
 ### Changed
 - The home-screen widget is now in every build: Google Play, the GitHub release APK and F-Droid, not only the test builds (`ENABLE_ANDROID_WIDGET` on by default in every flavor, #863)

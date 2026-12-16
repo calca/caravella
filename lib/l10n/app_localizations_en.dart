@@ -3619,6 +3619,60 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String settle_pay_copy(String what) {
+    return 'Copy $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copied';
+
+  @override
+  String payouts_title(String name) {
+    return 'How does $name get paid?';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return 'How to pay $name';
+  }
+
+  @override
+  String get payouts_open => 'Open';
+
+  @override
+  String get payouts_add_short => 'Add';
+
+  @override
+  String get payouts_add_another => 'Add another way';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut or Satispay';
+
+  @override
+  String get payouts_sheet_hint =>
+      'Everyone in the group sees them. Caravella never moves money.';
+
+  @override
+  String get payouts_hint_paypal => 'Name or paypal.me link';
+
+  @override
+  String get payouts_hint_revolut => '@tag or revolut.me link';
+
+  @override
+  String get payouts_hint_satispay => 'Phone number';
+
+  @override
+  String get payouts_hint_iban => 'With or without spaces';
+
+  @override
+  String get payouts_invalid => 'This doesn’t look right';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Remove $service';
+  }
+
+  @override
   String get kind_sheet_title => 'What are you adding?';
 
   @override

@@ -20,6 +20,7 @@ export 'model/group_budget.dart';
 export 'model/second_currency.dart';
 export 'model/group_settlements.dart';
 export 'model/settle_payment.dart';
+export 'model/payout.dart';
 export 'model/spending_pace.dart';
 
 // Storage and Repository
