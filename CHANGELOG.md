@@ -7,13 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-> The home-screen widget ships in `dev`/`staging` builds only for now: `prod` (Google Play, GitHub Release, F-Droid) still builds with the widget off, until it is finished for release (#863).
-
 ### Added
 - Home-screen widget (#863): how much a group has spent, in all (big) and today, as the group's card in Home, on the group's photo or tint, refreshed a second after any change (#864; it showed my balance in the first test build)
 - Widget: the "+" opens the quick-add sheet over the launcher, without opening the app (#871)
 - Widget: any size in four layouts (1×1, one row, square, large with the latest expenses; the total gets a step smaller instead of being cut), a background opacity per widget, and a new setup sheet with a live preview (#872)
 - Widget: today is a quiet line under the total in every size ("Today 140,50 €", "Today —" when nothing was spent), no longer a pill that moved around
+
+### Changed
+- The home-screen widget is now in every build: Google Play, the GitHub release APK and F-Droid, not only the test builds (`ENABLE_ANDROID_WIDGET` on by default in every flavor, #863)
 
 ## [2.6.0] - 2026-12-14
 
