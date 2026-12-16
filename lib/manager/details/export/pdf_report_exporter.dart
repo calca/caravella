@@ -363,6 +363,12 @@ class PdfReportExporter {
     const ink = PdfColor.fromInt(0xFF1A1A1A);
     const muted = PdfColor.fromInt(0xFF6B6B6B);
     const rule = PdfColor.fromInt(0xFFDDDDDD);
+    // [color] mixed with white, [amount] of it.
+    PdfColor tint(PdfColor color, double amount) => PdfColor(
+      1 - (1 - color.red) * amount,
+      1 - (1 - color.green) * amount,
+      1 - (1 - color.blue) * amount,
+    );
 
     pw.Widget heading(String text) => pw.Container(
       margin: const pw.EdgeInsets.only(top: 18, bottom: 6),
@@ -425,41 +431,49 @@ class PdfReportExporter {
     final photo = c.photoPath == null ? null : _shrink(c.photoPath!, 300);
 
     final body = <pw.Widget>[
-      // Header: photo, name, period, the group's color as a bar.
-      pw.Row(
-        children: [
-          if (photo != null) ...[
-            pw.ClipRRect(
-              horizontalRadius: 8,
-              verticalRadius: 8,
-              child: pw.Image(
-                pw.MemoryImage(photo),
-                width: 64,
-                height: 64,
-                fit: pw.BoxFit.cover,
+      // Header (canvas PdfHeadB): a rounded box in a light tint of the
+      // group's color, name and period in dark ink, the group's photo large
+      // on the right. Little ink, and it still reads in black and white.
+      pw.Container(
+        padding: pw.EdgeInsets.fromLTRB(16, 12, photo != null ? 12 : 16, 12),
+        decoration: pw.BoxDecoration(
+          color: tint(accent, 0.14),
+          borderRadius: pw.BorderRadius.circular(10),
+        ),
+        child: pw.Row(
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    c.title,
+                    style: pw.TextStyle(
+                      fontSize: 20,
+                      fontWeight: pw.FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(c.subtitle, style: const pw.TextStyle(color: muted)),
+                ],
               ),
             ),
-            pw.SizedBox(width: 14),
-          ],
-          pw.Expanded(
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  c.title,
-                  style: pw.TextStyle(
-                    fontSize: 20,
-                    fontWeight: pw.FontWeight.bold,
-                    color: ink,
-                  ),
+            if (photo != null) ...[
+              pw.SizedBox(width: 14),
+              pw.ClipRRect(
+                horizontalRadius: 8,
+                verticalRadius: 8,
+                child: pw.Image(
+                  pw.MemoryImage(photo),
+                  width: 96,
+                  height: 72,
+                  fit: pw.BoxFit.cover,
                 ),
-                pw.SizedBox(height: 3),
-                pw.Text(c.subtitle, style: const pw.TextStyle(color: muted)),
-              ],
-            ),
-          ),
-          pw.Container(width: 5, height: 48, color: accent),
-        ],
+              ),
+            ],
+          ],
+        ),
       ),
       pw.SizedBox(height: 14),
       pw.Row(
