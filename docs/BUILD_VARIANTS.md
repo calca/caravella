@@ -53,7 +53,7 @@ This is the authoritative list — every `String.fromEnvironment`/`bool.fromEnvi
 | `GOOGLE_DRIVE_IOS_CLIENT_ID` | String, default `''` | `packages/google_drive_sync/lib/src/google_drive_sync_factory.dart` | iOS-only OAuth client ID for Google Drive sync; unused/unnecessary on Android — see [setup guide](GOOGLE_DRIVE_SYNC_SETUP.md#step-5--optional-ios-oauth-client) |
 | `GOOGLE_DRIVE_SERVER_CLIENT_ID` | String, default: the `caravella-egm` Web client ID | `packages/google_drive_sync/lib/src/google_drive_sync_factory.dart` | Web OAuth client ID passed as `serverClientId`; required by Google sign-in on Android. Override only to use another Google Cloud project — see [setup guide § 4c](GOOGLE_DRIVE_SYNC_SETUP.md#4c-create-the-web-client-serverclientid) |
 | `ENABLE_BLUETOOTH_SYNC` | bool, default **`true`** | `lib/sync/bluetooth_sync_factory.dart` | Hides the Bluetooth section of Settings → Sync when `false` — the only flag on this page that defaults *on*, since Bluetooth sync already ships. Irrelevant for the FOSS variant, which has no Bluetooth transport at all (see [Play vs. FOSS variant](#play-vs-foss-variant)) |
-| `ENABLE_ANDROID_WIDGET` | bool, default per-flavor (`true` for dev/staging, `false` for prod), see below | `packages/caravella_core/lib/config/app_config.dart` (`AppConfig.enableAndroidWidget`), also read natively in `build.gradle.kts` | Enables/disables the Android home-screen widget, both on the Flutter side (`PlatformHomeWidgetManager`) and natively (disables the widget receiver/config activity in the manifest) |
+| `ENABLE_ANDROID_WIDGET` | bool, default **`true`** in every flavor (since 2.7), see below | `packages/caravella_core/lib/config/app_config.dart` (`AppConfig.enableAndroidWidget`), also read natively in `build.gradle.kts` | Enables/disables the Android home-screen widget, both on the Flutter side (`PlatformHomeWidgetManager`) and natively (disables the widget receiver/config activity in the manifest) |
 | `ENABLE_TALKER_SCREEN` | bool, default `false` | `packages/caravella_core/lib/config/app_config.dart` (`AppConfig.enableTalkerScreen`) | Shows the in-app "Debug Logs" (Talker) screen in Settings even outside debug builds |
 | `UNSPLASH_ACCESS_KEY` | String, default `''` | `lib/services/unsplash/unsplash_service.dart` | Enables the Unsplash background-photo search in group creation/editing (empty ⇒ feature silently disabled, returns no results) |
 
@@ -132,23 +132,20 @@ The flag only gates whether `BluetoothSyncFactory.isEnabled` is true (and theref
 
 **The "+": quick add over the launcher** (#863, phase 2). It doesn't open the app: it starts `QuickAddActivity` (translucent `QuickAddTheme`, its own task `io.caravella.egm.quickadd`, out of Recents, `exported=false`, enabled with the widget), a `FlutterActivity` on a new engine with the `quickAddMain` entrypoint (`lib/main.dart`) and the group's id as its argument. `runQuickAdd` (`lib/quick_add/quick_add_app.dart`) does only what the sheet needs (GMS integrations, error handling, image picker, flavor, secure screen, storage, the widget summaries), then `QuickAddApp`: the app's theme and language from the preferences, the providers the sheet reads (no sync, `SyncOrchestrator?` is null) and a see-through `QuickAddPage` that opens Home's quick-add sheet at once (`AddExpenseController`, without the rating prompt). The sheet's barrier dims the launcher; "More details" grows into the full page as in the app. When nothing is left over the page (`RouteAware.didPopNext`: the sheet dismissed or saved, or the full page closed), it redraws the widgets and calls `close` on `io.caravella.egm/quick_add`: Android shows "Expense added" as a toast when something was saved and finishes the task. A group gone or archived opens the app instead (`openApp`). The app may be open in the background on its own engine: the saved group ids wait in `QuickAddActivity.changedGroups` until `MainActivity.onResume` sends them as `groupsChanged`, and `QuickAddChannel.listen` (set in `ProviderSetup`) tells `ExpenseGroupNotifier` to reload them. Measured on the API 36 emulator (profile build): the first frame 0.33–0.68 s with the app's process alive, about 1.0 s from a stopped process (the app's own cold start to Home is about 1.5 s).
 
-`ENABLE_ANDROID_WIDGET` is read on both sides, with matching per-flavor defaults so a build without any explicit override behaves consistently:
+`ENABLE_ANDROID_WIDGET` is read on both sides and is **on by default in every flavor** since 2.7 (dev and staging had it first; prod, the Play build and F-Droid, from 2.7.0), so a build without any flag has the widget:
 
-1. **Flutter**: `AppConfig.enableAndroidWidget` gates `PlatformHomeWidgetManager` (no-ops when `false`). Its default isn't a flat `true`/`false` — it reads the `FLAVOR` dart-define itself (`defaultValue: _flavor != 'prod'`) so it lands on `true` for dev/staging and `false` for prod without needing `ENABLE_ANDROID_WIDGET` passed explicitly.
-2. **Native**: `android/app/build.gradle.kts` resolves an *override* from (in order) the Gradle project property `enableAndroidWidget` → the `ENABLE_ANDROID_WIDGET` environment variable → no override. When an override is set, it forces the same value for every flavor. Without one, each product flavor's `resValue("bool", "enable_android_widget", ...)` falls back to its own default: **`true` for `dev` and `staging`, `false` for `prod`** — matching the Flutter side. `AndroidManifest.xml` uses `android:enabled="@bool/enable_android_widget"` on the widget's receiver and its configuration activity — when `false`, the widget doesn't even appear in Android's widget picker.
+1. **Flutter**: `AppConfig.enableAndroidWidget` (default `true`) gates `PlatformHomeWidgetManager` (no-ops when `false`).
+2. **Native**: `android/app/build.gradle.kts` resolves an *override* from (in order) the Gradle project property `enableAndroidWidget` → the `ENABLE_ANDROID_WIDGET` environment variable → no override, and sets `resValue("bool", "enable_android_widget", ...)` to it, `true` without one. `AndroidManifest.xml` uses `android:enabled="@bool/enable_android_widget"` on the widget's receiver, its configuration activity and `QuickAddActivity` — when `false`, the widget doesn't even appear in Android's widget picker.
 
 ```bash
-# dev/staging: widget enabled by default, no flag needed
-flutter build apk --dart-define=FLAVOR=staging --flavor staging --release
-
-# prod: widget disabled by default, no flag needed
+# any flavor: widget on, no flag needed (F-Droid's recipe passes none)
 flutter build apk --dart-define=FLAVOR=prod --flavor prod --release
 
-# explicit override forces the same value on every flavor, both native and Flutter side
-flutter build apk --dart-define=ENABLE_ANDROID_WIDGET=false --dart-define=FLAVOR=staging --flavor staging --release
+# turning it off needs both sides, the dart-define and the env var (native)
+ENABLE_ANDROID_WIDGET=false flutter build apk --dart-define=ENABLE_ANDROID_WIDGET=false --dart-define=FLAVOR=staging --flavor staging --release
 ```
 
-**CI** (see [CI Pipelines](CI_PIPELINES.md)) builds `staging` with the widget explicitly enabled (`ENABLE_ANDROID_WIDGET=true`, matching the native default) and `prod` with it explicitly disabled (`ENABLE_ANDROID_WIDGET=false`, also matching the native default) — the dart-define is passed explicitly in both cases so the Flutter side stays in sync with the native per-flavor default rather than relying on its own separate `true` default.
+**CI** (see [CI Pipelines](CI_PIPELINES.md)) passes `ENABLE_ANDROID_WIDGET=true` explicitly in every build, staging and prod.
 
 ## See also
 
