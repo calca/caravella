@@ -174,8 +174,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Anna · Money in'), findsOneWidget);
-    // English: the sign, then the symbol, then the figure ("+€120.00").
-    expect(find.text('+'), findsOneWidget);
+    // English: the sign and the symbol small together, then the figure.
+    expect(find.text('+€'), findsOneWidget);
     expect(find.text('120.00', findRichText: true), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(r'\+€120\.00')), findsOneWidget);
   });

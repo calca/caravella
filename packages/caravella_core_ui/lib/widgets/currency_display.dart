@@ -159,16 +159,15 @@ class CurrencyDisplay extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (first) ...[
-            if (prefix.isNotEmpty)
-              Text(
-                prefix,
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                  color: ink,
-                  fontSize: valueFontSize,
-                  fontWeight: fontWeight,
-                ),
+            // "+€" small together, then the figure: a big "+" with a
+            // small "€" between it and the digits read oddly.
+            Text(
+              '$prefix$currency',
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                color: ink,
+                fontSize: currencyFontSize,
               ),
-            symbol,
+            ),
             const SizedBox(width: 2),
           ],
           Flexible(

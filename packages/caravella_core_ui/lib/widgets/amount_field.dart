@@ -166,8 +166,15 @@ class _AmountFieldState extends State<AmountField> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
+                // With the symbol first the sign is as small as it ("+€"),
+                // with the symbol after as big as the digits ("+50 €").
                 if (widget.sign case final sign?)
-                  ExcludeSemantics(child: Text(sign, style: amountStyle)),
+                  ExcludeSemantics(
+                    child: Text(
+                      sign,
+                      style: currencyAfter ? amountStyle : currencyStyle,
+                    ),
+                  ),
                 if (!currencyAfter) ...[
                   Text(currencySymbol, style: currencyStyle),
                   const SizedBox(width: 6),
