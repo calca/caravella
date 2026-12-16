@@ -11,6 +11,9 @@ class CurrencyDisplay extends StatelessWidget {
   final Color? color;
   final FontWeight? fontWeight;
 
+  /// Before the figure: "+" for money in (#877).
+  final String prefix;
+
   const CurrencyDisplay({
     super.key,
     required this.value,
@@ -21,7 +24,18 @@ class CurrencyDisplay extends StatelessWidget {
     this.showDecimals = false,
     this.color,
     this.fontWeight,
+    this.prefix = '',
   });
+
+  /// An expense's amount as text: money in (#877), stored negative, as
+  /// "+120,00 €" — what came back — instead of "-120,00 €".
+  static String formatEntryText(
+    double value,
+    String currency,
+    Locale? locale,
+  ) => value < 0
+      ? '+${formatLocalizedText(-value, currency, locale)}'
+      : formatLocalizedText(value, currency, locale);
 
   /// Formats a currency value as plain text for use in semantic labels,
   /// exports, or other text-only contexts.
@@ -86,9 +100,11 @@ class CurrencyDisplay extends StatelessWidget {
       Localizations.maybeLocaleOf(context),
     );
 
-    final String formattedValue = showDecimals
-        ? value.toStringAsFixed(2).replaceAll('.', decimalSeparator)
-        : value.truncate().toString();
+    final String formattedValue =
+        prefix +
+        (showDecimals
+            ? value.toStringAsFixed(2).replaceAll('.', decimalSeparator)
+            : value.truncate().toString());
 
     // Read as one amount ("42.00 €"), not the figure and the currency
     // as two stops.

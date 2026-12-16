@@ -7,6 +7,7 @@ import '../services/notification_manager.dart';
 import '../settings/state/group_type_templates_notifier.dart';
 import '../sync/sync_activity.dart';
 import '../sync/sync_bootstrap.dart';
+import '../quick_add/quick_add_app.dart' show QuickAddChannel;
 
 /// Sets up all global providers for the app.
 class ProviderSetup {
@@ -21,6 +22,14 @@ class ProviderSetup {
               unawaited(PlatformShortcutsManager.updateShortcuts());
               unawaited(PlatformHomeWidgetManager.updateHomeWidgets());
             });
+            // Any group change (an expense, a payment, a sync): the
+            // widgets show the balance (#863).
+            notifier.setWidgetsUpdateCallback(
+              () => unawaited(PlatformHomeWidgetManager.updateHomeWidgets()),
+            );
+            // An expense added from the widget's quick add, in its own
+            // engine, while the app was in the background.
+            QuickAddChannel.listen(notifier);
             // Register callback to cancel notification when archiving
             notifier.setNotificationCancelCallback((groupId) async {
               await NotificationManager().cancelNotificationForGroup(groupId);

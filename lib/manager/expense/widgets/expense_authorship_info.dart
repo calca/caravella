@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
+import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
 /// A single "who did this" line: e.g. "Added by Mario".
@@ -8,10 +9,14 @@ class AuthorshipLine {
   final String label;
   final String name;
 
+  /// Who it was, for the phone it was done on.
+  final ExpenseAuthor? author;
+
   const AuthorshipLine({
     required this.icon,
     required this.label,
     required this.name,
+    this.author,
   });
 }
 
@@ -41,6 +46,7 @@ List<AuthorshipLine> buildAuthorshipLines({
         icon: Icons.person_add_alt_outlined,
         label: addedByLabel,
         name: createdName,
+        author: createdBy,
       ),
     );
   }
@@ -52,6 +58,7 @@ List<AuthorshipLine> buildAuthorshipLines({
         icon: Icons.edit_outlined,
         label: editedByLabel,
         name: updatedName,
+        author: updatedBy,
       ),
     );
   }
@@ -105,29 +112,72 @@ class _ExpenseAuthorshipInfoState extends State<ExpenseAuthorshipInfo> {
         );
         if (lines.isEmpty) return const SizedBox.shrink();
 
-        final colorScheme = Theme.of(context).colorScheme;
-        final textTheme = Theme.of(context).textTheme;
-        final mutedColor = colorScheme.onSurface.withValues(alpha: 0.7);
+        final theme = Theme.of(context);
+        final s = theme.colorScheme;
+        final me = DeviceIdentity.isInitialized
+            ? DeviceIdentity.instance.deviceId
+            : null;
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+        // A small card, at the form's own margins: who, and on which phone
+        // ("on SM-S931B", "on this phone") — the name alone didn't say it
+        // was the other phone (found on the phones, 2026-12-09).
+        return Container(
+          margin: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          decoration: BoxDecoration(
+            color: s.raisedSurface,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final line in lines)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(line.icon, size: 13, color: mutedColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${line.label} ${line.name}',
-                        style: textTheme.bodySmall?.copyWith(color: mutedColor),
+                Builder(
+                  builder: (context) {
+                    final author = line.author;
+                    final mine = author != null && author.deviceId == me;
+                    final where = mine
+                        ? gloc.authorship_this_phone
+                        : switch (author?.deviceName) {
+                            final d? when d.isNotEmpty =>
+                              gloc.authorship_on_phone(d),
+                            _ => null,
+                          };
+                    return MergeSemantics(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: Row(
+                          children: [
+                            Icon(
+                              line.icon,
+                              size: 20,
+                              color: s.onSurfaceVariant,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${line.label} '
+                                    '${mine ? gloc.authorship_you : line.name}',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  if (where != null)
+                                    Text(
+                                      where,
+                                      style: AppTextStyles.subtle(context),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
             ],
           ),

@@ -17,6 +17,9 @@ class ParticipantSelectorWidget extends StatelessWidget {
   /// One line of pills, the rest behind "+N" (quick-add sheet).
   final bool singleLine;
 
+  /// The label instead of "Paid by": "Received by" for money in (#877).
+  final String? label;
+
   const ParticipantSelectorWidget({
     super.key,
     required this.participants,
@@ -25,6 +28,7 @@ class ParticipantSelectorWidget extends StatelessWidget {
     this.onAddParticipantInline,
     this.enabled = true,
     this.singleLine = false,
+    this.label,
   });
 
   @override
@@ -34,7 +38,7 @@ class ParticipantSelectorWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormSectionLabel(gloc.paid_by),
+        FormSectionLabel(label ?? gloc.paid_by),
         ChipSelectorRow<ExpenseParticipant>(
           items: participants,
           selected: selectedParticipant,

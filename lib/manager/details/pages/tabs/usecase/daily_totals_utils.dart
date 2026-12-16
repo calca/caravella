@@ -11,7 +11,8 @@ int calendarDaysBetween(DateTime a, DateTime b) => DateTime.utc(
 
 /// Optimized calculation of daily totals for a given range starting at
 /// [startDate] and spanning [days] days, bucketing each expense by its
-/// calendar day ([calendarDaysBetween]).
+/// calendar day ([calendarDaysBetween]). Spending only: money in (#877)
+/// is left out of the charts.
 List<double> calculateDailyTotalsOptimized(
   ExpenseGroup group,
   DateTime startDate,
@@ -20,6 +21,7 @@ List<double> calculateDailyTotalsOptimized(
   final baseStart = DateTime(startDate.year, startDate.month, startDate.day);
   final dailyTotals = List<double>.filled(days, 0.0);
   for (final expense in group.expenses) {
+    if (expense.isIncome) continue;
     final expenseDate = expense.date;
     final dayDiff = calendarDaysBetween(baseStart, expenseDate);
     if (dayDiff >= 0 && dayDiff < days) {
@@ -152,6 +154,7 @@ SpendingSeries? buildGroupSpendingSeries(ExpenseGroup group, {DateTime? now}) {
     final weeks = (calendarDaysBetween(monday, end) ~/ 7) + 1;
     final values = List<double>.filled(weeks, 0);
     for (final e in group.expenses) {
+      if (e.isIncome) continue;
       final i = calendarDaysBetween(monday, e.date) ~/ 7;
       if (i >= 0 && i < weeks) values[i] += e.amount ?? 0;
     }
@@ -165,6 +168,7 @@ SpendingSeries? buildGroupSpendingSeries(ExpenseGroup group, {DateTime? now}) {
   final months = (end.year - start.year) * 12 + end.month - start.month + 1;
   final values = List<double>.filled(months, 0);
   for (final e in group.expenses) {
+    if (e.isIncome) continue;
     final i = (e.date.year - start.year) * 12 + e.date.month - start.month;
     if (i >= 0 && i < months) values[i] += e.amount ?? 0;
   }

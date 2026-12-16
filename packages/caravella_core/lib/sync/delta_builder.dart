@@ -44,17 +44,25 @@ class DeltaBuilder {
   /// expense, so a 2.5 peer, which would split it among everyone, refuses
   /// it ("update Caravella") while every other delta still reaches it; a
   /// version 2 delta keeps this device's `sharedWith`.
-  static const int schemaVersion = 3;
+  ///
+  /// 4 (2.7): money in (#877), an expense with a negative `amount`. Only a
+  /// delta holding one is version 4, so a 2.6 peer, which can't show or
+  /// edit it, refuses just that one ("update Caravella").
+  static const int schemaVersion = 4;
 
-  /// The version a delta holding [groups] (as JSON) is written with: 3 when
-  /// an expense is split among only some people, else 2.
+  /// The version a delta holding [groups] (as JSON) is written with: 4 with
+  /// money in, 3 when an expense is split among only some people, else 2.
   static int schemaFor(List<Map<String, dynamic>> groups) {
+    var schema = 2;
     for (final group in groups) {
       for (final e in (group['expenses'] as List? ?? const [])) {
-        if (e is Map && e['sharedWith'] != null) return schemaVersion;
+        if (e is! Map) continue;
+        final amount = e['amount'];
+        if (amount is num && amount < 0) return 4;
+        if (e['sharedWith'] != null) schema = 3;
       }
     }
-    return 2;
+    return schema;
   }
 
   final SyncDao _syncDao;
@@ -69,11 +77,24 @@ class DeltaBuilder {
 
   /// Builds an outgoing delta for the given [peerId].
   ///
-  /// Only groups modified after the last sync with [peerId] are included.
+  /// Only groups modified after what [peerId] acknowledged reading are
+  /// included (`peer_sync_state.acked_until`; all of them before it ever
+  /// did — after pairing, or after the upgrade to 2.6). The delta's
+  /// `timestamp` is taken before reading the groups, so acknowledging it
+  /// never skips a change made while it was built. It says the newest
+  /// format this app reads (`reads`) and how far it read the peer's deltas
+  /// (`acked`), so the peer knows what reached this phone: a delta refused
+  /// (a newer format) or that failed is sent again.
+  ///
+  /// Before 2.6 the start was the last time a delta came *from* the peer,
+  /// so a change the peer refused or never got was lost.
+  ///
   /// Each group is fully serialized via [ExpenseGroup.toJson()] so the
   /// receiver can reconstruct the complete model.
   Future<Map<String, dynamic>> buildDelta(Database db, String peerId) async {
-    final lastSync = await _syncDao.getLastSyncTime(peerId) ?? 0;
+    final timestamp = SyncClock.nowMs();
+    final state = await _syncDao.getPeerSyncState(peerId);
+    final lastSync = state.ackedUntil ?? 0;
 
     LoggerService.debug(
       'Building delta for peer=$peerId since=$lastSync',
@@ -85,7 +106,14 @@ class DeltaBuilder {
     // to — see SyncDao.grantGroupAccess.
     final changedRows = await _syncDao.getGroupsDeltaSince(lastSync, peerId);
     final deletedRows = await _syncDao.getDeletedGroupsSince(lastSync, peerId);
-    final delta = await _assemble(db, changedRows, deletedRows);
+    final delta = await _assemble(
+      db,
+      changedRows,
+      deletedRows,
+      timestamp: timestamp,
+    );
+    delta['reads'] = schemaVersion;
+    if (state.receivedUntil case final acked?) delta['acked'] = acked;
     // The groups taken off the peer here, so it stops sharing them too
     // (2.6; older apps ignore the key).
     final revoked = await _syncDao.getRevokedGroupIds(peerId);
@@ -122,8 +150,9 @@ class DeltaBuilder {
   Future<Map<String, dynamic>> _assemble(
     DatabaseExecutor db,
     List<Map<String, dynamic>> changedRows,
-    List<Map<String, dynamic>> deletedRows,
-  ) async {
+    List<Map<String, dynamic>> deletedRows, {
+    int? timestamp,
+  }) async {
     // Load full group objects for each changed row
     final groups = <Map<String, dynamic>>[];
     for (final row in changedRows) {
@@ -181,7 +210,7 @@ class DeltaBuilder {
       'schema': schemaFor(groups),
       'device_id': identity.deviceId,
       'device_name': identity.deviceName,
-      'timestamp': SyncClock.nowMs(),
+      'timestamp': timestamp ?? SyncClock.nowMs(),
       'groups': groups,
       'deleted_groups': deletedGroups,
     };

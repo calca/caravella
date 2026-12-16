@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import '../state/expense_form_state.dart';
+import '../widgets/expense_kind.dart';
 
 /// Everything [ExpenseFormComponent] needs: the expense and group, the
 /// callbacks and how the form shows.
@@ -44,6 +45,18 @@ class ExpenseFormConfig {
   /// The group's name on [editHeader]'s first line. Not [groupTitle], which
   /// also names the folder new attachments are saved in.
   final String? headerGroupName;
+
+  /// Where a new expense shows "New expense ▾", which turns it into money
+  /// in (#877) or a payment.
+  final ExpenseKindTitleMode kindTitle;
+
+  /// "Payment" chosen in the kind sheet: the form closes and this opens
+  /// the payment sheet (#838) with what was typed. Null: no "Payment".
+  final void Function(ExpenseFormState state)? onRecordPayment;
+
+  /// Whether the form is money in, each time it changes: the Add button
+  /// outside the form says so.
+  final void Function(bool income)? onIncomeChanged;
 
   // Group context
   final String? groupTitle;
@@ -94,6 +107,9 @@ class ExpenseFormConfig {
     this.autofocusAmount = true,
     this.editHeader = false,
     this.headerGroupName,
+    this.kindTitle = ExpenseKindTitleMode.none,
+    this.onRecordPayment,
+    this.onIncomeChanged,
 
     // Group context
     this.groupTitle,

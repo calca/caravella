@@ -7,6 +7,7 @@ import 'package:io_caravella_egm/manager/expense/components/expense_form_compone
 import 'package:io_caravella_egm/manager/expense/components/expense_form_config.dart';
 import 'package:io_caravella_egm/manager/expense/state/expense_form_controller.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/note_input_widget.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
 
 /// Expense form, option C: who paid and category as pills under their
 /// labels, then date / place / attachments / note as "Details" pills.
@@ -14,6 +15,7 @@ void main() {
   Future<gen.AppLocalizations> pumpForm(
     WidgetTester tester, {
     ExpenseDetails? initialExpense,
+    List<ExpenseParticipant>? participants,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -28,7 +30,9 @@ void main() {
             child: ExpenseFormComponent(
               config: ExpenseFormConfig(
                 initialExpense: initialExpense,
-                participants: [ExpenseParticipant(id: 'p1', name: 'Anna')],
+                participants:
+                    participants ??
+                    [ExpenseParticipant(id: 'p1', name: 'Anna')],
                 categories: [ExpenseCategory(id: 'c1', name: 'Food')],
                 onExpenseAdded: (_) {},
                 onCategoryAdded: (_) {},
@@ -61,7 +65,7 @@ void main() {
     expect(pill(tester, 'Food').style, FormPillStyle.selected);
   });
 
-  testWidgets('a new expense shows the details as pills to add', (
+  testWidgets('a new expense: the date row, the rest as pills to add', (
     tester,
   ) async {
     final l10n = await pumpForm(tester);
@@ -70,9 +74,12 @@ void main() {
       find.text(l10n.expense_details_section.toUpperCase()),
       findsOneWidget,
     );
-    expect(pill(tester, l10n.today).style, FormPillStyle.normal);
+    // The date is always set: a row of the card ("Today, Saturday 17
+    // October"), not a pill (canvas D2-bis).
+    expect(find.textContaining('${l10n.today}, '), findsOneWidget);
+    expect(find.widgetWithText(FormPill, l10n.today), findsNothing);
     expect(pill(tester, l10n.location).style, FormPillStyle.add);
-    expect(pill(tester, l10n.attachment_source).style, FormPillStyle.add);
+    expect(pill(tester, l10n.attachment_short).style, FormPillStyle.add);
     expect(pill(tester, l10n.note).style, FormPillStyle.add);
     expect(find.byType(NoteInputWidget), findsNothing);
   });
@@ -110,5 +117,35 @@ void main() {
     expect(ExpenseFormController.formatAmountForInput(54.5), '54.50');
     expect(ExpenseFormController.formatAmountForInput(12), '12');
     expect(ExpenseFormController.formatAmountForInput(3.14159), '3.14');
+  });
+
+  testWidgets('a filled expense: one card, a row per detail, no titles; '
+      'the split row opens in place (canvas D2-bis)', (tester) async {
+    final anna = ExpenseParticipant(id: 'p1', name: 'Anna');
+    final luca = ExpenseParticipant(id: 'p2', name: 'Luca');
+    final l10n = await pumpForm(
+      tester,
+      participants: [anna, luca],
+      initialExpense: ExpenseDetails(
+        id: 'e1',
+        name: 'Pizza',
+        amount: 12,
+        paidBy: anna,
+        category: ExpenseCategory(id: 'c1', name: 'Food'),
+        date: DateTime(2026, 12, 9),
+        note: 'Margherita',
+        sharedWith: ['p2'],
+      ),
+    );
+    // Only the card's own title: no "NOTE" or "FOR WHOM" headings.
+    expect(find.text(l10n.note.toUpperCase()), findsNothing);
+    expect(find.text(l10n.split_title.toUpperCase()), findsNothing);
+    expect(find.text('For Luca'), findsOneWidget);
+    expect(find.text('Margherita'), findsOneWidget);
+    expect(find.byType(SplitPicker), findsNothing);
+
+    await tester.tap(find.text('For Luca'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SplitPicker), findsOneWidget);
   });
 }

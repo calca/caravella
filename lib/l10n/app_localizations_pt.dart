@@ -2578,7 +2578,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Não está mais pareado: pareie de novo em “Sincronizar com outros”';
+      'Não está mais pareado: pareie de novo em Configurações › Sincronização';
 
   @override
   String get sync_problem_peer_error =>
@@ -2632,7 +2632,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'No outro telefone: Configurações › Sincronização › Sincronizar com outros › Entrar num grupo';
+      'No outro telefone: Configurações › Sincronização › Entrar num grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visível para telefones próximos';
@@ -3566,6 +3566,177 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get import_nothing => 'Nenhuma despesa encontrada neste arquivo';
+
+  @override
+  String get widget_today_caption => 'Hoje';
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Grupo';
+
+  @override
+  String get widget_config_background => 'Fundo';
+
+  @override
+  String get widget_config_transparent => 'Transparente';
+
+  @override
+  String get widget_config_solid => 'Sólido';
+
+  @override
+  String get widget_config_done => 'Pronto';
+
+  @override
+  String get widget_config_empty => 'Ainda nenhum grupo ativo: crie um no app';
+
+  @override
+  String get widget_config_preview => 'Prévia do widget';
+
+  @override
+  String get attachment_needs_update =>
+      'Está no telefone que o adicionou: chega quando esse telefone atualizar o Caravella.';
+
+  @override
+  String get authorship_you => 'você';
+
+  @override
+  String get authorship_this_phone => 'neste telefone';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'no telefone $device';
+  }
+
+  @override
+  String get attachment_short => 'Anexo';
+
+  @override
+  String get balance_alone_paid => 'No total';
+
+  @override
+  String get balances_alone_hint =>
+      'Você está sozinho no grupo: adicione alguém para dividir as despesas.';
+
+  @override
+  String remind_person(String name) {
+    return 'Lembrar $name';
+  }
+
+  @override
+  String settle_pay_copy(String what) {
+    return 'Copiar $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copiado';
+
+  @override
+  String payouts_title(String name) {
+    return 'Como $name recebe o dinheiro?';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return 'Como pagar a $name';
+  }
+
+  @override
+  String get payouts_open => 'Abrir';
+
+  @override
+  String get payouts_add_short => 'Adicionar';
+
+  @override
+  String get payouts_add_another => 'Adicionar outra forma';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut ou Satispay';
+
+  @override
+  String get payouts_sheet_hint =>
+      'Todos do grupo veem. O Caravella nunca movimenta dinheiro.';
+
+  @override
+  String get payouts_hint_paypal => 'Nome ou link paypal.me';
+
+  @override
+  String get payouts_hint_revolut => '@tag ou link revolut.me';
+
+  @override
+  String get payouts_hint_satispay => 'Número de telefone';
+
+  @override
+  String get payouts_hint_iban => 'Com ou sem espaços';
+
+  @override
+  String get payouts_invalid => 'Não parece correto';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Remover $service';
+  }
+
+  @override
+  String get kind_sheet_title => 'O que você quer adicionar?';
+
+  @override
+  String get kind_change => 'Mudar o que você adiciona';
+
+  @override
+  String get kind_expense => 'Despesa';
+
+  @override
+  String get kind_expense_hint => 'Alguém pagou pelo grupo';
+
+  @override
+  String get kind_income => 'Entrada';
+
+  @override
+  String get kind_income_hint =>
+      'Dinheiro de volta: caução, reembolso, cashback';
+
+  @override
+  String get kind_payment => 'Pagamento';
+
+  @override
+  String get kind_payment_hint => 'De uma pessoa para outra';
+
+  @override
+  String get new_income => 'Nova entrada';
+
+  @override
+  String get edit_income => 'Editar entrada';
+
+  @override
+  String get received_by => 'Recebido por';
+
+  @override
+  String income_effect(String name, String amount) {
+    return 'Fica com $name: nos saldos deve $amount aos outros.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent de despesas − $back de volta';
+  }
+
+  @override
+  String get add_income_button => 'Adicionar entrada';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count linhas entram como entradas (reembolsos, cauções devolvidas).',
+      one:
+          '$count linha entra como entrada (um reembolso, uma caução devolvida).',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get export_pdf_description => 'Relatório para ler e imprimir';

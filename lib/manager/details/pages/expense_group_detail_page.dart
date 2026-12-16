@@ -326,6 +326,28 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     _groupNotifier?.notifyGroupUpdated(trip.id);
   }
 
+  /// How one person gets paid (#876), from Settle up.
+  Future<void> _savePayouts(String participantId, List<Payout> payouts) async {
+    final trip = _trip;
+    if (trip == null) return;
+    setState(
+      () => _trip = trip.copyWith(
+        payouts: {...trip.payouts, participantId: payouts}
+          ..removeWhere((_, ways) => ways.isEmpty),
+      ),
+    );
+    final saved = await ExpenseGroupStorageV2.updateParticipantPayouts(
+      trip.id,
+      participantId,
+      payouts,
+    );
+    if (!saved) {
+      LoggerService.warning('Payouts not saved', name: 'ui.balances');
+    }
+    await _refreshGroup();
+    _groupNotifier?.notifyGroupUpdated(trip.id);
+  }
+
   /// The budget card of the statistics: the budget sheet (and from there
   /// its settings), or, without a budget, its settings to set one.
   Future<void> _showBudget() async {
@@ -507,68 +529,93 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     if (_trip != null) {
       _groupNotifier?.setCurrentGroup(_trip!);
     }
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(
-            builder: (sheetCtx) => ExpenseFormPage(
-              group: _trip!,
-              initialExpense: expense,
-              onExpenseSaved: (updatedExpense) async {
-                final gloc = gen.AppLocalizations.of(sheetCtx);
-                final expenseWithId = updatedExpense.copyWith(id: expense.id);
+    // The form closes as soon as Save is tapped and the save runs after:
+    // refreshing this page (and the notifier, Home, the notification) in
+    // the middle of the closing animation made the list stutter on the way
+    // back (rc.4). It waits for the route to be gone first.
+    final closed = Completer<void>();
+    late final MaterialPageRoute<void> route;
+    route = MaterialPageRoute(
+      builder: (sheetCtx) => ExpenseFormPage(
+        group: _trip!,
+        initialExpense: expense,
+        onExpenseSaved: (updatedExpense) async {
+          final gloc = gen.AppLocalizations.of(sheetCtx);
+          final expenseWithId = updatedExpense.copyWith(id: expense.id);
 
-                // Saved over the stored copy; if another phone deleted it
-                // meanwhile ("Keep it" in the form), saving brings it back.
-                final stored = await ExpenseGroupStorageV2.getTripById(
-                  _trip!.id,
-                );
-                final exists =
-                    stored?.expenses.any((e) => e.id == expense.id) ?? false;
-                if (exists) {
-                  await ExpenseGroupStorageV2.updateExpenseToGroup(
-                    _trip!.id,
-                    expenseWithId,
-                  );
-                } else {
-                  await ExpenseGroupStorageV2.addExpenseToGroup(
-                    _trip!.id,
-                    expenseWithId,
-                  );
-                }
-
-                // Refresh local state and notifier
-                await _refreshGroup();
-                _groupNotifier?.notifyGroupUpdated(_trip!.id);
-
-                // Update notification if enabled
-                await NotificationManager().updateNotificationForGroupById(
-                  _trip!.id,
-                  gloc,
-                );
-
-                // Note: nav.pop() removed - ExpenseFormComponent handles navigation
-                // when shouldAutoClose is true to avoid double pop back to home
-              },
-              onCategoryAdded: (categoryName) async {
-                await _groupNotifier?.addCategory(categoryName);
-                await _refreshGroup();
-              },
-              onParticipantAdded: (participantName) async {
-                await _groupNotifier?.addParticipant(participantName);
-                await _refreshGroup();
-              },
-              onDelete: () {
-                Navigator.of(context).pop();
-                _showDeleteExpenseDialog(expense);
-              },
-            ),
-          ),
-        )
-        .whenComplete(() {
-          if (mounted) {
-            _groupNotifier?.clearCurrentGroup();
+          // Saved over the stored copy; if another phone deleted it
+          // meanwhile ("Keep it" in the form), saving brings it back.
+          final stored = await ExpenseGroupStorageV2.getTripById(_trip!.id);
+          final exists =
+              stored?.expenses.any((e) => e.id == expense.id) ?? false;
+          if (exists) {
+            await ExpenseGroupStorageV2.updateExpenseToGroup(
+              _trip!.id,
+              expenseWithId,
+            );
+          } else {
+            await ExpenseGroupStorageV2.addExpenseToGroup(
+              _trip!.id,
+              expenseWithId,
+            );
           }
-        });
+
+          // Once the form is gone (at most 1 s: it closes on save).
+          await closed.future.timeout(
+            const Duration(seconds: 1),
+            onTimeout: () {},
+          );
+          if (!mounted) return;
+          await _refreshGroup();
+          _groupNotifier?.notifyGroupUpdated(_trip!.id);
+
+          // Update notification if enabled
+          await NotificationManager().updateNotificationForGroupById(
+            _trip!.id,
+            gloc,
+          );
+
+          // Note: nav.pop() removed - ExpenseFormComponent handles navigation
+          // when shouldAutoClose is true to avoid double pop back to home
+        },
+        onCategoryAdded: (categoryName) async {
+          await _groupNotifier?.addCategory(categoryName);
+          await _refreshGroup();
+        },
+        onParticipantAdded: (participantName) async {
+          await _groupNotifier?.addParticipant(participantName);
+          await _refreshGroup();
+        },
+        onDelete: () {
+          Navigator.of(context).pop();
+          _showDeleteExpenseDialog(expense);
+        },
+      ),
+    );
+    Navigator.of(context).push(route);
+    final animation = route.animation;
+    void finish() {
+      if (closed.isCompleted) return;
+      closed.complete();
+      // Also after the animation: it notifies the notifier's listeners.
+      if (mounted) _groupNotifier?.clearCurrentGroup();
+    }
+
+    void onStatus(AnimationStatus status) {
+      if (status != AnimationStatus.dismissed) return;
+      animation?.removeStatusListener(onStatus);
+      finish();
+    }
+
+    animation?.addStatusListener(onStatus);
+    // Removed without its animation (e.g. the group deleted elsewhere
+    // closes everything): finish once it would have ended.
+    route.popped.whenComplete(
+      () => Future<void>.delayed(
+        route.reverseTransitionDuration + const Duration(milliseconds: 50),
+        finish,
+      ),
+    );
   }
 
   void _onScroll() {
@@ -714,7 +761,11 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         participants: trip.participants,
       ),
       1 => SliverToBoxAdapter(
-        child: GroupBalancesView(group: trip, onPaymentsChanged: _savePayments),
+        child: GroupBalancesView(
+          group: trip,
+          onPaymentsChanged: _savePayments,
+          onPayoutsChanged: _savePayouts,
+        ),
       ),
       _ => SliverToBoxAdapter(
         child: GroupStatisticsView(
@@ -728,6 +779,10 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
     return AppSystemUI.edgeToEdge(
       forceStatusBarLight: forceStatusBarLight,
       child: Scaffold(
+        // No text field here: when a saved expense's page closes with the
+        // keyboard going down, the page resized itself (and laid out its
+        // list again) on every frame of the way back (rc.5).
+        resizeToAvoidBottomInset: false,
         backgroundColor: pageColor,
         body: Stack(
           children: [

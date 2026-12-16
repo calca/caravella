@@ -2507,7 +2507,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sync_problem_unreadable => '无法读取：请在两台设备上更新 Caravella';
 
   @override
-  String get sync_problem_not_paired => '已不再配对：请在“与他人同步”中重新配对';
+  String get sync_problem_not_paired => '已不再配对：请在 设置 › 同步 中重新配对';
 
   @override
   String get sync_problem_peer_error => '另一台设备返回了错误：请稍后再试';
@@ -2553,7 +2553,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get sync_invite_other_phone => '在另一部手机上：设置 › 同步 › 与他人同步 › 加入群组';
+  String get sync_invite_other_phone => '在另一部手机上：设置 › 同步 › 加入群组';
 
   @override
   String get sync_invite_nearby_title => '附近的手机可以看到你';
@@ -3422,6 +3422,170 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get import_nothing => '此文件中未找到支出';
+
+  @override
+  String get widget_today_caption => '今天';
+
+  @override
+  String get widget_config_title => '小组件';
+
+  @override
+  String get widget_config_group => '群组';
+
+  @override
+  String get widget_config_background => '背景';
+
+  @override
+  String get widget_config_transparent => '透明';
+
+  @override
+  String get widget_config_solid => '不透明';
+
+  @override
+  String get widget_config_done => '完成';
+
+  @override
+  String get widget_config_empty => '还没有进行中的群组：请先在应用中创建一个';
+
+  @override
+  String get widget_config_preview => '小组件预览';
+
+  @override
+  String get attachment_needs_update => '它在添加它的手机上：那部手机更新 Caravella 后就会到达。';
+
+  @override
+  String get authorship_you => '你';
+
+  @override
+  String get authorship_this_phone => '在这部手机上';
+
+  @override
+  String authorship_on_phone(String device) {
+    return '在手机 $device 上';
+  }
+
+  @override
+  String get attachment_short => '附件';
+
+  @override
+  String get balance_alone_paid => '合计';
+
+  @override
+  String get balances_alone_hint => '群组里只有你：添加其他人来分摊支出。';
+
+  @override
+  String remind_person(String name) {
+    return '提醒$name';
+  }
+
+  @override
+  String settle_pay_copy(String what) {
+    return '复制$what';
+  }
+
+  @override
+  String get settle_pay_copied => '已复制';
+
+  @override
+  String payouts_title(String name) {
+    return '$name 怎么收款？';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return '如何付款给 $name';
+  }
+
+  @override
+  String get payouts_open => '打开';
+
+  @override
+  String get payouts_add_short => '添加';
+
+  @override
+  String get payouts_add_another => '添加其他方式';
+
+  @override
+  String get payouts_services => 'IBAN、PayPal、Revolut 或 Satispay';
+
+  @override
+  String get payouts_sheet_hint => '群组里的每个人都能看到。Caravella 从不转账。';
+
+  @override
+  String get payouts_hint_paypal => '用户名或 paypal.me 链接';
+
+  @override
+  String get payouts_hint_revolut => '@标签或 revolut.me 链接';
+
+  @override
+  String get payouts_hint_satispay => '手机号码';
+
+  @override
+  String get payouts_hint_iban => '可带空格';
+
+  @override
+  String get payouts_invalid => '格式似乎不对';
+
+  @override
+  String payouts_remove(String service) {
+    return '移除 $service';
+  }
+
+  @override
+  String get kind_sheet_title => '要添加什么？';
+
+  @override
+  String get kind_change => '更改添加的类型';
+
+  @override
+  String get kind_expense => '支出';
+
+  @override
+  String get kind_expense_hint => '有人为小组付了钱';
+
+  @override
+  String get kind_income => '收入';
+
+  @override
+  String get kind_income_hint => '退回的钱：押金、退款、返现';
+
+  @override
+  String get kind_payment => '付款';
+
+  @override
+  String get kind_payment_hint => '从一个人给另一个人';
+
+  @override
+  String get new_income => '新收入';
+
+  @override
+  String get edit_income => '编辑收入';
+
+  @override
+  String get received_by => '收款人';
+
+  @override
+  String income_effect(String name, String amount) {
+    return '钱在$name手上：在余额中需付给其他人$amount。';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '支出 $spent − 退回 $back';
+  }
+
+  @override
+  String get add_income_button => '添加收入';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 行作为收入导入（退款、退回的押金）。',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get export_pdf_description => '可阅读和打印的报告';

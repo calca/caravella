@@ -113,10 +113,15 @@ void main() {
           ),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
-      );
-      await tester.pump();
+      // The row reads the file's owner from the database: wait for it
+      // (up to 5 s, so a slow CI machine doesn't fail the test).
+      for (var i = 0; i < 50; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        );
+        await tester.pump();
+        if (find.textContaining('phone').evaluate().isNotEmpty) break;
+      }
     }
 
     testWidgets('says whose phone has it, and when it arrives', (tester) async {

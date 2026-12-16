@@ -265,6 +265,25 @@ class CaravellaAppFunctionsTest {
     }
 
     @Test
+    fun `money in counts in the group total, not in today's`() = runBlocking {
+        // A deposit back (#877) is stored as a negative amount.
+        SQLiteDatabase.openDatabase(
+            context.getDatabasePath("expense_groups.db").path,
+            null,
+            SQLiteDatabase.OPEN_READWRITE,
+        ).use { db ->
+            db.execSQL(
+                "INSERT INTO expenses VALUES ('e2', 'g1', 'Deposit back', -20.0, " +
+                    "${System.currentTimeMillis()}, 'food', 'anna', NULL, NULL, NULL, NULL, NULL, 1)",
+            )
+        }
+        val today = call("getTodayTotal") { setString("groupId", "g1") }
+            .value().getAppFunctionData(returned)!!
+        assertEquals(54.5, today.getDouble("todayTotal"), 1e-9)
+        assertEquals(34.5, total(), 1e-9)
+    }
+
+    @Test
     fun `an unknown group is not found`() = runBlocking {
         val error = call("getGroupTotal") { setString("groupId", "nope") }.error()
         assertTrue(error.toString(), error is AppFunctionElementNotFoundException)

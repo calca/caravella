@@ -9,6 +9,7 @@ import '../widgets/amount_input_widget.dart';
 import '../widgets/category_dialog.dart';
 import '../widgets/participant_selector_widget.dart';
 import '../widgets/category_selector_widget.dart';
+import '../widgets/expense_kind.dart';
 import '../state/expense_form_controller.dart';
 
 /// Builds the core form fields: amount, description, paid-by and category.
@@ -37,6 +38,13 @@ class ExpenseFormFields extends StatelessWidget {
   /// The group's name, on the line above the title with [editHeader].
   final String? groupTitle;
 
+  /// Where "New expense ▾" goes, which switches to money in (#877).
+  final ExpenseKindTitleMode kindTitle;
+
+  /// "Payment" in the kind sheet: leaves the form for the payment sheet
+  /// (#838). Null where the form can't turn into one (editing).
+  final VoidCallback? onRecordPayment;
+
   const ExpenseFormFields({
     super.key,
     required this.controller,
@@ -53,6 +61,8 @@ class ExpenseFormFields extends StatelessWidget {
     this.compactPills = false,
     this.editHeader = false,
     this.groupTitle,
+    this.kindTitle = ExpenseKindTitleMode.none,
+    this.onRecordPayment,
   });
 
   @override
@@ -67,6 +77,8 @@ class ExpenseFormFields extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (kindTitle != ExpenseKindTitleMode.none)
+              _buildKindTitle(context, gloc),
             _buildAmountField(context, gloc, style),
             if (_second case final second?)
               _EntryCurrencyLine(
@@ -98,10 +110,33 @@ class ExpenseFormFields extends StatelessWidget {
     final date = DateFormat.MMMEd(locale.toString()).format(state.date);
     final where = [?groupTitle, date].join(' · ');
     final share = _shareLine(gloc, locale);
+    final income = state.income;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(where, style: muted, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                where,
+                style: muted,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            // An expense or money in (#877): switched from here too.
+            if (!isReadOnly || income)
+              ExpenseKindTitle(
+                text: income ? gloc.kind_income : gloc.kind_expense,
+                header: false,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: income ? theme.colorScheme.success : null,
+                  fontWeight: FontWeight.w600,
+                ),
+                onTap: isReadOnly ? null : () => _pickKind(context),
+              ),
+          ],
+        ),
         const SizedBox(height: 4),
         KeyedSubtree(
           key: controller.nameFieldKey,
@@ -128,7 +163,9 @@ class ExpenseFormFields extends StatelessWidget {
             controller: controller.amountController,
             focusNode: controller.amountFocus,
             categories: categories,
-            label: gloc.amount,
+            label: income ? gloc.kind_income : gloc.amount,
+            sign: income ? '+' : null,
+            color: income ? theme.colorScheme.success : null,
             currency: state.entryCurrency?.symbol ?? currency,
             currencyAfter: true,
             textStyle: theme.textTheme.displaySmall?.copyWith(
@@ -176,13 +213,86 @@ class ExpenseFormFields extends StatelessWidget {
       controller.state.sharedWith,
       participants,
     );
-    if (among.length < 2) return '${gloc.paid_by} ${paidBy.name}';
+    final by = controller.state.income ? gloc.received_by : gloc.paid_by;
+    if (among.length < 2) return '$by ${paidBy.name}';
     final each = CurrencyDisplay.formatLocalizedText(
       total / among.length,
       currency ?? '',
       locale,
     );
-    return '${gloc.paid_by} ${paidBy.name} · ${gloc.stats_per_person(each)}';
+    return '$by ${paidBy.name} · ${gloc.stats_per_person(each)}';
+  }
+
+  /// Money in (#877): "Anna holds it: in Balances they owe 90.00 € to the
+  /// others" — all of it, less their own share when it is for them too.
+  /// Null for an expense, or when nobody else gets any of it.
+  String? _incomeEffect(gen.AppLocalizations gloc, Locale locale) {
+    final state = controller.state;
+    final who = state.paidBy;
+    final total = state.groupAmount;
+    if (!state.income || who == null || total == null || total <= 0) {
+      return null;
+    }
+    if (participants.length < 2) return null;
+    final among = ExpenseDetails.splitOf(state.sharedWith, participants);
+    final own = among.any((p) => p.id == who.id) ? total / among.length : 0;
+    final owes = total - own;
+    if (owes < 0.005) return null;
+    return gloc.income_effect(
+      who.name,
+      CurrencyDisplay.formatLocalizedText(owes, currency ?? '', locale),
+    );
+  }
+
+  /// "New expense ▾" / "New money in ▾", large under the group's name (the
+  /// full page).
+  Widget _buildKindTitle(BuildContext context, gen.AppLocalizations gloc) {
+    final theme = Theme.of(context);
+    final title = ExpenseKindTitle(
+      text: controller.state.income ? gloc.new_income : gloc.new_expense,
+      style: theme.textTheme.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+      onTap: isReadOnly ? null : () => _pickKind(context),
+    );
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (groupTitle case final group?)
+            Text(
+              group,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          title,
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickKind(BuildContext context) async {
+    final kind = await showExpenseKindSheet(
+      context,
+      current: controller.state.income
+          ? ExpenseKind.income
+          : ExpenseKind.expense,
+      withPayment: onRecordPayment != null,
+    );
+    switch (kind) {
+      case null:
+        return;
+      case ExpenseKind.expense:
+        controller.setIncome(false);
+      case ExpenseKind.income:
+        controller.setIncome(true);
+      case ExpenseKind.payment:
+        onRecordPayment?.call();
+    }
   }
 
   /// The currency the link offers: the group's, or the one an older expense
@@ -195,6 +305,7 @@ class ExpenseFormFields extends StatelessWidget {
     gen.AppLocalizations gloc,
     TextStyle? style,
   ) {
+    final income = controller.state.income;
     return KeyedSubtree(
       key: controller.amountFieldKey,
       child: _buildFieldWithStatus(
@@ -203,7 +314,9 @@ class ExpenseFormFields extends StatelessWidget {
           controller: controller.amountController,
           focusNode: controller.amountFocus,
           categories: categories,
-          label: gloc.amount,
+          label: income ? gloc.kind_income : gloc.amount,
+          sign: income ? '+' : null,
+          color: income ? Theme.of(context).colorScheme.success : null,
           currency: controller.state.entryCurrency?.symbol ?? currency,
           textInputAction: controller.isFormValid
               ? TextInputAction.done
@@ -257,6 +370,9 @@ class ExpenseFormFields extends StatelessWidget {
   }
 
   Widget _buildParticipantCategorySection(BuildContext context) {
+    final gloc = gen.AppLocalizations.of(context);
+    final income = controller.state.income;
+    final effect = _incomeEffect(gloc, Localizations.localeOf(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -271,24 +387,34 @@ class ExpenseFormFields extends StatelessWidget {
                 : null,
             enabled: !isReadOnly,
             singleLine: compactPills,
+            label: income ? gloc.received_by : null,
           ),
           controller.isPaidByValid,
           controller.paidByTouched,
         ),
-        _buildFieldWithStatus(
-          context,
-          CategorySelectorWidget(
-            categories: categories,
-            selectedCategory: controller.state.category,
-            onCategorySelected: controller.updateCategory,
-            onAddCategory: () => _onAddCategory(context),
-            onAddCategoryInline: (name) => _onAddCategoryInline(context, name),
-            enabled: !isReadOnly,
-            singleLine: compactPills,
+        if (effect != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4, bottom: 8),
+            child: Text(effect, style: AppTextStyles.subtle(context)),
           ),
-          controller.isCategoryValid(categories.isEmpty),
-          controller.categoryTouched,
-        ),
+        // Money in has no category: it is kept (a valid one is stored)
+        // but not asked.
+        if (!income)
+          _buildFieldWithStatus(
+            context,
+            CategorySelectorWidget(
+              categories: categories,
+              selectedCategory: controller.state.category,
+              onCategorySelected: controller.updateCategory,
+              onAddCategory: () => _onAddCategory(context),
+              onAddCategoryInline: (name) =>
+                  _onAddCategoryInline(context, name),
+              enabled: !isReadOnly,
+              singleLine: compactPills,
+            ),
+            controller.isCategoryValid(categories.isEmpty),
+            controller.categoryTouched,
+          ),
       ],
     );
   }

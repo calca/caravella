@@ -185,7 +185,7 @@ class _CsvColumnsPageState extends State<CsvColumnsPage> {
                           [
                             DateFormat.MMMd(locale).format(e.date),
                             e.name ?? '',
-                            CurrencyDisplay.formatLocalizedText(
+                            CurrencyDisplay.formatEntryText(
                               e.amount ?? 0,
                               '',
                               Localizations.maybeLocaleOf(context),

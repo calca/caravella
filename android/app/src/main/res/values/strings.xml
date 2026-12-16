@@ -2,19 +2,19 @@
     <string name="app_name">Caravella</string>
 
     <!-- Home widget -->
-    <string name="widget_description">Track today and group totals</string>
-    <string name="widget_week_label">week:</string>
+    <string name="widget_description">How much a group has spent, in all and today, and + to add an expense</string>
     <string name="widget_select_group">Select expense group</string>
+    <string name="widget_group_gone">This group is no longer here: tap to choose another</string>
+    <string name="widget_group_gone_short">No longer here</string>
+    <string name="widget_select_group_short">Tap to choose</string>
     <string name="widget_unconfigured_title">Widget not configured</string>
-    <string name="widget_config_title">Select the expense group for this widget</string>
-    <string name="widget_config_empty">No active expense groups available</string>
-    <string name="widget_config_save">Save</string>
-    <string name="widget_config_save_disabled">Select a group to save</string>
-    <string name="widget_config_select_group_a11y">Select group %1$s with currency %2$s</string>
-    <string name="widget_config_currency_label">Currency: %1$s</string>
 
     <!-- Widget preview (shown in widget picker) -->
     <string name="widget_preview_group_name">My Trip</string>
-    <string name="widget_preview_today_value">12.50 €</string>
-    <string name="widget_preview_week_value">week: 40.00 €</string>
+    <string name="widget_preview_total">254<small><small>.80 €</small></small></string>
+    <string name="widget_preview_today_caption">Today</string>
+    <string name="widget_preview_today">40.50 €</string>
+
+    <!-- App Functions: what Android shows the user about them (res/xml/app_metadata.xml) -->
+    <string name="app_functions_display_description">Add expenses to your groups and read how much you\'ve spent</string>
 </resources>

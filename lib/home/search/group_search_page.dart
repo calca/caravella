@@ -440,7 +440,7 @@ class _GroupSearchPageState extends State<GroupSearchPage> {
       button: true,
       label:
           '$name, $where, '
-          '${CurrencyDisplay.formatLocalizedText(e.amount ?? 0, g.currency, Localizations.maybeLocaleOf(context))}',
+          '${CurrencyDisplay.formatEntryText(e.amount ?? 0, g.currency, Localizations.maybeLocaleOf(context))}',
       onTap: () => _open(g),
       excludeSemantics: true,
       child: InkWell(
@@ -473,7 +473,9 @@ class _GroupSearchPageState extends State<GroupSearchPage> {
               ),
               const SizedBox(width: 8),
               CurrencyDisplay(
-                value: e.amount ?? 0,
+                value: (e.amount ?? 0).abs(),
+                prefix: (e.amount ?? 0) < 0 ? '+' : '',
+                color: (e.amount ?? 0) < 0 ? s.success : null,
                 currency: g.currency,
                 valueFontSize: 16,
                 currencyFontSize: 11,

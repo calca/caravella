@@ -19,6 +19,14 @@ class ExpenseDetails {
   final ExpenseAuthor? createdBy;
   final ExpenseAuthor? updatedBy;
 
+  /// Money in (#877): a refund, a deposit returned, a cashback that came
+  /// back to the group, stored as a negative [amount]. It is the reverse of
+  /// an expense: [paidBy] is who received it (their balance goes down by
+  /// all of it) and the people in [splitAmong] get their share back. The
+  /// group's net total and the budget count it; charts and category
+  /// totals, which show spending, leave it out. [original] stays positive.
+  bool get isIncome => (amount ?? 0) < 0;
+
   /// The receipt's amount when the expense was entered in the group's
   /// second currency; null for one in the group's own. [amount] is always
   /// the group-currency one.

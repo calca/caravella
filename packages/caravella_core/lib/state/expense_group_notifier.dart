@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import '../model/expense_group.dart';
 import '../model/expense_category.dart';
@@ -16,6 +18,13 @@ class ExpenseGroupNotifier extends ChangeNotifier {
 
   // Optional callback for platform-specific shortcuts (e.g., Android Quick Actions)
   VoidCallback? _onShortcutsUpdate;
+
+  // Optional callback for the home-screen widgets (#863): what they show
+  // depends on every expense, so any group change refreshes them, a second
+  // after the last one (a sync changes several groups in a row).
+  VoidCallback? _onWidgetsUpdate;
+  Timer? _widgetsTimer;
+  static const widgetsDelay = Duration(seconds: 1);
 
   // Optional callback for canceling notifications when archiving
   Future<void> Function(String groupId)? _onNotificationCancel;
@@ -186,6 +195,7 @@ class ExpenseGroupNotifier extends ChangeNotifier {
     }
     _revision++;
     notifyListeners();
+    _updateWidgets();
   }
 
   /// Groups deleted on this device in this session (see [wasDeletedHere]).
@@ -273,6 +283,24 @@ class ExpenseGroupNotifier extends ChangeNotifier {
   /// Set callback for shortcuts update (platform-specific)
   void setShortcutsUpdateCallback(VoidCallback? callback) {
     _onShortcutsUpdate = callback;
+  }
+
+  void _updateWidgets() {
+    final update = _onWidgetsUpdate;
+    if (update == null) return;
+    _widgetsTimer?.cancel();
+    _widgetsTimer = Timer(widgetsDelay, update);
+  }
+
+  /// Set callback for the home-screen widgets (platform-specific).
+  void setWidgetsUpdateCallback(VoidCallback? callback) {
+    _onWidgetsUpdate = callback;
+  }
+
+  @override
+  void dispose() {
+    _widgetsTimer?.cancel();
+    super.dispose();
   }
 
   /// Set callback for canceling notifications when archiving groups

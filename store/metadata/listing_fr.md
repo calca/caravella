@@ -8,11 +8,15 @@ Partagez les frais de groupe, voyez qui doit quoi et synchronisez. Sans compte.
 
 Caravella est la façon simple de partager les dépenses entre amis, en famille ou en colocation. Créez un groupe pour un voyage, un appartement partagé ou un événement, ajoutez ce que chacun dépense, et Caravella vous dit qui doit combien à qui — sans tableur, sans disputes.
 
-NOUVEAU DANS LA 2.5 : BUDGET ET DEUX DEVISES
-• Fixez un budget de groupe, au total ou par mois, semaine ou jour : voyez ce qu'il reste et combien dépenser par jour pour le tenir
-• Une deuxième devise par groupe pour les voyages à l'étranger, avec le taux de votre relevé de carte
-• Cochez comme payé un remboursement suggéré dans Régler
-• Synchronisez vos propres appareils via votre Google Drive
+NOUVEAU DANS LA 2.6 : QUI DOIT QUOI, MÊME DANS LA VRAIE VIE
+• Une dépense pour certains seulement : la pizza de Luca, le taxi pris à deux
+• Enregistrez un paiement entre deux personnes, pour un prêt ou un remboursement
+• Importez un groupe depuis Splitwise, avec les personnes, les dépenses et les soldes
+• Photos et tickets voyagent chiffrés entre les téléphones du groupe et sont dans vos sauvegardes
+
+GRATUIT, SANS LIMITES
+• Aucune limite de dépenses par jour, sans publicité, sans compte
+• Lecture des tickets, graphiques, recherche et devises inclus, sans abonnement
 
 UN DESIGN CLAIR ET APAISÉ
 • Un accueil plus clair : votre groupe avec son total et sa tendance de dépenses, vos dernières dépenses juste en dessous
@@ -24,6 +28,7 @@ UN DESIGN CLAIR ET APAISÉ
 SYNCHRONISEZ AVEC VOS AMIS
 • Partagez un groupe avec vos compagnons de voyage en Wi-Fi ou Bluetooth
 • Associez-vous une fois avec un QR code — tout est chiffré de bout en bout
+• Partagez un autre groupe avec un téléphone déjà associé, sans nouveau QR code
 • Gardez vos téléphones et tablettes synchronisés via votre Google Drive : tous vos groupes, sans association (version Play)
 • La synchronisation est facultative et ne passe jamais par nos serveurs
 
@@ -35,6 +40,7 @@ AJOUTEZ UNE DÉPENSE EN QUELQUES SECONDES
 
 SACHEZ QUI DOIT QUOI À QUI
 • Soldes et remboursements calculés automatiquement
+• Un budget de groupe et une deuxième devise pour les voyages à l'étranger
 • Rythme des dépenses, graphiques et records pour chaque groupe
 • Répartition par participant et par catégorie
 • Recherche dans les groupes et les dépenses, avec filtres et vue calendrier
