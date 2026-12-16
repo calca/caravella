@@ -133,6 +133,13 @@ class ExpenseFormController extends ChangeNotifier {
     }
   }
 
+  /// Money in (#877) or an expense: the same fields, the amount saved
+  /// negative for money in.
+  void setIncome(bool income) {
+    if (income == _state.income) return;
+    _updateState(_state.copyWith(income: income, isDirty: true));
+  }
+
   /// Types the amount in [currency] (the group's second one) or, with
   /// null, in the group's own. The typed number stays as it is.
   void setEntryCurrency(SecondCurrency? currency) {
@@ -178,9 +185,7 @@ class ExpenseFormController extends ChangeNotifier {
 
   /// Who the expense is split among (ids), null for everyone (#733).
   void updateSharedWith(List<String>? ids) {
-    _updateState(
-      _state.copyWith(sharedWith: ids, isDirty: !_isInitializing),
-    );
+    _updateState(_state.copyWith(sharedWith: ids, isDirty: !_isInitializing));
   }
 
   void updateDate(DateTime date) {

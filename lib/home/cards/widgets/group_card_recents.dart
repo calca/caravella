@@ -189,7 +189,9 @@ class _GroupCardRecentsState extends State<GroupCardRecents> {
                         amount: e.amount ?? 0,
                         checked: true,
                         paidBy: e.paidBy,
-                        category: e.category.name,
+                        category: e.isIncome
+                            ? gen.AppLocalizations.of(ctx).kind_income
+                            : e.category.name,
                         date: e.date,
                         showDate: false,
                         compact: true,

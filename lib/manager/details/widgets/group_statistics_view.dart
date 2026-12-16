@@ -61,6 +61,7 @@ class GroupStatisticsView extends StatelessWidget {
               pace: pace,
               currency: group.currency,
               participants: group.participants.length,
+              back: group.getIncomeTotal(),
             ),
             const SizedBox(height: 12),
           ],
@@ -296,19 +297,21 @@ String _barAmount(double value, String currency, Locale locale) {
   return '${format.format(value)} $currency';
 }
 
-/// The group's largest expense, or null when it has none.
-ExpenseDetails? highestExpense(ExpenseGroup group) => group.expenses.isEmpty
-    ? null
-    : group.expenses.reduce(
-        (a, b) => (b.amount ?? 0) > (a.amount ?? 0) ? b : a,
-      );
+/// The group's largest expense, or null when it has none (money in,
+/// #877, doesn't count).
+ExpenseDetails? highestExpense(ExpenseGroup group) {
+  final spent = group.expenses.where((e) => !e.isIncome);
+  return spent.isEmpty
+      ? null
+      : spent.reduce((a, b) => (b.amount ?? 0) > (a.amount ?? 0) ? b : a);
+}
 
 /// The calendar day with the highest total and that total, or null when the
 /// group has no expenses.
 (DateTime, double)? mostExpensiveDay(ExpenseGroup group) {
   (DateTime, double)? best;
   for (final (day, expenses) in WeekGroupedExpenseSliver.groupByDay(
-    group.expenses,
+    group.expenses.where((e) => !e.isIncome).toList(),
   )) {
     final total = expenses.fold<double>(0, (t, e) => t + (e.amount ?? 0));
     if (best == null || total > best.$2) best = (day, total);
@@ -321,6 +324,7 @@ ExpenseDetails? highestExpense(ExpenseGroup group) => group.expenses.isEmpty
 (DateTime, double)? mostExpensiveMonth(ExpenseGroup group) {
   final totals = <DateTime, double>{};
   for (final e in group.expenses) {
+    if (e.isIncome) continue;
     final month = DateTime(e.date.year, e.date.month);
     totals[month] = (totals[month] ?? 0) + (e.amount ?? 0);
   }
@@ -342,11 +346,16 @@ class SpendingPaceCard extends StatelessWidget {
   /// For the "per person" pill (hidden with fewer than two people).
   final int participants;
 
+  /// The group's money in (#877), positive: with any, a pill says the
+  /// expenses and what came back, of which the total is the difference.
+  final double back;
+
   const SpendingPaceCard({
     super.key,
     required this.pace,
     required this.currency,
     this.participants = 0,
+    this.back = 0,
   });
 
   @override
@@ -440,6 +449,14 @@ class SpendingPaceCard extends StatelessWidget {
                   runSpacing: 8,
                   children: [
                     pill(gloc.expense_count(pace.expenseCount)),
+                    // Money back (#877): the total above is net of it.
+                    if (back > 0)
+                      pill(
+                        gloc.spent_net_detail(
+                          amount(pace.total + back),
+                          amount(back),
+                        ),
+                      ),
                     pill(gloc.stats_per_expense(amount(pace.perExpense))),
                     if (participants > 1)
                       pill(

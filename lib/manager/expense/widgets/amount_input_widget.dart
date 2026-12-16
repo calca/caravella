@@ -28,6 +28,10 @@ class AmountInputWidget extends StatelessWidget {
   /// Amount mode: see [AmountField.currencyAfter].
   final bool currencyAfter;
 
+  /// See [AmountField.sign] and [AmountField.color].
+  final String? sign;
+  final Color? color;
+
   const AmountInputWidget({
     super.key,
     required this.controller,
@@ -46,6 +50,8 @@ class AmountInputWidget extends StatelessWidget {
     this.enabled = true,
     this.headline = false,
     this.currencyAfter = false,
+    this.sign,
+    this.color,
   });
 
   @override
@@ -133,6 +139,8 @@ class AmountInputWidget extends StatelessWidget {
       textStyle: textStyle,
       enabled: enabled,
       currencyAfter: currencyAfter,
+      sign: sign,
+      color: color,
     );
   }
 }

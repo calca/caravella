@@ -30,6 +30,12 @@ class AmountField extends StatefulWidget {
   /// currency before it ("€ 42", the quick-add sheet).
   final bool currencyAfter;
 
+  /// Shown before the digits, in [color]: "+" for money in (#877).
+  final String? sign;
+
+  /// The amount's and the currency's color instead of onSurface.
+  final Color? color;
+
   const AmountField({
     super.key,
     required this.controller,
@@ -43,6 +49,8 @@ class AmountField extends StatefulWidget {
     this.textStyle,
     this.enabled = true,
     this.currencyAfter = false,
+    this.sign,
+    this.color,
   });
 
   /// The amount in [text], with a comma or a dot as decimal separator;
@@ -82,16 +90,16 @@ class _AmountFieldState extends State<AmountField> {
     final currencySymbol = currency;
     final baseFontSize = theme.textTheme.displayMedium?.fontSize ?? 45.0;
     final decimalFontSize = baseFontSize * 0.40;
-    final color = theme.colorScheme.onSurface;
+    final color = widget.color ?? theme.colorScheme.onSurface;
 
     final amountStyle =
-        textStyle ??
-        theme.textTheme.displayMedium?.copyWith(
-          fontWeight: FontWeight.w400,
-          color: color,
-          height: 1.05,
-          letterSpacing: -0.5,
-        );
+        (textStyle ??
+                theme.textTheme.displayMedium?.copyWith(
+                  fontWeight: FontWeight.w400,
+                  height: 1.05,
+                  letterSpacing: -0.5,
+                ))
+            ?.copyWith(color: color);
     final currencyStyle = theme.textTheme.displaySmall?.copyWith(
       fontSize: decimalFontSize,
       fontWeight: FontWeight.w400,
@@ -159,6 +167,8 @@ class _AmountFieldState extends State<AmountField> {
                   Text(currencySymbol, style: currencyStyle),
                   const SizedBox(width: 10),
                 ],
+                if (widget.sign case final sign?)
+                  ExcludeSemantics(child: Text(sign, style: amountStyle)),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 300),
                   child: IntrinsicWidth(child: amountField),

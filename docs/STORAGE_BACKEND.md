@@ -8,7 +8,7 @@ For where this fits in the wider codebase, see [caravella_core reference § Stor
 
 `IExpenseGroupRepository` (`packages/caravella_core/lib/data/expense_group_repository.dart`) — 18 methods, all returning `StorageResult<T>` (`unwrap()`/`unwrapOr(fallback)`/`map()`). **Never depend on a concrete repository directly** — always go through `ExpenseGroupStorageV2` or this interface, so tests can hand the app a database of their own.
 
-`ExpenseGroupValidator` (same file): `validate(group)` (empty title/currency, `startDate ≤ endDate`, duplicate participant/category IDs, non-positive expense amounts, dangling `paidBy`/category references) and `validateDataIntegrity(groups)` (duplicate group IDs, more than one pinned-and-non-archived group).
+`ExpenseGroupValidator` (same file): `validate(group)` (empty title/currency, `startDate ≤ endDate`, duplicate participant/category IDs, zero or missing expense amounts, dangling `paidBy`/category references; a negative amount is money in, #877, `ExpenseDetails.isIncome`, stored as is in `expenses.amount`) and `validateDataIntegrity(groups)` (duplicate group IDs, more than one pinned-and-non-archived group).
 
 ## Backend 1: SQLite (default) — `SqliteExpenseGroupRepository`
 
