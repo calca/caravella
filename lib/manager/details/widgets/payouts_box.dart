@@ -188,11 +188,17 @@ class _PayoutsBoxState extends State<PayoutsBox> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(way.kind.label, style: AppTextStyles.subtle(context)),
-                    Text(
-                      way.display,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                    // An IBAN stays on one line, read in groups of four.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        way.display,
+                        maxLines: 1,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
                     ),
                   ],
@@ -389,6 +395,13 @@ class PayoutBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
+    Widget initials(String text) => Text(
+      text,
+      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        color: s.onPrimaryContainer,
+        fontWeight: FontWeight.w700,
+      ),
+    );
     return ExcludeSemantics(
       child: Container(
         width: 36,
@@ -398,18 +411,17 @@ class PayoutBadge extends StatelessWidget {
           color: s.primaryContainer,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
-        child: Text(
-          switch (kind) {
-            PayoutKind.paypal => 'PP',
-            PayoutKind.revolut => 'R',
-            PayoutKind.satispay => 'S',
-            PayoutKind.iban => 'IBAN',
-          },
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+        child: switch (kind) {
+          // A bank, not four letters squeezed in the square.
+          PayoutKind.iban => Icon(
+            Icons.account_balance_rounded,
+            size: 20,
             color: s.onPrimaryContainer,
-            fontWeight: FontWeight.w700,
           ),
-        ),
+          PayoutKind.paypal => initials('PP'),
+          PayoutKind.revolut => initials('R'),
+          PayoutKind.satispay => initials('S'),
+        },
       ),
     );
   }

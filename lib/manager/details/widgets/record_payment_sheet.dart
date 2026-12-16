@@ -21,6 +21,8 @@ Future<SettlePayment?> showRecordPaymentSheet(
 }) => showAppBottomSheet<SettlePayment>(
   context: context,
   isScrollControlled: true,
+  // With the keyboard up for a way, the sheet stops under the status bar.
+  useSafeArea: true,
   builder: (_) => RecordPaymentSheet(
     group: group,
     from: from,
