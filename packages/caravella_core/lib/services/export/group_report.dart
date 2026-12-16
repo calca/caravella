@@ -144,6 +144,8 @@ class GroupReport {
       for (final p in among) {
         share[p.id] = (share[p.id] ?? 0) + amount / among.length;
       }
+      // Categories count spending only, as the statistics do (#877).
+      if (e.isIncome) continue;
       byCategory[e.category.id] = (byCategory[e.category.id] ?? 0) + amount;
       names[e.category.id] = e.category.name;
     }
@@ -165,7 +167,8 @@ class GroupReport {
           ),
     ];
     final categories = [
-      for (final e in byCategory.entries) ReportCategory(names[e.key]!, e.value),
+      for (final e in byCategory.entries)
+        ReportCategory(names[e.key]!, e.value),
     ]..sort((a, b) => b.total.compareTo(a.total));
 
     return GroupReport._(

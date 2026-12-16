@@ -24,9 +24,9 @@ void main() {
     await initializeDateFormatting('it');
     dir = Directory.systemTemp.createTempSync('pdf_report');
     photo = '${dir.path}/receipt.jpg';
-    File(photo).writeAsBytesSync(
-      img.encodeJpg(img.Image(width: 1600, height: 1200)),
-    );
+    File(
+      photo,
+    ).writeAsBytesSync(img.encodeJpg(img.Image(width: 1600, height: 1200)));
     File('${dir.path}/invoice.pdf').writeAsStringSync('%PDF-1.4');
   });
 
@@ -107,6 +107,42 @@ void main() {
     expect(c.attachments, isEmpty);
     expect(c.categories.first.$1, 'Stay');
     expect(c.categories.first.$2, 1.0);
+  });
+
+  test('money in (#877): "+", "Money in", not in the categories', () {
+    final g = group();
+    final withDeposit = g.copyWith(
+      expenses: [
+        ...g.expenses,
+        ExpenseDetails(
+          name: 'Deposit back',
+          category: stay,
+          amount: -120,
+          paidBy: anna,
+          date: DateTime(2026, 9, 6),
+        ),
+      ],
+    );
+    final report = GroupReport.build(withDeposit, const ReportPeriod.all());
+    final c = PdfReportExporter.content(
+      report,
+      en,
+      withAttachments: false,
+      now: DateTime(2026, 12, 8),
+      letter: false,
+    );
+    final deposit = c.expenses.last;
+    expect(deposit.name, 'Deposit back');
+    expect(deposit.category, 'Money in');
+    expect(deposit.amount, startsWith('+'));
+    expect(deposit.amount, contains('120.00'));
+    // Stay is only the hotel: the deposit back isn't spending.
+    expect(
+      report.categories.firstWhere((cat) => cat.name == 'Stay').total,
+      300,
+    );
+    // The total is net, as the group's header.
+    expect(report.total, 300 + 94.5 + 60 - 120);
   });
 
   test('a month: its name as the period, and the month in the file name', () {

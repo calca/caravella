@@ -202,13 +202,18 @@ class PdfReportExporter {
         (
           date: short.format(e.date),
           name: e.name?.trim().isNotEmpty == true ? e.name!.trim() : '—',
-          category: e.category.name,
+          // Money in (#877) as in the list: "Money in", "+120,00 €".
+          category: e.isIncome ? loc.kind_income : e.category.name,
           paidBy: e.paidBy.name,
-          amount: money(e.amount ?? 0),
+          amount: CurrencyDisplay.formatEntryText(
+            e.amount ?? 0,
+            group.currency,
+            Locale(locale),
+          ),
           detail: [
             if (e.original case final o?)
-              CurrencyDisplay.formatLocalizedText(
-                o.amount,
+              CurrencyDisplay.formatEntryText(
+                e.isIncome ? -o.amount.abs() : o.amount,
                 o.symbol,
                 Locale(locale),
               ),

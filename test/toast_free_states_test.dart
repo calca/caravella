@@ -92,6 +92,7 @@ void main() {
           onShareOfx: () => taps.add('ofx-share'),
           onDownloadMarkdown: () => taps.add('md-save'),
           onShareMarkdown: () => taps.add('md-share'),
+          onPdf: () => taps.add('pdf'),
         ),
       ),
     );
