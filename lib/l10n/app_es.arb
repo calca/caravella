@@ -1304,6 +1304,7 @@
   ,"pdf_attachments": "Recibos y fotos"
   ,"pdf_attachments_hint": "Al final, en pequeño · el archivo pesa más (unos {size})"
   ,"pdf_total_spent": "Gasto total"
+  ,"pdf_money_in": "Ingresos"
   ,"pdf_expenses": "Gastos"
   ,"pdf_payments": "Pagos"
   ,"pdf_by_person": "Por persona"

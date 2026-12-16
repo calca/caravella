@@ -1282,6 +1282,7 @@
   ,"pdf_attachments": "Ricevute e foto"
   ,"pdf_attachments_hint": "In fondo, in piccolo · il file pesa di più (circa {size})"
   ,"pdf_total_spent": "Spesa totale"
+  ,"pdf_money_in": "Entrate"
   ,"pdf_expenses": "Spese"
   ,"pdf_payments": "Pagamenti"
   ,"pdf_by_person": "Riepilogo per persona"

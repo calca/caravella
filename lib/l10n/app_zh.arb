@@ -1602,6 +1602,7 @@
   ,"pdf_attachments": "收据和照片"
   ,"pdf_attachments_hint": "以小图附在末尾 · 文件会更大（约 {size}）"
   ,"pdf_total_spent": "总支出"
+  ,"pdf_money_in": "收入"
   ,"pdf_expenses": "支出"
   ,"pdf_payments": "付款"
   ,"pdf_by_person": "按人汇总"

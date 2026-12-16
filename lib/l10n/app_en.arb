@@ -1718,6 +1718,8 @@
   ,"@pdf_attachments_hint": {"description": "Under the receipts option: where they go and the estimated file size", "placeholders": {"size": {"type": "String"}}}
   ,"pdf_total_spent": "Total spent"
   ,"@pdf_total_spent": {"description": "PDF report: total of the period's expenses"}
+  ,"pdf_money_in": "Money in"
+  ,"@pdf_money_in": {"description": "PDF report: money that came back in the period (#877), next to the total spent"}
   ,"pdf_expenses": "Expenses"
   ,"@pdf_expenses": {"description": "PDF report: expenses heading and count label"}
   ,"pdf_payments": "Payments"

@@ -261,7 +261,18 @@ class PdfReportExporter {
       letter: letter ?? usesLetter(),
       footer: loc.pdf_footer(day.format(now ?? DateTime.now())),
       tiles: [
-        (loc.pdf_total_spent, money(report.total)),
+        // Spending, and money in beside it when there is some (#877): the
+        // categories below add up to the first.
+        (loc.pdf_total_spent, money(report.spent)),
+        if (report.moneyIn > 0)
+          (
+            loc.pdf_money_in,
+            CurrencyDisplay.formatEntryText(
+              -report.moneyIn,
+              group.currency,
+              Locale(locale),
+            ),
+          ),
         (loc.pdf_expenses, '${report.expenses.length}'),
         if (report.payments.isNotEmpty)
           (

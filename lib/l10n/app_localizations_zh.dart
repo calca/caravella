@@ -3627,6 +3627,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pdf_total_spent => '总支出';
 
   @override
+  String get pdf_money_in => '收入';
+
+  @override
   String get pdf_expenses => '支出';
 
   @override

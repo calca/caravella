@@ -141,8 +141,17 @@ void main() {
       report.categories.firstWhere((cat) => cat.name == 'Stay').total,
       300,
     );
-    // The total is net, as the group's header.
+    // Spent and money in side by side; the categories add up to the first.
+    expect(report.spent, 300 + 94.5 + 60);
+    expect(report.moneyIn, 120);
     expect(report.total, 300 + 94.5 + 60 - 120);
+    expect(c.tiles.map((t) => t.$1), [
+      'Total spent',
+      'Money in',
+      'Expenses',
+      'Payments',
+    ]);
+    expect(c.tiles[1].$2, startsWith('+'));
   });
 
   test('a month: its name as the period, and the month in the file name', () {

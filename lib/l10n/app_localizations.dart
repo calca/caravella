@@ -6600,6 +6600,12 @@ abstract class AppLocalizations {
   /// **'Total spent'**
   String get pdf_total_spent;
 
+  /// PDF report: money that came back in the period (#877), next to the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get pdf_money_in;
+
   /// PDF report: expenses heading and count label
   ///
   /// In en, this message translates to:

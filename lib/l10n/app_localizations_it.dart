@@ -3785,6 +3785,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pdf_total_spent => 'Spesa totale';
 
   @override
+  String get pdf_money_in => 'Entrate';
+
+  @override
   String get pdf_expenses => 'Spese';
 
   @override

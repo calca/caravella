@@ -3770,6 +3770,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdf_total_spent => 'Total spent';
 
   @override
+  String get pdf_money_in => 'Money in';
+
+  @override
   String get pdf_expenses => 'Expenses';
 
   @override

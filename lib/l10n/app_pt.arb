@@ -1280,6 +1280,7 @@
   ,"pdf_attachments": "Recibos e fotos"
   ,"pdf_attachments_hint": "No final, em tamanho pequeno · o arquivo fica mais pesado (cerca de {size})"
   ,"pdf_total_spent": "Total gasto"
+  ,"pdf_money_in": "Entradas"
   ,"pdf_expenses": "Despesas"
   ,"pdf_payments": "Pagamentos"
   ,"pdf_by_person": "Por pessoa"
