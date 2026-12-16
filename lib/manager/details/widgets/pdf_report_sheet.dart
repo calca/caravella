@@ -96,8 +96,9 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
     final theme = Theme.of(context);
     final locale = gloc.localeName;
     final report = _report;
+    // What was spent, as the report's first tile (money in left out).
     final money = CurrencyDisplay.formatLocalizedText(
-      report.total,
+      report.spent,
       widget.group.currency,
       Locale(locale),
     );
