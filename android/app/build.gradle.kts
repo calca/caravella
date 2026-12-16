@@ -10,8 +10,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Explicit override (Gradle property or env var) forces the same value for every flavor.
-// Without one, the widget defaults on for dev/staging and off for prod (see per-flavor resValue below).
+// The home-screen widget (#863) is on in every flavor since 2.7. An explicit
+// override (Gradle property or env var) turns it off (or on) for every flavor.
 val enableAndroidWidgetOverride: Boolean? = (project.findProperty("enableAndroidWidget") as? String)?.toBoolean()
     ?: System.getenv("ENABLE_ANDROID_WIDGET")?.toBoolean()
 
@@ -89,7 +89,7 @@ android {
             dimension = "environment"
             resValue("string", "app_name", "Caravella")
             manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
-            resValue("bool", "enable_android_widget", (enableAndroidWidgetOverride ?: false).toString())
+            resValue("bool", "enable_android_widget", (enableAndroidWidgetOverride ?: true).toString())
         }
     }
 

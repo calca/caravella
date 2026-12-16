@@ -1,3 +1,17 @@
+## 2.6.0 (14.12.2026)
+
+- **Novedad**: Importa desde otra app: Grupos › + › «Importar de…» crea un grupo a partir de una exportación de Splitwise o de cualquier archivo CSV, con una vista previa antes de crear nada
+- **Novedad**: Gastos solo para algunas personas: en los detalles del gasto, elige para quién es, como una pizza para Luca o un taxi para dos; los saldos y las exportaciones lo tienen en cuenta
+- **Novedad**: Saldar cuentas › Registrar un pago: cualquier pago entre dos personas, por un préstamo o una devolución; ahora un pago sugerido también se puede pagar en parte
+- **Novedad**: Grupos compartidos: las fotos y los adjuntos viajan entre vuestros teléfonos (Wi-Fi; las fotos también por Bluetooth; Google Drive entre tus dispositivos), y ahora las copias de seguridad los guardan
+- **Novedad**: Comparte otro grupo con un teléfono ya emparejado, sin un nuevo QR: el otro teléfono lo acepta o lo rechaza desde su página de Grupos
+- **Mejoras**: La sincronización es una sola página; desliza el Inicio hacia abajo para sincronizar, y el círculo del grupo respira mientras se sincroniza
+- **Mejoras**: Cuando otro teléfono cambia el gasto que estás editando, lo ves y eliges: el suyo o el tuyo
+- **Mejoras**: Archivar un grupo o quitarlo de un teléfono ahora llega también a los demás teléfonos
+- **Mejoras**: Detalles del gasto más claros: una fila para fecha, para quién, lugar, adjuntos y nota, todo a la vista; en Saldos, los nombres completos
+- **Correcciones**: El historial de sincronización se conserva tras reiniciar, y el texto de la búsqueda cabe en teléfonos estrechos
+- **Correcciones**: Teléfonos con versiones distintas ya no pierden un cambio que el otro aún no podía leer: llega tras actualizar
+
 ## 2.5.2 (05.12.2026)
 
 - **Correcciones**: La foto de un grupo o los adjuntos de un gasto ya no desaparecen tras sincronizar con otro teléfono
@@ -25,35 +39,3 @@
 - **Mejoras**: Atrás predictivo en Android, el mismo movimiento suave en todos los paneles, mejor TalkBack y texto grande
 - **Correcciones**: La sincronización ya no pierde gastos cuando dos teléfonos cambian un grupo a la vez
 - **Correcciones**: Elegir el lugar se abre donde estás, el calendario muestra el mes entero y los avisos y la nota ya no quedan bajo los botones
-
-## 2.4.4 (12.11.2026)
-
-- **Cambios**: El botón para añadir un gasto solo aparece en Gastos, así ya no tapa los pagos ni los gráficos
-- **Correcciones**: Los grupos con muchos gastos se pueden volver a compartir por Bluetooth
-- **Correcciones**: Un gasto dicho por voz con solo el importe ("20 euros") ya no se pierde: se abre el formulario para añadir el nombre
-- **Correcciones**: Unirse a un grupo: si no permites la cámara, Caravella explica para qué la necesita, con Abrir ajustes, en lugar de pedirla una y otra vez
-
-## 2.4.3 (11.11.2026)
-
-- **Cambios**: La sincronización de tus dispositivos a través de Google Drive queda oculta hasta que esté lista: llega en la próxima versión. La copia de seguridad en Google Drive funciona como antes
-
-## 2.4.2 (11.11.2026)
-
-- **Correcciones**: Un grupo eliminado sigue eliminado: ya no vuelve a aparecer después de sincronizar con otro teléfono
-- **Correcciones**: Los cambios hechos en un teléfono llegan al otro, sea cual sea el que inicie la sincronización
-
-## 2.4.1 (10.11.2026)
-
-- **Mejoras**: La sincronización con un teléfono que tiene un Caravella más reciente espera a que actualices, en lugar de perder lo que añadió la nueva versión
-- **Mejoras**: Una copia hecha por un Caravella más reciente te pide actualizar antes de restaurarla
-
-## 2.4.0 (09.11.2026)
-
-- **Novedad**: Compartir un grupo es un solo recorrido: **Invitar un dispositivo** muestra el código QR y hace visible el teléfono a los teléfonos cercanos por Bluetooth; en el otro teléfono, **Unirse a un grupo** lee el código o muestra los teléfonos cercanos
-- **Novedad**: Dos interruptores de privacidad en Sincroniza con otros, **Sincronizar por Wi-Fi** y **Sincronizar por Bluetooth**: con los dos apagados, el teléfono no es visible para nadie
-- **Novedad**: Los dispositivos vinculados dicen cómo están, y **Actualizar ahora** actualiza por Wi-Fi o, si hace falta, por Bluetooth
-- **Novedad**: Saldar cuentas propone el menor número de pagos posible
-- **Mejoras**: Un grupo con un color se ve como uno con una foto, y un grupo nuevo muestra su tarjeta mientras lo creas
-- **Mejoras**: Cuando la sincronización tiene un problema, Ajustes › Sincronización explica qué arreglar; menos mensajes en la parte inferior de la pantalla, y los problemas aparecen donde ocurren
-- **Mejoras**: Añadir un gasto es más fluido: las listas de personas y categorías se abren dentro del panel, y «Más detalles» amplía el panel hasta la página completa; la página del grupo usa el mismo panel rápido que el Inicio
-- **Correcciones**: El lugar de un gasto se puede cambiar en el mapa; la app se abre en el idioma del teléfono; el dictado por voz ya no pide el permiso de Dispositivos cercanos; la versión de F-Droid puede leer el código QR para unirse a un grupo

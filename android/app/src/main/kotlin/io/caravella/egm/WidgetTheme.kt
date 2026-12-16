@@ -1,10 +1,13 @@
 package io.caravella.egm
 
+import android.app.WallpaperColors
+import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.unit.ColorProvider
@@ -18,40 +21,9 @@ import androidx.glance.color.ColorProvider as GlanceDayNightColorProvider
 internal val WidgetCompactPadding = 6.dp
 internal val WidgetOuterRadius = 24.dp
 
-// 2x2's uniform inset (same value on every edge, including around the CTA
-// button) and inter-line spacing.
-internal val WidgetCellPadding = 12.dp
-internal val WidgetMinimalSpacing = 4.dp
-internal val WidgetLabelTextSize = 18.sp
-internal val WidgetCompactValueTextSize = 24.sp
-
-// 1x1 is much narrower/shorter than 2x2 (57x51dp vs 130x117dp), so its group
-// name label and value share the cell at smaller sizes than the 2x2 variants.
-internal val WidgetMicroLabelTextSize = 10.sp
-internal val WidgetMicroValueTextSize = 15.sp
-
-// The 2x2 layout's "week" line, styled as a small colored chip instead of
-// plain secondary text — a bit of branded color without adding clutter.
-internal val WidgetWeekPillRadius = 10.dp
-internal val WidgetWeekPillHorizontalPadding = 7.dp
-internal val WidgetWeekPillTextSize = 12.sp
-
-// Deliberately asymmetric — not a mistake. RemoteViews' TextView (Glance's Text
-// has no way to turn off `includeFontPadding`) reserves visibly more invisible
-// leading above the glyphs than below them, so even with the Box's own
-// `contentAlignment = Alignment.Center`, equal top/bottom padding still measured
-// the visible glyphs sitting ~2x closer to the pill's bottom edge than its top
-// (measured directly off a rendered screenshot: ~10dp top vs ~5dp bottom with
-// 2dp/2dp padding). These values compensate for that so the glyphs land centered.
-internal val WidgetWeekPillTopPadding = 1.dp
-internal val WidgetWeekPillBottomPadding = 6.dp
-
-// The 2x2 layout's only CTA — a fixed-size square (not padding-around-text,
-// which renders non-square since a single "+" glyph is taller than it is wide)
-// pinned bottom-end of the cell. Sized close to Android's 48dp recommended
-// minimum touch target, since the 130x117dp cell has the room for it.
+// The 2x2 layout's "+" (#863): round, top-end of the cell, next to the
+// group's name. Close to Android's 48dp minimum touch target.
 internal val WidgetCtaButtonSize = 44.dp
-internal val WidgetCtaButtonRadius = 16.dp
 internal val WidgetCtaButtonTextSize = 22.sp
 
 /**
@@ -78,14 +50,18 @@ internal fun ColorProvider(day: Color, night: Color): ColorProvider {
 // effect (same 0xE6 value) shipped back when the real bug was full
 // transparency on every device, made it impossible to tell intended alpha
 // from the bug, and was reverted to fully opaque as a debugging step.
-internal val WidgetSurfaceColor = ColorProvider(
-    Color(0xE6FFFFFF), // Light mode
-    Color(0xE6181A1B), // Dark mode
-)
+internal val WidgetSurfaceLight = Color(0xE6FFFFFF)
+internal val WidgetSurfaceDark = Color(0xE6181A1B)
 
 internal val EmphasisTextColor = ColorProvider(
     Color(0xFF1D1A24), // Light mode
     Color(0xFFF4EEFF), // Dark mode
+)
+
+/** "Today" on the plain surface: [EmphasisTextColor], faint. */
+internal val EmphasisMutedColor = ColorProvider(
+    Color(0xB31D1A24),
+    Color(0xB3F4EEFF),
 )
 
 // Static palette used when Material You dynamic color isn't available (API <31,
@@ -102,34 +78,20 @@ private val FallbackCtaButtonTextColor = ColorProvider(
     Color(0xFF003D36), // Dark mode (onPrimary)
 )
 
-private val FallbackWeekPillSurface = ColorProvider(
-    Color(0xFFB2DFDB), // Light mode (primaryContainer)
-    Color(0xFF00695C), // Dark mode (primaryContainer)
-)
-
-private val FallbackWeekPillTextColor = ColorProvider(
-    Color(0xFF000000), // Light mode (onPrimaryContainer)
-    Color(0xFFFFFFFF), // Dark mode (onPrimaryContainer)
-)
-
-/** The widget's branded accent surfaces — the 2x2 layout's CTA button and "week" chip. */
+/** The widget's branded accent surfaces: the 2x2 layout's "+" button. */
 internal data class WidgetAccentColors(
     val ctaSurface: ColorProvider,
     val ctaText: ColorProvider,
-    val weekPillSurface: ColorProvider,
-    val weekPillText: ColorProvider,
 )
 
 private val FallbackWidgetAccentColors = WidgetAccentColors(
     ctaSurface = FallbackCtaButtonSurface,
     ctaText = FallbackCtaButtonTextColor,
-    weekPillSurface = FallbackWeekPillSurface,
-    weekPillText = FallbackWeekPillTextColor,
 )
 
 /**
  * Resolves the widget's accent colors from the device's Material You wallpaper
- * palette (Android 12+), so the CTA button and "week" chip follow the user's
+ * palette (Android 12+), so the "+" button follows the user's
  * chosen system theme instead of a fixed color — matching the rest of the app,
  * which already supports dynamic color. Falls back to the static teal palette
  * on older Android versions, or if the system palette can't be resolved.
@@ -142,10 +104,55 @@ internal fun widgetAccentColors(context: Context): WidgetAccentColors {
         WidgetAccentColors(
             ctaSurface = ColorProvider(day = light.primary, night = dark.primary),
             ctaText = ColorProvider(day = light.onPrimary, night = dark.onPrimary),
-            weekPillSurface = ColorProvider(day = light.primaryContainer, night = dark.primaryContainer),
-            weekPillText = ColorProvider(day = light.onPrimaryContainer, night = dark.onPrimaryContainer),
         )
     } catch (_: Exception) {
         FallbackWidgetAccentColors
     }
+}
+
+/**
+ * The "+" colors [widgetAccentColors] gives, for the current day/night mode,
+ * as ARGB: the setup's Flutter preview draws its "+" with them. Null before
+ * Android 12 or if the system palette can't be resolved (the preview then
+ * keeps the app's teal, which is the widget's fallback too).
+ */
+internal fun widgetAccentArgb(context: Context): Pair<Int, Int>? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    return try {
+        val night = (context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val scheme = if (night) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        scheme.primary.toArgb() to scheme.onPrimary.toArgb()
+    } catch (_: Exception) {
+        null
+    }
+}
+
+/**
+ * Whether the wallpaper is light enough for dark text, as Android tells
+ * launchers (Android 12+; false before, or when it can't tell). A widget
+ * whose background is mostly see-through takes its text color from this.
+ */
+internal fun wallpaperPrefersDarkText(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+    return try {
+        val colors = WallpaperManager.getInstance(context)
+            .getWallpaperColors(WallpaperManager.FLAG_SYSTEM) ?: return false
+        colors.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
+    } catch (_: Exception) {
+        false
+    }
+}
+
+/** Text over the wallpaper: dark on a light one, else white. */
+internal fun onWallpaperTextColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0xFF1D1B20) else Color.White
+    return ColorProvider(color, color)
+}
+
+/** "Today" over the wallpaper: the text color, faint. */
+internal fun onWallpaperMutedColor(context: Context): ColorProvider {
+    val color = if (wallpaperPrefersDarkText(context)) Color(0xB31D1B20) else Color(0xB3FFFFFF)
+    return ColorProvider(color, color)
 }

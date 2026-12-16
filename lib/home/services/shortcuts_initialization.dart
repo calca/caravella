@@ -4,6 +4,7 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 
 import '../../manager/details/pages/expense_group_detail_page.dart';
 import '../../services/notification_manager.dart';
+import 'widget_summaries.dart';
 
 /// Service for initializing and managing platform shortcuts
 /// This provides the UI-specific implementation for the core shortcuts navigation service
@@ -21,6 +22,8 @@ class ShortcutsInitialization {
       ShortcutsNavigationService.handleShortcutTap,
     );
     await PlatformHomeWidgetManager.initializeTapHandling(_handleHomeWidgetTap);
+    // What each group's widget shows (#863), saved with every refresh.
+    PlatformHomeWidgetManager.summaries = WidgetSummaries.build;
     // The shortcuts themselves are refreshed by Home once its groups are
     // loaded: doing it here read every group and waited for Android before
     // the first frame.

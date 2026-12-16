@@ -29,8 +29,9 @@ Future<T?> showFloatingActionMenu<T>({
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: Theme.of(context).colorScheme.surfaceContainer
-        .withValues(alpha: 0.86),
+    barrierColor: Theme.of(
+      context,
+    ).colorScheme.surfaceContainer.withValues(alpha: 0.86),
     transitionDuration: reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 200),
@@ -64,42 +65,47 @@ class _FloatingActionMenu<T> extends StatelessWidget {
         alignment: Alignment.bottomRight,
         child: Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              for (final item in items) ...[
-                Material(
-                  color: s.raisedSurface,
-                  elevation: 3,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
+          // Every item as wide as the widest, icon and label at its start:
+          // each one used to be as wide as its own label, three different
+          // left edges (found on the phones, 2026-12-09).
+          child: IntrinsicWidth(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final item in items) ...[
+                  Material(
+                    color: s.raisedSurface,
+                    elevation: 3,
                     borderRadius: BorderRadius.circular(16),
-                    onTap: () => Navigator.of(context).pop(item.value),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 52),
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 8, 18, 8),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(item.icon, color: s.primary),
-                            const SizedBox(width: 12),
-                            Text(
-                              item.label,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => Navigator.of(context).pop(item.value),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 52),
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 18, 8),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(item.icon, color: s.primary),
+                              const SizedBox(width: 12),
+                              Text(
+                                item.label,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
+                  const SizedBox(height: 12),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

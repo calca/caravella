@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title
@@ -6258,23 +6258,107 @@ abstract class AppLocalizations {
   /// **'No expense found in this file'**
   String get import_nothing;
 
-  /// Pay sheet title (#876): who pays whom how much
+  /// Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)
   ///
   /// In en, this message translates to:
-  /// **'{from} gives {amount} to {to}'**
-  String settle_pay_title(String from, String amount, String to);
+  /// **'Today'**
+  String get widget_today_caption;
 
-  /// Button opening PayPal or Revolut
+  /// Widget setup sheet title
   ///
   /// In en, this message translates to:
-  /// **'Pay with {service}'**
-  String settle_pay_with(String service);
+  /// **'Widget'**
+  String get widget_config_title;
 
-  /// Under the pay buttons
+  /// Widget setup sheet: label above the list of groups
   ///
   /// In en, this message translates to:
-  /// **'Caravella only opens the app or copies the details: you pay there, then mark it as paid.'**
-  String get settle_pay_note;
+  /// **'Group'**
+  String get widget_config_group;
+
+  /// Widget setup sheet: label of the background opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get widget_config_background;
+
+  /// Widget setup sheet: left end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get widget_config_transparent;
+
+  /// Widget setup sheet: right end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get widget_config_solid;
+
+  /// Widget setup sheet: saves and closes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get widget_config_done;
+
+  /// Widget setup sheet when there is no active group
+  ///
+  /// In en, this message translates to:
+  /// **'No active group yet: create one in the app'**
+  String get widget_config_empty;
+
+  /// Widget setup sheet: screen reader label of the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Widget preview'**
+  String get widget_config_preview;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
+
+  /// Balances, a group with one person: under their name, the amount on the right is what they paid in all
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get balance_alone_paid;
+
+  /// Balances, a group with one person: under the card
+  ///
+  /// In en, this message translates to:
+  /// **'You’re the only one in this group: add someone to split the expenses.'**
+  String get balances_alone_hint;
+
+  /// Payment sheet opened from Settle up: shares a reminder to the person who pays
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remind_person(String name);
 
   /// Tooltip: copy the IBAN or phone number
   ///
@@ -6288,35 +6372,41 @@ abstract class AppLocalizations {
   /// **'Copied'**
   String get settle_pay_copied;
 
-  /// Screen reader hint of a payment to make
-  ///
-  /// In en, this message translates to:
-  /// **'Pay or mark as paid'**
-  String get settle_pay_hint;
-
   /// How a person gets paid (#876)
   ///
   /// In en, this message translates to:
   /// **'How does {name} get paid?'**
   String payouts_title(String name);
 
-  /// In the pay sheet when the person has no ways
+  /// Payment sheet from Settle up: the box with how the receiver gets paid (#876)
   ///
   /// In en, this message translates to:
-  /// **'Add IBAN, PayPal, Revolut or Satispay: they go in the reminder and here.'**
-  String get payouts_hint;
+  /// **'How to pay {name}'**
+  String payouts_box_title(String name);
 
-  /// Button opening the ways sheet
+  /// Button: open PayPal or Revolut with the payment
   ///
   /// In en, this message translates to:
-  /// **'Add a way'**
-  String get payouts_add;
+  /// **'Open'**
+  String get payouts_open;
 
-  /// Link to edit a person’s ways
+  /// Button: add how a person gets paid
   ///
   /// In en, this message translates to:
-  /// **'Edit how {name} gets paid'**
-  String payouts_edit(String name);
+  /// **'Add'**
+  String get payouts_add_short;
+
+  /// Button under the ways a person gets paid
+  ///
+  /// In en, this message translates to:
+  /// **'Add another way'**
+  String get payouts_add_another;
+
+  /// Under How does Anna get paid?: the services
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN, PayPal, Revolut or Satispay'**
+  String get payouts_services;
 
   /// In the ways sheet
   ///

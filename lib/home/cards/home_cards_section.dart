@@ -271,16 +271,20 @@ class _HomeCardsSectionState extends State<HomeCardsSection> {
     }
     if (orchestrator == null) return scrollView;
     final sync = orchestrator;
+    // Always the same RefreshIndicator, only answering the pull while sync
+    // is on: wrapping the page when sync starts (just after launch, with a
+    // shared group) rebuilt all of Home, which flashed.
     return ValueListenableBuilder<bool>(
       valueListenable: sync.exchangeOn,
       child: scrollView,
-      builder: (context, on, child) => on
-          ? RefreshIndicator(
-              edgeOffset: MediaQuery.paddingOf(context).top,
-              onRefresh: () => pullToSync(context, sync),
-              child: child!,
-            )
-          : child!,
+      builder: (context, on, child) => RefreshIndicator(
+        edgeOffset: MediaQuery.paddingOf(context).top,
+        notificationPredicate: on
+            ? defaultScrollNotificationPredicate
+            : (_) => false,
+        onRefresh: () => pullToSync(context, sync),
+        child: child!,
+      ),
     );
   }
 

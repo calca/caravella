@@ -215,7 +215,7 @@ void main() {
     Finder inSheet(Finder f) =>
         find.descendant(of: find.byType(RecordPaymentSheet), matching: f);
 
-    testWidgets('the clock opens it filled in: Save pays it in full', (
+    testWidgets('the row opens it filled in: Mark as paid pays it in full', (
       tester,
     ) async {
       List<SettlePayment>? saved;
@@ -227,12 +227,12 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('Send reminder: Luca'), findsOneWidget);
-      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
       await tester.pumpAndSettle();
       expect(inSheet(find.text('50.00')), findsOneWidget);
+      expect(inSheet(find.text('Remind Luca')), findsOneWidget);
 
-      await tester.tap(inSheet(find.text('Save')));
+      await tester.tap(inSheet(find.text('Mark as paid')));
       await tester.pumpAndSettle();
       expect(saved, hasLength(1));
       expect(saved!.single.fromId, _luca.id);
@@ -250,10 +250,10 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
       await tester.pumpAndSettle();
       await tester.enterText(inSheet(find.byType(TextField)), '20');
-      await tester.tap(inSheet(find.text('Save')));
+      await tester.tap(inSheet(find.text('Mark as paid')));
       await tester.pumpAndSettle();
       expect(saved!.single.amount, 20);
     });
@@ -675,7 +675,8 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Send reminder: Luca'));
+    // Read-only (no payments callback): the row sends the reminder.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
     await tester.tap(find.text('Share balances'));
     expect(shared, [
       'Hi Luca! For “Rome” you owe 50.00 € to Anna.',

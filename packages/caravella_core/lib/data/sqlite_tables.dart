@@ -49,3 +49,10 @@ const String kTableGroupOffers = 'group_offers';
 /// time) and of the files other phones have and this one doesn't yet. See
 /// `FileRefs`.
 const String kTableFileRefs = 'file_refs';
+
+/// What each paired device has acknowledged (schema v20): how far it read
+/// this phone's deltas (`acked_until`, what the next delta starts from),
+/// how far this phone read its (`received_until`, sent back as `acked`),
+/// and the newest delta format it reads (`reads`, null for an app before
+/// 2.6, which reads up to 2). See `DeltaBuilder.buildDelta`.
+const String kTablePeerSyncState = 'peer_sync_state';

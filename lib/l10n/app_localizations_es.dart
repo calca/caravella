@@ -2585,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Ya no está emparejado: vuelve a emparejarlo desde «Sincroniza con otros»';
+      'Ya no está emparejado: vuelve a emparejarlo desde Configuración › Sincronización';
 
   @override
   String get sync_problem_peer_error =>
@@ -2639,7 +2639,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'En el otro teléfono: Configuración › Sincronización › Sincroniza con otros › Unirse a un grupo';
+      'En el otro teléfono: Configuración › Sincronización › Unirse a un grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visible para teléfonos cercanos';
@@ -3577,18 +3577,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
 
   @override
-  String settle_pay_title(String from, String amount, String to) {
-    return '$from da $amount a $to';
+  String get widget_today_caption => 'Hoy';
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Grupo';
+
+  @override
+  String get widget_config_background => 'Fondo';
+
+  @override
+  String get widget_config_transparent => 'Transparente';
+
+  @override
+  String get widget_config_solid => 'Sólido';
+
+  @override
+  String get widget_config_done => 'Listo';
+
+  @override
+  String get widget_config_empty =>
+      'Aún no hay grupos activos: crea uno en la app';
+
+  @override
+  String get widget_config_preview => 'Vista previa del widget';
+
+  @override
+  String get attachment_needs_update =>
+      'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
+
+  @override
+  String get authorship_you => 'ti';
+
+  @override
+  String get authorship_this_phone => 'en este teléfono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'en el teléfono $device';
   }
 
   @override
-  String settle_pay_with(String service) {
-    return 'Pagar con $service';
-  }
+  String get attachment_short => 'Adjunto';
 
   @override
-  String get settle_pay_note =>
-      'Caravella solo abre la app o copia los datos: pagas allí y luego lo marcas como pagado.';
+  String get balance_alone_paid => 'En total';
+
+  @override
+  String get balances_alone_hint =>
+      'Estás solo en el grupo: añade a alguien para dividir los gastos.';
+
+  @override
+  String remind_person(String name) {
+    return 'Recordar a $name';
+  }
 
   @override
   String settle_pay_copy(String what) {
@@ -3599,24 +3643,26 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settle_pay_copied => 'Copiado';
 
   @override
-  String get settle_pay_hint => 'Pagar o marcar como pagado';
-
-  @override
   String payouts_title(String name) {
     return '¿Cómo recibe el dinero $name?';
   }
 
   @override
-  String get payouts_hint =>
-      'Añade IBAN, PayPal, Revolut o Satispay: aparecen en el recordatorio y aquí.';
-
-  @override
-  String get payouts_add => 'Añadir una forma';
-
-  @override
-  String payouts_edit(String name) {
-    return 'Editar cómo recibe el dinero $name';
+  String payouts_box_title(String name) {
+    return 'Cómo pagar a $name';
   }
+
+  @override
+  String get payouts_open => 'Abrir';
+
+  @override
+  String get payouts_add_short => 'Añadir';
+
+  @override
+  String get payouts_add_another => 'Añadir otro modo';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut o Satispay';
 
   @override
   String get payouts_sheet_hint =>
