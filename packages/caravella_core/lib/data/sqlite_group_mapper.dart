@@ -9,6 +9,7 @@ import '../model/expense_location.dart';
 import '../model/expense_author.dart';
 import '../model/expense_group_type.dart';
 import '../model/group_budget.dart';
+import '../model/payout.dart';
 import '../model/second_currency.dart';
 import '../model/settle_payment.dart';
 import '../services/logging/logger_service.dart';
@@ -158,7 +159,33 @@ class SqliteGroupMapper {
         map['second_currency'],
         SecondCurrency.fromJson,
       ),
+      payouts: payoutsFromColumn(map['payouts']),
     );
+  }
+
+  /// The `payouts` column (#876): participant id → their ways, as JSON, for
+  /// the people in the group; null when nobody has any.
+  static String? payoutsToColumn(ExpenseGroup group) {
+    final ids = {for (final p in group.participants) p.id};
+    final json = payoutsToJson({
+      for (final MapEntry(:key, :value) in group.payouts.entries)
+        if (ids.contains(key)) key: value,
+    });
+    return json.isEmpty ? null : jsonEncode(json);
+  }
+
+  /// Reads the `payouts` column back; an unreadable one counts as none.
+  static Map<String, List<Payout>> payoutsFromColumn(Object? value) {
+    if (value is! String || value.isEmpty) return const {};
+    try {
+      return payoutsFromJson(jsonDecode(value));
+    } catch (e) {
+      LoggerService.warning(
+        'Unreadable payouts column, ignored: $e',
+        name: 'storage.sqlite',
+      );
+      return const {};
+    }
   }
 
   /// The `payments` column: a JSON list, or null when there are none.
@@ -248,6 +275,7 @@ class SqliteGroupMapper {
       'payments': paymentsToColumn(group.payments),
       ...budgetToColumns(group.budget),
       'second_currency': toJsonColumn(group.secondCurrency?.toJson()),
+      'payouts': payoutsToColumn(group),
       'device_id': deviceId,
       'updated_at': nowMs,
       'deleted': 0,

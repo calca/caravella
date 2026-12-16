@@ -20,17 +20,25 @@ import 'record_payment_sheet.dart';
 /// any payment between two people (#838). The new payments go to
 /// [onPaymentsChanged]; without it the rows are read-only.
 ///
+/// How each person gets paid (#876, canvas Pay27F1–F3): the payment sheet
+/// opened from a payment still to make has "How to pay Anna" above Mark as
+/// paid — open PayPal, copy the IBAN, or add Anna's ways right there, saved
+/// through [onPayoutsChanged]. The reminder carries them too.
+///
 /// [share] defaults to the system share sheet (overridable in tests).
 class GroupBalancesView extends StatelessWidget {
   final ExpenseGroup group;
   final Future<void> Function(String text) share;
   final Future<void> Function(List<SettlePayment> payments)? onPaymentsChanged;
+  final Future<void> Function(String participantId, List<Payout> payouts)?
+  onPayoutsChanged;
 
   const GroupBalancesView({
     super.key,
     required this.group,
     this.share = _systemShare,
     this.onPaymentsChanged,
+    this.onPayoutsChanged,
   });
 
   static Future<void> _systemShare(String text) =>
@@ -110,6 +118,8 @@ class GroupBalancesView extends StatelessWidget {
       double? amount,
       Future<void> Function()? onRemind,
     }) async {
+      final payee = to;
+      final save = onPayoutsChanged;
       final payment = await showRecordPaymentSheet(
         context,
         group: group,
@@ -117,11 +127,40 @@ class GroupBalancesView extends StatelessWidget {
         to: to,
         amount: amount,
         onRemind: onRemind,
+        payouts: payee == null || amount == null
+            ? null
+            : group.payoutsOf(payee),
+        onPayoutsChanged: payee == null || save == null
+            ? null
+            : (ways) => save(payee, ways),
       );
       if (payment != null && onChanged != null) {
         await onChanged([...group.payments, payment]);
       }
     }
+
+    // The reminder, with how the receiver gets paid (#876).
+    String reminder(
+      Settlement st,
+      ExpenseParticipant from,
+      ExpenseParticipant to,
+    ) => [
+      gloc.balance_reminder_message(
+        from.name,
+        group.title,
+        money(st.amount),
+        to.name,
+      ),
+      if (group.payoutsOf(to.id) case final ways when ways.isNotEmpty) ...[
+        '',
+        for (final w in ways)
+          w.reminderLine(
+            amount: st.amount,
+            currencyCode: group.currencyCode,
+            holder: to.name,
+          ),
+      ],
+    ].join('\n');
 
     Widget card(List<Widget> children) => CardOutline(
       borderRadius: BorderRadius.circular(20),
@@ -230,26 +269,13 @@ class GroupBalancesView extends StatelessWidget {
                       // paid in full or in part (#838), or remind who pays.
                       // Read-only without a callback: the reminder alone.
                       onTap: onChanged == null
-                          ? () => share(
-                              gloc.balance_reminder_message(
-                                from.name,
-                                group.title,
-                                money(settlements[i].amount),
-                                to.name,
-                              ),
-                            )
+                          ? () => share(reminder(settlements[i], from, to))
                           : () => record(
                               from: settlements[i].fromId,
                               to: settlements[i].toId,
                               amount: settlements[i].amount,
-                              onRemind: () => share(
-                                gloc.balance_reminder_message(
-                                  from.name,
-                                  group.title,
-                                  money(settlements[i].amount),
-                                  to.name,
-                                ),
-                              ),
+                              onRemind: () =>
+                                  share(reminder(settlements[i], from, to)),
                             ),
                       tapHint: onChanged == null
                           ? gloc.send_reminder

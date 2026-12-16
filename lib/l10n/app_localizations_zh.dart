@@ -3477,4 +3477,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String remind_person(String name) {
     return '提醒$name';
   }
+
+  @override
+  String settle_pay_copy(String what) {
+    return '复制$what';
+  }
+
+  @override
+  String get settle_pay_copied => '已复制';
+
+  @override
+  String payouts_title(String name) {
+    return '$name 怎么收款？';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return '如何付款给 $name';
+  }
+
+  @override
+  String get payouts_open => '打开';
+
+  @override
+  String get payouts_add_short => '添加';
+
+  @override
+  String get payouts_add_another => '添加其他方式';
+
+  @override
+  String get payouts_services => 'IBAN、PayPal、Revolut 或 Satispay';
+
+  @override
+  String get payouts_sheet_hint => '群组里的每个人都能看到。Caravella 从不转账。';
+
+  @override
+  String get payouts_hint_paypal => '用户名或 paypal.me 链接';
+
+  @override
+  String get payouts_hint_revolut => '@标签或 revolut.me 链接';
+
+  @override
+  String get payouts_hint_satispay => '手机号码';
+
+  @override
+  String get payouts_hint_iban => '可带空格';
+
+  @override
+  String get payouts_invalid => '格式似乎不对';
+
+  @override
+  String payouts_remove(String service) {
+    return '移除 $service';
+  }
 }
