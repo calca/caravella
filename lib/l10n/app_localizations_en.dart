@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Not paired any more: pair it again from “Sync with others”';
+      'Not paired any more: pair it again from Settings › Synchronization';
 
   @override
   String get sync_problem_peer_error =>
@@ -2628,7 +2628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'On the other phone: Settings › Synchronization › Sync with others › Join a group';
+      'On the other phone: Settings › Synchronization › Join a group';
 
   @override
   String get sync_invite_nearby_title => 'Visible to nearby phones';
@@ -3559,6 +3559,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get import_nothing => 'No expense found in this file';
+
+  @override
+  String get widget_today_caption => 'Today';
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Group';
+
+  @override
+  String get widget_config_background => 'Background';
+
+  @override
+  String get widget_config_transparent => 'Transparent';
+
+  @override
+  String get widget_config_solid => 'Solid';
+
+  @override
+  String get widget_config_done => 'Done';
+
+  @override
+  String get widget_config_empty =>
+      'No active group yet: create one in the app';
+
+  @override
+  String get widget_config_preview => 'Widget preview';
+
+  @override
+  String get attachment_needs_update =>
+      'It’s on the phone that added it: it arrives once that phone updates Caravella.';
+
+  @override
+  String get authorship_you => 'you';
+
+  @override
+  String get authorship_this_phone => 'on this phone';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'on the phone $device';
+  }
+
+  @override
+  String get attachment_short => 'Attachment';
+
+  @override
+  String get balance_alone_paid => 'In all';
+
+  @override
+  String get balances_alone_hint =>
+      'You’re the only one in this group: add someone to split the expenses.';
+
+  @override
+  String remind_person(String name) {
+    return 'Remind $name';
+  }
 
   @override
   String get kind_sheet_title => 'What are you adding?';

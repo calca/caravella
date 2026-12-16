@@ -30,11 +30,16 @@ class AddExpenseController {
   /// The group page uses it to highlight the new row.
   final void Function(ExpenseDetails expense)? onExpensePersisted;
 
+  /// Whether a save may ask for a Play Store rating. Off for the widget's
+  /// quick add, which closes as soon as the expense is saved.
+  final bool askForRating;
+
   const AddExpenseController({
     required this.group,
     required this.onExpenseAdded,
     this.onCategoryAdded,
     this.onExpensePersisted,
+    this.askForRating = true,
   });
 
   /// Shows the quick add expense bottom sheet, optionally pre-filled with
@@ -94,7 +99,7 @@ class AddExpenseController {
                 );
               }
 
-              RatingService.checkAndPromptForRating();
+              if (askForRating) RatingService.checkAndPromptForRating();
 
               // Notify parent that expense was added
               onExpenseAdded();
@@ -297,7 +302,7 @@ class AddExpenseController {
               );
             }
 
-            RatingService.checkAndPromptForRating();
+            if (askForRating) RatingService.checkAndPromptForRating();
 
             // Notify parent that expense was added
             onExpenseAdded();

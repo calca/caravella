@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title
@@ -6257,6 +6257,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No expense found in this file'**
   String get import_nothing;
+
+  /// Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get widget_today_caption;
+
+  /// Widget setup sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Widget'**
+  String get widget_config_title;
+
+  /// Widget setup sheet: label above the list of groups
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get widget_config_group;
+
+  /// Widget setup sheet: label of the background opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get widget_config_background;
+
+  /// Widget setup sheet: left end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get widget_config_transparent;
+
+  /// Widget setup sheet: right end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get widget_config_solid;
+
+  /// Widget setup sheet: saves and closes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get widget_config_done;
+
+  /// Widget setup sheet when there is no active group
+  ///
+  /// In en, this message translates to:
+  /// **'No active group yet: create one in the app'**
+  String get widget_config_empty;
+
+  /// Widget setup sheet: screen reader label of the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Widget preview'**
+  String get widget_config_preview;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
+
+  /// Balances, a group with one person: under their name, the amount on the right is what they paid in all
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get balance_alone_paid;
+
+  /// Balances, a group with one person: under the card
+  ///
+  /// In en, this message translates to:
+  /// **'You’re the only one in this group: add someone to split the expenses.'**
+  String get balances_alone_hint;
+
+  /// Payment sheet opened from Settle up: shares a reminder to the person who pays
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remind_person(String name);
 
   /// Expense form: title of the sheet choosing what to add
   ///

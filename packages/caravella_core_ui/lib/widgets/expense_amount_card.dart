@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:caravella_core/caravella_core.dart';
+
 import 'avatars.dart';
 import 'base_card.dart';
 import 'currency_display.dart';
 import '../themes/app_dimens.dart';
+import '../themes/app_spacing.dart';
 import '../themes/caravella_themes.dart';
 
 class ExpenseAmountCard extends StatelessWidget {
@@ -137,6 +139,8 @@ class ExpenseAmountCard extends StatelessWidget {
                 ],
               ),
             ),
+            // A long title stops short of the amount.
+            SizedBox(width: compact ? AppSpacing.sm : AppSpacing.md),
             // Amount
             Column(
               mainAxisSize: MainAxisSize.min,

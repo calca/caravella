@@ -39,6 +39,9 @@ class ExportOptionsSheet extends StatelessWidget {
       icon: icon,
       title: format,
       subtitle: empty ? gloc.no_expenses_to_export : description,
+      // The row itself shares, like its first button: a tap on the name
+      // used to do nothing (found on the phones, 2026-12-09).
+      onTap: empty ? null : onShare,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

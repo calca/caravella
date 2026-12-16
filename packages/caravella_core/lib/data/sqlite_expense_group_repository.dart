@@ -31,7 +31,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 19;
+  static const int _databaseVersion = 20;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -433,6 +433,16 @@ class SqliteExpenseGroupRepository
       }
       LoggerService.info(
         'Database migration to v19 complete',
+        name: 'storage.sqlite',
+      );
+    }
+    if (oldVersion < 20) {
+      // What each peer acknowledged (2.6 rc): empty, so the first delta to
+      // every paired device after the upgrade is a full one — it brings the
+      // file refs an older app never sent and anything it refused.
+      await createPeerSyncStateTable(db);
+      LoggerService.info(
+        'Database migration to v20 complete',
         name: 'storage.sqlite',
       );
     }

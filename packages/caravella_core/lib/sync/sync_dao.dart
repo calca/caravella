@@ -299,6 +299,61 @@ class SyncDao {
   }
 
   // ---------------------------------------------------------------------------
+  // What each peer acknowledged (schema v20)
+  // ---------------------------------------------------------------------------
+
+  /// [peerId]'s row of [kTablePeerSyncState], or the empty state.
+  Future<PeerSyncState> getPeerSyncState(String peerId) async {
+    final rows = await db.query(
+      kTablePeerSyncState,
+      where: 'peer_id = ?',
+      whereArgs: [peerId],
+    );
+    if (rows.isEmpty) return const PeerSyncState();
+    final row = rows.first;
+    return PeerSyncState(
+      ackedUntil: row['acked_until'] as int?,
+      receivedUntil: row['received_until'] as int?,
+      reads: row['reads'] as int?,
+    );
+  }
+
+  Future<void> _upsertPeerSyncState(
+    String peerId,
+    PeerSyncState Function(PeerSyncState) update,
+  ) async {
+    final next = update(await getPeerSyncState(peerId));
+    await db.insert(kTablePeerSyncState, {
+      'peer_id': peerId,
+      'acked_until': next.ackedUntil,
+      'received_until': next.receivedUntil,
+      'reads': next.reads,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  /// [peerId] has read this phone's deltas up to [at]: the next one starts
+  /// there. Never moves back.
+  Future<void> noteAcked(String peerId, int at) => _upsertPeerSyncState(
+    peerId,
+    (s) => s.copyWith(
+      ackedUntil: s.ackedUntil == null || at > s.ackedUntil! ? at : null,
+    ),
+  );
+
+  /// This phone applied [peerId]'s delta of [at] (sent back as `acked`);
+  /// [reads] is the newest format the peer said it reads.
+  Future<void> noteReceived(String peerId, int at, {int? reads}) =>
+      _upsertPeerSyncState(
+        peerId,
+        (s) => s.copyWith(
+          receivedUntil: s.receivedUntil == null || at > s.receivedUntil!
+              ? at
+              : null,
+          reads: reads,
+        ),
+      );
+
+  // ---------------------------------------------------------------------------
   // Device metadata
   // ---------------------------------------------------------------------------
 
@@ -447,6 +502,12 @@ class SyncDao {
     ]) {
       await db.delete(table, where: 'device_id = ?', whereArgs: [deviceId]);
     }
+    // Paired again later, it starts from scratch: a full delta both ways.
+    await db.delete(
+      kTablePeerSyncState,
+      where: 'peer_id = ?',
+      whereArgs: [deviceId],
+    );
     await db.delete(
       SqliteExpenseGroupRepository.tablePairedDevices,
       where: 'device_id = ?',
@@ -550,4 +611,28 @@ class SyncDao {
     );
     return rows.map(PairedDevice.fromRow).toList();
   }
+}
+
+/// What a paired device acknowledged (see [kTablePeerSyncState]).
+class PeerSyncState {
+  final int? ackedUntil;
+  final int? receivedUntil;
+  final int? reads;
+
+  const PeerSyncState({this.ackedUntil, this.receivedUntil, this.reads});
+
+  /// The newest delta format the peer reads: 2 for an app before 2.6,
+  /// which doesn't say.
+  int get readsOrLegacy => reads ?? 2;
+
+  /// Whether the peer is an app before 2.6 (or hasn't sent a delta yet):
+  /// it sends no `acked`.
+  bool get legacy => reads == null;
+
+  PeerSyncState copyWith({int? ackedUntil, int? receivedUntil, int? reads}) =>
+      PeerSyncState(
+        ackedUntil: ackedUntil ?? this.ackedUntil,
+        receivedUntil: receivedUntil ?? this.receivedUntil,
+        reads: reads ?? this.reads,
+      );
 }

@@ -16,19 +16,13 @@ class AppConfig {
     defaultValue: false,
   );
 
-  static const String _flavor = String.fromEnvironment(
-    'FLAVOR',
-    defaultValue: 'prod',
-  );
-
   /// Enable Android home widget via build flag
   /// Usage: --dart-define=ENABLE_ANDROID_WIDGET=false (to disable)
-  /// Default mirrors the native per-flavor Gradle default in
-  /// android/app/build.gradle.kts: enabled for dev/staging, disabled for prod,
-  /// so a build without an explicit override stays consistent on both sides.
+  /// On in every flavor since 2.7, as the native default in
+  /// android/app/build.gradle.kts.
   static const bool enableAndroidWidget = bool.fromEnvironment(
     'ENABLE_ANDROID_WIDGET',
-    defaultValue: _flavor != 'prod',
+    defaultValue: true,
   );
 
   static String get appName {
