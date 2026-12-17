@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:image/image.dart' as img;
 
-/// One expense's place on the report's map: its number, shown on the map
-/// and next to the expense in the list.
+/// A place on the report's map: its number, shown on the map and next to
+/// every expense made there in the list.
 typedef PdfMapPlace = ({int number, double latitude, double longitude});
 
 /// The map in the report (#870, canvas PdfMapM1): OpenStreetMap tiles put
@@ -154,17 +154,61 @@ class PdfReportMap {
   /// The credit the tiles' licence asks for, on the map.
   static const credit = '© OpenStreetMap contributors';
 
-  /// The report's expenses that have a place, numbered in the list's
-  /// order.
-  static List<PdfMapPlace> places(GroupReport report) {
+  /// How many of the report's expenses have a place.
+  static int located(GroupReport report) => report.expenses
+      .where(
+        (e) => e.location?.latitude != null && e.location?.longitude != null,
+      )
+      .length;
+
+  /// The places on the map, numbered in the list's order (canvas
+  /// PdfPinsP1): one number per place, not per expense, so a dot stays a
+  /// dot with 10 expenses or 300. Places closer on the map than a dot
+  /// (the same restaurant twice, two shops on one street) are one.
+  static List<PdfMapPlace> places(GroupReport report) => _spots(report).$1;
+
+  /// The place number of each expense that has one, by its index in the
+  /// report's list.
+  static Map<int, int> numbers(GroupReport report) => _spots(report).$2;
+
+  /// A dot's size as a share of the map: 13 pt dots on a map as wide as an
+  /// A4 page less its margins (507 pt), a little more so they don't touch.
+  static const _dotX = 15 / 507;
+  static const _dotY = 15 / (507 * 440 / 1000);
+
+  static (List<PdfMapPlace>, Map<int, int>) _spots(GroupReport report) {
+    final located = [
+      for (final (i, e) in report.expenses.indexed)
+        if ((e.location?.latitude, e.location?.longitude) case (
+          final double lat,
+          final double lon,
+        ))
+          (i, lat, lon),
+    ];
+    if (located.isEmpty) return (const [], const {});
+    final view = PdfMapView.fit([
+      for (final (_, lat, lon) in located) (lat, lon),
+    ]);
     final places = <PdfMapPlace>[];
-    for (final e in report.expenses) {
-      final lat = e.location?.latitude;
-      final lon = e.location?.longitude;
-      if (lat == null || lon == null) continue;
-      places.add((number: places.length + 1, latitude: lat, longitude: lon));
+    final at = <(double, double)>[];
+    final numbers = <int, int>{};
+    for (final (i, lat, lon) in located) {
+      final (x, y) = view.fraction(lat, lon);
+      var n = 0;
+      for (final (k, (px, py)) in at.indexed) {
+        if ((px - x).abs() < _dotX && (py - y).abs() < _dotY) {
+          n = k + 1;
+          break;
+        }
+      }
+      if (n == 0) {
+        at.add((x, y));
+        n = at.length;
+        places.add((number: n, latitude: lat, longitude: lon));
+      }
+      numbers[i] = n;
     }
-    return places;
+    return (places, numbers);
   }
 
   /// The map for [places], or null when there's nothing to show or a tile
@@ -201,8 +245,9 @@ class PdfReportMap {
               'PDF map tile $x,$y again after: $e',
               name: 'manager.export',
             );
-            return Future<void>.delayed(const Duration(milliseconds: 600))
-                .then((_) => tile(x, y, retry: false));
+            return Future<void>.delayed(
+              const Duration(milliseconds: 600),
+            ).then((_) => tile(x, y, retry: false));
           });
       final tiles = await Future.wait([
         for (final (x, y) in view.tiles) tile(x, y),

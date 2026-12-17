@@ -60,6 +60,41 @@ void main() {
     expect(places.first.latitude, 60.3975);
   });
 
+  test('one number per place: the same spot shares it (canvas PdfPinsP1)', () {
+    // 40 expenses in three spots of one town, two of them a few metres
+    // apart, as on a long trip: three dots, not forty.
+    const spots = [(60.3975, 5.3245), (60.3920, 5.3300), (60.39752, 5.32452)];
+    final many = ExpenseGroup(
+      id: 'm',
+      title: 'Bergen',
+      currency: '€',
+      participants: [anna],
+      categories: [food],
+      timestamp: DateTime(2026, 7, 1),
+      expenses: [
+        for (var i = 0; i < 40; i++)
+          at('E$i', spots[i % 3].$1, spots[i % 3].$2, 1 + i % 28),
+        at('Café', null, null, 2),
+      ],
+    );
+    final r = GroupReport.build(many, const ReportPeriod.all());
+    expect(PdfReportMap.located(r), 40);
+    final places = PdfReportMap.places(r);
+    expect(places.map((p) => p.number), [1, 2]);
+    final numbers = PdfReportMap.numbers(r);
+    expect(numbers.length, 40);
+    expect(numbers.values.toSet(), {1, 2});
+    // Each expense carries its place's number, in the list's order.
+    for (final (i, e) in r.expenses.indexed) {
+      final lat = e.location?.latitude;
+      if (lat == null) {
+        expect(numbers[i], isNull);
+      } else {
+        expect(numbers[i], (lat - 60.392).abs() < .001 ? 2 : 1);
+      }
+    }
+  });
+
   test('the view shows every place, inside the padding', () {
     final places = PdfReportMap.places(report);
     final view = PdfMapView.fit([

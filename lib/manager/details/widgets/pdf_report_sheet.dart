@@ -181,7 +181,7 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            if (PdfReportMap.places(report).length case final places
+            if (PdfReportMap.located(report) case final places
                 when places > 0) ...[
               const SizedBox(height: AppSpacing.md),
               SwitchListTile(
