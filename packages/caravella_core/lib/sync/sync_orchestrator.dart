@@ -769,8 +769,9 @@ class SyncOrchestrator {
   /// tells it it was forgotten, signed with that key, and it forgets this
   /// device too (see [PeerForgotThisDevice]).
   Future<void> removePairedDevice(String deviceId) async {
-    await _syncManager.removePairedDevice(deviceId);
+    final local = await _syncManager.removePairedDevice(deviceId);
     _problems.clearPeer(deviceId);
+    if (local.isNotEmpty) _emit(GroupsNoLongerShared(local));
   }
 
   Future<void> _forgetPeerThatForgotUs(String deviceId) async {
@@ -781,8 +782,9 @@ class SyncOrchestrator {
           .firstOrNull
           ?.deviceName;
       if (name == null) return; // already forgotten here
-      await _syncManager.removePairedDevice(deviceId);
+      final local = await _syncManager.removePairedDevice(deviceId);
       _problems.clearPeer(deviceId);
+      if (local.isNotEmpty) _emit(GroupsNoLongerShared(local));
       if (!_eventController.isClosed) {
         _eventController.add(
           PeerForgotThisDevice(
@@ -862,8 +864,9 @@ class SyncOrchestrator {
   /// The device is told at the next exchange (`revoked_groups`), asked for
   /// at once in case it's on the same Wi-Fi.
   Future<void> revokeGroupAccess(String deviceId, String groupId) async {
-    await _syncManager.revokeGroupAccess(deviceId, groupId);
+    final local = await _syncManager.revokeGroupAccess(deviceId, groupId);
     _problems.clearPeer(deviceId, groupId: groupId);
+    if (local.isNotEmpty) _emit(GroupsNoLongerShared(local));
     requestLanSync(delay: Duration.zero);
   }
 
@@ -921,6 +924,8 @@ class SyncOrchestrator {
     });
     if (result == PeerMessageResult.delivered) {
       await _syncManager.deleteGroupOffer(offer.deviceId, offer.groupId);
+      // Accepted: a copy here that went local is shared again (#895).
+      await _syncManager.shareAgain(offer.groupId);
     } else {
       await _syncManager.removeGrant(offer.deviceId, offer.groupId);
     }
@@ -1015,6 +1020,8 @@ class SyncOrchestrator {
   }) async {
     await _syncManager.registerPairedDevice(deviceId, deviceName, platform);
     await _syncManager.grantGroupAccess(deviceId, groupId);
+    // Paired for it: shared, though it went local before (#895).
+    await _syncManager.shareAgain(groupId);
     _forwardEvent(
       PeerPaired(
         deviceId: deviceId,

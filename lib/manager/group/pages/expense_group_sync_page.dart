@@ -103,6 +103,14 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
     });
   }
 
+  /// The group as stored now (its `syncEnabled` may have changed: #895).
+  Future<void> _reload() async {
+    final group = await ExpenseGroupStorageV2.getTripById(_currentTrip.id);
+    if (!mounted || group == null) return;
+    if (group.syncEnabled != _currentTrip.syncEnabled) _changed = true;
+    setState(() => _currentTrip = group);
+  }
+
   Future<void> _openChannelSettings(SyncOrchestrator orchestrator) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
@@ -211,6 +219,9 @@ class _ExpenseGroupSyncPageState extends State<ExpenseGroupSyncPage> {
                       groupId: _currentTrip.id,
                       groupTitle: _currentTrip.title,
                       onLoaded: (count) {
+                        // The last device taken off: the group is local
+                        // again (#895), the switch shows it.
+                        if (count == 0 && _deviceCount > 0) _reload();
                         if (mounted && count != _deviceCount) {
                           setState(() => _deviceCount = count);
                         }

@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Amounts write the currency symbol the way your language does, everywhere: "42,50 €" in Italian, Spanish and Portuguese (Portugal), "€42.50" in English and Chinese, "€ 42,50" in Portuguese (Brazil). The amount fields now match what you read in the lists (they showed "€ 42,50"), and money in reads "+50 €" / "+€50"
 - The home-screen widget is now in every build: Google Play, the GitHub release APK and F-Droid, not only the test builds (`ENABLE_ANDROID_WIDGET` on by default in every flavor, #863)
 
+### Fixed
+- Shared groups: when the last phone stops sharing a group (taken off it, forgotten, or the other phone did so), the group is yours alone again: the shared dot goes in Home and Groups, on both phones; inviting a phone again shares it once more (#895)
+
 ## [2.6.0] - 2026-12-14
 
 ### Added

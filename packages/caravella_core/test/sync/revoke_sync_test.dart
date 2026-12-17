@@ -180,4 +180,59 @@ void main() {
     ]);
     expect(await (await a.dao).getRevokedGroupIds(b.id), isEmpty);
   });
+
+  // #895: the shared dot goes with the last device.
+  group('the last device gone: the group is local again', () {
+    test('taken off here: local on both phones, an event for Home', () async {
+      final (a, b) = await phones();
+      final events = <SyncEvent>[];
+      final sub = a.sync.events.listen(events.add);
+      addTearDown(sub.cancel);
+
+      await a.sync.revokeGroupAccess(b.id, 'trip');
+      await Future<void>.delayed(Duration.zero);
+
+      expect((await a.trip()).syncEnabled, isFalse);
+      expect(events.whereType<GroupsNoLongerShared>().single.groupIds, {
+        'trip',
+      });
+
+      await b.syncWith(a);
+      expect((await b.trip()).syncEnabled, isFalse);
+    });
+
+    test('another device still shares it: still shared', () async {
+      final (a, b) = await phones();
+      await (await a.dao).grantGroupAccess('phone-c', 'trip');
+
+      expect(await a.manager.revokeGroupAccess(b.id, 'trip'), isEmpty);
+      expect((await a.trip()).syncEnabled, isTrue);
+    });
+
+    test('the device forgotten: local again', () async {
+      final (a, b) = await phones();
+      final events = <SyncEvent>[];
+      final sub = a.sync.events.listen(events.add);
+      addTearDown(sub.cancel);
+
+      await a.sync.removePairedDevice(b.id);
+      await Future<void>.delayed(Duration.zero);
+
+      expect((await a.trip()).syncEnabled, isFalse);
+      expect(events.whereType<GroupsNoLongerShared>(), hasLength(1));
+    });
+
+    test('paired again for it: shared once more', () async {
+      final (a, b) = await phones();
+      await a.manager.revokeGroupAccess(b.id, 'trip');
+      expect((await a.trip()).syncEnabled, isFalse);
+
+      // A grant alone doesn't share a group (the sync_enabled boundary).
+      await a.manager.grantGroupAccess(b.id, 'trip');
+      expect((await a.trip()).syncEnabled, isFalse);
+
+      await a.sync.handlePairingCompleted(b.id, 'B', 'android', 'trip');
+      expect((await a.trip()).syncEnabled, isTrue);
+    });
+  });
 }

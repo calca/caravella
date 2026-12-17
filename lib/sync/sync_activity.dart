@@ -116,10 +116,19 @@ class SyncActivity extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    // No device shares them any more (#895): Home drops their shared dot.
+    if (event case GroupsNoLongerShared(:final groupIds)) {
+      for (final id in groupIds) {
+        _groups.notifyGroupUpdated(id);
+      }
+      return;
+    }
     if (event case SyncCompleted(:final result)
         when result.unsharedGroupIds.isNotEmpty) {
       for (final id in result.unsharedGroupIds) {
         _notices.add(SyncNotice.unshared(groupId: id, from: result.peerName));
+        // Local again when it was the last device (#895).
+        _groups.notifyGroupUpdated(id);
       }
       notifyListeners();
     }

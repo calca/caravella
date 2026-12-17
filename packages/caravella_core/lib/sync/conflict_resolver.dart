@@ -147,6 +147,8 @@ class ConflictResolver {
             unsharedGroupIds.add(id);
           }
         }
+        // The last device that shared it: local again (#895).
+        await SyncDao.unshareIfNoDevice(txn, unsharedGroupIds);
       }
 
       // ------------------------------------------------------------------
