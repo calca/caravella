@@ -3,15 +3,19 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
+
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
 import 'export_options_sheet.dart';
 import '../export/ofx_exporter.dart';
 import '../export/csv_exporter.dart';
 import '../export/markdown_exporter.dart';
 import '../export/pdf_report_exporter.dart';
+import '../export/pdf_report_map.dart';
 import 'pdf_report_sheet.dart';
 
 /// Opens the export-options bottom sheet for [trip] (CSV/OFX/Markdown,
@@ -215,7 +219,7 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
         if (dirPath == null || !context.mounted) return;
         final filename = PdfReportExporter.buildFilename(choice.report);
         try {
-          final bytes = await _buildPdf(
+          final (bytes, mapMissing) = await _buildPdf(
             gloc,
             choice,
             TypographyNotifier.of(context)?.font ?? AppFont.caravella,
@@ -230,6 +234,9 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
             ),
             type: ToastType.success,
           );
+          if (mapMissing && context.mounted) {
+            AppToast.show(context, gloc.pdf_map_unavailable);
+          }
           nav.pop();
         } catch (e, st) {
           LoggerService.error(
@@ -247,11 +254,14 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
         final gloc = gen.AppLocalizations.of(context);
         final nav = Navigator.of(sheetCtx);
         try {
-          final bytes = await _buildPdf(
+          final (bytes, mapMissing) = await _buildPdf(
             gloc,
             choice,
             TypographyNotifier.of(context)?.font ?? AppFont.caravella,
           );
+          if (mapMissing && context.mounted) {
+            AppToast.show(context, gloc.pdf_map_unavailable);
+          }
           final tempDir = await getTemporaryDirectory();
           final file = File(
             '${tempDir.path}/${PdfReportExporter.buildFilename(choice.report)}',
@@ -281,17 +291,23 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
   );
 }
 
-Future<Uint8List> _buildPdf(
+/// The report's bytes, and whether the map was asked for but couldn't be
+/// had (no connection): the report then goes without it.
+Future<(Uint8List, bool)> _buildPdf(
   gen.AppLocalizations gloc,
   PdfReportChoice choice,
   AppFont font,
 ) async {
   final watch = Stopwatch()..start();
+  final map = choice.withMap
+      ? await PdfReportMap.fetch(PdfReportMap.places(choice.report))
+      : null;
   final bytes = await PdfReportExporter.build(
     PdfReportExporter.content(
       choice.report,
       gloc,
       withAttachments: choice.withAttachments,
+      map: map,
     ),
     font: font,
   );
@@ -300,5 +316,5 @@ Future<Uint8List> _buildPdf(
     '${bytes.length ~/ 1024} KB in ${watch.elapsedMilliseconds} ms',
     name: 'manager.export',
   );
-  return bytes;
+  return (bytes, choice.withMap && map == null);
 }

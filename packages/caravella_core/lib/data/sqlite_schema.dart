@@ -31,7 +31,8 @@ Future<void> createSqliteSchema(Database db) async {
       payments TEXT,
       budget_amount REAL,
       budget_period TEXT,
-      second_currency TEXT
+      second_currency TEXT,
+      payouts TEXT
     )
   ''');
 
@@ -100,6 +101,7 @@ Future<void> createSqliteSchema(Database db) async {
   await createSyncHistoryTable(db);
   await createGroupOffersTable(db);
   await createFileRefsTable(db);
+  await createPeerSyncStateTable(db);
 
   // Indexes for performance
   await db.execute(
@@ -204,6 +206,19 @@ Future<void> createGroupOffersTable(DatabaseExecutor db) async {
       expenses INTEGER NOT NULL DEFAULT 0,
       received_at INTEGER NOT NULL,
       PRIMARY KEY (device_id, group_id)
+    )
+  ''');
+}
+
+/// What each paired device acknowledged (schema v20), see
+/// [kTablePeerSyncState].
+Future<void> createPeerSyncStateTable(DatabaseExecutor db) async {
+  await db.execute('''
+    CREATE TABLE IF NOT EXISTS $kTablePeerSyncState (
+      peer_id TEXT PRIMARY KEY,
+      acked_until INTEGER,
+      received_until INTEGER,
+      reads INTEGER
     )
   ''');
 }

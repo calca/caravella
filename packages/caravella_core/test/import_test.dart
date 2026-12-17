@@ -96,6 +96,21 @@ void main() {
       ]);
     });
 
+    test('a negative cost is money in (#877)', () {
+      // Anna got 30 back for the three of them: she owes 10 to each other.
+      final d = read(
+        '2026-11-15,Deposit back,General,-30.00,EUR,-20.00,10.00,10.00\n',
+      );
+      final e = d.expenses.single;
+      expect(e.amount, -30);
+      expect(e.isIncome, isTrue);
+      expect(e.paidBy.name, 'Anna');
+      expect(e.sharedWith, isNull);
+      expect(d.incomeRows, 1);
+      expect(d.skippedRows, 0);
+      expect(balances(d), {'Anna': -20, 'Luca': 10, 'Marco': 10});
+    });
+
     test('a repayment is a payment, not an expense', () {
       final d = read(
         '2026-11-12,Dinner,Food,30,EUR,20,-10,-10\n'
@@ -236,6 +251,41 @@ void main() {
       expect(byName['Hotel']!.note, 'sea view');
       expect(byName['Pizza']!.sharedWith, [d.participants[1].id]);
       expect(byName['Taxi']!.sharedWith, hasLength(2));
+    });
+
+    test('money in from Caravella\'s export comes back negative (#877)', () {
+      final table = CsvTable.parse(
+        'Expense name,Amount,Paid by,Category,Date\n'
+        'Hotel,90.00,Anna,Stay,2026-12-05\n'
+        'Deposit back,-30.00,Anna,Stay,2026-12-07\n',
+      );
+      final d = CsvImport.read(
+        table,
+        CsvImport.detect(table.header),
+        payer: 'Anna',
+      );
+      final byName = {for (final e in d.expenses) e.name: e};
+      expect(byName['Deposit back']!.amount, -30);
+      expect(byName['Hotel']!.amount, 90);
+      expect(d.incomeRows, 1);
+      expect(d.total, 60);
+    });
+
+    test('a bank statement, spending negative, is read the other way', () {
+      final table = CsvTable.parse(
+        'Date;Description;Amount\n'
+        '03/11/2026;Esselunga;-64,20\n'
+        '04/11/2026;Electricity;-88,00\n'
+        '05/11/2026;Refund;20,00\n',
+      );
+      final d = CsvImport.read(
+        table,
+        CsvImport.detect(table.header),
+        payer: 'Anna',
+      );
+      expect(d.expenses.map((e) => e.amount), [64.2, 88, -20]);
+      expect(d.incomeRows, 1);
+      expect(d.skippedRows, 0);
     });
 
     test('split names: ";" first, so a name with a comma stays one', () {

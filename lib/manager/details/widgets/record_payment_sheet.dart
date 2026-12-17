@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
+import 'payouts_box.dart';
+
 /// Opens [RecordPaymentSheet] for [group] and returns the payment saved,
 /// or null when dismissed. [from], [to] and [amount] fill it in: a payment
 /// suggested by Settle up, which can then be paid in part.
@@ -13,11 +15,23 @@ Future<SettlePayment?> showRecordPaymentSheet(
   String? from,
   String? to,
   double? amount,
+  Future<void> Function()? onRemind,
+  List<Payout>? payouts,
+  Future<void> Function(List<Payout> payouts)? onPayoutsChanged,
 }) => showAppBottomSheet<SettlePayment>(
   context: context,
   isScrollControlled: true,
-  builder: (_) =>
-      RecordPaymentSheet(group: group, from: from, to: to, amount: amount),
+  // With the keyboard up for a way, the sheet stops under the status bar.
+  useSafeArea: true,
+  builder: (_) => RecordPaymentSheet(
+    group: group,
+    from: from,
+    to: to,
+    amount: amount,
+    onRemind: onRemind,
+    payouts: payouts,
+    onPayoutsChanged: onPayoutsChanged,
+  ),
 );
 
 /// A payment between two of the group's people (#838): who gives, to whom,
@@ -29,12 +43,30 @@ class RecordPaymentSheet extends StatefulWidget {
   final String? to;
   final double? amount;
 
+  /// A payment from Settle up: "Remind (who pays)" under Mark as paid,
+  /// sending the reminder (canvas Settle3, the row has no buttons).
+  final Future<void> Function()? onRemind;
+
+  /// A payment from Settle up: how the receiver gets paid (#876, canvas
+  /// Pay27F1–F3), in a box above Mark as paid ([PayoutsBox]); null: none.
+  final List<Payout>? payouts;
+
+  /// Saves the receiver's ways, added or changed in the box.
+  final Future<void> Function(List<Payout> payouts)? onPayoutsChanged;
+
+  /// Opens a payment link (tests).
+  final PayoutLinkOpener? openLink;
+
   const RecordPaymentSheet({
     super.key,
     required this.group,
     this.from,
     this.to,
     this.amount,
+    this.onRemind,
+    this.payouts,
+    this.onPayoutsChanged,
+    this.openLink,
   });
 
   @override
@@ -45,6 +77,9 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
   final _amount = TextEditingController();
   ExpenseParticipant? _from;
   ExpenseParticipant? _to;
+
+  /// Both people given (a payment from Settle up): shown, not chosen.
+  bool get _fixedPeople => widget.from != null && widget.to != null;
   DateTime _date = DateTime.now();
 
   List<ExpenseParticipant> get _people => widget.group.participants;
@@ -147,17 +182,56 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            label(gloc.payment_from),
-            people(from, (p) {
-              setState(() {
-                _from = p;
-                if (_to?.id == p.id) _to = null;
-              });
-            }),
-            const SizedBox(height: 16),
-            label(gloc.payment_to),
-            people(to, (p) => setState(() => _to = p), without: from),
-            const SizedBox(height: 16),
+            // Opened from a payment in Settle up: who pays whom is that
+            // payment's, not to change (rc.8); only how much and when.
+            if (_fixedPeople && from != null && to != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                // The two people as chosen chips, not to change (canvas
+                // Settle3Foglio): the same pills as the pickers below.
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final (i, p) in [from, to].indexed) ...[
+                      if (i == 1)
+                        ExcludeSemantics(
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 20,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      FormPill(
+                        label: p.name,
+                        leading: ParticipantAvatar(
+                          participant: p,
+                          size: 28,
+                          decorative: true,
+                        ),
+                        style: FormPillStyle.selected,
+                        inert: true,
+                        semanticsLabel:
+                            '${i == 0 ? gloc.payment_from : gloc.payment_to}: ${p.name}',
+                      ),
+                    ],
+                  ],
+                ),
+              )
+            else ...[
+              label(gloc.payment_from),
+              people(from, (p) {
+                setState(() {
+                  _from = p;
+                  if (_to?.id == p.id) _to = null;
+                });
+              }),
+              const SizedBox(height: 16),
+              label(gloc.payment_to),
+              people(to, (p) => setState(() => _to = p), without: from),
+              const SizedBox(height: 16),
+            ],
             AmountField(
               controller: _amount,
               currency: widget.group.currency,
@@ -165,13 +239,17 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
               textInputAction: TextInputAction.done,
               onSubmitted: _save,
             ),
-            const SizedBox(height: 8),
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: const Icon(Icons.event_outlined),
-              title: Text(gloc.payment_date),
-              subtitle: Text(today ? '${gloc.today}, $day' : day),
-              onTap: _pickDate,
+            const SizedBox(height: 16),
+            // A chip like who and to whom, and like an expense's date
+            // (canvas Fix26bPagQuando, rc.5).
+            label(gloc.payment_date),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FormPill(
+                icon: Icons.event_outlined,
+                label: today ? '${gloc.today}, $day' : day,
+                onTap: _pickDate,
+              ),
             ),
             if (from != null && to != null && from.id != to.id)
               Padding(
@@ -181,6 +259,18 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                   style: AppTextStyles.subtle(context),
                 ),
               ),
+            if (widget.payouts case final ways?
+                when _fixedPeople && to != null) ...[
+              const SizedBox(height: 16),
+              PayoutsBox(
+                name: to.name,
+                payouts: ways,
+                amount: _value ?? widget.amount ?? 0,
+                currencyCode: widget.group.currencyCode,
+                onSaved: widget.onPayoutsChanged,
+                open: widget.openLink,
+              ),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _ready ? _save : null,
@@ -188,8 +278,20 @@ class _RecordPaymentSheetState extends State<RecordPaymentSheet> {
                 minimumSize: const Size.fromHeight(48),
                 textStyle: theme.textTheme.titleSmall,
               ),
-              child: Text(gloc.save),
+              child: Text(_fixedPeople ? gloc.settle_mark_paid : gloc.save),
             ),
+            if (widget.onRemind case final remind? when from != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: remind,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  textStyle: theme.textTheme.titleSmall,
+                ),
+                icon: const Icon(Icons.ios_share_rounded),
+                label: Text(gloc.remind_person(from.name)),
+              ),
+            ],
           ],
         ),
       ),

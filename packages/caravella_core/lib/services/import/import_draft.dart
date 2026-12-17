@@ -31,6 +31,9 @@ class ImportDraft {
   /// total may not.
   final int severalPayers;
 
+  /// Rows that came in as money in (#877): a refund, a deposit back.
+  final int incomeRows;
+
   const ImportDraft({
     required this.participants,
     required this.categories,
@@ -41,9 +44,10 @@ class ImportDraft {
     this.otherCurrencyRows = 0,
     this.splitIntoParts = 0,
     this.severalPayers = 0,
+    this.incomeRows = 0,
   });
 
-  /// The total of the expenses.
+  /// The total of the expenses, net of money in.
   double get total => expenses.fold(0, (sum, e) => sum + (e.amount ?? 0));
 
   /// The first and last day of the expenses, or null without any.

@@ -2957,8 +2957,8 @@ abstract class AppLocalizations {
   /// Today's spent amount in notification
   ///
   /// In en, this message translates to:
-  /// **'Today’s expenses: {amount} {currency}'**
-  String notification_daily_spent(String amount, String currency);
+  /// **'Today’s expenses: {amount}'**
+  String notification_daily_spent(String amount);
 
   /// Action button in notification to add expense
   ///
@@ -4731,7 +4731,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_problem_not_paired.
   ///
   /// In en, this message translates to:
-  /// **'Not paired any more: pair it again from “Sync with others”'**
+  /// **'Not paired any more: pair it again from Settings › Synchronization'**
   String get sync_problem_not_paired;
 
   /// No description provided for @sync_problem_peer_error.
@@ -4815,7 +4815,7 @@ abstract class AppLocalizations {
   /// Invite/Join sync flow: sync invite other phone
   ///
   /// In en, this message translates to:
-  /// **'On the other phone: Settings › Synchronization › Sync with others › Join a group'**
+  /// **'On the other phone: Settings › Synchronization › Join a group'**
   String get sync_invite_other_phone;
 
   /// Invite/Join sync flow: sync invite nearby title
@@ -6258,6 +6258,288 @@ abstract class AppLocalizations {
   /// **'No expense found in this file'**
   String get import_nothing;
 
+  /// Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get widget_today_caption;
+
+  /// Widget setup sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Widget'**
+  String get widget_config_title;
+
+  /// Widget setup sheet: label above the list of groups
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get widget_config_group;
+
+  /// Widget setup sheet: label of the background opacity slider
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get widget_config_background;
+
+  /// Widget setup sheet: left end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Transparent'**
+  String get widget_config_transparent;
+
+  /// Widget setup sheet: right end of the background slider
+  ///
+  /// In en, this message translates to:
+  /// **'Solid'**
+  String get widget_config_solid;
+
+  /// Widget setup sheet: saves and closes
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get widget_config_done;
+
+  /// Widget setup sheet when there is no active group
+  ///
+  /// In en, this message translates to:
+  /// **'No active group yet: create one in the app'**
+  String get widget_config_empty;
+
+  /// Widget setup sheet: screen reader label of the live preview
+  ///
+  /// In en, this message translates to:
+  /// **'Widget preview'**
+  String get widget_config_preview;
+
+  /// Toast on an attachment from a phone before 2.6 that is not on this one
+  ///
+  /// In en, this message translates to:
+  /// **'It’s on the phone that added it: it arrives once that phone updates Caravella.'**
+  String get attachment_needs_update;
+
+  /// Expense page, who added/edited it: authorship_you
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get authorship_you;
+
+  /// Expense page, who added/edited it: authorship_this_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on this phone'**
+  String get authorship_this_phone;
+
+  /// Expense page, who added/edited it: authorship_on_phone
+  ///
+  /// In en, this message translates to:
+  /// **'on the phone {device}'**
+  String authorship_on_phone(String device);
+
+  /// Expense Details card: the pill adding an attachment, next to Place and Note
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get attachment_short;
+
+  /// Balances, a group with one person: under their name, the amount on the right is what they paid in all
+  ///
+  /// In en, this message translates to:
+  /// **'In all'**
+  String get balance_alone_paid;
+
+  /// Balances, a group with one person: under the card
+  ///
+  /// In en, this message translates to:
+  /// **'You’re the only one in this group: add someone to split the expenses.'**
+  String get balances_alone_hint;
+
+  /// Payment sheet opened from Settle up: shares a reminder to the person who pays
+  ///
+  /// In en, this message translates to:
+  /// **'Remind {name}'**
+  String remind_person(String name);
+
+  /// Tooltip: copy the IBAN or phone number
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {what}'**
+  String settle_pay_copy(String what);
+
+  /// Toast after copying
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get settle_pay_copied;
+
+  /// How a person gets paid (#876)
+  ///
+  /// In en, this message translates to:
+  /// **'How does {name} get paid?'**
+  String payouts_title(String name);
+
+  /// Payment sheet from Settle up: the box with how the receiver gets paid (#876)
+  ///
+  /// In en, this message translates to:
+  /// **'How to pay {name}'**
+  String payouts_box_title(String name);
+
+  /// Button: open PayPal or Revolut with the payment
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get payouts_open;
+
+  /// Button: add how a person gets paid
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get payouts_add_short;
+
+  /// Button under the ways a person gets paid
+  ///
+  /// In en, this message translates to:
+  /// **'Add another way'**
+  String get payouts_add_another;
+
+  /// Under How does Anna get paid?: the services
+  ///
+  /// In en, this message translates to:
+  /// **'IBAN, PayPal, Revolut or Satispay'**
+  String get payouts_services;
+
+  /// In the ways sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the group sees them. Caravella never moves money.'**
+  String get payouts_sheet_hint;
+
+  /// PayPal field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Name or paypal.me link'**
+  String get payouts_hint_paypal;
+
+  /// Revolut field hint
+  ///
+  /// In en, this message translates to:
+  /// **'@tag or revolut.me link'**
+  String get payouts_hint_revolut;
+
+  /// Satispay field hint
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number'**
+  String get payouts_hint_satispay;
+
+  /// IBAN field hint
+  ///
+  /// In en, this message translates to:
+  /// **'With or without spaces'**
+  String get payouts_hint_iban;
+
+  /// A way that cannot be read
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn’t look right'**
+  String get payouts_invalid;
+
+  /// Tooltip: clear one way
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {service}'**
+  String payouts_remove(String service);
+
+  /// Expense form: title of the sheet choosing what to add
+  ///
+  /// In en, this message translates to:
+  /// **'What are you adding?'**
+  String get kind_sheet_title;
+
+  /// Expense form: tooltip/label of the title that opens the kind sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Change what you are adding'**
+  String get kind_change;
+
+  /// Kind sheet: an expense
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get kind_expense;
+
+  /// Kind sheet: what an expense is
+  ///
+  /// In en, this message translates to:
+  /// **'Someone paid for the group'**
+  String get kind_expense_hint;
+
+  /// Kind sheet and expense list: money that came back to the group (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get kind_income;
+
+  /// Kind sheet: what money in is
+  ///
+  /// In en, this message translates to:
+  /// **'Money back: a deposit, a refund, a cashback'**
+  String get kind_income_hint;
+
+  /// Kind sheet: a payment between two people
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get kind_payment;
+
+  /// Kind sheet: what a payment is
+  ///
+  /// In en, this message translates to:
+  /// **'From one person to another'**
+  String get kind_payment_hint;
+
+  /// Expense form title for new money in
+  ///
+  /// In en, this message translates to:
+  /// **'New money in'**
+  String get new_income;
+
+  /// Expense form title editing money in
+  ///
+  /// In en, this message translates to:
+  /// **'Edit money in'**
+  String get edit_income;
+
+  /// Expense form label for money in: who received it (instead of Paid by)
+  ///
+  /// In en, this message translates to:
+  /// **'Received by'**
+  String get received_by;
+
+  /// Expense form, money in: what it does to the balances
+  ///
+  /// In en, this message translates to:
+  /// **'{name} holds it: in Balances they owe {amount} to the others.'**
+  String income_effect(String name, String amount);
+
+  /// Group statistics, when there is money in: spending minus money back
+  ///
+  /// In en, this message translates to:
+  /// **'{spent} of expenses − {back} back'**
+  String spent_net_detail(String spent, String back);
+
+  /// Quick-add sheet button saving money in (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'Add money in'**
+  String get add_income_button;
+
+  /// Import preview warning: rows with a negative amount become money in (#877)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one {{count} row comes in as money in (a refund, a deposit back).} other {{count} rows come in as money in (refunds, deposits back).}}'**
+  String import_warn_income(int count);
+
   /// Export sheet: what the PDF format is for
   ///
   /// In en, this message translates to:
@@ -6317,6 +6599,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total spent'**
   String get pdf_total_spent;
+
+  /// PDF report: money that came back in the period (#877), next to the total spent
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get pdf_money_in;
+
+  /// PDF report: heading of the map of the expenses' places (#870)
+  ///
+  /// In en, this message translates to:
+  /// **'Where'**
+  String get pdf_where;
+
+  /// PDF report sheet: switch to add the map of the expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Map of the expenses'**
+  String get pdf_map;
+
+  /// Under the map switch: how many expenses have a place, and where the map comes from
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 expense with a place} other{{count} expenses with a place}} · the map comes from OpenStreetMap'**
+  String pdf_map_hint(int count);
+
+  /// Toast: the map could not be downloaded, the PDF was made without it
+  ///
+  /// In en, this message translates to:
+  /// **'No connection: the PDF was made without the map'**
+  String get pdf_map_unavailable;
 
   /// PDF report: expenses heading and count label
   ///

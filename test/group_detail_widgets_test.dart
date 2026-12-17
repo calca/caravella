@@ -143,15 +143,15 @@ void main() {
       ),
     );
     expect(
-      find.bySemanticsLabel('Anna gets back 50.00 €, Paid 100.00 € in all'),
+      find.bySemanticsLabel('Anna gets back €50.00, Paid €100.00 in all'),
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Luca owes 50.00 €, Paid 0.00 € in all'),
+      find.bySemanticsLabel('Luca owes €50.00, Paid €0.00 in all'),
       findsOneWidget,
     );
-    expect(find.text('Paid 100.00 € in all'), findsOneWidget);
-    expect(find.bySemanticsLabel('Luca pays Anna 50.00 €'), findsOneWidget);
+    expect(find.text('Paid €100.00 in all'), findsOneWidget);
+    expect(find.bySemanticsLabel('Luca pays Anna €50.00'), findsOneWidget);
   });
 
   testWidgets('balances start from the share per person', (tester) async {
@@ -163,7 +163,7 @@ void main() {
     expect(find.text('Share per person'), findsOneWidget);
     expect(find.text('The total divided by 2'), findsOneWidget);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Share per person: 50')),
+      find.bySemanticsLabel(RegExp(r'^Share per person: €50')),
       findsOneWidget,
     );
   });
@@ -215,7 +215,7 @@ void main() {
     Finder inSheet(Finder f) =>
         find.descendant(of: find.byType(RecordPaymentSheet), matching: f);
 
-    testWidgets('the clock opens it filled in: Save pays it in full', (
+    testWidgets('the row opens it filled in: Mark as paid pays it in full', (
       tester,
     ) async {
       List<SettlePayment>? saved;
@@ -227,12 +227,12 @@ void main() {
           ),
         ),
       );
-      expect(find.byTooltip('Send reminder: Luca'), findsOneWidget);
-      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
       await tester.pumpAndSettle();
       expect(inSheet(find.text('50.00')), findsOneWidget);
+      expect(inSheet(find.text('Remind Luca')), findsOneWidget);
 
-      await tester.tap(inSheet(find.text('Save')));
+      await tester.tap(inSheet(find.text('Mark as paid')));
       await tester.pumpAndSettle();
       expect(saved, hasLength(1));
       expect(saved!.single.fromId, _luca.id);
@@ -250,10 +250,10 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byTooltip('Mark as paid'));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
       await tester.pumpAndSettle();
       await tester.enterText(inSheet(find.byType(TextField)), '20');
-      await tester.tap(inSheet(find.text('Save')));
+      await tester.tap(inSheet(find.text('Mark as paid')));
       await tester.pumpAndSettle();
       expect(saved!.single.amount, 20);
     });
@@ -338,8 +338,8 @@ void main() {
     );
     expect(find.text('All settled up'), findsOneWidget);
     expect(find.text('Paid · Nov 10'), findsOneWidget);
-    expect(find.bySemanticsLabel('Luca paid Anna 50.00 €'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('^Luca owes 50.00 €')), findsNothing);
+    expect(find.bySemanticsLabel('Luca paid Anna €50.00'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Luca owes €50.00')), findsNothing);
     // No reminder for a payment already made.
     expect(find.byTooltip('Send reminder: Luca'), findsNothing);
     await tester.tap(find.byTooltip('Mark as not paid'));
@@ -592,7 +592,7 @@ void main() {
       expect(find.text('DAY BY DAY'), findsOneWidget);
       expect(find.byKey(SpendingBars.barKey(0)), findsOneWidget);
       expect(find.byKey(SpendingBars.barKey(1)), findsNothing);
-      expect(find.text('67.50 €'), findsOneWidget);
+      expect(find.text('€67.50'), findsOneWidget);
     });
 
     testWidgets('whole amounts above the bars have no decimals', (
@@ -607,8 +607,8 @@ void main() {
         ]),
       );
 
-      expect(find.text('30 €'), findsOneWidget);
-      expect(find.text('40 €'), findsOneWidget);
+      expect(find.text('€30'), findsOneWidget);
+      expect(find.text('€40'), findsOneWidget);
     });
   });
 
@@ -675,12 +675,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.byTooltip('Send reminder: Luca'));
+    // Read-only (no payments callback): the row sends the reminder.
+    await tester.tap(find.bySemanticsLabel(RegExp('^Luca pays Anna')));
     await tester.tap(find.text('Share balances'));
     expect(shared, [
-      'Hi Luca! For “Rome” you owe 50.00 € to Anna.',
-      'Rome · balances\nLuca → Anna: 50.00 €\n'
-          'Total 100.00 € · 50.00 € per person',
+      'Hi Luca! For “Rome” you owe €50.00 to Anna.',
+      'Rome · balances\nLuca → Anna: €50.00\n'
+          'Total €100.00 · €50.00 per person',
     ]);
   });
 

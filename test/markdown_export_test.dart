@@ -63,8 +63,8 @@ void main() {
       final it = lookupAppLocalizations(const Locale('it'));
       final en = lookupAppLocalizations(const Locale('en'));
       expect(MarkdownExporter.generate(group, it), contains('22,50 €'));
-      expect(MarkdownExporter.generate(group, it), isNot(contains('22.50 €')));
-      expect(MarkdownExporter.generate(group, en), contains('22.50 €'));
+      expect(MarkdownExporter.generate(group, it), isNot(contains('€22.50')));
+      expect(MarkdownExporter.generate(group, en), contains('€22.50'));
     });
   });
 }

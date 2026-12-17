@@ -8,10 +8,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../group/widgets/period_selection_bottom_sheet.dart';
 import '../export/pdf_report_exporter.dart';
+import '../export/pdf_report_map.dart';
 
-/// What the PDF report sheet hands back: the report for the chosen period
-/// and whether the receipts and photos go in.
-typedef PdfReportChoice = ({GroupReport report, bool withAttachments});
+/// What the PDF report sheet hands back: the report for the chosen period,
+/// whether the receipts and photos go in, and the map of the places.
+typedef PdfReportChoice = ({
+  GroupReport report,
+  bool withAttachments,
+  bool withMap,
+});
 
 enum _Mode { all, month, dates }
 
@@ -41,6 +46,9 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
   DateTime? _from;
   DateTime? _to;
   bool _withAttachments = false;
+
+  /// Off each time, as the receipts (canvas PdfMapSheet).
+  bool _withMap = false;
   bool _busy = false;
   late GroupReport _report = _build();
 
@@ -84,7 +92,11 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
   Future<void> _run(Future<void> Function(PdfReportChoice) action) async {
     setState(() => _busy = true);
     try {
-      await action((report: _report, withAttachments: _withAttachments));
+      await action((
+        report: _report,
+        withAttachments: _withAttachments,
+        withMap: _withMap,
+      ));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -96,8 +108,9 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
     final theme = Theme.of(context);
     final locale = gloc.localeName;
     final report = _report;
+    // What was spent, as the report's first tile (money in left out).
     final money = CurrencyDisplay.formatLocalizedText(
-      report.total,
+      report.spent,
       widget.group.currency,
       Locale(locale),
     );
@@ -168,6 +181,17 @@ class _PdfReportSheetState extends State<PdfReportSheet> {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            if (PdfReportMap.places(report).length case final places
+                when places > 0) ...[
+              const SizedBox(height: AppSpacing.md),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _withMap,
+                onChanged: _busy ? null : (v) => setState(() => _withMap = v),
+                title: Text(gloc.pdf_map),
+                subtitle: Text(gloc.pdf_map_hint(places)),
+              ),
+            ],
             if (report.attachmentCount > 0) ...[
               const SizedBox(height: AppSpacing.md),
               SwitchListTile(

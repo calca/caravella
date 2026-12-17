@@ -1486,8 +1486,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notification_enabled => 'Notificación persistente';
 
   @override
-  String notification_daily_spent(String amount, String currency) {
-    return 'Gastos de hoy: $amount $currency';
+  String notification_daily_spent(String amount) {
+    return 'Gastos de hoy: $amount';
   }
 
   @override
@@ -2585,7 +2585,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Ya no está emparejado: vuelve a emparejarlo desde «Sincroniza con otros»';
+      'Ya no está emparejado: vuelve a emparejarlo desde Configuración › Sincronización';
 
   @override
   String get sync_problem_peer_error =>
@@ -2639,7 +2639,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'En el otro teléfono: Configuración › Sincronización › Sincroniza con otros › Unirse a un grupo';
+      'En el otro teléfono: Configuración › Sincronización › Unirse a un grupo';
 
   @override
   String get sync_invite_nearby_title => 'Visible para teléfonos cercanos';
@@ -3577,6 +3577,178 @@ class AppLocalizationsEs extends AppLocalizations {
   String get import_nothing => 'No se encontró ningún gasto en este archivo';
 
   @override
+  String get widget_today_caption => 'Hoy';
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Grupo';
+
+  @override
+  String get widget_config_background => 'Fondo';
+
+  @override
+  String get widget_config_transparent => 'Transparente';
+
+  @override
+  String get widget_config_solid => 'Sólido';
+
+  @override
+  String get widget_config_done => 'Listo';
+
+  @override
+  String get widget_config_empty =>
+      'Aún no hay grupos activos: crea uno en la app';
+
+  @override
+  String get widget_config_preview => 'Vista previa del widget';
+
+  @override
+  String get attachment_needs_update =>
+      'Está en el teléfono que lo añadió: llegará cuando ese teléfono actualice Caravella.';
+
+  @override
+  String get authorship_you => 'ti';
+
+  @override
+  String get authorship_this_phone => 'en este teléfono';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'en el teléfono $device';
+  }
+
+  @override
+  String get attachment_short => 'Adjunto';
+
+  @override
+  String get balance_alone_paid => 'En total';
+
+  @override
+  String get balances_alone_hint =>
+      'Estás solo en el grupo: añade a alguien para dividir los gastos.';
+
+  @override
+  String remind_person(String name) {
+    return 'Recordar a $name';
+  }
+
+  @override
+  String settle_pay_copy(String what) {
+    return 'Copiar $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copiado';
+
+  @override
+  String payouts_title(String name) {
+    return '¿Cómo recibe el dinero $name?';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return 'Cómo pagar a $name';
+  }
+
+  @override
+  String get payouts_open => 'Abrir';
+
+  @override
+  String get payouts_add_short => 'Añadir';
+
+  @override
+  String get payouts_add_another => 'Añadir otro modo';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut o Satispay';
+
+  @override
+  String get payouts_sheet_hint =>
+      'Los ve todo el grupo. Caravella nunca mueve dinero.';
+
+  @override
+  String get payouts_hint_paypal => 'Nombre o enlace paypal.me';
+
+  @override
+  String get payouts_hint_revolut => '@tag o enlace revolut.me';
+
+  @override
+  String get payouts_hint_satispay => 'Número de teléfono';
+
+  @override
+  String get payouts_hint_iban => 'Con o sin espacios';
+
+  @override
+  String get payouts_invalid => 'No parece correcto';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Quitar $service';
+  }
+
+  @override
+  String get kind_sheet_title => '¿Qué quieres añadir?';
+
+  @override
+  String get kind_change => 'Cambiar lo que añades';
+
+  @override
+  String get kind_expense => 'Gasto';
+
+  @override
+  String get kind_expense_hint => 'Alguien pagó por el grupo';
+
+  @override
+  String get kind_income => 'Ingreso';
+
+  @override
+  String get kind_income_hint =>
+      'Dinero devuelto: una fianza, un reembolso, un cashback';
+
+  @override
+  String get kind_payment => 'Pago';
+
+  @override
+  String get kind_payment_hint => 'De una persona a otra';
+
+  @override
+  String get new_income => 'Nuevo ingreso';
+
+  @override
+  String get edit_income => 'Editar ingreso';
+
+  @override
+  String get received_by => 'Recibido por';
+
+  @override
+  String income_effect(String name, String amount) {
+    return 'Lo tiene $name: en los saldos debe $amount a los demás.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent de gastos − $back devueltos';
+  }
+
+  @override
+  String get add_income_button => 'Añadir ingreso';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count filas entran como ingresos (reembolsos, fianzas devueltas).',
+      one:
+          '$count fila entra como ingreso (un reembolso, una fianza devuelta).',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get export_pdf_description => 'Informe para leer e imprimir';
 
   @override
@@ -3615,6 +3787,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pdf_total_spent => 'Gasto total';
+
+  @override
+  String get pdf_money_in => 'Ingresos';
+
+  @override
+  String get pdf_where => 'Dónde';
+
+  @override
+  String get pdf_map => 'Mapa de los gastos';
+
+  @override
+  String pdf_map_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gastos con lugar',
+      one: '1 gasto con lugar',
+    );
+    return '$_temp0 · el mapa viene de OpenStreetMap';
+  }
+
+  @override
+  String get pdf_map_unavailable => 'Sin conexión: el PDF salió sin mapa';
 
   @override
   String get pdf_expenses => 'Gastos';

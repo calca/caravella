@@ -78,4 +78,26 @@ void main() {
     await tester.pump();
     expect(taps, 0);
   });
+
+  testWidgets('tapping a format\'s row shares it, like its first button', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    await tester.pumpWidget(
+      app(
+        ExportOptionsSheet(
+          onDownloadCsv: () => taps.add('csv-save'),
+          onShareCsv: () => taps.add('csv-share'),
+          onDownloadOfx: () => taps.add('ofx-save'),
+          onShareOfx: () => taps.add('ofx-share'),
+          onDownloadMarkdown: () => taps.add('md-save'),
+          onShareMarkdown: () => taps.add('md-share'),
+          onPdf: () => taps.add('pdf'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Spreadsheet format'));
+    await tester.tap(find.text('Banking format'));
+    expect(taps, ['csv-share', 'ofx-share']);
+  });
 }

@@ -13,6 +13,8 @@ import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'pdf_report_map.dart';
+
 /// One expense's line in the report.
 typedef PdfExpenseLine = ({
   String date,
@@ -24,6 +26,9 @@ typedef PdfExpenseLine = ({
   /// The second currency's amount, "for whom" and the attachments, when
   /// there are any.
   String detail,
+
+  /// Its number on the map, when the map is in and it has a place.
+  int? pin,
 });
 
 /// One expense's attachments at the end of the report.
@@ -61,6 +66,10 @@ class PdfReportContent {
   final String categoriesTitle;
   final List<(String, double, String)> categories;
 
+  /// "Where": the map of the expenses' places, when asked for and made.
+  final String whereTitle;
+  final PdfMapImage? map;
+
   final String expensesTitle;
   final List<String> expensesHeader;
   final List<PdfExpenseLine> expenses;
@@ -87,6 +96,8 @@ class PdfReportContent {
     required this.allEven,
     required this.categoriesTitle,
     required this.categories,
+    this.whereTitle = '',
+    this.map,
     required this.expensesTitle,
     required this.expensesHeader,
     required this.expenses,
@@ -162,6 +173,7 @@ class PdfReportExporter {
     GroupReport report,
     gen.AppLocalizations loc, {
     required bool withAttachments,
+    PdfMapImage? map,
     DateTime? now,
     bool? letter,
   }) {
@@ -197,18 +209,34 @@ class PdfReportExporter {
     ].join(' · ');
 
     final people = report.group.participants;
+    // With the map, the expenses that have a place get its number.
+    // Numbered as PdfReportMap.places does.
+    final pins = <int, int>{};
+    if (map != null) {
+      for (final (i, e) in report.expenses.indexed) {
+        if (e.location?.latitude != null && e.location?.longitude != null) {
+          pins[i] = pins.length + 1;
+        }
+      }
+    }
     final expenses = [
-      for (final e in report.expenses)
+      for (final (i, e) in report.expenses.indexed)
         (
+          pin: pins[i],
           date: short.format(e.date),
           name: e.name?.trim().isNotEmpty == true ? e.name!.trim() : '—',
-          category: e.category.name,
+          // Money in (#877) as in the list: "Money in", "+120,00 €".
+          category: e.isIncome ? loc.kind_income : e.category.name,
           paidBy: e.paidBy.name,
-          amount: money(e.amount ?? 0),
+          amount: CurrencyDisplay.formatEntryText(
+            e.amount ?? 0,
+            group.currency,
+            Locale(locale),
+          ),
           detail: [
             if (e.original case final o?)
-              CurrencyDisplay.formatLocalizedText(
-                o.amount,
+              CurrencyDisplay.formatEntryText(
+                e.isIncome ? -o.amount.abs() : o.amount,
                 o.symbol,
                 Locale(locale),
               ),
@@ -256,7 +284,18 @@ class PdfReportExporter {
       letter: letter ?? usesLetter(),
       footer: loc.pdf_footer(day.format(now ?? DateTime.now())),
       tiles: [
-        (loc.pdf_total_spent, money(report.total)),
+        // Spending, and money in beside it when there is some (#877): the
+        // categories below add up to the first.
+        (loc.pdf_total_spent, money(report.spent)),
+        if (report.moneyIn > 0)
+          (
+            loc.pdf_money_in,
+            CurrencyDisplay.formatEntryText(
+              -report.moneyIn,
+              group.currency,
+              Locale(locale),
+            ),
+          ),
         (loc.pdf_expenses, '${report.expenses.length}'),
         if (report.payments.isNotEmpty)
           (
@@ -291,6 +330,8 @@ class PdfReportExporter {
       ],
       allEven: loc.pdf_all_even,
       categoriesTitle: loc.expenses_by_category,
+      whereTitle: loc.pdf_where,
+      map: map,
       categories: [
         for (final c in report.categories)
           (c.name, top == 0 ? 0.0 : c.total / top, money(c.total)),
@@ -366,6 +407,12 @@ class PdfReportExporter {
     const ink = PdfColor.fromInt(0xFF1A1A1A);
     const muted = PdfColor.fromInt(0xFF6B6B6B);
     const rule = PdfColor.fromInt(0xFFDDDDDD);
+    // [color] mixed with white, [amount] of it.
+    PdfColor tint(PdfColor color, double amount) => PdfColor(
+      1 - (1 - color.red) * amount,
+      1 - (1 - color.green) * amount,
+      1 - (1 - color.blue) * amount,
+    );
 
     pw.Widget heading(String text) => pw.Container(
       margin: const pw.EdgeInsets.only(top: 18, bottom: 6),
@@ -384,41 +431,80 @@ class PdfReportExporter {
       ),
     );
 
+    pw.Widget cellText(
+      String text,
+      bool right,
+      bool strong,
+      bool header,
+      String? below,
+    ) => pw.Column(
+      crossAxisAlignment: right
+          ? pw.CrossAxisAlignment.end
+          : pw.CrossAxisAlignment.start,
+      children: [
+        pw.Text(
+          header ? text.toUpperCase() : text,
+          textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
+          style: header
+              ? pw.TextStyle(
+                  fontSize: 7.5,
+                  fontWeight: pw.FontWeight.bold,
+                  color: muted,
+                  letterSpacing: .3,
+                )
+              : pw.TextStyle(
+                  fontWeight: strong ? pw.FontWeight.bold : null,
+                  color: ink,
+                ),
+        ),
+        if (below != null && below.isNotEmpty)
+          pw.Text(below, style: const pw.TextStyle(fontSize: 8, color: muted)),
+      ],
+    );
+
+    // A numbered dot in the group's color: a place on the map.
+    pw.Widget pinDot(int number, double size) => pw.Container(
+      width: size,
+      height: size,
+      alignment: pw.Alignment.center,
+      decoration: pw.BoxDecoration(
+        color: accent,
+        shape: pw.BoxShape.circle,
+        border: pw.Border.all(color: PdfColors.white, width: size / 10),
+      ),
+      child: pw.Text(
+        '$number',
+        style: pw.TextStyle(
+          fontSize: size * .5,
+          fontWeight: pw.FontWeight.bold,
+          color: PdfColors.white,
+        ),
+      ),
+    );
+
     pw.Widget cell(
       String text, {
       bool right = false,
       bool strong = false,
       bool header = false,
       String? below,
+      int? pin,
     }) => pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 3, vertical: 4),
-      child: pw.Column(
-        crossAxisAlignment: right
-            ? pw.CrossAxisAlignment.end
-            : pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
-            header ? text.toUpperCase() : text,
-            textAlign: right ? pw.TextAlign.right : pw.TextAlign.left,
-            style: header
-                ? pw.TextStyle(
-                    fontSize: 7.5,
-                    fontWeight: pw.FontWeight.bold,
-                    color: muted,
-                    letterSpacing: .3,
-                  )
-                : pw.TextStyle(
-                    fontWeight: strong ? pw.FontWeight.bold : null,
-                    color: ink,
-                  ),
-          ),
-          if (below != null && below.isNotEmpty)
-            pw.Text(
-              below,
-              style: const pw.TextStyle(fontSize: 8, color: muted),
-            ),
-        ],
-      ),
+      child: pin != null
+          ? pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(right: 4, top: 1),
+                  child: pinDot(pin, 10),
+                ),
+                pw.Expanded(
+                  child: cellText(text, right, strong, header, below),
+                ),
+              ],
+            )
+          : cellText(text, right, strong, header, below),
     );
 
     const rowLine = pw.BoxDecoration(
@@ -428,41 +514,49 @@ class PdfReportExporter {
     final photo = c.photoPath == null ? null : _shrink(c.photoPath!, 300);
 
     final body = <pw.Widget>[
-      // Header: photo, name, period, the group's color as a bar.
-      pw.Row(
-        children: [
-          if (photo != null) ...[
-            pw.ClipRRect(
-              horizontalRadius: 8,
-              verticalRadius: 8,
-              child: pw.Image(
-                pw.MemoryImage(photo),
-                width: 64,
-                height: 64,
-                fit: pw.BoxFit.cover,
+      // Header (canvas PdfHeadB): a rounded box in a light tint of the
+      // group's color, name and period in dark ink, the group's photo large
+      // on the right. Little ink, and it still reads in black and white.
+      pw.Container(
+        padding: pw.EdgeInsets.fromLTRB(16, 12, photo != null ? 12 : 16, 12),
+        decoration: pw.BoxDecoration(
+          color: tint(accent, 0.14),
+          borderRadius: pw.BorderRadius.circular(10),
+        ),
+        child: pw.Row(
+          children: [
+            pw.Expanded(
+              child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Text(
+                    c.title,
+                    style: pw.TextStyle(
+                      fontSize: 20,
+                      fontWeight: pw.FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                  pw.SizedBox(height: 3),
+                  pw.Text(c.subtitle, style: const pw.TextStyle(color: muted)),
+                ],
               ),
             ),
-            pw.SizedBox(width: 14),
-          ],
-          pw.Expanded(
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: [
-                pw.Text(
-                  c.title,
-                  style: pw.TextStyle(
-                    fontSize: 20,
-                    fontWeight: pw.FontWeight.bold,
-                    color: ink,
-                  ),
+            if (photo != null) ...[
+              pw.SizedBox(width: 14),
+              pw.ClipRRect(
+                horizontalRadius: 8,
+                verticalRadius: 8,
+                child: pw.Image(
+                  pw.MemoryImage(photo),
+                  width: 96,
+                  height: 72,
+                  fit: pw.BoxFit.cover,
                 ),
-                pw.SizedBox(height: 3),
-                pw.Text(c.subtitle, style: const pw.TextStyle(color: muted)),
-              ],
-            ),
-          ),
-          pw.Container(width: 5, height: 48, color: accent),
-        ],
+              ),
+            ],
+          ],
+        ),
       ),
       pw.SizedBox(height: 14),
       pw.Row(
@@ -592,6 +686,10 @@ class PdfReportExporter {
             ),
           ),
       ],
+      if (c.map case final map?) ...[
+        heading(c.whereTitle),
+        _mapBlock(map, c.letter, accent, muted),
+      ],
       if (c.expenses.isNotEmpty) ...[
         pw.NewPage(),
         heading(c.expensesTitle),
@@ -617,7 +715,7 @@ class PdfReportExporter {
                 decoration: rowLine,
                 children: [
                   cell(e.date),
-                  cell(e.name, below: e.detail),
+                  cell(e.name, below: e.detail, pin: e.pin),
                   cell(e.category),
                   cell(e.paidBy),
                   cell(e.amount, right: true, strong: true),
@@ -690,6 +788,93 @@ class PdfReportExporter {
       ),
     );
     return doc.save();
+  }
+
+  /// The map across the page, as tall as its picture: numbered dots where
+  /// the places are (places on top of each other share one, "1·2"), and the
+  /// tiles' credit in a corner.
+  static pw.Widget _mapBlock(
+    PdfMapImage map,
+    bool letter,
+    PdfColor accent,
+    PdfColor muted,
+  ) {
+    // The page's width less the margins (44 each side).
+    final width = (letter ? PdfPageFormat.letter : PdfPageFormat.a4).width - 88;
+    final height = width * map.height / map.width;
+    const dot = 13.0;
+    final spots = <({double x, double y, List<int> numbers})>[];
+    for (final pin in map.pins) {
+      final x = pin.x * width;
+      final y = pin.y * height;
+      final near = spots.where(
+        (s) => (s.x - x).abs() < dot && (s.y - y).abs() < dot,
+      );
+      if (near.firstOrNull case final spot?) {
+        spot.numbers.add(pin.number);
+      } else {
+        spots.add((x: x, y: y, numbers: [pin.number]));
+      }
+    }
+    return pw.SizedBox(
+      width: width,
+      height: height,
+      child: pw.Stack(
+        overflow: pw.Overflow.clip,
+        children: [
+          pw.ClipRRect(
+            horizontalRadius: 6,
+            verticalRadius: 6,
+            child: pw.Image(
+              pw.MemoryImage(map.bytes),
+              width: width,
+              height: height,
+              fit: pw.BoxFit.fill,
+            ),
+          ),
+          for (final spot in spots)
+            () {
+              final label = spot.numbers.join('·');
+              // A dot for one number, a pill for more.
+              final w = dot + (label.length - 1) * 4.2;
+              return pw.Positioned(
+                left: spot.x - w / 2,
+                top: spot.y - dot / 2,
+                child: pw.Container(
+                  width: w,
+                  height: dot,
+                  alignment: pw.Alignment.center,
+                  decoration: pw.BoxDecoration(
+                    color: accent,
+                    borderRadius: pw.BorderRadius.circular(dot / 2),
+                    border: pw.Border.all(color: PdfColors.white, width: 1.3),
+                  ),
+                  child: pw.Text(
+                    label,
+                    style: pw.TextStyle(
+                      fontSize: 6.5,
+                      fontWeight: pw.FontWeight.bold,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                ),
+              );
+            }(),
+          pw.Positioned(
+            right: 3,
+            bottom: 2,
+            child: pw.Container(
+              color: const PdfColor(1, 1, 1, .75),
+              padding: const pw.EdgeInsets.symmetric(horizontal: 3),
+              child: pw.Text(
+                PdfReportMap.credit,
+                style: pw.TextStyle(fontSize: 5.5, color: muted),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   static List<pw.Widget> _attachmentBlock(

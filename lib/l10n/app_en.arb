@@ -572,8 +572,8 @@
   ,"@expense": {"description": "Generic title for an expense"}
   ,"notification_enabled": "Persistent notification"
   ,"@notification_enabled": {"description": "Label for persistent notification toggle"}
-  ,"notification_daily_spent": "Today’s expenses: {amount} {currency}"
-  ,"@notification_daily_spent": {"description": "Today's spent amount in notification", "placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}}
+  ,"notification_daily_spent": "Today’s expenses: {amount}"
+  ,"@notification_daily_spent": {"description": "Today's spent amount in notification", "placeholders": {"amount": {"type": "String"}}}
   ,"notification_add_expense": "Add expense"
   ,"@notification_add_expense": {"description": "Action button in notification to add expense"}
   ,"notification_disable": "Disable"
@@ -1096,7 +1096,7 @@
   ,"sync_unknown_device": "Unknown device"
   ,"sync_problem_not_shared": "{device} sent this group, but it isn’t shared with that device here: share it again"
   ,"sync_problem_unreadable": "Couldn’t be read: update Caravella on both devices"
-  ,"sync_problem_not_paired": "Not paired any more: pair it again from “Sync with others”"
+  ,"sync_problem_not_paired": "Not paired any more: pair it again from Settings › Synchronization"
   ,"sync_problem_peer_error": "The other device answered with an error: try again later"
   ,"sync_problem_cloud": "Couldn’t reach Google Drive: check the connection"
   ,"sync_problem_failed": "Sync didn’t go through"
@@ -1120,7 +1120,7 @@
   ,"@sync_invite_button_desc_wifi": {"description": "Invite/Join sync flow: sync invite button desc wifi"}
   ,"sync_invite_title": "Invite to «{title}»"
   ,"@sync_invite_title": {"description": "Invite/Join sync flow: sync invite title", "placeholders": {"title": {"type": "String"}}}
-  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Sync with others › Join a group"
+  ,"sync_invite_other_phone": "On the other phone: Settings › Synchronization › Join a group"
   ,"@sync_invite_other_phone": {"description": "Invite/Join sync flow: sync invite other phone"}
   ,"sync_invite_nearby_title": "Visible to nearby phones"
   ,"@sync_invite_nearby_title": {"description": "Invite/Join sync flow: sync invite nearby title"}
@@ -1604,6 +1604,100 @@
   ,"@import_other_category": {"description": "Category of imported expenses without one"}
   ,"import_nothing": "No expense found in this file"
   ,"@import_nothing": {"description": "Import preview when nothing can be imported"}
+  ,"widget_today_caption": "Today"
+  ,"@widget_today_caption": {"description": "Home-screen widget, the faint word before what was spent today, in the line under the group's total (Today 140,50 €; Today — when nothing)"}
+  ,"widget_config_title": "Widget"
+  ,"@widget_config_title": {"description": "Widget setup sheet title"}
+  ,"widget_config_group": "Group"
+  ,"@widget_config_group": {"description": "Widget setup sheet: label above the list of groups"}
+  ,"widget_config_background": "Background"
+  ,"@widget_config_background": {"description": "Widget setup sheet: label of the background opacity slider"}
+  ,"widget_config_transparent": "Transparent"
+  ,"@widget_config_transparent": {"description": "Widget setup sheet: left end of the background slider"}
+  ,"widget_config_solid": "Solid"
+  ,"@widget_config_solid": {"description": "Widget setup sheet: right end of the background slider"}
+  ,"widget_config_done": "Done"
+  ,"@widget_config_done": {"description": "Widget setup sheet: saves and closes"}
+  ,"widget_config_empty": "No active group yet: create one in the app"
+  ,"@widget_config_empty": {"description": "Widget setup sheet when there is no active group"}
+  ,"widget_config_preview": "Widget preview"
+  ,"@widget_config_preview": {"description": "Widget setup sheet: screen reader label of the live preview"}
+  ,"attachment_needs_update": "It’s on the phone that added it: it arrives once that phone updates Caravella."
+  ,"@attachment_needs_update": {"description": "Toast on an attachment from a phone before 2.6 that is not on this one"}
+  ,"authorship_you": "you"
+  ,"@authorship_you": {"description": "Expense page, who added/edited it: authorship_you"}
+  ,"authorship_this_phone": "on this phone"
+  ,"@authorship_this_phone": {"description": "Expense page, who added/edited it: authorship_this_phone"}
+  ,"authorship_on_phone": "on the phone {device}"
+  ,"@authorship_on_phone": {"description": "Expense page, who added/edited it: authorship_on_phone", "placeholders": {"device": {"type": "String"}}}
+  ,"attachment_short": "Attachment"
+  ,"@attachment_short": {"description": "Expense Details card: the pill adding an attachment, next to Place and Note"}
+  ,"balance_alone_paid": "In all"
+  ,"balances_alone_hint": "You’re the only one in this group: add someone to split the expenses."
+  ,"@balance_alone_paid": {"description": "Balances, a group with one person: under their name, the amount on the right is what they paid in all"}
+  ,"@balances_alone_hint": {"description": "Balances, a group with one person: under the card"}
+  ,"remind_person": "Remind {name}"
+  ,"@remind_person": {"description": "Payment sheet opened from Settle up: shares a reminder to the person who pays", "placeholders": {"name": {"type": "String"}}}
+  ,"settle_pay_copy": "Copy {what}"
+  ,"@settle_pay_copy": {"description": "Tooltip: copy the IBAN or phone number", "placeholders": {"what": {"type": "String"}}}
+  ,"settle_pay_copied": "Copied"
+  ,"@settle_pay_copied": {"description": "Toast after copying"}
+  ,"payouts_title": "How does {name} get paid?"
+  ,"@payouts_title": {"description": "How a person gets paid (#876)", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_box_title": "How to pay {name}"
+  ,"@payouts_box_title": {"description": "Payment sheet from Settle up: the box with how the receiver gets paid (#876)", "placeholders": {"name": {"type": "String"}}}
+  ,"payouts_open": "Open"
+  ,"@payouts_open": {"description": "Button: open PayPal or Revolut with the payment"}
+  ,"payouts_add_short": "Add"
+  ,"@payouts_add_short": {"description": "Button: add how a person gets paid"}
+  ,"payouts_add_another": "Add another way"
+  ,"@payouts_add_another": {"description": "Button under the ways a person gets paid"}
+  ,"payouts_services": "IBAN, PayPal, Revolut or Satispay"
+  ,"@payouts_services": {"description": "Under How does Anna get paid?: the services"}
+  ,"payouts_sheet_hint": "Everyone in the group sees them. Caravella never moves money."
+  ,"@payouts_sheet_hint": {"description": "In the ways sheet"}
+  ,"payouts_hint_paypal": "Name or paypal.me link"
+  ,"@payouts_hint_paypal": {"description": "PayPal field hint"}
+  ,"payouts_hint_revolut": "@tag or revolut.me link"
+  ,"@payouts_hint_revolut": {"description": "Revolut field hint"}
+  ,"payouts_hint_satispay": "Phone number"
+  ,"@payouts_hint_satispay": {"description": "Satispay field hint"}
+  ,"payouts_hint_iban": "With or without spaces"
+  ,"@payouts_hint_iban": {"description": "IBAN field hint"}
+  ,"payouts_invalid": "This doesn’t look right"
+  ,"@payouts_invalid": {"description": "A way that cannot be read"}
+  ,"payouts_remove": "Remove {service}"
+  ,"@payouts_remove": {"description": "Tooltip: clear one way", "placeholders": {"service": {"type": "String"}}}
+  ,"kind_sheet_title": "What are you adding?"
+  ,"@kind_sheet_title": {"description": "Expense form: title of the sheet choosing what to add"}
+  ,"kind_change": "Change what you are adding"
+  ,"@kind_change": {"description": "Expense form: tooltip/label of the title that opens the kind sheet"}
+  ,"kind_expense": "Expense"
+  ,"@kind_expense": {"description": "Kind sheet: an expense"}
+  ,"kind_expense_hint": "Someone paid for the group"
+  ,"@kind_expense_hint": {"description": "Kind sheet: what an expense is"}
+  ,"kind_income": "Money in"
+  ,"@kind_income": {"description": "Kind sheet and expense list: money that came back to the group (#877)"}
+  ,"kind_income_hint": "Money back: a deposit, a refund, a cashback"
+  ,"@kind_income_hint": {"description": "Kind sheet: what money in is"}
+  ,"kind_payment": "Payment"
+  ,"@kind_payment": {"description": "Kind sheet: a payment between two people"}
+  ,"kind_payment_hint": "From one person to another"
+  ,"@kind_payment_hint": {"description": "Kind sheet: what a payment is"}
+  ,"new_income": "New money in"
+  ,"@new_income": {"description": "Expense form title for new money in"}
+  ,"edit_income": "Edit money in"
+  ,"@edit_income": {"description": "Expense form title editing money in"}
+  ,"received_by": "Received by"
+  ,"@received_by": {"description": "Expense form label for money in: who received it (instead of Paid by)"}
+  ,"income_effect": "{name} holds it: in Balances they owe {amount} to the others."
+  ,"@income_effect": {"description": "Expense form, money in: what it does to the balances", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}}
+  ,"spent_net_detail": "{spent} of expenses − {back} back"
+  ,"@spent_net_detail": {"description": "Group statistics, when there is money in: spending minus money back", "placeholders": {"spent": {"type": "String"}, "back": {"type": "String"}}}
+  ,"add_income_button": "Add money in"
+  ,"@add_income_button": {"description": "Quick-add sheet button saving money in (#877)"}
+  ,"import_warn_income": "{count, plural, one {{count} row comes in as money in (a refund, a deposit back).} other {{count} rows come in as money in (refunds, deposits back).}}"
+  ,"@import_warn_income": {"description": "Import preview warning: rows with a negative amount become money in (#877)", "placeholders": {"count": {"type": "int"}}}
   ,"export_pdf_description": "Report to read and print"
   ,"@export_pdf_description": {"description": "Export sheet: what the PDF format is for"}
   ,"pdf_report_title": "PDF report"
@@ -1624,6 +1718,16 @@
   ,"@pdf_attachments_hint": {"description": "Under the receipts option: where they go and the estimated file size", "placeholders": {"size": {"type": "String"}}}
   ,"pdf_total_spent": "Total spent"
   ,"@pdf_total_spent": {"description": "PDF report: total of the period's expenses"}
+  ,"pdf_money_in": "Money in"
+  ,"@pdf_money_in": {"description": "PDF report: money that came back in the period (#877), next to the total spent"}
+  ,"pdf_where": "Where"
+  ,"@pdf_where": {"description": "PDF report: heading of the map of the expenses' places (#870)"}
+  ,"pdf_map": "Map of the expenses"
+  ,"@pdf_map": {"description": "PDF report sheet: switch to add the map of the expenses"}
+  ,"pdf_map_hint": "{count, plural, one{1 expense with a place} other{{count} expenses with a place}} · the map comes from OpenStreetMap"
+  ,"@pdf_map_hint": {"description": "Under the map switch: how many expenses have a place, and where the map comes from", "placeholders": {"count": {"type": "int"}}}
+  ,"pdf_map_unavailable": "No connection: the PDF was made without the map"
+  ,"@pdf_map_unavailable": {"description": "Toast: the map could not be downloaded, the PDF was made without it"}
   ,"pdf_expenses": "Expenses"
   ,"@pdf_expenses": {"description": "PDF report: expenses heading and count label"}
   ,"pdf_payments": "Payments"

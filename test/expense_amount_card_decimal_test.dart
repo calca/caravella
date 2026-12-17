@@ -49,7 +49,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;
@@ -92,7 +93,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;
@@ -135,7 +137,8 @@ void main() {
             of: find.byType(CurrencyDisplay),
             matching: find.byType(RichText),
           )
-          .first,
+          // English puts the symbol first: the figure is the last text.
+          .last,
     );
 
     final textSpan = amountText.text as TextSpan;
@@ -147,5 +150,36 @@ void main() {
       isTrue,
       reason: 'Amount should display decimal places (45)',
     );
+  });
+
+  testWidgets('a long title stops short of the amount (Home recents)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        SizedBox(
+          width: 360,
+          child: ExpenseAmountCard(
+            title: 'Michele ed Antonella - Cena di Natale al ristorante',
+            amount: 50,
+            checked: true,
+            paidBy: ExpenseParticipant(name: 'Gigi', id: 'p1'),
+            category: 'Famiglia',
+            date: DateTime(2026, 12, 1),
+            showDate: false,
+            compact: true,
+            fullWidth: true,
+            currency: '€',
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final title = tester.getRect(
+      find.text('Michele ed Antonella - Cena di Natale al ristorante'),
+    );
+    final amount = tester.getRect(find.byType(CurrencyDisplay));
+    expect(amount.left - title.right, greaterThanOrEqualTo(AppSpacing.sm));
   });
 }

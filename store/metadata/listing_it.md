@@ -8,11 +8,15 @@ Dividi le spese di gruppo, scopri chi deve a chi e sincronizza con gli amici.
 
 Caravella è il modo più semplice per dividere le spese con amici, famiglia e coinquilini. Crea un gruppo per un viaggio, una casa condivisa o un evento, aggiungi quello che spende ognuno e Caravella ti dice chi deve a chi — senza fogli di calcolo e senza discussioni.
 
-NOVITÀ 2.5: BUDGET E DUE VALUTE
-• Un budget per il gruppo, in totale o al mese, alla settimana o al giorno: vedi quanto resta e quanto puoi spendere al giorno
-• Una seconda valuta per gruppo per i viaggi all'estero, con il cambio dell'estratto conto
-• Segna come pagato un pagamento suggerito nei conguagli
-• Sincronizza i tuoi dispositivi tramite il tuo Google Drive
+NOVITÀ 2.6: CHI DEVE COSA, ANCHE NEI CASI VERI
+• Una spesa solo per alcuni: la pizza di Luca, il taxi in due
+• Registra un pagamento tra due persone, per un prestito o un rimborso
+• Importa un gruppo da Splitwise, con persone, spese e saldi
+• Foto e scontrini viaggiano tra i telefoni del gruppo, cifrati, e sono nei backup
+
+GRATIS, SENZA LIMITI
+• Nessun limite di spese al giorno, nessuna pubblicità, nessun account
+• Lettura degli scontrini, grafici, ricerca e valute inclusi, senza abbonamento
 
 UN DESIGN CHIARO E CALMO
 • Una Home più chiara: il tuo gruppo con il totale e l'andamento della spesa, e sotto le ultime spese
@@ -24,6 +28,7 @@ UN DESIGN CHIARO E CALMO
 SINCRONIZZA CON GLI AMICI
 • Condividi un gruppo con chi viaggia con te via Wi-Fi o Bluetooth
 • Abbina i dispositivi una sola volta con un QR code — tutto è crittografato end-to-end
+• Condividi un altro gruppo con un telefono già abbinato, senza un nuovo QR code
 • Tieni sincronizzati i tuoi telefoni e tablet tramite il tuo Google Drive: tutti i gruppi, senza abbinamento (versione Play)
 • La sincronizzazione è facoltativa e non passa mai dai nostri server
 
@@ -35,6 +40,7 @@ AGGIUNGI SPESE IN UN ATTIMO
 
 SAPPI CHI DEVE A CHI
 • Saldi e conguagli calcolati automaticamente
+• Budget del gruppo e una seconda valuta per i viaggi all'estero
 • Ritmo di spesa, grafici e record per ogni gruppo
 • Ripartizione per partecipante e categoria
 • Cerca gruppi e spese, con filtri e vista calendario

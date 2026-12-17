@@ -80,7 +80,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 3.1 | Quick sheet: amount, then the keyboard's Next/Enter, description, paid by, category, Add | Enter on the amount moves to the description, with no "Enter a name" error. Saved. Totals, Today and the list update |
 | 3.2 | Quick sheet, then **More details** | The full page opens with what was typed, and the keyboard stays down |
 | 3.3 | Full form: date, place, note, two attachments (photo and file) | All saved and shown, each attachment once, when the expense is reopened |
-| 3.4 | Open an expense | The top reads like the expense: group · date on a small line, the description as the title, the amount large with its currency after ("42 €"), then "Paid by … · … per person". No "Edit expense" title. Save is grey |
+| 3.4 | Open an expense | The top reads like the expense: group · date on a small line, the description as the title, the amount large with its currency where the language writes it ("42 €" in Italian, "€42" in English), then "Paid by … · … per person". No "Edit expense" title. Save is grey |
 | 3.5 | Change the amount and payer, Save | Save turns on at the first change. The list and balances update |
 | 3.6 | ⋯ menu: Share, then Delete expense | Share opens the system sheet. Delete asks for confirmation, then the expense is gone and the totals drop |
 | 3.7 | Search from the group and from Home | Matches are highlighted and tapping one opens the expense |

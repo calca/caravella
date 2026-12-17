@@ -86,7 +86,7 @@ void main() {
     testWidgets('on track: the budget and a calm word', (tester) async {
       // 214.30 spent on day 11 of 30 of 600: within 220.
       expect(await pump(tester, _home(budget: _monthly)), 1);
-      expect(find.text('600.00 € a month · on track'), findsOneWidget);
+      expect(find.text('€600.00 a month · on track'), findsOneWidget);
     });
 
     testWidgets('above plan: still no figures or alarm', (tester) async {
@@ -96,7 +96,7 @@ void main() {
           budget: const GroupBudget(amount: 500, period: BudgetPeriod.monthly),
         ),
       );
-      expect(find.text('500.00 € a month · a bit above plan'), findsOneWidget);
+      expect(find.text('€500.00 a month · a bit above plan'), findsOneWidget);
     });
 
     testWidgets('without a budget: not set, and it opens', (tester) async {
@@ -117,12 +117,12 @@ void main() {
       ),
     );
     expect(find.text('Budget'), findsOneWidget);
-    expect(find.text('600.00 € a month · November'), findsOneWidget);
+    expect(find.text('€600.00 a month · November'), findsOneWidget);
     expect(_amount(385.7), findsOneWidget);
     expect(find.text('left'), findsOneWidget);
-    expect(find.text('214.30 € spent'), findsOneWidget);
+    expect(find.text('€214.30 spent'), findsOneWidget);
     expect(find.text('20 days left'), findsOneWidget);
-    // The pace: 385.70 € over 20 days against 214.30 € in 11.
+    // The pace: €385.70 over 20 days against €214.30 in 11.
     expect(find.text('To stay within budget'), findsOneWidget);
     expect(_amount(385.7 / 20), findsOneWidget);
     expect(_amount(214.3 / 11), findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
     );
     expect(_amount(14.3), findsOneWidget);
     expect(find.text('over budget'), findsOneWidget);
-    expect(find.text('214.30 € spent of 200.00 € planned'), findsOneWidget);
+    expect(find.text('€214.30 spent of €200.00 planned'), findsOneWidget);
     // When it starts again, not a pace there's no budget for.
     expect(find.text('Starts again on Tuesday, December 1'), findsOneWidget);
     expect(find.text('in 20 days'), findsOneWidget);
@@ -207,9 +207,9 @@ void main() {
         ),
       ),
     );
-    expect(find.text('40.00 € a day · today'), findsOneWidget);
+    expect(find.text('€40.00 a day · today'), findsOneWidget);
     expect(_amount(31.6), findsOneWidget);
-    expect(find.text('8.40 € spent'), findsOneWidget);
+    expect(find.text('€8.40 spent'), findsOneWidget);
     // Today is the whole period: no pace, no days left.
     expect(find.text('To stay within budget'), findsNothing);
     expect(find.textContaining('left'), findsOneWidget);
@@ -227,7 +227,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('1500.00 € in total'), findsOneWidget);
+    expect(find.text('€1500.00 in total'), findsOneWidget);
     // No dates: no day to spread it on, so no pace.
     expect(find.text('To stay within budget'), findsNothing);
     expect(find.textContaining('days left'), findsNothing);
@@ -328,7 +328,7 @@ void main() {
       }
       await tester.pumpAndSettle();
 
-      expect(find.text('600.00 € · Monthly'), findsOneWidget);
+      expect(find.text('€600.00 · Monthly'), findsOneWidget);
       expect(updates, 1);
       final stored = await tester.runAsync(
         () => ExpenseGroupStorageV2.getTripById(group.id),

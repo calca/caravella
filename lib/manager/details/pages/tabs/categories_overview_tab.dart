@@ -33,7 +33,8 @@ class CategoriesOverviewTab extends StatelessWidget {
       );
     }
 
-    final totalAll = trip.getTotalExpenses();
+    // What was spent, before money in (#877): the categories add up to it.
+    final totalAll = trip.getTotalExpenses() + trip.getIncomeTotal();
     // Same period and unit as the spending pace card, so the per-day (or
     // per-month, for long groups) figures add up to it.
     final pace = SpendingPace.of(trip);

@@ -20,6 +20,7 @@ export 'model/group_budget.dart';
 export 'model/second_currency.dart';
 export 'model/group_settlements.dart';
 export 'model/settle_payment.dart';
+export 'model/payout.dart';
 export 'model/spending_pace.dart';
 
 // Storage and Repository
@@ -63,6 +64,7 @@ export 'services/shortcuts/shortcuts_navigation_service.dart';
 // Services - Widgets
 export 'services/widgets/app_home_widget_service.dart';
 export 'services/widgets/platform_home_widget_manager.dart';
+export 'services/widgets/widget_group_summary.dart';
 
 // Sync
 export 'sync/device_identity.dart';

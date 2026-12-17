@@ -3,16 +3,19 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../themes/form_theme.dart';
+import 'currency_display.dart';
 
-/// The amount field of the expense form and the budget sheet: the currency
-/// symbol small on the left, the amount large, typed with the language's
+/// The amount field of the expense form and the budget sheet: the amount
+/// large, the currency symbol small where the language puts it ("42,50 €",
+/// "€42.50", see [CurrencyDisplay.symbolFirst]), typed with the language's
 /// decimal separator (a comma or a dot is accepted either way, two decimals
 /// at most). Read it back with [AmountField.parse].
 class AmountField extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode? focusNode;
 
-  /// The currency symbol shown before the amount.
+  /// The currency symbol, before or after the amount as the language
+  /// writes it.
   final String currency;
 
   /// What the field is, for screen readers ("Amount", "Amount per month"),
@@ -25,10 +28,16 @@ class AmountField extends StatefulWidget {
   final TextStyle? textStyle;
   final bool enabled;
 
-  /// The amount at the start of the line with the currency after it
-  /// ("42 €", the expense page's header) instead of centered with the
-  /// currency before it ("€ 42", the quick-add sheet).
-  final bool currencyAfter;
+  /// The amount at the start of the line (the expense page's header)
+  /// instead of centered (the quick-add sheet).
+  final bool alignStart;
+
+  /// Shown before the amount, in [color], the currency symbol included:
+  /// "+" for money in (#877), "+50 €", "+€50".
+  final String? sign;
+
+  /// The amount's and the currency's color instead of onSurface.
+  final Color? color;
 
   const AmountField({
     super.key,
@@ -42,7 +51,9 @@ class AmountField extends StatefulWidget {
     this.textInputAction,
     this.textStyle,
     this.enabled = true,
-    this.currencyAfter = false,
+    this.alignStart = false,
+    this.sign,
+    this.color,
   });
 
   /// The amount in [text], with a comma or a dot as decimal separator;
@@ -76,22 +87,24 @@ class _AmountFieldState extends State<AmountField> {
     final label = widget.label;
     final textStyle = widget.textStyle;
     final enabled = widget.enabled;
-    final currencyAfter = widget.currencyAfter;
+    final locale = Localizations.localeOf(context);
+    final currencyAfter = !CurrencyDisplay.symbolFirst(locale);
+    final alignStart = widget.alignStart;
     final theme = Theme.of(context);
     // Amount field: large bold number with smaller currency symbol.
     final currencySymbol = currency;
     final baseFontSize = theme.textTheme.displayMedium?.fontSize ?? 45.0;
     final decimalFontSize = baseFontSize * 0.40;
-    final color = theme.colorScheme.onSurface;
+    final color = widget.color ?? theme.colorScheme.onSurface;
 
     final amountStyle =
-        textStyle ??
-        theme.textTheme.displayMedium?.copyWith(
-          fontWeight: FontWeight.w400,
-          color: color,
-          height: 1.05,
-          letterSpacing: -0.5,
-        );
+        (textStyle ??
+                theme.textTheme.displayMedium?.copyWith(
+                  fontWeight: FontWeight.w400,
+                  height: 1.05,
+                  letterSpacing: -0.5,
+                ))
+            ?.copyWith(color: color);
     final currencyStyle = theme.textTheme.displaySmall?.copyWith(
       fontSize: decimalFontSize,
       fontWeight: FontWeight.w400,
@@ -100,9 +113,7 @@ class _AmountFieldState extends State<AmountField> {
       letterSpacing: 0,
     );
 
-    final decimalSeparator = decimalSeparatorFor(
-      Localizations.localeOf(context),
-    );
+    final decimalSeparator = decimalSeparatorFor(locale);
 
     Widget field({required bool showHint}) => TextFormField(
       controller: controller,
@@ -147,7 +158,7 @@ class _AmountFieldState extends State<AmountField> {
         child: Semantics(
           label: '${label.replaceAll(' *', '')} ($currencySymbol)',
           child: Align(
-            alignment: currencyAfter
+            alignment: alignStart
                 ? AlignmentDirectional.centerStart
                 : Alignment.center,
             child: Row(
@@ -155,9 +166,18 @@ class _AmountFieldState extends State<AmountField> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
+                // With the symbol first the sign is as small as it ("+€"),
+                // with the symbol after as big as the digits ("+50 €").
+                if (widget.sign case final sign?)
+                  ExcludeSemantics(
+                    child: Text(
+                      sign,
+                      style: currencyAfter ? amountStyle : currencyStyle,
+                    ),
+                  ),
                 if (!currencyAfter) ...[
                   Text(currencySymbol, style: currencyStyle),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 6),
                 ],
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 300),

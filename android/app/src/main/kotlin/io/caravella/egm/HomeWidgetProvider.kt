@@ -1,14 +1,28 @@
 package io.caravella.egm
 
 import android.appwidget.AppWidgetManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.Image
+import androidx.glance.ImageProvider
+import androidx.glance.layout.ContentScale
+import androidx.glance.layout.Row
+import androidx.glance.layout.Spacer
+import androidx.glance.unit.ColorProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import androidx.glance.LocalSize
 import androidx.glance.action.Action
 import androidx.glance.action.clickable
@@ -19,19 +33,26 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.actionStartActivity as glanceActionStartActivity
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
-import androidx.glance.appwidget.updateAll
+import androidx.glance.appwidget.state.updateAppWidgetState
+import androidx.glance.currentState
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
+import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.actionStartActivity as homeWidgetActionStartActivity
+import org.json.JSONArray
+import org.json.JSONObject
 import io.caravella.egm.appfunctions.AppFunctionStorageReader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,6 +74,9 @@ class HomeWidgetProvider : GlanceAppWidgetReceiver() {
         // custom broadcasts (not handled by AppWidgetProvider itself) need an
         // explicit refresh here.
         when (intent.action) {
+            // The app asks for a redraw this way (HomeWidget.updateWidget)
+            // when what the widgets show has changed.
+            AppWidgetManager.ACTION_APPWIDGET_UPDATE,
             Intent.ACTION_DATE_CHANGED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
@@ -71,7 +95,23 @@ class HomeWidgetProvider : GlanceAppWidgetReceiver() {
         fun updateAllWidgets(context: Context) {
             val applicationContext = context.applicationContext
             CoroutineScope(Dispatchers.IO).launch {
-                CaravellaHomeWidget.updateAll(applicationContext)
+                refreshAll(applicationContext)
+            }
+        }
+
+        /**
+         * Redraws every Caravella widget with what is saved now. A Glance
+         * session still running only recomposes when its state changes, so a
+         * plain updateAll() after a new configuration or new data kept the
+         * old picture; bumping [RefreshStamp] first makes it read again.
+         */
+        private suspend fun refreshAll(context: Context) {
+            val manager = GlanceAppWidgetManager(context)
+            for (id in manager.getGlanceIds(CaravellaHomeWidget::class.java)) {
+                updateAppWidgetState(context, id) { prefs ->
+                    prefs[RefreshStamp] = System.currentTimeMillis()
+                }
+                CaravellaHomeWidget.update(context, id)
             }
         }
 
@@ -81,239 +121,409 @@ class HomeWidgetProvider : GlanceAppWidgetReceiver() {
         // process teardown when there's no OS-guaranteed refresh to fall back on.
         suspend fun updateAllWidgetsAndAwait(context: Context) {
             withContext(Dispatchers.IO) {
-                CaravellaHomeWidget.updateAll(context.applicationContext)
+                refreshAll(context.applicationContext)
             }
         }
     }
 }
 
 private object CaravellaHomeWidget : GlanceAppWidget() {
-    // Responsive breakpoints for the two supported home-screen grid shapes —
-    // square only. Values are Android's own per-cell-count guidance:
-    // https://developer.android.com/develop/ui/views/appwidgets/layouts
-    private val SIZE_1X1 = DpSize(57.dp, 51.dp)
-    private val SIZE_2X2 = DpSize(130.dp, 117.dp)
-
-    override val sizeMode = SizeMode.Responsive(
-        setOf(SIZE_1X1, SIZE_2X2),
-    )
+    // Any size (canvas WidgetResp): the layout is picked from the size the
+    // launcher gives (LocalSize), with the same breakpoints as the setup's
+    // preview (WidgetLayout in lib/widget_config/widget_preview.dart).
+    override val sizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val config = HomeWidgetPrefs.getWidgetConfig(context, appWidgetId)
-
-        val model = if (config == null) {
-            // Tapping anywhere on the unconfigured widget opens the group picker,
-            // not just the small CTA chip — matches the configured widget's
-            // full-body tap and avoids a dead area that looks unresponsive.
-            val configureAction = glanceActionStartActivity(
-                Intent(context, HomeWidgetConfigureActivity::class.java).apply {
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                },
-            )
-            WidgetUiModel(
-                title = context.getString(R.string.widget_unconfigured_title),
-                todayValue = "-",
-                weekValue = "-",
-                ctaButton = WidgetButton(
-                    label = context.getString(R.string.widget_select_group),
-                    action = configureAction,
-                ),
-                tapAction = configureAction,
-            )
-        } else {
-            val totals = AppFunctionStorageReader.getWidgetTotals(context, config.groupId)
-            val title = totals?.groupTitle ?: config.groupTitle
-            val currency = totals?.currency ?: config.groupCurrency
-            // Both actions go through the home_widget plugin's own launch-intent
-            // mechanism (a caravella://home_widget/... deep link delivered via
-            // HomeWidget.initiallyLaunchedFromHomeWidget()/widgetClicked on the Dart
-            // side) so the CTA button genuinely opens the add-expense sheet, distinct
-            // from tapping the rest of the widget which just opens the group.
-            val addExpenseAction = homeWidgetActionStartActivity<MainActivity>(
-                context,
-                widgetTapUri("add_expense", config.groupId, title),
-            )
-            val openGroupAction = homeWidgetActionStartActivity<MainActivity>(
-                context,
-                widgetTapUri("open_group", config.groupId, title),
-            )
-            WidgetUiModel(
-                title = title,
-                // Default to 0.0 when totals are unavailable (e.g. first load before
-                // any expenses exist) so the widget always shows a formatted amount
-                // instead of a placeholder dash.
-                todayValue = formatWidgetAmount(totals?.todayTotal ?: 0.0, currency),
-                weekValue = formatWidgetAmount(totals?.weekTotal ?: 0.0, currency),
-                ctaButton = WidgetButton(
-                    label = "+",
-                    action = addExpenseAction,
-                ),
-                tapAction = openGroupAction,
-            )
-        }
-
-        val accentColors = widgetAccentColors(context)
+        val accent = widgetAccentColors(context)
+        val onWallpaper = onWallpaperTextColor(context)
+        val onWallpaperMuted = onWallpaperMutedColor(context)
 
         provideContent {
+            // Read on every redraw, not once per session: a running Glance
+            // session redraws on update() without calling provideGlance()
+            // again, so data read above would stay as it was (e.g. still
+            // "not configured" right after the group is picked).
+            // Read so a new stamp (refreshAll) redraws with fresh data.
+            currentState(RefreshStamp)
+            val model = buildModel(context, appWidgetId)
             val size = LocalSize.current
-            // Midpoint between the two declared breakpoints (57dp vs 130dp wide) —
-            // LocalSize.current always snaps to one of the two exactly, so any
-            // threshold strictly between them classifies correctly.
-            val isOneByOne = size.width < 100.dp
-
-            // The tap target and the painted surface are deliberately two nested
-            // Boxes rather than one: background() on the true root element
-            // returned from provideContent() has been unreliable in practice
-            // (renders transparent on some API levels/launchers even with a
-            // fully opaque color), so the actual painted surface lives on an
-            // inner Box one level down, while the outer one only carries
-            // sizing and the click target.
-            val outerModifier = if (model.tapAction != null) {
-                GlanceModifier.fillMaxSize().clickable(model.tapAction)
-            } else {
-                GlanceModifier.fillMaxSize()
+            // One cell is 70–110 dp depending on the launcher and screen.
+            val layout = when {
+                size.width < 120.dp -> Layout.Tiny
+                size.height < 130.dp -> Layout.Row
+                size.width >= 250.dp -> Layout.Large
+                else -> Layout.Square
             }
-
-            Box(modifier = outerModifier) {
-                Box(
-                    modifier = GlanceModifier
-                        .fillMaxSize()
-                        .cornerRadius(WidgetOuterRadius)
-                        .background(WidgetSurfaceColor),
-                ) {
-                    if (isOneByOne) {
-                        OneByOneContent(model)
-                    } else {
-                        TwoByTwoContent(context, model, accentColors)
-                    }
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun OneByOneContent(model: WidgetUiModel) {
-        // Smallest grid cell: group name + today's value, both sized down from
-        // the 2x2 layout's since this cell is much narrower/shorter.
-        val overlayModifier = GlanceModifier.fillMaxSize().padding(WidgetCompactPadding)
-        Box(modifier = overlayModifier, contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = model.title,
-                    style = TextStyle(
-                        color = EmphasisTextColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = WidgetMicroLabelTextSize,
-                    ),
-                    maxLines = 1,
-                )
-                Text(
-                    text = model.todayValue,
-                    style = TextStyle(
-                        color = EmphasisTextColor,
-                        fontSize = WidgetMicroValueTextSize,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    maxLines = 1,
-                )
-            }
-        }
-    }
-
-    @Composable
-    private fun TwoByTwoContent(
-        context: Context,
-        model: WidgetUiModel,
-        accentColors: WidgetAccentColors,
-    ) {
-        // Same "only show when genuinely different from the whole-cell tap" rule as
-        // the 4x1 chip: in the unconfigured state the CTA and the tap-anywhere action
-        // are identical, so a redundant floating button would just add visual noise.
-        val showsDistinctCta = model.ctaButton != null && model.ctaButton.action != model.tapAction
-        Box(modifier = GlanceModifier.fillMaxSize()) {
-            // Two zones stacked in a Column: the group name pinned top-start (its own
-            // row, natural height), then a second row that fills whatever vertical
-            // space is left and centers today's value + the week chip inside it —
-            // so the header stays put while the hero number gets the visual weight
-            // of true centering, rather than the whole block sitting off-center.
-            Column(modifier = GlanceModifier.fillMaxSize().padding(WidgetCellPadding)) {
-                Text(
-                    text = model.title,
-                    style = TextStyle(
-                        color = EmphasisTextColor,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = WidgetLabelTextSize,
-                    ),
-                    maxLines = 1,
-                )
-                Box(
-                    // Bottom padding equal to the CTA button's own footprint: the
-                    // button is a sibling overlay, not part of this Column's layout,
-                    // so without this the centered content below would center against
-                    // the cell's true bottom edge instead of the button's top edge.
-                    modifier = GlanceModifier.fillMaxWidth().defaultWeight()
-                        .padding(bottom = WidgetCtaButtonSize),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = model.todayValue,
-                            style = TextStyle(
-                                color = EmphasisTextColor,
-                                fontSize = WidgetCompactValueTextSize,
-                                fontWeight = FontWeight.Bold,
+            // The background's opacity (setup slider). Below 40 % the
+            // wallpaper shows through: the text is dark or white for it.
+            val alpha = model.opacity / 100f
+            val readable = model.opacity >= READABLE_OPACITY
+            // The tap target and the painted surface are two nested Boxes:
+            // background() on the root returned from provideContent() has been
+            // unreliable (transparent on some launchers), so the surface lives
+            // one level down and the outer Box only carries size and the tap.
+            Box(modifier = GlanceModifier.fillMaxSize().clickable(model.tapAction)) {
+                when (val bg = model.background) {
+                    is WidgetBackground.Tint -> Box(
+                        modifier = GlanceModifier
+                            .fillMaxSize()
+                            .cornerRadius(WidgetOuterRadius)
+                            .background(
+                                ColorProvider(
+                                    bg.surfaceLight.copy(alpha = bg.surfaceLight.alpha * alpha),
+                                    bg.surfaceDark.copy(alpha = bg.surfaceDark.alpha * alpha),
+                                ),
                             ),
-                            maxLines = 1,
+                    ) {
+                        Content(
+                            model,
+                            layout,
+                            size,
+                            if (readable) bg.text else onWallpaper,
+                            if (readable) bg.muted else onWallpaperMuted,
+                            accent.ctaSurface,
+                            accent.ctaText,
                         )
-                        Box(
-                            modifier = GlanceModifier
-                                .padding(top = WidgetMinimalSpacing)
-                                .cornerRadius(WidgetWeekPillRadius)
-                                .background(accentColors.weekPillSurface)
-                                .padding(
-                                    start = WidgetWeekPillHorizontalPadding,
-                                    end = WidgetWeekPillHorizontalPadding,
-                                    top = WidgetWeekPillTopPadding,
-                                    bottom = WidgetWeekPillBottomPadding,
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "${context.getString(R.string.widget_week_label)} ${model.weekValue}",
-                                style = TextStyle(
-                                    color = accentColors.weekPillText,
-                                    fontSize = WidgetWeekPillTextSize,
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                                maxLines = 1,
+                    }
+                    is WidgetBackground.Photo -> Box(
+                        modifier = GlanceModifier.fillMaxSize().cornerRadius(WidgetOuterRadius),
+                    ) {
+                        if (model.opacity > 0) {
+                            Image(
+                                provider = ImageProvider(withAlpha(bg.bitmap, model.opacity)),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = GlanceModifier.fillMaxSize(),
                             )
+                        }
+                        if (readable) {
+                            // Darker at the top (name) and the bottom
+                            // (balance): white text stays readable.
+                            Box(
+                                modifier = GlanceModifier
+                                    .fillMaxSize()
+                                    .background(ImageProvider(R.drawable.widget_photo_scrim)),
+                            ) {}
+                            Content(model, layout, size, PhotoTextColor, PhotoMutedColor, PhotoCtaSurface, PhotoCtaText)
+                        } else {
+                            Content(model, layout, size, onWallpaper, onWallpaperMuted, accent.ctaSurface, accent.ctaText)
                         }
                     }
                 }
             }
-            if (showsDistinctCta) {
-                val ctaButton = model.ctaButton!!
-                Box(
-                    modifier = GlanceModifier.fillMaxSize().padding(WidgetCellPadding),
-                    contentAlignment = Alignment.BottomEnd,
+        }
+    }
+
+    private fun buildModel(context: Context, appWidgetId: Int): WidgetUiModel {
+        val config = HomeWidgetPrefs.getWidgetConfig(context, appWidgetId)
+        val opacity = HomeWidgetPrefs.getOpacity(context, appWidgetId)
+        // Tapping anywhere on an unconfigured widget, or on one whose group
+        // is gone, opens the group picker.
+        val configureAction = glanceActionStartActivity(
+            Intent(context, HomeWidgetConfigureActivity::class.java).apply {
+                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            },
+        )
+        // The groups the app last saw active; null until it has run since
+        // the update (then nothing can be said about a group being gone).
+        val activeGroups = HomeWidgetPlugin.getData(context)
+            .getString(ACTIVE_GROUPS_KEY, null)?.split(',')?.toSet()
+        return if (config == null) {
+            WidgetUiModel(
+                title = context.getString(R.string.widget_unconfigured_title),
+                message = context.getString(R.string.widget_select_group),
+                messageShort = context.getString(R.string.widget_select_group_short),
+                background = DefaultTint,
+                addAction = null,
+                tapAction = configureAction,
+            )
+        } else if (activeGroups != null && config.groupId !in activeGroups) {
+            // Archived or deleted: not its last totals, and no "+" into it.
+            WidgetUiModel(
+                title = config.groupTitle,
+                message = context.getString(R.string.widget_group_gone),
+                messageShort = context.getString(R.string.widget_group_gone_short),
+                background = DefaultTint,
+                addAction = null,
+                tapAction = configureAction,
+            )
+        } else {
+            // What the app saved for this group (#863): its total and today,
+            // the group's tint or photo, in the app's language. Until the
+            // app has run once since the update, the totals read here.
+            val summary = readSummary(context, config.groupId)
+            // "+": the quick-add sheet over the launcher, not the app.
+            val addExpenseAction = glanceActionStartActivity(
+                QuickAddActivity.intent(context, config.groupId),
+            )
+            val openGroupAction = homeWidgetActionStartActivity<MainActivity>(
+                context,
+                widgetTapUri("open_group", config.groupId, summary?.title ?: config.groupTitle),
+            )
+            if (summary != null) {
+                val photo = summary.photo?.let { loadPhoto(it) }
+                WidgetUiModel(
+                    title = summary.title,
+                    totalWhole = summary.totalWhole,
+                    totalFraction = summary.totalFraction,
+                    totalShort = summary.totalShort,
+                    todayCaption = summary.todayCaption,
+                    // After midnight "—" without waiting for the app.
+                    today = if (summary.today.isNotEmpty() && summary.todayDate == todayDate()) {
+                        summary.today
+                    } else {
+                        NOTHING_TODAY
+                    },
+                    background = if (photo != null) {
+                        WidgetBackground.Photo(photo)
+                    } else {
+                        WidgetBackground.Tint(
+                            Color(summary.tintLight),
+                            Color(summary.tintDark),
+                            ColorProvider(Color(summary.textLight), Color(summary.textDark)),
+                            ColorProvider(
+                                Color(summary.textLight).copy(alpha = MUTED_ALPHA),
+                                Color(summary.textDark).copy(alpha = MUTED_ALPHA),
+                            ),
+                        )
+                    },
+                    addAction = addExpenseAction,
+                    tapAction = openGroupAction,
+                    recent = summary.recent,
+                    opacity = opacity,
+                )
+            } else {
+                val totals = AppFunctionStorageReader.getWidgetTotals(context, config.groupId)
+                val currency = totals?.currency ?: config.groupCurrency
+                val total = totals?.groupTotal ?: 0.0
+                WidgetUiModel(
+                    title = totals?.groupTitle ?: config.groupTitle,
+                    totalWhole = formatWidgetAmount(total, currency),
+                    totalShort = placeCurrency("${Math.round(total)}", currency),
+                    background = DefaultTint,
+                    addAction = addExpenseAction,
+                    tapAction = openGroupAction,
+                    opacity = opacity,
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun Content(
+        model: WidgetUiModel,
+        layout: Layout,
+        size: DpSize,
+        text: ColorProvider,
+        muted: ColorProvider,
+        ctaSurface: ColorProvider,
+        ctaText: ColorProvider,
+    ) {
+        @Composable
+        fun Plus(diameter: Dp) {
+            val add = model.addAction ?: return
+            Box(
+                modifier = GlanceModifier
+                    .size(diameter)
+                    .cornerRadius(diameter / 2)
+                    .background(ctaSurface)
+                    .clickable(add),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "+",
+                    style = TextStyle(
+                        color = ctaText,
+                        fontSize = (diameter.value / 2).sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                )
+            }
+        }
+
+        // The total, its decimals and currency smaller as in Home; one step
+        // smaller when it doesn't fit [width], never cut.
+        @Composable
+        fun Total(width: Dp, max: Int, modifier: GlanceModifier = GlanceModifier) {
+            val step = amountStep(model.totalWhole, model.totalFraction, width.value, max)
+            Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
+                Text(
+                    text = model.totalWhole,
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = step.sp),
+                    maxLines = 1,
+                )
+                if (model.totalFraction.isNotEmpty()) {
+                    Text(
+                        text = model.totalFraction,
+                        style = TextStyle(
+                            color = text,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = (step * FRACTION_SCALE).sp,
+                        ),
+                        maxLines = 1,
+                        modifier = GlanceModifier.padding(bottom = (step * 0.08f).dp),
+                    )
+                }
+            }
+        }
+
+        @Composable
+        fun TodayLine() {
+            // "Today" faint, then what was spent or "—" (canvas
+            // WidgetTodayB). Empty only before the app has saved its summary.
+            if (model.todayCaption.isEmpty()) return
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = model.todayCaption,
+                    style = TextStyle(color = muted, fontWeight = FontWeight.Medium, fontSize = 11.sp),
+                    maxLines = 1,
+                )
+                Spacer(modifier = GlanceModifier.width(5.dp))
+                Text(
+                    text = model.today,
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 11.sp),
+                    maxLines = 1,
+                )
+            }
+        }
+
+        if (model.message.isNotEmpty()) {
+            // Not set up yet, or its group gone: say so, a tap opens the setup.
+            Column(
+                modifier = GlanceModifier.fillMaxSize().padding(WidgetCompactPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = model.title,
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                    maxLines = 2,
+                )
+                Text(
+                    text = if (layout == Layout.Tiny && model.messageShort.isNotEmpty()) {
+                        model.messageShort
+                    } else {
+                        model.message
+                    },
+                    style = TextStyle(color = text, fontSize = 11.sp),
+                    maxLines = 3,
+                )
+            }
+            return
+        }
+
+        when (layout) {
+            Layout.Tiny -> Column(
+                // The total rounded, the group's name small under it.
+                modifier = GlanceModifier.fillMaxSize().padding(WidgetCompactPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // The app shortens big totals ("65k €"); a step down still
+                // keeps a long currency inside the cell rather than cut.
+                val room = size.width.value - WidgetCompactPadding.value * 2
+                val tinySize = intArrayOf(15, 13, 11)
+                    .firstOrNull { model.totalShort.length * 0.62f * it <= room } ?: 11
+                Text(
+                    text = model.totalShort,
+                    style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = tinySize.sp),
+                    maxLines = 1,
+                )
+                Text(
+                    text = model.title,
+                    style = TextStyle(color = text, fontSize = 10.sp),
+                    maxLines = 1,
+                )
+            }
+
+            Layout.Row -> Row(
+                // One cell tall: name, total and, when tall enough, the
+                // "today" line under it; the "+" at the end.
+                modifier = GlanceModifier
+                    .fillMaxSize()
+                    .padding(start = 16.dp, end = 10.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val room = size.width - 26.dp - 36.dp - 8.dp
+                Column(modifier = GlanceModifier.defaultWeight()) {
+                    Text(
+                        text = model.title,
+                        style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                        maxLines = 1,
+                    )
+                    Total(room, 22)
+                    if (size.height >= ROW_TODAY_MIN_HEIGHT) TodayLine()
+                }
+                Spacer(modifier = GlanceModifier.size(8.dp))
+                Plus(36.dp)
+            }
+
+            Layout.Square -> Column(
+                // The name and the "+" on top, the total big and the "today"
+                // line at the bottom.
+                modifier = GlanceModifier.fillMaxSize().padding(16.dp),
+            ) {
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
                 ) {
-                    Box(
-                        modifier = GlanceModifier
-                            .size(WidgetCtaButtonSize)
-                            .cornerRadius(WidgetCtaButtonRadius)
-                            .background(accentColors.ctaSurface)
-                            .clickable(ctaButton.action),
-                        contentAlignment = Alignment.Center,
+                    Text(
+                        text = model.title,
+                        style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                        maxLines = 2,
+                        modifier = GlanceModifier.defaultWeight().padding(end = 8.dp),
+                    )
+                    Plus(36.dp)
+                }
+                Spacer(modifier = GlanceModifier.defaultWeight())
+                Total(size.width - 32.dp, 30)
+                Spacer(modifier = GlanceModifier.height(6.dp))
+                TodayLine()
+            }
+
+            Layout.Large -> Column(
+                // The square's top in one band, then the latest expenses
+                // that fit.
+                modifier = GlanceModifier.fillMaxSize().padding(16.dp),
+            ) {
+                Row(
+                    modifier = GlanceModifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(modifier = GlanceModifier.defaultWeight().padding(end = 8.dp)) {
+                        Text(
+                            text = model.title,
+                            style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 14.sp),
+                            maxLines = 1,
+                        )
+                        Spacer(modifier = GlanceModifier.height(6.dp))
+                        Total(size.width - 32.dp - WidgetCtaButtonSize - 8.dp, 28)
+                        Spacer(modifier = GlanceModifier.height(4.dp))
+                        TodayLine()
+                    }
+                    Plus(WidgetCtaButtonSize)
+                }
+                Spacer(modifier = GlanceModifier.defaultWeight())
+                // As many as fit, 26 dp each under the header.
+                val rows = ((size.height.value - 120f) / 26f).toInt()
+                    .coerceIn(0, model.recent.size)
+                model.recent.take(rows).forEach { expense ->
+                    Row(
+                        modifier = GlanceModifier.fillMaxWidth().height(26.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = ctaButton.label,
-                            style = TextStyle(
-                                color = accentColors.ctaText,
-                                fontSize = WidgetCtaButtonTextSize,
-                                fontWeight = FontWeight.Bold,
-                            ),
+                            text = expense.name,
+                            style = TextStyle(color = text, fontSize = 12.sp),
+                            maxLines = 1,
+                            modifier = GlanceModifier.defaultWeight(),
+                        )
+                        Text(
+                            text = expense.amount,
+                            style = TextStyle(color = text, fontWeight = FontWeight.Bold, fontSize = 12.sp),
+                            maxLines = 1,
                         )
                     }
                 }
@@ -331,16 +541,158 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
             .build()
 }
 
-private data class WidgetUiModel(
+/** What the app saved for a group (`WidgetGroupSummary` on the Dart side). */
+private data class WidgetSummary(
     val title: String,
-    val todayValue: String,
-    val weekValue: String,
-    val ctaButton: WidgetButton?,
-    val tapAction: Action?,
+    val totalWhole: String,
+    val totalFraction: String,
+    val totalShort: String,
+    val today: String,
+    val todayCaption: String,
+    val todayDate: String,
+    val tintLight: Int,
+    val tintDark: Int,
+    val textLight: Int,
+    val textDark: Int,
+    val photo: String?,
+    val recent: List<RecentExpense>,
 )
 
-// Label + action pair used by widget primary/secondary buttons.
-private data class WidgetButton(
-    val label: String,
-    val action: Action,
+/** One of the latest expenses, as the app formatted it. */
+private data class RecentExpense(val name: String, val amount: String)
+
+private fun readSummary(context: Context, groupId: String): WidgetSummary? = try {
+    HomeWidgetPlugin.getData(context).getString("group_$groupId", null)?.let {
+        val json = JSONObject(it)
+        WidgetSummary(
+            title = json.getString("title"),
+            totalWhole = json.getString("totalWhole"),
+            totalFraction = json.optString("totalFraction"),
+            totalShort = json.optString("totalShort"),
+            today = json.optString("today"),
+            todayCaption = json.optString("todayCaption"),
+            todayDate = json.optString("todayDate"),
+            tintLight = json.getInt("tintLight"),
+            tintDark = json.getInt("tintDark"),
+            textLight = json.getInt("textLight"),
+            textDark = json.getInt("textDark"),
+            photo = json.optString("photo").ifEmpty { null },
+            recent = json.optJSONArray("recent")?.let(::readRecent) ?: emptyList(),
+        )
+    }
+} catch (e: Exception) {
+    null
+}
+
+private fun readRecent(array: JSONArray): List<RecentExpense> =
+    (0 until array.length()).map {
+        val item = array.getJSONObject(it)
+        RecentExpense(item.optString("name"), item.optString("amount"))
+    }
+
+/** [bitmap] at [opacity] percent: Glance can't fade an image itself. */
+private fun withAlpha(bitmap: Bitmap, opacity: Int): Bitmap {
+    if (opacity >= 100) return bitmap
+    val out = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+    Canvas(out).drawBitmap(bitmap, 0f, 0f, Paint().apply { alpha = opacity * 255 / 100 })
+    return out
+}
+
+/** The widget-sized copy of the group's photo the app made; null if gone. */
+private fun loadPhoto(path: String): Bitmap? = try {
+    BitmapFactory.decodeFile(path)
+} catch (e: Exception) {
+    null
+}
+
+private sealed interface WidgetBackground {
+    /** The surface for the light and the dark theme, faded by the opacity. */
+    data class Tint(
+        val surfaceLight: Color,
+        val surfaceDark: Color,
+        val text: ColorProvider,
+        val muted: ColorProvider,
+    ) : WidgetBackground
+    data class Photo(val bitmap: Bitmap) : WidgetBackground
+}
+
+private data class WidgetUiModel(
+    val title: String,
+    val background: WidgetBackground,
+    val addAction: Action?,
+    val tapAction: Action,
+    /** The total split for drawing: "1354" and ",80 €". */
+    val totalWhole: String = "",
+    val totalFraction: String = "",
+    /** Rounded, for 1×1: "1355 €". */
+    val totalShort: String = "",
+    /** "Today", faint before [today]; empty before the app has saved it. */
+    val todayCaption: String = "",
+    /** What was spent today, "140,50 €", or "—". */
+    val today: String = "",
+    /** Not set up yet: what to do, instead of the figures. */
+    val message: String = "",
+    /** [message] for a one-cell widget, where the long one is cut. */
+    val messageShort: String = "",
+    val recent: List<RecentExpense> = emptyList(),
+    val opacity: Int = HomeWidgetPrefs.DEFAULT_OPACITY,
 )
+
+/** How the widget is arranged at its size (canvas Widget27A). */
+private enum class Layout { Tiny, Row, Square, Large }
+
+/** Below this opacity the text is for the wallpaper (dark or white). */
+private const val READABLE_OPACITY = 40
+
+/** Before the app has saved a summary, or unconfigured: the plain surface. */
+private val DefaultTint = WidgetBackground.Tint(
+    WidgetSurfaceLight,
+    WidgetSurfaceDark,
+    EmphasisTextColor,
+    EmphasisMutedColor,
+)
+
+/** "Today" before the amount: the text color at this alpha. */
+private const val MUTED_ALPHA = 0.7f
+
+/** After "Today" when nothing was spent (`WidgetGroupSummary.nothing`). */
+private const val NOTHING_TODAY = "—"
+
+/** The decimals and currency next to the total, at this share of its size. */
+private const val FRACTION_SCALE = 0.55f
+
+/**
+ * From this height a one-row widget has the "today" line under its total
+ * (`widgetRowTodayMinHeight` in lib/widget_config/widget_preview.dart).
+ */
+private val ROW_TODAY_MIN_HEIGHT = 72.dp
+
+/**
+ * The steps the total's size goes down by when it doesn't fit: never cut.
+ * The same steps and estimate as `widgetAmountSize` in
+ * lib/widget_config/widget_preview.dart, so the setup's preview matches.
+ */
+private val AMOUNT_STEPS = intArrayOf(30, 28, 24, 20, 17, 15)
+
+/** The largest step, up to [max], at which the total fits [width] dp. */
+private fun amountStep(whole: String, fraction: String, width: Float, max: Int): Int {
+    for (step in AMOUNT_STEPS) {
+        if (step > max) continue
+        if ((whole.length + fraction.length * FRACTION_SCALE) * 0.62f * step <= width) return step
+    }
+    return AMOUNT_STEPS.last()
+}
+
+/** AppHomeWidgetService.activeGroupsKey: the active groups' ids. */
+private const val ACTIVE_GROUPS_KEY = "widget_active_groups"
+
+/** Today as the app writes it in the summary, "2026-12-15". */
+private fun todayDate(): String = java.time.LocalDate.now().toString()
+
+/** Bumped by [HomeWidgetProvider.refreshAll] to force a redraw. */
+private val RefreshStamp = longPreferencesKey("refresh_stamp")
+
+private val PhotoTextColor = ColorProvider(Color.White, Color.White)
+private val PhotoMutedColor = ColorProvider(Color(0xB3FFFFFF), Color(0xB3FFFFFF))
+private val PhotoCtaSurface = ColorProvider(Color(0xEBFFFFFF), Color(0xEBFFFFFF))
+private val PhotoCtaText = ColorProvider(Color(0xFF1D1B20), Color(0xFF1D1B20))

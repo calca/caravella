@@ -8,6 +8,9 @@ class ExpenseFormActionsWidget extends StatelessWidget {
   final bool isFormValid;
   final VoidCallback? onDelete; // Shown only in edit mode
   final bool isEdit;
+
+  /// Money in (#877): "Add money in".
+  final bool income;
   final TextStyle? textStyle;
   final bool
   showExpandButton; // When true shows an expand button (only in add/compact mode)
@@ -25,6 +28,7 @@ class ExpenseFormActionsWidget extends StatelessWidget {
     this.isFormValid = false,
     this.onDelete,
     this.isEdit = false,
+    this.income = false,
     this.textStyle,
     this.showExpandButton = false,
     this.onExpand,
@@ -161,7 +165,9 @@ class ExpenseFormActionsWidget extends StatelessWidget {
               shape: const StadiumBorder(),
             ),
             child: Text(
-              isEdit ? gloc.save : gloc.add_expense_button,
+              isEdit
+                  ? gloc.save
+                  : (income ? gloc.add_income_button : gloc.add_expense_button),
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: isFormValid
                     ? colorScheme.onPrimary

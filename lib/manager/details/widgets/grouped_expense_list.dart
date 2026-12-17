@@ -124,7 +124,10 @@ class _WeekSection extends StatelessWidget {
         : weekStart == thisMonday.subtract(const Duration(days: 7))
         ? gloc.last_week
         : '${fmt.format(weekStart)} – ${fmt.format(weekEnd)}';
-    final total = expenses.fold<double>(0, (sum, e) => sum + (e.amount ?? 0));
+    // What the week spent: money in (#877) is left out, as in the charts.
+    final total = expenses
+        .where((e) => !e.isIncome)
+        .fold<double>(0, (sum, e) => sum + (e.amount ?? 0));
     final radius = BorderRadius.circular(20);
 
     return Padding(

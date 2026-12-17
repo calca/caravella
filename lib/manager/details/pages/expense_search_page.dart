@@ -3,6 +3,7 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
 import '../../group/widgets/period_selection_bottom_sheet.dart';
 import '../widgets/expense_day_row.dart';
 import '../widgets/expense_search_empty_state.dart';
@@ -398,9 +399,8 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
               children: [
                 Text(
                   gloc.filters,
-                  style: Theme.of(
-                    sheetContext,
-                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(sheetContext).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 ..._filterSections(gloc, onChanged: () => setSheet(() {})),
                 const SizedBox(height: 24),
@@ -539,8 +539,11 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
                           else ...[
                             SearchSummaryBar(
                               count: gloc.expense_count(results.length),
-                              total:
-                                  '${number.format(total)} ${widget.currency}',
+                              total: CurrencyDisplay.place(
+                                number.format(total),
+                                widget.currency,
+                                Localizations.localeOf(context),
+                              ),
                             ),
                             SettingsGroup(
                               children: [

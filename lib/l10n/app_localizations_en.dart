@@ -1479,8 +1479,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notification_enabled => 'Persistent notification';
 
   @override
-  String notification_daily_spent(String amount, String currency) {
-    return 'Today’s expenses: $amount $currency';
+  String notification_daily_spent(String amount) {
+    return 'Today’s expenses: $amount';
   }
 
   @override
@@ -2574,7 +2574,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_problem_not_paired =>
-      'Not paired any more: pair it again from “Sync with others”';
+      'Not paired any more: pair it again from Settings › Synchronization';
 
   @override
   String get sync_problem_peer_error =>
@@ -2628,7 +2628,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sync_invite_other_phone =>
-      'On the other phone: Settings › Synchronization › Sync with others › Join a group';
+      'On the other phone: Settings › Synchronization › Join a group';
 
   @override
   String get sync_invite_nearby_title => 'Visible to nearby phones';
@@ -3561,6 +3561,175 @@ class AppLocalizationsEn extends AppLocalizations {
   String get import_nothing => 'No expense found in this file';
 
   @override
+  String get widget_today_caption => 'Today';
+
+  @override
+  String get widget_config_title => 'Widget';
+
+  @override
+  String get widget_config_group => 'Group';
+
+  @override
+  String get widget_config_background => 'Background';
+
+  @override
+  String get widget_config_transparent => 'Transparent';
+
+  @override
+  String get widget_config_solid => 'Solid';
+
+  @override
+  String get widget_config_done => 'Done';
+
+  @override
+  String get widget_config_empty =>
+      'No active group yet: create one in the app';
+
+  @override
+  String get widget_config_preview => 'Widget preview';
+
+  @override
+  String get attachment_needs_update =>
+      'It’s on the phone that added it: it arrives once that phone updates Caravella.';
+
+  @override
+  String get authorship_you => 'you';
+
+  @override
+  String get authorship_this_phone => 'on this phone';
+
+  @override
+  String authorship_on_phone(String device) {
+    return 'on the phone $device';
+  }
+
+  @override
+  String get attachment_short => 'Attachment';
+
+  @override
+  String get balance_alone_paid => 'In all';
+
+  @override
+  String get balances_alone_hint =>
+      'You’re the only one in this group: add someone to split the expenses.';
+
+  @override
+  String remind_person(String name) {
+    return 'Remind $name';
+  }
+
+  @override
+  String settle_pay_copy(String what) {
+    return 'Copy $what';
+  }
+
+  @override
+  String get settle_pay_copied => 'Copied';
+
+  @override
+  String payouts_title(String name) {
+    return 'How does $name get paid?';
+  }
+
+  @override
+  String payouts_box_title(String name) {
+    return 'How to pay $name';
+  }
+
+  @override
+  String get payouts_open => 'Open';
+
+  @override
+  String get payouts_add_short => 'Add';
+
+  @override
+  String get payouts_add_another => 'Add another way';
+
+  @override
+  String get payouts_services => 'IBAN, PayPal, Revolut or Satispay';
+
+  @override
+  String get payouts_sheet_hint =>
+      'Everyone in the group sees them. Caravella never moves money.';
+
+  @override
+  String get payouts_hint_paypal => 'Name or paypal.me link';
+
+  @override
+  String get payouts_hint_revolut => '@tag or revolut.me link';
+
+  @override
+  String get payouts_hint_satispay => 'Phone number';
+
+  @override
+  String get payouts_hint_iban => 'With or without spaces';
+
+  @override
+  String get payouts_invalid => 'This doesn’t look right';
+
+  @override
+  String payouts_remove(String service) {
+    return 'Remove $service';
+  }
+
+  @override
+  String get kind_sheet_title => 'What are you adding?';
+
+  @override
+  String get kind_change => 'Change what you are adding';
+
+  @override
+  String get kind_expense => 'Expense';
+
+  @override
+  String get kind_expense_hint => 'Someone paid for the group';
+
+  @override
+  String get kind_income => 'Money in';
+
+  @override
+  String get kind_income_hint => 'Money back: a deposit, a refund, a cashback';
+
+  @override
+  String get kind_payment => 'Payment';
+
+  @override
+  String get kind_payment_hint => 'From one person to another';
+
+  @override
+  String get new_income => 'New money in';
+
+  @override
+  String get edit_income => 'Edit money in';
+
+  @override
+  String get received_by => 'Received by';
+
+  @override
+  String income_effect(String name, String amount) {
+    return '$name holds it: in Balances they owe $amount to the others.';
+  }
+
+  @override
+  String spent_net_detail(String spent, String back) {
+    return '$spent of expenses − $back back';
+  }
+
+  @override
+  String get add_income_button => 'Add money in';
+
+  @override
+  String import_warn_income(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rows come in as money in (refunds, deposits back).',
+      one: '$count row comes in as money in (a refund, a deposit back).',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get export_pdf_description => 'Report to read and print';
 
   @override
@@ -3599,6 +3768,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pdf_total_spent => 'Total spent';
+
+  @override
+  String get pdf_money_in => 'Money in';
+
+  @override
+  String get pdf_where => 'Where';
+
+  @override
+  String get pdf_map => 'Map of the expenses';
+
+  @override
+  String pdf_map_hint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses with a place',
+      one: '1 expense with a place',
+    );
+    return '$_temp0 · the map comes from OpenStreetMap';
+  }
+
+  @override
+  String get pdf_map_unavailable =>
+      'No connection: the PDF was made without the map';
 
   @override
   String get pdf_expenses => 'Expenses';

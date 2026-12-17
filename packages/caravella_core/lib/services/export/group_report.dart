@@ -144,6 +144,8 @@ class GroupReport {
       for (final p in among) {
         share[p.id] = (share[p.id] ?? 0) + amount / among.length;
       }
+      // Categories count spending only, as the statistics do (#877).
+      if (e.isIncome) continue;
       byCategory[e.category.id] = (byCategory[e.category.id] ?? 0) + amount;
       names[e.category.id] = e.category.name;
     }
@@ -165,7 +167,8 @@ class GroupReport {
           ),
     ];
     final categories = [
-      for (final e in byCategory.entries) ReportCategory(names[e.key]!, e.value),
+      for (final e in byCategory.entries)
+        ReportCategory(names[e.key]!, e.value),
     ]..sort((a, b) => b.total.compareTo(a.total));
 
     return GroupReport._(
@@ -179,8 +182,18 @@ class GroupReport {
     );
   }
 
-  /// What the period's expenses add up to.
+  /// What the period's expenses add up to, money in (#877) taken off: the
+  /// group's Total.
   double get total => group.getTotalExpenses();
+
+  /// What was spent in the period: money in left out, so it matches the
+  /// categories.
+  double get spent =>
+      expenses.fold(0.0, (sum, e) => e.isIncome ? sum : sum + (e.amount ?? 0));
+
+  /// The money that came back in the period (#877), as a positive amount.
+  double get moneyIn =>
+      expenses.fold(0.0, (sum, e) => e.isIncome ? sum - e.amount! : sum);
 
   /// Whether nothing happened in the period.
   bool get isEmpty => expenses.isEmpty && payments.isEmpty;

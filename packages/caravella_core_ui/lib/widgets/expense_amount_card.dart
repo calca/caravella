@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:caravella_core/caravella_core.dart';
+
 import 'avatars.dart';
 import 'base_card.dart';
 import 'currency_display.dart';
 import '../themes/app_dimens.dart';
+import '../themes/app_spacing.dart';
+import '../themes/caravella_themes.dart';
 
 class ExpenseAmountCard extends StatelessWidget {
   final String title;
@@ -136,13 +139,18 @@ class ExpenseAmountCard extends StatelessWidget {
                 ],
               ),
             ),
+            // A long title stops short of the amount.
+            SizedBox(width: compact ? AppSpacing.sm : AppSpacing.md),
             // Amount
             Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                // Money in (#877, negative): "+120.00", in green.
                 CurrencyDisplay(
-                  value: amount,
+                  value: amount.abs(),
+                  prefix: amount < 0 ? '+' : '',
+                  color: amount < 0 ? colorScheme.success : null,
                   currency: currency,
                   valueFontSize: compact ? 24.0 : 32.0,
                   currencyFontSize: compact ? 12.0 : 14.0,

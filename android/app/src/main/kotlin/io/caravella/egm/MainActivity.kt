@@ -18,6 +18,7 @@ class MainActivity : FlutterActivity() {
     private var shortcutsChannel: MethodChannel? = null
     private var appFunctionsChannel: MethodChannel? = null
     private var locationChannel: LocationChannel? = null
+    private var quickAddChannel: MethodChannel? = null
 
     // Pending ADD_EXPENSE data from shortcuts (groupId + groupTitle only)
     private var pendingShortcutAction: Map<String, String>? = null
@@ -43,6 +44,19 @@ class MainActivity : FlutterActivity() {
         AppFunctionsState.watch(this)
     }
     
+    override fun onResume() {
+        super.onResume()
+        deliverQuickAdds()
+    }
+
+    /** Expenses added from the widget's quick add while this engine was
+     *  in the background: its Flutter side reloads those groups. */
+    private fun deliverQuickAdds() {
+        val channel = quickAddChannel ?: return
+        val groups = QuickAddActivity.takeChangedGroups()
+        if (groups.isNotEmpty()) channel.invokeMethod("groupsChanged", groups)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleAddExpenseIntent(intent)
@@ -191,6 +205,14 @@ class MainActivity : FlutterActivity() {
             }
         }
         
+        // The widget's quick add saved in another engine (#863).
+        quickAddChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            QuickAddActivity.CHANNEL,
+        )
+        // Saved before this engine started: it reads them from storage.
+        QuickAddActivity.takeChangedGroups()
+
         // Send any pending shortcut action
         pendingShortcutAction?.let { data ->
             shortcutsChannel?.invokeMethod("onShortcutTapped", data)
@@ -207,6 +229,7 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         AppFunctionEvents.onExpenseAdded = null
         appFunctionsChannel = null
+        quickAddChannel = null
         locationChannel?.dispose()
         locationChannel = null
         super.cleanUpFlutterEngine(flutterEngine)
