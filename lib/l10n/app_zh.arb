@@ -613,12 +613,11 @@
   "@notification_enabled": {
     "description": "持久通知切换标签"
   },
-  "notification_daily_spent": "今日消费：{amount} {currency}",
+  "notification_daily_spent": "今日消费：{amount}",
   "@notification_daily_spent": {
     "description": "通知中今日的花费金额",
     "placeholders": {
-      "amount": {"type": "String"},
-      "currency": {"type": "String"}
+      "amount": {"type": "String"}
     }
   },
   "notification_add_expense": "添加支出",

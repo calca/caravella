@@ -17,7 +17,7 @@ void main() {
               controller: controller,
               currency: '€',
               label: 'Amount',
-              currencyAfter: true,
+              alignStart: true,
             ),
           ),
         ),

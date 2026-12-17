@@ -1459,8 +1459,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get notification_enabled => '持久通知';
 
   @override
-  String notification_daily_spent(String amount, String currency) {
-    return '今日消费：$amount $currency';
+  String notification_daily_spent(String amount) {
+    return '今日消费：$amount';
   }
 
   @override

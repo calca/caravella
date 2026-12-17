@@ -2957,8 +2957,8 @@ abstract class AppLocalizations {
   /// Today's spent amount in notification
   ///
   /// In en, this message translates to:
-  /// **'Today’s expenses: {amount} {currency}'**
-  String notification_daily_spent(String amount, String currency);
+  /// **'Today’s expenses: {amount}'**
+  String notification_daily_spent(String amount);
 
   /// Action button in notification to add expense
   ///

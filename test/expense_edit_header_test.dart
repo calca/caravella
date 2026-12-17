@@ -68,15 +68,15 @@ void main() {
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Paid by Anna · 21.00 € per person'), findsOneWidget);
-    // The amount, with its currency after it.
+    expect(find.text('Paid by Anna · €21.00 per person'), findsOneWidget);
+    // The amount, with its currency before it, as English writes it.
     final amount = tester.getRect(
       find.byWidgetPredicate(
         (w) => w is EditableText && w.controller.text == '42',
       ),
     );
     final currency = tester.getRect(find.text('€'));
-    expect(currency.left, greaterThan(amount.right));
+    expect(currency.right, lessThan(amount.left));
   });
 
   testWidgets('share and delete are in the ⋯ menu', (tester) async {

@@ -566,8 +566,8 @@
   ,"@expense": {"description": "Título genérico para un gasto"}
   ,"notification_enabled": "Notificación persistente"
   ,"@notification_enabled": {"description": "Etiqueta para activar/desactivar la notificación persistente"}
-  ,"notification_daily_spent": "Gastos de hoy: {amount} {currency}"
-  ,"@notification_daily_spent": {"description": "Cantidad gastada en el día actual en la notificación", "placeholders": {"amount": {"type": "String"}, "currency": {"type": "String"}}}
+  ,"notification_daily_spent": "Gastos de hoy: {amount}"
+  ,"@notification_daily_spent": {"description": "Cantidad gastada en el día actual en la notificación", "placeholders": {"amount": {"type": "String"}}}
   ,"notification_add_expense": "Añadir gasto"
   ,"@notification_add_expense": {"description": "Botón de acción en la notificación para añadir gasto"}
   ,"notification_disable": "Desactivar"

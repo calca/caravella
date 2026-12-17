@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share & export › PDF: a report of the group to send to whoever doesn't use Caravella, or to print. Choose the whole group, one month or some dates: the first page has the total, what each person paid and their share, who pays whom (payments already made counted, as in Balances) and the totals per category (money in, if any, shown beside what was spent); then every expense (with "for whom" and the receipt's own currency) and the payments. Receipts and photos can be added at the end, smaller, and a map of where the expenses were, with a numbered dot for each one also next to it in the list (both off by default; the map comes from OpenStreetMap). Not yet in Chinese (#870)
 
 ### Changed
+- Amounts write the currency symbol the way your language does, everywhere: "42,50 €" in Italian, Spanish and Portuguese (Portugal), "€42.50" in English and Chinese, "€ 42,50" in Portuguese (Brazil). The amount fields now match what you read in the lists (they showed "€ 42,50"), and money in reads "+50 €" / "+€50"
 - The home-screen widget is now in every build: Google Play, the GitHub release APK and F-Droid, not only the test builds (`ENABLE_ANDROID_WIDGET` on by default in every flavor, #863)
 
 ## [2.6.0] - 2026-12-14

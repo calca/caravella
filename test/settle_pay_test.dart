@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
     expect(
       r.shared.single,
-      'Hi Marco! For “Norway” you owe 42.00 € to Anna.\n'
+      'Hi Marco! For “Norway” you owe €42.00 to Anna.\n'
       '\n'
       'PayPal: paypal.me/AnnaRossi/42.00EUR\n'
       'IBAN: GB82 WEST 1234 5698 7654 32 (Anna)',
