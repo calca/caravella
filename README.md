@@ -84,21 +84,21 @@ Whether you're on a group trip, sharing an apartment with roommates, or organizi
   <img src="store/screenshots/en/08.jpg" alt="Dark theme" width="200"/>
 </p>
 
-## 🎉 What's New in v2.6.0
+## 🎉 What's New in v2.7.0
+
+- **Home-Screen Widget**: See what a group has spent, in all and today, in four sizes; its + adds an expense over the launcher without opening the app
+- **PDF Report**: A report of the group to send to whoever doesn't use Caravella, or to print, with receipts and a map of the places if you want them
+- **Money In**: Refunds, returned deposits and cashback, the reverse of an expense
+- **How to Pay**: Settle up shows how each person gets paid, with PayPal or Revolut opening with the amount filled in, or the IBAN copied in one tap
+- **Read It Your Way**: A more readable font option, and the currency symbol placed the way your language writes it
+
+### v2.6.0
 
 - **Import From Other Apps**: Bring a group over from Splitwise or any CSV spreadsheet, with a preview before it's created
 - **Split Among Some**: An expense can be for only some people — a pizza for Luca, a taxi for two
 - **Record a Payment**: Any payment between two people, for a loan or a refund, even in part
 - **Photos That Travel**: Photos and receipts reach every phone a group is shared with, and backups keep them
 - **Simpler Sync**: One Sync page, pull Home to sync, and share another group with a paired phone without a QR code
-
-### v2.5.0
-
-- **Group Budget**: Set a budget in total or per month, week or day, and see what's left, how much a day keeps you within it and when it would run out
-- **Two Currencies**: Add a second currency to a group for trips abroad, with the rate from your card statement
-- **Settle Up, Ticked**: Mark a suggested payment as paid with one tap
-- **Your Devices in Sync**: Google Drive sync between your own devices (Play version)
-- **Clearer and Faster**: Redesigned group cards, a clearer expense page, groups that open at once and sync that never loses an expense
 
 ## 🛠️ Tech Stack & Architecture
 
