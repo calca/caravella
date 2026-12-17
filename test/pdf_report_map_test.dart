@@ -1,0 +1,168 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:caravella_core/caravella_core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:image/image.dart' as img;
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:io_caravella_egm/l10n/app_localizations.dart';
+import 'package:io_caravella_egm/manager/details/export/pdf_report_exporter.dart';
+import 'package:io_caravella_egm/manager/details/export/pdf_report_map.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// #870, canvas PdfMapM1: the map of the expenses' places in the PDF.
+void main() {
+  setUpAll(() => initializeDateFormatting('en'));
+
+  final anna = ExpenseParticipant(name: 'Anna', id: 'anna');
+  final food = ExpenseCategory(name: 'Food', id: 'food');
+
+  ExpenseDetails at(String name, double? lat, double? lon, int day) =>
+      ExpenseDetails(
+        name: name,
+        category: food,
+        amount: 10,
+        paidBy: anna,
+        date: DateTime(2026, 8, day),
+        location: lat == null
+            ? null
+            : ExpenseLocation(latitude: lat, longitude: lon, name: name),
+      );
+
+  // Bergen, a café with no place, Flåm, Geiranger.
+  final group = ExpenseGroup(
+    id: 'g',
+    title: 'Norway',
+    currency: '€',
+    participants: [anna],
+    categories: [food],
+    timestamp: DateTime(2026, 7, 1),
+    expenses: [
+      at('Bryggen', 60.3975, 5.3245, 1),
+      at('Café', null, null, 2),
+      at('Flåm', 60.8628, 7.1135, 3),
+      at('Geiranger', 62.1008, 7.2059, 4),
+    ],
+  );
+  final report = GroupReport.build(group, const ReportPeriod.all());
+
+  Uint8List tile() {
+    final t = img.Image(width: 256, height: 256);
+    img.fill(t, color: img.ColorRgb8(170, 211, 223));
+    return img.encodePng(t);
+  }
+
+  test('the places with a location, numbered in the list\'s order', () {
+    final places = PdfReportMap.places(report);
+    expect(places.map((p) => p.number), [1, 2, 3]);
+    expect(places.first.latitude, 60.3975);
+  });
+
+  test('the view shows every place, inside the padding', () {
+    final places = PdfReportMap.places(report);
+    final view = PdfMapView.fit([
+      for (final p in places) (p.latitude, p.longitude),
+    ]);
+    for (final p in places) {
+      final (x, y) = view.fraction(p.latitude, p.longitude);
+      expect(x * view.outWidth, inInclusiveRange(39, view.outWidth - 39));
+      expect(y * view.outHeight, inInclusiveRange(39, view.outHeight - 39));
+    }
+    // A zoom out would still fit them: it's the closest one.
+    expect(view.zoom, lessThan(15));
+    expect(view.tiles, isNotEmpty);
+  });
+
+  test('one place: street level, in the middle', () {
+    final view = PdfMapView.fit([(45.4642, 9.19)]);
+    expect(view.zoom, 15);
+    final (x, y) = view.fraction(45.4642, 9.19);
+    expect(x, closeTo(.5, .001));
+    expect(y, closeTo(.5, .001));
+  });
+
+  test('fetch: the tiles put together, a pin per place', () async {
+    final asked = <Uri>[];
+    final client = MockClient((request) async {
+      asked.add(request.url);
+      expect(request.headers['User-Agent'], contains('Caravella'));
+      return http.Response.bytes(tile(), 200);
+    });
+    final map = await PdfReportMap.fetch(
+      PdfReportMap.places(report),
+      client: client,
+    );
+    expect(map, isNotNull);
+    expect(asked.first.host, 'tile.openstreetmap.org');
+    expect(map!.pins.map((p) => p.number), [1, 2, 3]);
+    final picture = img.decodeJpg(map.bytes)!;
+    expect(picture.width, map.width);
+    expect(picture.height, map.height);
+  });
+
+  test('fetch: no connection, no map', () async {
+    final client = MockClient(
+      (_) async => throw const SocketException('offline'),
+    );
+    expect(
+      await PdfReportMap.fetch(PdfReportMap.places(report), client: client),
+      isNull,
+    );
+    final notFound = MockClient((_) async => http.Response('', 404));
+    expect(
+      await PdfReportMap.fetch(PdfReportMap.places(report), client: notFound),
+      isNull,
+    );
+  });
+
+  test('with the map: "Where", and the numbers next to the expenses', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    final map = PdfMapImage(
+      bytes: Uint8List(0),
+      width: 1000,
+      height: 440,
+      pins: [],
+    );
+    final c = PdfReportExporter.content(
+      report,
+      en,
+      withAttachments: false,
+      map: map,
+      letter: false,
+    );
+    expect(c.whereTitle, 'Where');
+    expect(c.expenses.map((e) => e.pin), [1, null, 2, 3]);
+    final without = PdfReportExporter.content(
+      report,
+      en,
+      withAttachments: false,
+      letter: false,
+    );
+    expect(without.map, isNull);
+    expect(without.expenses.map((e) => e.pin), everyElement(isNull));
+  });
+
+  test('the file with the map: still a summary page and the list', () async {
+    Uint8List font(String name) =>
+        File('assets/fonts/Montserrat-$name.ttf').readAsBytesSync();
+    final map = await PdfReportMap.fetch(
+      PdfReportMap.places(report),
+      client: MockClient((_) async => http.Response.bytes(tile(), 200)),
+    );
+    final bytes = await PdfReportExporter.render(
+      PdfReportExporter.content(
+        report,
+        lookupAppLocalizations(const Locale('en')),
+        withAttachments: false,
+        map: map,
+        letter: false,
+      ),
+      font('Regular'),
+      font('Bold'),
+    );
+    final pages = RegExp(r'/Type\s*/Page\b');
+    expect(pages.allMatches(String.fromCharCodes(bytes)).length, 2);
+  });
+}

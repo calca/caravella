@@ -59,6 +59,7 @@ void main() {
       app(
         ExportOptionsSheet(
           empty: true,
+          onPdf: tap,
           onDownloadCsv: tap,
           onShareCsv: tap,
           onDownloadOfx: tap,
@@ -68,10 +69,13 @@ void main() {
         ),
       ),
     );
-    expect(find.text('No expenses to export'), findsNWidgets(3));
+    expect(find.text('No expenses to export'), findsNWidgets(4));
     for (final b in tester.widgetList<IconButton>(find.byType(IconButton))) {
       expect(b.onPressed, isNull);
     }
+    // The PDF row doesn't open its options either (#870).
+    await tester.tap(find.text('PDF'));
+    await tester.pump();
     expect(taps, 0);
   });
 
@@ -88,6 +92,7 @@ void main() {
           onShareOfx: () => taps.add('ofx-share'),
           onDownloadMarkdown: () => taps.add('md-save'),
           onShareMarkdown: () => taps.add('md-share'),
+          onPdf: () => taps.add('pdf'),
         ),
       ),
     );
