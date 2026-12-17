@@ -173,6 +173,8 @@ flutter:
     - assets/icons/
     # Markdown files
     - assets/docs/
+    # Font licenses, shown in Licenses (#874)
+    - assets/fonts/OFL-AtkinsonHyperlegibleNext.txt
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -204,4 +206,12 @@ flutter:
       fonts:
         - asset: assets/fonts/Montserrat-Regular.ttf
         - asset: assets/fonts/Montserrat-Bold.ttf
+          weight: 700
+    # Settings › Appearance (#874), both OFL (assets/fonts/OFL-*.txt).
+    - family: AtkinsonHyperlegibleNext
+      fonts:
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf
           weight: 700

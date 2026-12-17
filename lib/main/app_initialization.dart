@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:image_picker_android/image_picker_android.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -154,6 +156,18 @@ class AppInitialization {
     );
   }
 
+  /// The bundled fonts' OFL licenses, listed in Settings › Licenses (#874).
+  static void registerFontLicenses() {
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks(
+        ['Atkinson Hyperlegible Next'],
+        await rootBundle.loadString(
+          'assets/fonts/OFL-AtkinsonHyperlegibleNext.txt',
+        ),
+      );
+    });
+  }
+
   /// Runs all initialization steps in the correct order.
   static Future<void> initialize() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -164,6 +178,7 @@ class AppInitialization {
     lockOrientation();
     configureSystemUI();
     configureImageCache();
+    registerFontLicenses();
     await initFlagSecure();
     // Photo tones of the group cards, measured on earlier launches.
     PhotoTone.seed(PreferencesService.instance.theme.getPhotoTones());
