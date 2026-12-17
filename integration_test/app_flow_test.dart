@@ -73,10 +73,10 @@ void main() {
     expect(find.text('Expenses'), findsOneWidget);
     expect(find.text('Dinner'), findsOneWidget);
     await _tap(tester, find.text('Balances'), frames: 20);
-    expect(find.bySemanticsLabel(RegExp(r'^Anna gets back 30\.00')), findsOne);
-    expect(find.bySemanticsLabel(RegExp(r'^Bruno owes 30\.00')), findsOne);
+    expect(find.bySemanticsLabel(RegExp(r'^Anna gets back €30\.00')), findsOne);
+    expect(find.bySemanticsLabel(RegExp(r'^Bruno owes €30\.00')), findsOne);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 30\.00')),
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna €30\.00')),
       findsOneWidget,
     );
 
@@ -96,7 +96,7 @@ void main() {
     await _tap(tester, find.text('Save'), frames: 20);
     await _tap(tester, find.text('Balances'), frames: 20);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 40\.00')),
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna €40\.00')),
       findsOneWidget,
     );
 
@@ -118,7 +118,7 @@ void main() {
     expect(find.textContaining('for Bruno'), findsWidgets);
     await _tap(tester, find.text('Balances'), frames: 20);
     expect(
-      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 80\.00')),
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna €80\.00')),
       findsOneWidget,
     );
 
@@ -145,7 +145,7 @@ void main() {
       frames: 20,
     );
     expect(
-      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna 50\.00')),
+      find.bySemanticsLabel(RegExp(r'^Bruno pays Anna €50\.00')),
       findsOneWidget,
     );
 
@@ -194,12 +194,18 @@ Future<void> _tapVisible(
   await _tap(tester, finder, frames: frames);
 }
 
-/// The number shown right after the [label] text (e.g. "Total" → "60.00").
+/// The number shown after the [label] text (e.g. "Total" → "60.00"),
+/// skipping the currency symbol, which English writes before it ("€60.00").
 String? _amountAfter(String label) {
   final texts = find.byType(Text).evaluate().map((e) {
     final text = e.widget as Text;
     return text.data ?? text.textSpan?.toPlainText();
   }).toList();
   final i = texts.indexOf(label);
-  return i < 0 || i + 1 >= texts.length ? null : texts[i + 1];
+  if (i < 0) return null;
+  final digit = RegExp(r'\d');
+  for (final text in texts.skip(i + 1).take(3)) {
+    if (text != null && digit.hasMatch(text)) return text;
+  }
+  return null;
 }
