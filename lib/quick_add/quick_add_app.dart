@@ -81,6 +81,7 @@ Future<void> runOverlay(
         _ => ThemeMode.system,
       },
       dynamicColor: prefs.getBool('dynamic_color_enabled') ?? false,
+      font: TypographyPreferences.from(prefs).font,
       observers: observers ?? const [],
       home: home,
     ),
@@ -106,12 +107,15 @@ Future<void> runQuickAdd(List<String> args) async {
 }
 
 /// An app for a sheet over the launcher: the providers the expense sheet
-/// reads (no sync: this engine doesn't start one), the app's theme and
-/// language, and [home], a see-through page.
+/// reads (no sync: this engine doesn't start one), the app's theme, font
+/// and language, and [home], a see-through page.
 class OverlayApp extends StatelessWidget {
   final String locale;
   final ThemeMode themeMode;
   final bool dynamicColor;
+
+  /// The font chosen in Settings › Appearance (#874).
+  final AppFont font;
   final List<NavigatorObserver> observers;
   final Widget home;
 
@@ -121,6 +125,7 @@ class OverlayApp extends StatelessWidget {
     required this.themeMode,
     required this.dynamicColor,
     required this.home,
+    this.font = AppFont.caravella,
     this.observers = const [],
   });
 
@@ -141,21 +146,20 @@ class OverlayApp extends StatelessWidget {
           onThemeChange: (_) {},
           dynamicColorEnabled: dynamicColor,
           onDynamicColorChange: (_) {},
+          typography: TypographyPreferences(font: font),
           child: ToastProvider.create(
             child: MaterialApp(
               title: AppConfig.appName,
               debugShowCheckedModeBanner: false,
               color: Colors.transparent,
-              theme: dynamicColor && lightDynamic != null
-                  ? CaravellaThemes.createLightTheme(
-                      dynamicColorScheme: lightDynamic,
-                    )
-                  : CaravellaThemes.light,
-              darkTheme: dynamicColor && darkDynamic != null
-                  ? CaravellaThemes.createDarkTheme(
-                      dynamicColorScheme: darkDynamic,
-                    )
-                  : CaravellaThemes.dark,
+              theme: CaravellaThemes.createLightTheme(
+                dynamicColorScheme: dynamicColor ? lightDynamic : null,
+                font: font,
+              ),
+              darkTheme: CaravellaThemes.createDarkTheme(
+                dynamicColorScheme: dynamicColor ? darkDynamic : null,
+                font: font,
+              ),
               themeMode: themeMode,
               locale: Locale(locale),
               supportedLocales: gen.AppLocalizations.supportedLocales,
