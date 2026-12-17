@@ -301,7 +301,7 @@ private object CaravellaHomeWidget : GlanceAppWidget() {
                 WidgetUiModel(
                     title = totals?.groupTitle ?: config.groupTitle,
                     totalWhole = formatWidgetAmount(total, currency),
-                    totalShort = "${Math.round(total)} $currency",
+                    totalShort = placeCurrency("${Math.round(total)}", currency),
                     background = DefaultTint,
                     addAction = addExpenseAction,
                     tapAction = openGroupAction,

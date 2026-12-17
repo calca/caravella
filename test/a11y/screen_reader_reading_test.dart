@@ -44,7 +44,7 @@ void main() {
         const CurrencyDisplay(value: 42, currency: '€', showDecimals: true),
       ),
     );
-    expect(find.bySemanticsLabel('42.00 €'), findsOneWidget);
+    expect(find.bySemanticsLabel('€42.00'), findsOneWidget);
     expect(find.bySemanticsLabel('€'), findsNothing);
     handle.dispose();
   });
@@ -62,8 +62,8 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel(RegExp(r'^Total\n42\.00 €$')), findsOne);
-    expect(find.bySemanticsLabel(RegExp(r'^Today\n12\.00 €$')), findsOne);
+    expect(find.bySemanticsLabel(RegExp(r'^Total\n€42\.00$')), findsOne);
+    expect(find.bySemanticsLabel(RegExp(r'^Today\n€12\.00$')), findsOne);
     handle.dispose();
   });
 
@@ -87,7 +87,7 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel(RegExp(r'^18\.00 €\nleft$')), findsOne);
+    expect(find.bySemanticsLabel(RegExp(r'^€18\.00\nleft$')), findsOne);
     handle.dispose();
   });
 
@@ -189,7 +189,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.bySemanticsLabel(RegExp(r'^Date range expenses\. .+: 12.*; .+: 42')),
+      find.bySemanticsLabel(
+        RegExp(r'^Date range expenses\. .+: €12.*; .+: €42'),
+      ),
       findsOneWidget,
     );
     handle.dispose();
@@ -211,10 +213,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.bySemanticsLabel('Food: 42.00 € (42.00 € /day)'),
-      findsOneWidget,
-    );
+    expect(find.bySemanticsLabel('Food: €42.00 (€42.00 /day)'), findsOneWidget);
     handle.dispose();
   });
 }

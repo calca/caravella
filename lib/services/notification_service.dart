@@ -124,10 +124,9 @@ class NotificationService {
     final content = loc.notification_daily_spent(
       CurrencyDisplay.formatLocalizedText(
         todaySpent,
-        '',
+        group.currency,
         Locale(loc.localeName),
-      ).trim(),
-      group.currency,
+      ),
     );
 
     // Calculate progress for groups with start and end dates

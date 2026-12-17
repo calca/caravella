@@ -117,7 +117,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    tapWithTalkBack(tester, 'Budget, 60.00 € a day · a bit above plan');
+    tapWithTalkBack(tester, 'Budget, €60.00 a day · a bit above plan');
     expect(opened, isTrue);
     handle.dispose();
   });
@@ -153,11 +153,11 @@ void main() {
       tester.element(find.byType(GroupBalancesView)),
     );
     expect(
-      find.text(loc.balance_paid_and_settled('0.00 €', '20.00 €')),
+      find.text(loc.balance_paid_and_settled('€0.00', '€20.00')),
       findsOneWidget,
     );
     expect(
-      find.text(loc.balance_paid_and_received('40.00 €', '20.00 €')),
+      find.text(loc.balance_paid_and_received('€40.00', '€20.00')),
       findsOneWidget,
     );
   });

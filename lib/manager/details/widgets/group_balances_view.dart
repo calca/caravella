@@ -64,7 +64,11 @@ class GroupBalancesView extends StatelessWidget {
       '#,##0.00',
       Localizations.localeOf(context).toString(),
     );
-    String money(double v) => '${number.format(v.abs())} ${group.currency}';
+    String money(double v) => CurrencyDisplay.place(
+      number.format(v.abs()),
+      group.currency,
+      Localizations.localeOf(context),
+    );
     final day = DateFormat.MMMd(Localizations.localeOf(context).toString());
     final paid = [...group.payments]..sort((a, b) => b.date.compareTo(a.date));
     // Payments ticked in Settle up move money too: say so next to what
@@ -485,9 +489,14 @@ class _BalanceRow extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
     );
+    final locale = Localizations.localeOf(context);
     final amount = Text(
-      '${settled ? '' : (positive ? '+' : '−')}'
-      '${NumberFormat('#,##0.00', Localizations.localeOf(context).toString()).format(balance.abs())} $currency',
+      CurrencyDisplay.place(
+        '${settled ? '' : (positive ? '+' : '−')}'
+        '${NumberFormat('#,##0.00', locale.toString()).format(balance.abs())}',
+        currency,
+        locale,
+      ),
       textAlign: TextAlign.end,
       maxLines: 1,
       style: theme.textTheme.titleSmall?.copyWith(

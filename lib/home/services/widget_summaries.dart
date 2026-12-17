@@ -50,15 +50,20 @@ abstract final class WidgetSummaries {
     final day = now ?? DateTime.now();
     final total = group.getTotalExpenses();
     final today = group.getTodaySpendingSync(day);
-    // "1354,80 €" → "1354" and ",80 €": the decimals are drawn smaller.
+    // "1354,80 €" → "1354" and ",80 €", "€1354.80" → "€1354" and ".80":
+    // the decimals are drawn smaller.
     final full = money(total);
-    final cut = full.indexOf(RegExp(r'[^0-9\-]'));
+    final cut = RegExp(r'^[^0-9]*[0-9]+').firstMatch(full)?.end ?? -1;
     return WidgetGroupSummary(
       groupId: group.id,
       title: group.title,
       totalWhole: cut < 0 ? full : full.substring(0, cut),
       totalFraction: cut < 0 ? '' : full.substring(cut),
-      totalShort: '${shortAmount(total)} ${group.currency}',
+      totalShort: CurrencyDisplay.place(
+        shortAmount(total),
+        group.currency,
+        locale,
+      ),
       today: (today * 100).round() == 0 ? '' : money(today),
       todayCaption: gloc.widget_today_caption,
       todayDate:

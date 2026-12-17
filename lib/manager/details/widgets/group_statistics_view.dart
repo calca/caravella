@@ -294,7 +294,7 @@ String _barAmount(double value, String currency, Locale locale) {
     locale: locale.toString(),
     decimalDigits: value == value.roundToDouble() ? 0 : 2,
   );
-  return '${format.format(value)} $currency';
+  return CurrencyDisplay.place(format.format(value), currency, locale);
 }
 
 /// The group's largest expense, or null when it has none (money in,

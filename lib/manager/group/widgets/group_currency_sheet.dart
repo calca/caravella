@@ -157,6 +157,12 @@ class _GroupCurrencySheetState extends State<GroupCurrencySheet> {
     final s = theme.colorScheme;
     final groupSymbol = _currency['symbol'] ?? _currency['code'] ?? '';
     final second = _second;
+    final locale = Localizations.localeOf(context);
+    final symbolFirst = CurrencyDisplay.symbolFirst(locale);
+    Widget symbolText(String text) => Text(
+      text,
+      style: theme.textTheme.titleMedium?.copyWith(color: s.onSurfaceVariant),
+    );
 
     Widget heading(String text) => Padding(
       padding: const EdgeInsets.only(left: 4, bottom: 8),
@@ -253,13 +259,19 @@ class _GroupCurrencySheetState extends State<GroupCurrencySheet> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
+                          // "1 € = 11,63 kr", "€1 = kr11.63": the symbols
+                          // where the language writes them.
                           Text(
-                            '1 $groupSymbol =',
+                            '${CurrencyDisplay.place('1', groupSymbol, locale)} =',
                             style: theme.textTheme.titleMedium?.copyWith(
                               color: s.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(width: 12),
+                          if (symbolFirst) ...[
+                            symbolText(second['symbol'] ?? second['code']!),
+                            const SizedBox(width: 4),
+                          ],
                           Expanded(
                             child: Semantics(
                               label: gloc.second_currency_rate_label(
@@ -288,13 +300,10 @@ class _GroupCurrencySheetState extends State<GroupCurrencySheet> {
                               ),
                             ),
                           ),
-                          const SizedBox(width: 12),
-                          Text(
-                            second['symbol'] ?? second['code']!,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              color: s.onSurfaceVariant,
-                            ),
-                          ),
+                          if (!symbolFirst) ...[
+                            const SizedBox(width: 12),
+                            symbolText(second['symbol'] ?? second['code']!),
+                          ],
                         ],
                       ),
                     ),
