@@ -1,6 +1,6 @@
 # Privacy Policy for Caravella
 
-**Last updated: 14 December 2026**
+**Last updated: 17 December 2026**
 
 ## Overview
 
@@ -16,6 +16,7 @@ Caravella is a group expense management application that helps you track shared 
 - **Photos**: When you choose to add background images to groups or attach images to expenses (optional)
 - **Voice Input**: When you choose to dictate an expense (optional)
 - **Receipt Images**: When you choose to scan a receipt (optional)
+- **Payment Details**: When you choose to save how a person in a group gets paid — a PayPal or Revolut username, a Satispay phone number or an IBAN (optional, since version 2.7)
 
 ### Data Collected Automatically
 - **App Usage Data**: Basic app functionality and performance metrics
@@ -31,11 +32,19 @@ Caravella is a group expense management application that helps you track shared 
 ### Optional Device Sync
 Caravella can optionally share a group with other people's devices or keep your own devices in sync. Both are off by default and work two ways:
 
-- **Direct device-to-device sync (Wi-Fi / Bluetooth)**: expense and group data for a synced group is exchanged directly between paired devices over your local Wi-Fi network or Bluetooth — never through a server we operate. Data is end-to-end encrypted, and each pairing only grants access to the group it was made for. Since version 2.6 the group's photo and the expenses' photos and attachments travel too, encrypted the same way (photos over Wi-Fi and Bluetooth, other files over Wi-Fi; no videos, at most 10 MB each, photos shrunk), and a device only hands over the files of groups it shares with the device asking. Anyone you share a group with receives that group's data, including its expenses and participant names, on their device.
+- **Direct device-to-device sync (Wi-Fi / Bluetooth)**: expense and group data for a synced group is exchanged directly between paired devices over your local Wi-Fi network or Bluetooth — never through a server we operate. Data is end-to-end encrypted, and each pairing only grants access to the group it was made for. Since version 2.6 the group's photo and the expenses' photos and attachments travel too, encrypted the same way (photos over Wi-Fi and Bluetooth, other files over Wi-Fi; no videos, at most 10 MB each, photos shrunk), and a device only hands over the files of groups it shares with the device asking. Anyone you share a group with receives that group's data, including its expenses and participant names, on their device — and, since version 2.7, the payment details saved for its people.
 - **Google Drive sync between your own devices (optional, off by default even when device sync is used)**: if you turn on "Sync devices" and sign in with your own Google account, each of your devices stores a full copy of all your groups — every group, including ones you deleted, so the deletion reaches your other devices — in a hidden, app-private folder in *your own* Google Drive, and reads the copies your other devices left there. It covers all your groups at once and needs no pairing, since every device signed in to that account is yours. Since version 2.6 the same folder also keeps your groups' photos and attachments (no videos, at most 10 MB each, photos shrunk), so your other devices get them; files that no group uses any more are removed after 30 days. The folder is not visible in your normal Drive file list, not accessible to other apps, and not accessible to us — we never receive or store this data on any server we operate. You can disable this and/or sign out at any time from Settings, and the app itself may not even offer this option — it depends on how the specific build you installed was compiled.
 
 ### Optional Google Drive Backup
 In builds that offer it, you can back up your data to your own Google Drive, on demand or weekly. Backups are stored in the same hidden, app-private folder of your Google account described above, and we never receive them. Since version 2.6 backups, to a file or to Google Drive, include the groups' photos and attachments. Google Drive backup is off until you sign in and turn it on.
+
+### Payment Details
+- **Optional Feature**: Since version 2.7 you can save how each person in a group gets paid (PayPal, Revolut, Satispay or IBAN), so whoever owes them knows how to pay
+- **Where They Go**: They are stored with the group on your device, travel with it to the devices it's shared with and into backups and Google Drive sync like the rest of the group, and are added to the payment reminder you choose to send
+- **No Payments by Caravella**: Caravella never moves money. "Open" opens the PayPal link (with the amount) or the Revolut profile in that service's app or in your browser, which then handles it under its own privacy policy; an IBAN or phone number is only copied to your clipboard
+
+### Home-Screen Widget
+- **Optional Feature**: If you add Caravella's widget to your home screen (since version 2.7), it shows a group's name and how much it has spent, on your home screen. It is drawn on your device; nothing is sent anywhere. Remove the widget to stop showing it
 
 ### Location Information
 - **Optional Feature**: Location data is only collected when you explicitly choose to add location information to an expense
@@ -78,11 +87,11 @@ In builds that offer it, you can back up your data to your own Google Drive, on 
 ### Third-Party Services Used by Optional Features
 A small number of features make direct network requests from your device to third-party services. Most of these never include your expense/group/participant data — they only send the minimum needed to fulfill the request (search text, coordinates, or an image request):
 - **OpenStreetMap (Nominatim)**: When you search for a location or use auto-location for an expense, the search text or GPS coordinates are sent to `nominatim.openstreetmap.org` to resolve place names/addresses. See the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/).
-- **OpenStreetMap map tiles**: When you view the map, map tile images are fetched from `tile.openstreetmap.org`.
+- **OpenStreetMap map tiles**: When you view the map, map tile images are fetched from `tile.openstreetmap.org`. Since version 2.7, when you turn on "Map of the expenses" for a PDF report (off each time), the tiles of the area around the report's places are fetched the same way.
 - **Unsplash**: When you search for a background photo for a group, your search text is sent to `api.unsplash.com` to retrieve matching images. This feature is only available in builds configured with an Unsplash API key.
 - **Google Play**: Builds installed from Google Play use Google Play services to offer in-app updates and rating prompts.
 
-The OpenStreetMap and Unsplash requests are only made when you actively use the corresponding feature (location search/auto-location, map view, or background photo search) and only contain the search text or coordinates needed to fulfill that request — never your expense records or participant names.
+The OpenStreetMap and Unsplash requests are only made when you actively use the corresponding feature (location search/auto-location, map view, a PDF report with its map, or background photo search) and only contain the search text, coordinates or map area needed to fulfill that request — never your expense records or participant names.
 
 **The exceptions are optional Google Drive sync and backup, and voice input.** When you explicitly enable Google Drive sync or backup and sign in, your expense/participant/category data *is* transmitted — to Google's Drive API, into a hidden folder inside your own Google account. Both are off by default, require an explicit sign-in step you can decline or revoke at any time, and — depending on how your copy of the app was built — may not be offered at all. Voice input is handled by your device's speech recognition service, as described under "Voice Input" above.
 
@@ -147,7 +156,7 @@ For questions about this privacy policy or our data practices, please contact us
 
 ### Third-Party Services
 - **Geocoding & Place Search**: OpenStreetMap's Nominatim service is used for address resolution and place search when location features are used
-- **Map Tiles**: OpenStreetMap tile servers are used to render the in-app map
+- **Map Tiles**: OpenStreetMap tile servers are used to render the in-app map and the optional map in PDF reports
 - **Background Photos (optional)**: Unsplash's API is used for the optional group background photo search feature
 - **Google Drive Sync and Backup (optional, off by default)**: Google Sign-In and the Google Drive API are used only if you explicitly enable them; not every build of the app includes these features at all
 - **Speech Recognition (optional)**: The device's speech recognition service is used for voice input
