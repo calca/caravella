@@ -209,16 +209,11 @@ class PdfReportExporter {
     ].join(' · ');
 
     final people = report.group.participants;
-    // With the map, the expenses that have a place get its number.
-    // Numbered as PdfReportMap.places does.
-    final pins = <int, int>{};
-    if (map != null) {
-      for (final (i, e) in report.expenses.indexed) {
-        if (e.location?.latitude != null && e.location?.longitude != null) {
-          pins[i] = pins.length + 1;
-        }
-      }
-    }
+    // With the map, the expenses that have a place get its number: one
+    // per place, as on the map.
+    final pins = map != null
+        ? PdfReportMap.numbers(report)
+        : const <int, int>{};
     final expenses = [
       for (final (i, e) in report.expenses.indexed)
         (
