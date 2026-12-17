@@ -172,7 +172,7 @@ class PdfReportMap {
   static Future<PdfMapImage?> fetch(
     List<PdfMapPlace> places, {
     http.Client? client,
-    Duration timeout = const Duration(seconds: 12),
+    Duration timeout = const Duration(seconds: 20),
   }) async {
     if (places.isEmpty) return null;
     final view = PdfMapView.fit([
@@ -182,19 +182,30 @@ class PdfReportMap {
     final http.Client c = client ?? http.Client();
     try {
       final count = 1 << view.zoom;
+      // One tile at a time can fail on a shaky connection or when the
+      // server is busy: each gets a second try before the map is given up.
+      Future<(int, int, Uint8List)> tile(int x, int y, {bool retry = true}) => c
+          .get(
+            Uri.parse('$_tiles/${view.zoom}/${x % count}/$y.png'),
+            headers: const {'User-Agent': _userAgent},
+          )
+          .then((r) {
+            if (r.statusCode != 200) {
+              throw http.ClientException('tile ${r.statusCode}');
+            }
+            return (x, y, r.bodyBytes);
+          })
+          .catchError((Object e) {
+            if (!retry) throw e;
+            LoggerService.debug(
+              'PDF map tile $x,$y again after: $e',
+              name: 'manager.export',
+            );
+            return Future<void>.delayed(const Duration(milliseconds: 600))
+                .then((_) => tile(x, y, retry: false));
+          });
       final tiles = await Future.wait([
-        for (final (x, y) in view.tiles)
-          c
-              .get(
-                Uri.parse('$_tiles/${view.zoom}/${x % count}/$y.png'),
-                headers: const {'User-Agent': _userAgent},
-              )
-              .then((r) {
-                if (r.statusCode != 200) {
-                  throw http.ClientException('tile ${r.statusCode}');
-                }
-                return (x, y, r.bodyBytes);
-              }),
+        for (final (x, y) in view.tiles) tile(x, y),
       ]).timeout(timeout);
       final bytes = await compute(_compose, (view: view, tiles: tiles));
       return PdfMapImage(

@@ -102,6 +102,22 @@ void main() {
     expect(picture.height, map.height);
   });
 
+  test('fetch: a tile that fails once is asked again', () async {
+    final tries = <String, int>{};
+    final client = MockClient((request) async {
+      final n = tries.update(request.url.path, (v) => v + 1, ifAbsent: () => 1);
+      // Every tile fails the first time, as on a shaky connection.
+      if (n == 1) throw const SocketException('reset');
+      return http.Response.bytes(tile(), 200);
+    });
+    final map = await PdfReportMap.fetch(
+      PdfReportMap.places(report),
+      client: client,
+    );
+    expect(map, isNotNull);
+    expect(tries.values, everyElement(2));
+  });
+
   test('fetch: no connection, no map', () async {
     final client = MockClient(
       (_) async => throw const SocketException('offline'),

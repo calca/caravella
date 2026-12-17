@@ -235,7 +235,11 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
             type: ToastType.success,
           );
           if (mapMissing && context.mounted) {
-            AppToast.show(context, gloc.pdf_map_unavailable);
+            AppToast.show(
+              context,
+              gloc.pdf_map_unavailable,
+              duration: AppToast.errorDuration,
+            );
           }
           nav.pop();
         } catch (e, st) {
@@ -259,9 +263,6 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
             choice,
             TypographyNotifier.of(context)?.font ?? AppFont.caravella,
           );
-          if (mapMissing && context.mounted) {
-            AppToast.show(context, gloc.pdf_map_unavailable);
-          }
           final tempDir = await getTemporaryDirectory();
           final file = File(
             '${tempDir.path}/${PdfReportExporter.buildFilename(choice.report)}',
@@ -275,6 +276,14 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
             ),
           );
           if (context.mounted) nav.pop();
+          // Once the share sheet has gone, or it would cover the notice.
+          if (mapMissing && context.mounted) {
+            AppToast.show(
+              context,
+              gloc.pdf_map_unavailable,
+              duration: AppToast.errorDuration,
+            );
+          }
         } catch (e, st) {
           LoggerService.error(
             'PDF report not shared',
