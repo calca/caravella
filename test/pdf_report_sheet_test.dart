@@ -69,7 +69,7 @@ void main() {
   testWidgets('the whole group by default, no receipts', (tester) async {
     final r = await pump(tester, group);
     expect(find.text('PDF report'), findsOneWidget);
-    expect(find.text('3 expenses · 1140.00 €'), findsOneWidget);
+    expect(find.text('3 expenses · €1140.00'), findsOneWidget);
     expect(find.text('Receipts and photos'), findsOneWidget);
     expect(
       find.text('At the end, small · a heavier file (about < 1 MB)'),
@@ -118,14 +118,14 @@ void main() {
     await tester.tap(find.text('One month'));
     await tester.pumpAndSettle();
     expect(find.text('October 2026'), findsOneWidget);
-    expect(find.text('1 expense · 800.00 €'), findsOneWidget);
+    expect(find.text('1 expense · €800.00'), findsOneWidget);
     // No receipts in October: no switch.
     expect(find.text('Receipts and photos'), findsNothing);
 
     await tester.tap(find.byTooltip('Previous month'));
     await tester.pumpAndSettle();
     expect(find.text('August 2026'), findsOneWidget);
-    expect(find.text('2 expenses · 340.00 €'), findsOneWidget);
+    expect(find.text('2 expenses · €340.00'), findsOneWidget);
     expect(
       tester
           .widget<IconButton>(
