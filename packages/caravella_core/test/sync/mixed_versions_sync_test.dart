@@ -222,7 +222,11 @@ void main() {
 
     final dao = SyncDao(await s25.repo.database);
     await dao.removePairedDevice(pixel.id);
+    // Paired again for the group: granted and shared once more, as
+    // SyncOrchestrator.handlePairingCompleted does (the last device
+    // forgotten made it local, #895).
     await dao.grantGroupAccess(pixel.id, 'trip');
+    await dao.shareAgain('trip');
     expect(await s25.groupsInNextDelta(pixel), 1);
   });
 

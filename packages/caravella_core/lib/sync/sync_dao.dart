@@ -494,7 +494,8 @@ class SyncDao {
   /// encryption key) and every group grant it had — cascades manually since
   /// this schema doesn't enforce `ON DELETE CASCADE` between these two
   /// tables.
-  Future<void> removePairedDevice(String deviceId) async {
+  Future<Set<String>> removePairedDevice(String deviceId) async {
+    final groupIds = await getGrantedGroupIds(deviceId);
     for (final table in [
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
       kTableRevokedGroupGrants,
@@ -514,6 +515,47 @@ class SyncDao {
       whereArgs: [deviceId],
     );
     LoggerService.info('Removed pairing with device $deviceId', name: _tag);
+    return unshareIfNoDevice(db, groupIds);
+  }
+
+  /// [groupId] shared again (#895): the user paired a device for it or
+  /// accepted it from one, so a copy that went local when its last device
+  /// left is shared once more. A grant alone never does this (the
+  /// `sync_enabled` boundary). Whether it changed.
+  Future<bool> shareAgain(String groupId) async =>
+      await db.update(
+        SqliteExpenseGroupRepository.tableGroups,
+        {'sync_enabled': 1},
+        where: 'id = ? AND sync_enabled = 0 AND deleted = 0',
+        whereArgs: [groupId],
+      ) >
+      0;
+
+  /// The groups of [groupIds] that no paired device shares any more go
+  /// back to local (`sync_enabled = 0`, #895): no shared dot in Home, the
+  /// switch off in the group's sync page. Sharing one again turns it back
+  /// on. The timestamps stay: it's this phone's own state, nothing to send.
+  /// Returns the groups that changed.
+  static Future<Set<String>> unshareIfNoDevice(
+    DatabaseExecutor db,
+    Iterable<String> groupIds,
+  ) async {
+    final local = <String>{};
+    for (final id in groupIds.toSet()) {
+      final changed = await db.rawUpdate(
+        'UPDATE ${SqliteExpenseGroupRepository.tableGroups} '
+        'SET sync_enabled = 0 WHERE id = ? AND sync_enabled = 1 '
+        'AND NOT EXISTS (SELECT 1 FROM '
+        '${SqliteExpenseGroupRepository.tablePairedDeviceGroups} '
+        'WHERE group_id = ?)',
+        [id, id],
+      );
+      if (changed > 0) local.add(id);
+    }
+    if (local.isNotEmpty) {
+      LoggerService.info('No device shares $local: local again', name: _tag);
+    }
+    return local;
   }
 
   // ---------------------------------------------------------------------------
@@ -568,7 +610,7 @@ class SyncDao {
   /// revocation is kept ([kTableRevokedGroupGrants]) until the device is
   /// granted the group again or forgotten: each delta tells the device
   /// (`revoked_groups`), and what it still sends of the group is skipped.
-  Future<void> revokeGroupAccess(String deviceId, String groupId) async {
+  Future<Set<String>> revokeGroupAccess(String deviceId, String groupId) async {
     await db.delete(
       SqliteExpenseGroupRepository.tablePairedDeviceGroups,
       where: 'device_id = ? AND group_id = ?',
@@ -583,6 +625,7 @@ class SyncDao {
       'Revoked device $deviceId access to group $groupId',
       name: _tag,
     );
+    return unshareIfNoDevice(db, [groupId]);
   }
 
   /// The groups this device took off [deviceId] (see [revokeGroupAccess]).

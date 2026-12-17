@@ -78,6 +78,18 @@ class PeerForgotThisDevice extends SyncEvent {
   String toString() => 'PeerForgotThisDevice(device: $deviceId)';
 }
 
+/// No paired device shares [groupIds] any more (#895): the last one was
+/// taken off the group or forgotten, here or by the other phone. They are
+/// local again (`syncEnabled` false), so their shared dot goes.
+class GroupsNoLongerShared extends SyncEvent {
+  final Set<String> groupIds;
+
+  const GroupsNoLongerShared(this.groupIds);
+
+  @override
+  String toString() => 'GroupsNoLongerShared($groupIds)';
+}
+
 /// The offers between paired devices changed (#808): [received] is an
 /// offer that just arrived here (to announce), null when only their states
 /// changed (one answered, accepted or declined here or there).

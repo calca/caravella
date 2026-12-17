@@ -282,8 +282,9 @@ class SyncManager {
   }
 
   /// Revokes a pairing entirely, removing [deviceId] from the trusted
-  /// device list along with every group it was granted.
-  Future<void> removePairedDevice(String deviceId) {
+  /// device list along with every group it was granted. Returns the groups
+  /// no device shares any more (local again, #895).
+  Future<Set<String>> removePairedDevice(String deviceId) {
     _ensureStarted();
     return _syncDao.removePairedDevice(deviceId);
   }
@@ -296,6 +297,12 @@ class SyncManager {
   Future<void> grantGroupAccess(String deviceId, String groupId) {
     _ensureStarted();
     return _syncDao.grantGroupAccess(deviceId, groupId);
+  }
+
+  /// See [SyncDao.shareAgain].
+  Future<bool> shareAgain(String groupId) {
+    _ensureStarted();
+    return _syncDao.shareAgain(groupId);
   }
 
   /// See [SyncDao.removeGrant].
@@ -333,8 +340,9 @@ class SyncManager {
   }
 
   /// Revokes [deviceId]'s access to [groupId] specifically, leaving its
-  /// other group grants (if any) and its overall pairing intact.
-  Future<void> revokeGroupAccess(String deviceId, String groupId) {
+  /// other group grants (if any) and its overall pairing intact. Returns
+  /// the group when no device shares it any more (local again, #895).
+  Future<Set<String>> revokeGroupAccess(String deviceId, String groupId) {
     _ensureStarted();
     return _syncDao.revokeGroupAccess(deviceId, groupId);
   }
