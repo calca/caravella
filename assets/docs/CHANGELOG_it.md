@@ -1,3 +1,13 @@
+## 2.7.0 (21.12.2026)
+
+- **Novità**: Widget per la schermata Home: quanto ha speso un gruppo, in tutto e oggi, in quattro misure; il suo + aggiunge una spesa sopra il launcher, senza aprire l'app
+- **Novità**: Condividi ed esporta › Report PDF: un resoconto del gruppo da mandare a chi non usa Caravella, o da stampare. Totali, chi paga chi, categorie e ogni spesa; se vuoi, gli scontrini e una mappa dei luoghi
+- **Novità**: Entrate: una cauzione restituita, un rimborso, un cashback. Nella pagina completa della spesa, «Nuova spesa ▾» passa all'entrata; il totale speso ne tiene conto
+- **Novità**: Per pareggiare: come pagare ciascuno. PayPal o Revolut si aprono con l'importo già scritto, l'IBAN o il numero si copiano con un tocco. Caravella non muove mai soldi
+- **Novità**: Impostazioni › Aspetto › Carattere: Caravella, Leggibile (lettere e cifre che non si confondono mai) o quello del telefono
+- **Miglioramenti**: Gli importi scrivono il simbolo della valuta come si fa nella tua lingua, nelle liste e nei campi dell'importo
+- **Correzioni**: Quando l'ultimo telefono smette di condividere un gruppo, il gruppo torna solo tuo e il pallino «condiviso» sparisce
+
 ## 2.6.0 (14.12.2026)
 
 - **Novità**: Importa da un'altra app: Gruppi › + › «Importa da…» crea un gruppo da un export di Splitwise o da qualsiasi file CSV, con un'anteprima prima di creare qualcosa
@@ -11,31 +21,3 @@
 - **Miglioramenti**: Dettagli della spesa più chiari: una riga per data, per chi, luogo, allegati e nota, tutto in vista; nei Saldi i nomi interi
 - **Correzioni**: La cronologia della sincronizzazione resta dopo un riavvio, e il suggerimento della ricerca sta nei telefoni stretti
 - **Correzioni**: Telefoni con versioni diverse non perdono più una modifica che l’altro non sapeva ancora leggere: arriva dopo l’aggiornamento
-
-## 2.5.2 (05.12.2026)
-
-- **Correzioni**: La foto di un gruppo o gli allegati di una spesa non spariscono più dopo una sincronizzazione con un altro telefono
-
-## 2.5.1 (24.11.2026)
-
-- **Modifiche**: Le schede dei gruppi e la pagina del gruppo sono più pulite: una riga discreta sotto il titolo con preferito, condivisione e tipo, e la barra in alto prende il colore del gruppo mentre scorri
-- **Correzioni**: La sincronizzazione via Wi-Fi non si blocca più quando l'altro telefono smette di rispondere, e "Aggiorna ora" non interrompe più uno scambio in corso
-- **Correzioni**: La cronologia della sincronizzazione mostra ogni scambio una volta sola, con quanto è stato davvero inviato e ricevuto
-- **Correzioni**: L'abbinamento funziona solo mentre l'invito del gruppo è aperto, e se l'altro telefono ha dimenticato il tuo ti chiede di abbinarlo di nuovo
-- **Correzioni**: La barra di stato resta leggibile sopra una foto chiara del gruppo nel tema scuro
-- **Correzioni**: Un gruppo condiviso non viene più messo o tolto dai preferiti, né gli si accende la notifica, dall'altro telefono: il preferito resta di ciascun telefono
-- **Correzioni**: La pagina di un gruppo si chiude quando un altro telefono lo elimina, invece di restare aperta
-- **Correzioni**: Un secondo gruppo condiviso con un telefono già abbinato arriva subito, senza aspettare che qualcuno lo modifichi
-
-## 2.5.0 (23.11.2026)
-
-- **Novità**: Budget del gruppo: in totale o al mese, alla settimana o al giorno. Il pannello del budget dice quanto resta, quanto puoi spendere al giorno e quando finirebbe di questo passo
-- **Novità**: Una seconda valuta per gruppo per i viaggi all'estero: inserisci le spese nella valuta locale, con il cambio dell'estratto conto; i saldi restano nella valuta del gruppo
-- **Novità**: Conguagli: segna come pagato un pagamento suggerito con un tocco
-- **Novità**: La sincronizzazione tra i tuoi dispositivi tramite Google Drive ora funziona (versione Play)
-- **Novità**: Dopo un aggiornamento, un avviso e un puntino sulle Impostazioni ti portano alle novità
-- **Miglioramenti**: Card dei gruppi ridisegnate e una pagina della spesa più chiara, con la descrizione come titolo
-- **Miglioramenti**: Più veloce: i gruppi si aprono subito, salvare nei gruppi grandi è più rapido e l'app parte prima
-- **Miglioramenti**: Indietro predittivo su Android, lo stesso movimento morbido per tutti i pannelli, TalkBack e testo grande migliorati
-- **Correzioni**: La sincronizzazione non perde più spese quando due telefoni modificano un gruppo nello stesso momento
-- **Correzioni**: La scelta del luogo si apre dove sei, il calendario mostra tutto il mese, e notifiche e nota non finiscono più sotto i pulsanti

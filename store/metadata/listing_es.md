@@ -8,11 +8,11 @@ Divide gastos de grupo, mira quién debe a quién y sincroniza con tus amigos.
 
 Caravella es la forma más sencilla de dividir gastos con amigos, familia y compañeros de piso. Crea un grupo para un viaje, un piso compartido o un evento, añade lo que gasta cada uno y Caravella te dice quién debe a quién — sin hojas de cálculo y sin discusiones.
 
-NUEVO EN 2.6: QUIÉN DEBE QUÉ, TAMBIÉN EN LOS CASOS REALES
-• Un gasto solo para algunos: la pizza de Luca, el taxi que tomasteis dos
-• Registra un pago entre dos personas, por un préstamo o un reembolso
-• Importa un grupo de Splitwise, con personas, gastos y saldos
-• Las fotos y los tickets viajan cifrados entre los móviles del grupo y están en tus copias de seguridad
+NUEVO EN 2.7: TU GRUPO DE UN VISTAZO
+• Un widget de inicio con lo que gastó un grupo; su + añade un gasto sin abrir la app
+• Un informe PDF del grupo para compartir o imprimir, con tickets y mapa si quieres
+• Ingresos: los reembolsos y las fianzas devueltas también cuentan
+• Saldar dice cómo pagar a cada persona: PayPal, Revolut o IBAN
 
 GRATIS, SIN LÍMITES
 • Sin límite de gastos al día, sin anuncios, sin cuenta
