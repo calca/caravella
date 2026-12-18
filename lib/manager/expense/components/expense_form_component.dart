@@ -270,9 +270,6 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
               editHeader: widget.config.editHeader,
               groupTitle: widget.config.headerGroupName,
               kindTitle: widget.config.kindTitle,
-              onRecordPayment: widget.config.onRecordPayment == null
-                  ? null
-                  : () => _orchestrator.recordPayment(context),
             ),
             ListenableBuilder(
               listenable: _controller,

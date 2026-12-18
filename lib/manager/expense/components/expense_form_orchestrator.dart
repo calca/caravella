@@ -88,14 +88,6 @@ class ExpenseFormOrchestrator {
     }
   }
 
-  /// "Payment" in the kind sheet: closes the form (what was typed goes to
-  /// the payment sheet, not saved as an expense) and hands over.
-  void recordPayment(BuildContext context) {
-    final state = controller.state;
-    Navigator.of(context).pop();
-    config.onRecordPayment?.call(state);
-  }
-
   /// Expand to full edit mode
   void expand() {
     controller.expandForm();
