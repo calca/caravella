@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-- Widget, large size: money in among the latest expenses showed a minus ("-€150.00"); it now reads "+€150.00", as in the app
-- PDF report with the map: when the map doesn't fit on the first page, its "Where" title goes with it to the next page instead of staying alone at the foot of the first
-
 ## [2.7.0] - 2026-12-21
 
 ### Added
@@ -31,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Shared groups: when the last phone stops sharing a group (taken off it, forgotten, or the other phone did so), the group is yours alone again: the shared dot goes in Home and Groups, on both phones; inviting a phone again shares it once more (#895)
 - Import › CSV file: Caravella's Spanish export, whose amount column is "Cantidad", now has it found by itself
+- Widget, large size: money in among the latest expenses showed a minus ("-€150.00"); it now reads "+€150.00", as in the app
+- PDF report with the map: when the map doesn't fit on the first page, its "Where" title goes with it to the next page instead of staying alone at the foot of the first
 
 ## [2.6.0] - 2026-12-14
 
