@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:io_caravella_egm/l10n/app_localization_delegates.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart';
 import 'package:io_caravella_egm/manager/group/import/csv_columns_page.dart';
+import 'package:io_caravella_egm/manager/group/import/csv_intro_page.dart';
 import 'package:io_caravella_egm/manager/group/import/import_flow.dart';
 import 'package:io_caravella_egm/manager/group/import/import_preview_page.dart';
 import 'package:material_ui/material_ui.dart';
@@ -190,6 +191,76 @@ void main() {
     final line = (style?.fontSize ?? 14) * (style?.height ?? 1.5) + 1;
     expect(tester.getSize(find.text('repayments')).height, lessThan(line));
     expect(tester.getSize(find.textContaining('1378')).height, lessThan(40));
+    expect(tester.takeException(), isNull);
+  });
+
+  test('the example file imports as it is, in every language (#908)', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      final loc = lookupAppLocalizations(locale);
+      final table = CsvTable.parse(csvImportExample(loc));
+      final columns = CsvImport.detect(table.header);
+      expect(CsvImport.complete(columns), isTrue, reason: '$locale');
+      for (final f in [
+        CsvField.paidBy,
+        CsvField.category,
+        CsvField.splitAmong,
+      ]) {
+        expect(columns[f], isNotNull, reason: '$locale $f');
+      }
+      final draft = CsvImport.read(
+        table,
+        columns,
+        payer: '?',
+        otherCategory: loc.import_other_category,
+      );
+      expect(draft.expenses.map((e) => e.amount), [42.5, 60, 96]);
+      expect(draft.participants.map((p) => p.name).toSet(), {
+        'Anna',
+        'Luca',
+        'Sara',
+      });
+      expect(draft.categories, hasLength(2), reason: '$locale');
+      expect(draft.expenses[1].splitAmong(draft.participants), hasLength(2));
+    }
+  });
+
+  test("Caravella's Spanish export header «Cantidad» is the amount", () {
+    final columns = CsvImport.detect([
+      'Descripción',
+      'Cantidad',
+      'Pagado por',
+      'Fecha',
+    ]);
+    expect(columns[CsvField.amount], 1);
+  });
+
+  testWidgets('the intro page: columns, example, choose the file', (
+    tester,
+  ) async {
+    bool? result;
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () async =>
+                result = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => const CsvIntroPage()),
+                ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Import from CSV file'), findsOneWidget);
+    expect(find.text('needed'), findsNWidgets(3));
+    expect(find.text('optional'), findsNWidgets(4));
+    expect(find.textContaining('Groceries,42.50,Anna'), findsOneWidget);
+    expect(find.text('Download the example'), findsOneWidget);
+    await tester.tap(find.text('Choose the file'));
+    await tester.pumpAndSettle();
+    expect(result, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

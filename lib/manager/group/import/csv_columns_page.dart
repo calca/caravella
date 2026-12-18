@@ -6,6 +6,28 @@ import 'package:material_ui/material_ui.dart';
 
 import 'import_preview_page.dart';
 
+/// What [f] is called in the import pages.
+String csvFieldLabel(gen.AppLocalizations gloc, CsvField f) => switch (f) {
+  CsvField.date => gloc.date,
+  CsvField.name => gloc.csv_expense_name,
+  CsvField.amount => gloc.amount,
+  CsvField.paidBy => gloc.paid_by,
+  CsvField.category => gloc.category,
+  CsvField.note => gloc.note,
+  CsvField.splitAmong => gloc.import_split_column,
+};
+
+/// The icon of [f] in the import pages.
+IconData csvFieldIcon(CsvField f) => switch (f) {
+  CsvField.date => Icons.event_outlined,
+  CsvField.name => Icons.notes_outlined,
+  CsvField.amount => Icons.euro_outlined,
+  CsvField.paidBy => Icons.person_outline,
+  CsvField.category => Icons.category_outlined,
+  CsvField.note => Icons.sticky_note_2_outlined,
+  CsvField.splitAmong => Icons.groups_outlined,
+};
+
 /// A generic CSV's columns (canvas board "File CSV", #818): which column
 /// holds each field, found from the header and changeable one by one; the
 /// first rows as they'll come in; without a "paid by" column, who paid
@@ -38,16 +60,6 @@ class _CsvColumnsPageState extends State<CsvColumnsPage> {
     super.dispose();
   }
 
-  String _label(gen.AppLocalizations gloc, CsvField f) => switch (f) {
-    CsvField.date => gloc.date,
-    CsvField.name => gloc.csv_expense_name,
-    CsvField.amount => gloc.amount,
-    CsvField.paidBy => gloc.paid_by,
-    CsvField.category => gloc.category,
-    CsvField.note => gloc.note,
-    CsvField.splitAmong => gloc.import_split_column,
-  };
-
   Future<void> _choose(gen.AppLocalizations gloc, CsvField field) async {
     final header = widget.table.header;
     final picked = await showSelectionBottomSheet<int>(
@@ -55,7 +67,7 @@ class _CsvColumnsPageState extends State<CsvColumnsPage> {
       items: [-1, for (var i = 0; i < header.length; i++) i],
       selected: _columns[field] ?? -1,
       itemLabel: (i) => i < 0 ? gloc.import_column_none : header[i],
-      sheetTitle: _label(gloc, field),
+      sheetTitle: csvFieldLabel(gloc, field),
     );
     if (picked == null || !mounted) return;
     setState(() => _columns[field] = picked < 0 ? null : picked);
@@ -143,16 +155,8 @@ class _CsvColumnsPageState extends State<CsvColumnsPage> {
             children: [
               for (final f in fields)
                 SettingsTile(
-                  icon: switch (f) {
-                    CsvField.date => Icons.event_outlined,
-                    CsvField.name => Icons.notes_outlined,
-                    CsvField.amount => Icons.euro_outlined,
-                    CsvField.paidBy => Icons.person_outline,
-                    CsvField.category => Icons.category_outlined,
-                    CsvField.note => Icons.sticky_note_2_outlined,
-                    CsvField.splitAmong => Icons.groups_outlined,
-                  },
-                  title: _label(gloc, f),
+                  icon: csvFieldIcon(f),
+                  title: csvFieldLabel(gloc, f),
                   subtitle: switch (_columns[f]) {
                     final i? => '«${header[i]}»',
                     null => gloc.import_column_none,

@@ -49,6 +49,7 @@ abstract final class CsvImport {
       'amount',
       'importo',
       'importe',
+      'cantidad',
       'valor',
       'valore',
       'cost',

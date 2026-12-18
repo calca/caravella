@@ -3459,6 +3459,48 @@ class AppLocalizationsPt extends AppLocalizations {
   String get import_csv_title => 'Importar de arquivo CSV';
 
   @override
+  String get import_csv_intro =>
+      'Uma linha de cabeçalho e depois uma despesa por linha. As colunas são reconhecidas pelo nome e podem ser alteradas depois.';
+
+  @override
+  String get import_columns_title => 'As colunas';
+
+  @override
+  String get import_column_needed => 'obrigatória';
+
+  @override
+  String get import_column_optional => 'opcional';
+
+  @override
+  String get import_example_title => 'Um exemplo';
+
+  @override
+  String import_own_export(String menu) {
+    return 'Também serve como está um CSV exportado do Caravella ($menu › CSV).';
+  }
+
+  @override
+  String get import_choose_file => 'Escolher o arquivo';
+
+  @override
+  String get import_download_example => 'Baixar o exemplo';
+
+  @override
+  String get import_example_groceries => 'Supermercado';
+
+  @override
+  String get import_example_fuel => 'Combustível';
+
+  @override
+  String get import_example_dinner => 'Jantar';
+
+  @override
+  String get import_example_food => 'Comida';
+
+  @override
+  String get import_example_travel => 'Viagem';
+
+  @override
   String get import_not_splitwise =>
       'Não é uma exportação do Splitwise. No Splitwise: o grupo › Configurações › Exportar como planilha';
 

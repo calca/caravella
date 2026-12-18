@@ -6126,6 +6126,84 @@ abstract class AppLocalizations {
   /// **'Import from CSV file'**
   String get import_csv_title;
 
+  /// CSV import intro page: what a file looks like
+  ///
+  /// In en, this message translates to:
+  /// **'A header line, then one expense per line. The columns are recognized by their name and can be changed afterwards.'**
+  String get import_csv_intro;
+
+  /// CSV import intro: section listing the columns
+  ///
+  /// In en, this message translates to:
+  /// **'The columns'**
+  String get import_columns_title;
+
+  /// CSV import intro: tag of a column the file must have
+  ///
+  /// In en, this message translates to:
+  /// **'needed'**
+  String get import_column_needed;
+
+  /// CSV import intro: tag of a column the file may have
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get import_column_optional;
+
+  /// CSV import intro: section with the example file
+  ///
+  /// In en, this message translates to:
+  /// **'An example'**
+  String get import_example_title;
+
+  /// CSV import intro: Caravella's own export imports too; menu is the Share and export label
+  ///
+  /// In en, this message translates to:
+  /// **'A CSV exported from Caravella works as it is ({menu} › CSV).'**
+  String import_own_export(String menu);
+
+  /// CSV import intro: button that opens the file picker
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the file'**
+  String get import_choose_file;
+
+  /// CSV import intro: saves the example CSV in a folder
+  ///
+  /// In en, this message translates to:
+  /// **'Download the example'**
+  String get import_download_example;
+
+  /// Example CSV: an expense description
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get import_example_groceries;
+
+  /// Example CSV: an expense description
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get import_example_fuel;
+
+  /// Example CSV: an expense description
+  ///
+  /// In en, this message translates to:
+  /// **'Dinner'**
+  String get import_example_dinner;
+
+  /// Example CSV: a category
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get import_example_food;
+
+  /// Example CSV: a category
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get import_example_travel;
+
   /// Toast when the chosen file isn't a Splitwise export
   ///
   /// In en, this message translates to:

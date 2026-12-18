@@ -8,6 +8,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
 import 'csv_columns_page.dart';
+import 'csv_intro_page.dart';
 import 'import_preview_page.dart';
 
 /// Where a group can be imported from (#818). Each new one is a row of the
@@ -43,6 +44,13 @@ Future<String?> openImport(BuildContext context) async {
     ),
   );
   if (source == null || !context.mounted) return null;
+  // A CSV starts from what the file needs and an example (#908).
+  if (source == ImportSource.csv) {
+    final go = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const CsvIntroPage()));
+    if (go != true || !context.mounted) return null;
+  }
 
   final picked = await FilePicker.pickFile(
     type: FileType.custom,

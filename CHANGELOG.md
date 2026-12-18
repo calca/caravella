@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Import › CSV file: before choosing the file, a page says what it needs — date, description and amount, then paid by, category, note and who it's for if there — with an example in the app's language to see and to download. Caravella's own CSV export still imports as it is (#908)
+
+### Fixed
+- Import › CSV file: Caravella's Spanish export, whose amount column is "Cantidad", now has it found by itself
+
 ## [2.7.0] - 2026-12-21
 
 ### Added

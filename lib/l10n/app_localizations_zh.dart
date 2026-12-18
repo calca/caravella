@@ -3347,6 +3347,47 @@ class AppLocalizationsZh extends AppLocalizations {
   String get import_csv_title => '从 CSV 文件导入';
 
   @override
+  String get import_csv_intro => '第一行是表头，之后每行一笔支出。列会按名称自动识别，之后也可以更改。';
+
+  @override
+  String get import_columns_title => '列';
+
+  @override
+  String get import_column_needed => '必填';
+
+  @override
+  String get import_column_optional => '可选';
+
+  @override
+  String get import_example_title => '示例';
+
+  @override
+  String import_own_export(String menu) {
+    return '从 Caravella 导出的 CSV 也可以直接导入（$menu › CSV）。';
+  }
+
+  @override
+  String get import_choose_file => '选择文件';
+
+  @override
+  String get import_download_example => '下载示例';
+
+  @override
+  String get import_example_groceries => '超市';
+
+  @override
+  String get import_example_fuel => '加油';
+
+  @override
+  String get import_example_dinner => '晚餐';
+
+  @override
+  String get import_example_food => '餐饮';
+
+  @override
+  String get import_example_travel => '旅行';
+
+  @override
   String get import_not_splitwise =>
       '这不是 Splitwise 的导出文件。在 Splitwise 中：群组 › 设置 › 导出为电子表格';
 
