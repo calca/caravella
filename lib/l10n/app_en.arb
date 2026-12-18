@@ -1706,10 +1706,6 @@
   ,"@kind_income": {"description": "Kind sheet and expense list: money that came back to the group (#877)"}
   ,"kind_income_hint": "Money back: a deposit, a refund, a cashback"
   ,"@kind_income_hint": {"description": "Kind sheet: what money in is"}
-  ,"kind_payment": "Payment"
-  ,"@kind_payment": {"description": "Kind sheet: a payment between two people"}
-  ,"kind_payment_hint": "From one person to another"
-  ,"@kind_payment_hint": {"description": "Kind sheet: what a payment is"}
   ,"new_income": "New money in"
   ,"@new_income": {"description": "Expense form title for new money in"}
   ,"edit_income": "Edit money in"

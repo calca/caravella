@@ -3740,12 +3740,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Dinheiro de volta: caução, reembolso, cashback';
 
   @override
-  String get kind_payment => 'Pagamento';
-
-  @override
-  String get kind_payment_hint => 'De uma pessoa para outra';
-
-  @override
   String get new_income => 'Nova entrada';
 
   @override

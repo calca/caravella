@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../components/expense_form_component.dart';
 import '../components/expense_form_config.dart';
-import '../state/expense_form_state.dart';
 import '../widgets/expense_authorship_info.dart';
 import '../widgets/expense_kind.dart';
 import '../widgets/expense_form_actions_widget.dart';
@@ -28,9 +27,6 @@ class ExpenseFormPage extends StatefulWidget {
   /// See [ExpenseFormConfig.autofocusAmount].
   final bool autofocusAmount;
 
-  /// See [ExpenseFormConfig.onRecordPayment].
-  final void Function(ExpenseFormState state)? onRecordPayment;
-
   const ExpenseFormPage({
     super.key,
     required this.group,
@@ -40,7 +36,6 @@ class ExpenseFormPage extends StatefulWidget {
     this.onParticipantAdded,
     this.onDelete,
     this.autofocusAmount = true,
-    this.onRecordPayment,
   });
 
   @override
@@ -423,7 +418,6 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           kindTitle: formTitle
                               ? ExpenseKindTitleMode.page
                               : ExpenseKindTitleMode.none,
-                          onRecordPayment: widget.onRecordPayment,
                           onIncomeChanged: (income) =>
                               WidgetsBinding.instance.addPostFrameCallback((_) {
                                 if (mounted) setState(() => _income = income);

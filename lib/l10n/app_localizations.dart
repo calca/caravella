@@ -6564,18 +6564,6 @@ abstract class AppLocalizations {
   /// **'Money back: a deposit, a refund, a cashback'**
   String get kind_income_hint;
 
-  /// Kind sheet: a payment between two people
-  ///
-  /// In en, this message translates to:
-  /// **'Payment'**
-  String get kind_payment;
-
-  /// Kind sheet: what a payment is
-  ///
-  /// In en, this message translates to:
-  /// **'From one person to another'**
-  String get kind_payment_hint;
-
   /// Expense form title for new money in
   ///
   /// In en, this message translates to:

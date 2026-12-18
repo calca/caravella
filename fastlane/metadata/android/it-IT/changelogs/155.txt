@@ -1,0 +1,9 @@
+Versione 2.7.0 - Widget, PDF ed entrate
+
+• Widget per la Home: quanto ha speso un gruppo, e il + aggiunge una spesa senza aprire l'app
+• Report PDF del gruppo, se vuoi con scontrini e mappa
+• Entrate: rimborsi e cauzioni restituite
+• Per pareggiare dice come pagare ciascuno: PayPal, Revolut o IBAN
+• Un carattere più leggibile, e il simbolo della valuta come si scrive nella tua lingua
+
+Grazie per usare Caravella!

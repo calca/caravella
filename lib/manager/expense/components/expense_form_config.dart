@@ -47,12 +47,8 @@ class ExpenseFormConfig {
   final String? headerGroupName;
 
   /// Where a new expense shows "New expense ▾", which turns it into money
-  /// in (#877) or a payment.
+  /// in (#877).
   final ExpenseKindTitleMode kindTitle;
-
-  /// "Payment" chosen in the kind sheet: the form closes and this opens
-  /// the payment sheet (#838) with what was typed. Null: no "Payment".
-  final void Function(ExpenseFormState state)? onRecordPayment;
 
   /// Whether the form is money in, each time it changes: the Add button
   /// outside the form says so.
@@ -108,7 +104,6 @@ class ExpenseFormConfig {
     this.editHeader = false,
     this.headerGroupName,
     this.kindTitle = ExpenseKindTitleMode.none,
-    this.onRecordPayment,
     this.onIncomeChanged,
 
     // Group context

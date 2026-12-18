@@ -3591,12 +3591,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get kind_income_hint => '退回的钱：押金、退款、返现';
 
   @override
-  String get kind_payment => '付款';
-
-  @override
-  String get kind_payment_hint => '从一个人给另一个人';
-
-  @override
   String get new_income => '新收入';
 
   @override

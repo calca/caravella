@@ -3733,12 +3733,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kind_income_hint => 'Money back: a deposit, a refund, a cashback';
 
   @override
-  String get kind_payment => 'Payment';
-
-  @override
-  String get kind_payment_hint => 'From one person to another';
-
-  @override
   String get new_income => 'New money in';
 
   @override

@@ -3746,12 +3746,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get kind_income_hint => 'Soldi tornati: cauzione, rimborso, cashback';
 
   @override
-  String get kind_payment => 'Pagamento';
-
-  @override
-  String get kind_payment_hint => 'Da una persona a un’altra';
-
-  @override
   String get new_income => 'Nuova entrata';
 
   @override

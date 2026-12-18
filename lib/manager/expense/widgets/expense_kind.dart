@@ -2,9 +2,10 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
-/// What the expense form adds (#877, canvas A4): an expense, money in, or
-/// a payment between two people (#838, which has its own sheet).
-enum ExpenseKind { expense, income, payment }
+/// What the expense form adds (#877, canvas A4): an expense or money in.
+/// A payment between two people isn't one: it is recorded from Settle up
+/// (#838).
+enum ExpenseKind { expense, income }
 
 /// Where the form shows its title, "New expense ▾", which opens
 /// [ExpenseKindSheet]. Not in the quick-add sheet: the kind sheet would
@@ -18,30 +19,22 @@ enum ExpenseKindTitleMode {
 }
 
 /// Opens [ExpenseKindSheet] with [current] ticked; returns the kind
-/// chosen, or null when dismissed. Without [withPayment] it offers only
-/// an expense and money in (an expense being edited can't become a
-/// payment).
+/// chosen, or null when dismissed.
 Future<ExpenseKind?> showExpenseKindSheet(
   BuildContext context, {
   required ExpenseKind current,
-  bool withPayment = true,
 }) => showAppBottomSheet<ExpenseKind>(
   context: context,
   isScrollControlled: true,
-  builder: (_) => ExpenseKindSheet(current: current, withPayment: withPayment),
+  builder: (_) => ExpenseKindSheet(current: current),
 );
 
-/// "What are you adding?": expense, money in, payment, each with a line
-/// that says what it is.
+/// "What are you adding?": expense or money in, each with a line that
+/// says what it is.
 class ExpenseKindSheet extends StatelessWidget {
   final ExpenseKind current;
-  final bool withPayment;
 
-  const ExpenseKindSheet({
-    super.key,
-    required this.current,
-    this.withPayment = true,
-  });
+  const ExpenseKindSheet({super.key, required this.current});
 
   @override
   Widget build(BuildContext context) {
@@ -64,13 +57,6 @@ class ExpenseKindSheet extends StatelessWidget {
           gloc.kind_income_hint,
           s.success,
           s.success.withValues(alpha: 0.14),
-        ),
-        ExpenseKind.payment => (
-          Icons.swap_horiz_rounded,
-          gloc.kind_payment,
-          gloc.kind_payment_hint,
-          s.onSurfaceVariant,
-          s.surfaceContainerHighest,
         ),
       };
       final selected = kind == current;
@@ -110,11 +96,7 @@ class ExpenseKindSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          row(ExpenseKind.expense),
-          row(ExpenseKind.income),
-          if (withPayment) row(ExpenseKind.payment),
-        ],
+        children: [row(ExpenseKind.expense), row(ExpenseKind.income)],
       ),
     );
   }

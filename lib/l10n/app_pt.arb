@@ -1274,8 +1274,6 @@
   ,"kind_expense_hint": "Alguém pagou pelo grupo"
   ,"kind_income": "Entrada"
   ,"kind_income_hint": "Dinheiro de volta: caução, reembolso, cashback"
-  ,"kind_payment": "Pagamento"
-  ,"kind_payment_hint": "De uma pessoa para outra"
   ,"new_income": "Nova entrada"
   ,"edit_income": "Editar entrada"
   ,"received_by": "Recebido por"

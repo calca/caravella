@@ -1298,8 +1298,6 @@
   ,"kind_expense_hint": "Alguien pagó por el grupo"
   ,"kind_income": "Ingreso"
   ,"kind_income_hint": "Dinero devuelto: una fianza, un reembolso, un cashback"
-  ,"kind_payment": "Pago"
-  ,"kind_payment_hint": "De una persona a otra"
   ,"new_income": "Nuevo ingreso"
   ,"edit_income": "Editar ingreso"
   ,"received_by": "Recibido por"
