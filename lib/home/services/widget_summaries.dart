@@ -79,7 +79,11 @@ abstract final class WidgetSummaries {
         for (final e
             in ([...group.expenses]..sort((a, b) => b.date.compareTo(a.date)))
                 .take(WidgetGroupSummary.recentCount))
-          WidgetRecentExpense(name: e.name ?? '', amount: money(e.amount ?? 0)),
+          WidgetRecentExpense(
+            name: e.name ?? '',
+            // Money in is stored negative: "+50 €", as in the app's lists.
+            amount: e.isIncome ? '+${money(-e.amount!)}' : money(e.amount ?? 0),
+          ),
       ],
     );
   }

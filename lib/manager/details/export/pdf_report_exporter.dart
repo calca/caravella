@@ -681,10 +681,18 @@ class PdfReportExporter {
             ),
           ),
       ],
-      if (c.map case final map?) ...[
-        heading(c.whereTitle),
-        _mapBlock(map, c.letter, accent, muted),
-      ],
+      // The title and the map together: when the map doesn't fit under the
+      // categories, both go to the next page, not "Where" alone at the foot.
+      if (c.map case final map?)
+        pw.Inseparable(
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              heading(c.whereTitle),
+              _mapBlock(map, c.letter, accent, muted),
+            ],
+          ),
+        ),
       if (c.expenses.isNotEmpty) ...[
         pw.NewPage(),
         heading(c.expensesTitle),

@@ -104,6 +104,14 @@ void main() {
     expect(recent.first.amount, '60,00 €');
   });
 
+  test('money in, in the latest expenses: "+150,00 €", not a minus', () {
+    final g = trip([
+      spent(anna, 54.5, 'soup'),
+      spent(luca, -150, 'deposit').copyWith(date: DateTime(2026, 12, 2)),
+    ]);
+    expect(of(g).recent.map((r) => r.amount), ['+150,00 €', '54,50 €']);
+  });
+
   test('the tint follows the group color, a plain surface without', () {
     final plain = of(trip([]));
     expect(plain.tintLight, light.raisedSurface.toARGB32());

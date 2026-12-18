@@ -1,0 +1,9 @@
+Versión 2.7.0 - Widget, PDF e ingresos
+
+• Widget de inicio: lo que gastó un grupo, y su + añade un gasto sin abrir la app
+• Informe PDF del grupo, con tickets y mapa si quieres
+• Ingresos: reembolsos y fianzas devueltas
+• Saldar dice cómo pagar a cada persona: PayPal, Revolut o IBAN
+• Una fuente más legible, y el símbolo de la moneda como lo escribe tu idioma
+
+¡Gracias por usar Caravella!
