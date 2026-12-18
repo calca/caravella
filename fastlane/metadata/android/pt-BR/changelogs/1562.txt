@@ -1,0 +1,9 @@
+Versão 2.7.0 - Widget, PDF e entradas
+
+• Widget na tela inicial: quanto um grupo gastou, e o + adiciona uma despesa sem abrir o app
+• Relatório PDF do grupo, com recibos e mapa se quiser
+• Entradas: reembolsos e cauções devolvidas
+• Acertar mostra como pagar cada pessoa: PayPal, Revolut ou IBAN
+• Uma fonte mais legível, e o símbolo da moeda como o seu idioma escreve
+
+Obrigado por usar o Caravella!

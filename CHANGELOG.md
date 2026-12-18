@@ -7,12 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- Import › CSV file: before choosing the file, a page says what it needs — date, description and amount, then paid by, category, note and who it's for if there — with an example in the app's language to see and to download. Caravella's own CSV export still imports as it is (#908)
-
-### Fixed
-- Import › CSV file: Caravella's Spanish export, whose amount column is "Cantidad", now has it found by itself
-
 ## [2.7.0] - 2026-12-21
 
 ### Added
@@ -24,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Money in: in the full expense page ("More details"), tap "New expense ▾" to add money that came back to the group instead, a deposit returned, a refund, a cashback. It is the reverse of an expense: the amount shows green with a "+", "Received by" says who has it, "For whom" who gets their share back, and the form says what that does to the balances. The total spent is net of it (with the detail in the statistics), while today's and each week's totals, charts and categories count spending only. Importing a file brings money in too: negative amounts from Caravella's CSV or Splitwise, refunds in a bank statement. A phone still on 2.6 keeps syncing until money in is added, then asks to update Caravella (#877)
 - Settings › Appearance › Font: Caravella (Montserrat, as before), Readable (Atkinson Hyperlegible Next, made so that letters and digits never look alike: 1, l, I; 0, O) or System (your phone's font). The PDF report and the widget's quick-add sheet follow the font (#874)
 - Share & export › PDF: a report of the group to send to whoever doesn't use Caravella, or to print. Choose the whole group, one month or some dates: the first page has the total, what each person paid and their share, who pays whom (payments already made counted, as in Balances) and the totals per category (money in, if any, shown beside what was spent); then every expense (with "for whom" and the receipt's own currency) and the payments. Receipts and photos can be added at the end, smaller, and a map of where the expenses were, with a numbered dot for each one also next to it in the list (both off by default; the map comes from OpenStreetMap). One number per place, so the dots stay readable with many expenses in one town; a tile that doesn't come is asked again, and if the map still can't be had the notice says so after the share sheet closes. Not yet in Chinese (#870)
+- Import › CSV file: before choosing the file, a page says what it needs — date, description and amount, then paid by, category, note and who it's for if there — with an example in the app's language to see and to download. Caravella's own CSV export still imports as it is (#908)
 
 ### Changed
 - Amounts write the currency symbol the way your language does, everywhere: "42,50 €" in Italian, Spanish and Portuguese (Portugal), "€42.50" in English and Chinese, "€ 42,50" in Portuguese (Brazil). The amount fields now match what you read in the lists (they showed "€ 42,50"), and money in reads "+50 €" / "+€50"
@@ -31,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Shared groups: when the last phone stops sharing a group (taken off it, forgotten, or the other phone did so), the group is yours alone again: the shared dot goes in Home and Groups, on both phones; inviting a phone again shares it once more (#895)
+- Import › CSV file: Caravella's Spanish export, whose amount column is "Cantidad", now has it found by itself
 
 ## [2.6.0] - 2026-12-14
 
