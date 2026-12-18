@@ -6,6 +6,7 @@
 - **New**: Settle up: how each person gets paid. PayPal or Revolut open with the amount filled in, the IBAN or phone number is copied with one tap. Caravella never moves money
 - **New**: Settings › Appearance › Font: Caravella, Readable (letters and digits that never look alike) or your phone's own
 - **Improvements**: Amounts write the currency symbol the way your language does, in the lists and in the amount fields
+- **Improvements**: Import › CSV file shows first which columns it needs, with an example in your language to download
 - **Fixes**: When the last phone stops sharing a group, the group is yours alone again and the shared dot goes away
 
 ## 2.6.0 (14.12.2026)

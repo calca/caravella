@@ -6,6 +6,7 @@
 - **Novedad**: Saldar: cómo cobra cada persona. PayPal o Revolut se abren con el importe ya puesto, el IBAN o el teléfono se copian con un toque. Caravella nunca mueve dinero
 - **Novedad**: Configuración › Apariencia › Fuente: Caravella, Legible (letras y números que nunca se confunden) o la de tu teléfono
 - **Mejoras**: Los importes escriben el símbolo de la moneda como se hace en tu idioma, en las listas y en los campos del importe
+- **Mejoras**: Importar › Archivo CSV indica primero qué columnas necesita, con un ejemplo en tu idioma para descargar
 - **Correcciones**: Cuando el último teléfono deja de compartir un grupo, el grupo vuelve a ser solo tuyo y el punto de compartido desaparece
 
 ## 2.6.0 (14.12.2026)

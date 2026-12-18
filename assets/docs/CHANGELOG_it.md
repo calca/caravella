@@ -6,6 +6,7 @@
 - **Novità**: Per pareggiare: come pagare ciascuno. PayPal o Revolut si aprono con l'importo già scritto, l'IBAN o il numero si copiano con un tocco. Caravella non muove mai soldi
 - **Novità**: Impostazioni › Aspetto › Carattere: Caravella, Leggibile (lettere e cifre che non si confondono mai) o quello del telefono
 - **Miglioramenti**: Gli importi scrivono il simbolo della valuta come si fa nella tua lingua, nelle liste e nei campi dell'importo
+- **Miglioramenti**: Importa › File CSV dice prima quali colonne servono, con un esempio nella tua lingua da scaricare
 - **Correzioni**: Quando l'ultimo telefono smette di condividere un gruppo, il gruppo torna solo tuo e il pallino «condiviso» sparisce
 
 ## 2.6.0 (14.12.2026)

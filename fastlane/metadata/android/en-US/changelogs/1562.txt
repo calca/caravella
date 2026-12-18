@@ -1,0 +1,9 @@
+Version 2.7.0 - Widget, PDF and money in
+
+• Home-screen widget: what a group spent, and + adds an expense without opening the app
+• PDF report of a group, with receipts and a map if you want
+• Money in: refunds and returned deposits
+• Settle up shows how to pay each person: PayPal, Revolut or IBAN
+• A more readable font, and the currency symbol as your language writes it
+
+Thanks for using Caravella!

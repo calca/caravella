@@ -1560,6 +1560,32 @@
   ,"@import_splitwise_title": {"description": "Title of the import preview for a Splitwise file"}
   ,"import_csv_title": "Import from CSV file"
   ,"@import_csv_title": {"description": "Title of the CSV import pages"}
+  ,"import_csv_intro": "A header line, then one expense per line. The columns are recognized by their name and can be changed afterwards."
+  ,"@import_csv_intro": {"description": "CSV import intro page: what a file looks like"}
+  ,"import_columns_title": "The columns"
+  ,"@import_columns_title": {"description": "CSV import intro: section listing the columns"}
+  ,"import_column_needed": "needed"
+  ,"@import_column_needed": {"description": "CSV import intro: tag of a column the file must have"}
+  ,"import_column_optional": "optional"
+  ,"@import_column_optional": {"description": "CSV import intro: tag of a column the file may have"}
+  ,"import_example_title": "An example"
+  ,"@import_example_title": {"description": "CSV import intro: section with the example file"}
+  ,"import_own_export": "A CSV exported from Caravella works as it is ({menu} › CSV)."
+  ,"@import_own_export": {"description": "CSV import intro: Caravella's own export imports too; menu is the Share and export label", "placeholders": {"menu": {"type": "String"}}}
+  ,"import_choose_file": "Choose the file"
+  ,"@import_choose_file": {"description": "CSV import intro: button that opens the file picker"}
+  ,"import_download_example": "Download the example"
+  ,"@import_download_example": {"description": "CSV import intro: saves the example CSV in a folder"}
+  ,"import_example_groceries": "Groceries"
+  ,"@import_example_groceries": {"description": "Example CSV: an expense description"}
+  ,"import_example_fuel": "Fuel"
+  ,"@import_example_fuel": {"description": "Example CSV: an expense description"}
+  ,"import_example_dinner": "Dinner"
+  ,"@import_example_dinner": {"description": "Example CSV: an expense description"}
+  ,"import_example_food": "Food"
+  ,"@import_example_food": {"description": "Example CSV: a category"}
+  ,"import_example_travel": "Travel"
+  ,"@import_example_travel": {"description": "Example CSV: a category"}
   ,"import_not_splitwise": "This isn’t a Splitwise export. In Splitwise: the group › Settings › Export as spreadsheet"
   ,"@import_not_splitwise": {"description": "Toast when the chosen file isn't a Splitwise export"}
   ,"import_unreadable": "This file can’t be read as a CSV"

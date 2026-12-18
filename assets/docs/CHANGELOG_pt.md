@@ -6,6 +6,7 @@
 - **Novidade**: Acertar: como cada pessoa recebe. PayPal ou Revolut abrem com o valor preenchido, o IBAN ou o telefone são copiados com um toque. O Caravella nunca movimenta dinheiro
 - **Novidade**: Configurações › Aparência › Fonte: Caravella, Legível (letras e números que nunca se confundem) ou a do seu telefone
 - **Melhorias**: Os valores escrevem o símbolo da moeda como se faz no seu idioma, nas listas e nos campos de valor
+- **Melhorias**: Importar › Arquivo CSV mostra antes quais colunas precisa, com um exemplo no seu idioma para baixar
 - **Correções**: Quando o último telefone deixa de compartilhar um grupo, o grupo volta a ser só seu e o ponto de compartilhado some
 
 ## 2.6.0 (14.12.2026)
