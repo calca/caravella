@@ -17,7 +17,7 @@ import uuid
 from datetime import datetime, timedelta
 
 random.seed(7)
-NOW = datetime(2026, 12, 7, 14, 0)
+NOW = datetime(2026, 12, 18, 14, 0)
 PACKAGE = sys.argv[1] if len(sys.argv) > 1 else "io.caravella.egm.dev"
 PHOTO_DIR = f"/data/user/0/{PACKAGE}/files/demo"
 
@@ -40,7 +40,7 @@ def cats(*names):
 
 def group(title, gtype, ppl, categories, expenses, start, end, photo=None, color=None,
           pinned=False, sync=False, ts_days=0, budget=None, second=None, originals=None,
-          shared=None, payments=None):
+          shared=None, payments=None, payouts=None):
     by_name = {p["name"]: p for p in ppl}
     cat_by_name = {c["name"]: c for c in categories}
     exp = []
@@ -91,6 +91,9 @@ def group(title, gtype, ppl, categories, expenses, start, end, photo=None, color
              "date": iso(NOW - timedelta(days=days_ago))}
             for a, b, amount, days_ago in payments
         ]
+    if payouts:
+        # 2.7 (#876): how each person gets paid.
+        g["payouts"] = {by_name[n]["id"]: ways for n, ways in payouts.items()}
     if budget:
         g["budget"] = budget
     if second:
@@ -120,6 +123,9 @@ norway = group(
         ("Hotel in Bergen", "Accommodation", 268.00, "Anna", 5, 21, loc("Bryggen", "Bergen", "Norway", "NO", 60.397, 5.324)),
         ("Fløibanen funicular", "Activities", 48.00, "Sofia", 5, 15, loc("Fløibanen", "Bergen", "Norway", "NO", 60.396, 5.328)),
         ("Coffee & cinnamon buns", "Food", 23.60, "Luca", 6, 10, None),
+        # 2.7 (#877): money in, a negative amount received by the payer.
+        ("Cabin deposit back", "Accommodation", -150.00, "Sofia", 0, 12, None),
+        ("Kayak refund (rain)", "Activities", -30.00, "Marco", 1, 17, None),
     ],
     NOW - timedelta(days=6), NOW + timedelta(days=3), photo="norway.jpg", pinned=True, sync=True,
     # 2.5: a second currency, two receipts typed in kr.
@@ -128,6 +134,11 @@ norway = group(
     # 2.6: the kayaks were only for Marco and Sofia; Luca already paid Anna back 40.
     shared={"Kayak rental": ["Marco", "Sofia"]},
     payments=[("Luca", "Anna", 40.0, 1)],
+    payouts={"Anna": [
+        {"kind": "paypal", "value": "annarossi"},
+        {"kind": "revolut", "value": "annar"},
+        {"kind": "iban", "value": "IT60X0542811101000000123456"},
+    ]},
 )
 
 bruges = group(
@@ -183,5 +194,5 @@ chicago = group(
 )
 
 # Format 3: an expense is for only some people (2.6 reads it, 2.5 refuses it).
-json.dump({"format": 3, "groups": [norway, bruges, ski, flat, chicago]}, sys.stdout,
+json.dump({"format": 4, "groups": [norway, bruges, ski, flat, chicago]}, sys.stdout,
           ensure_ascii=False, indent=1)
