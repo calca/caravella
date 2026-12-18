@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Widget, large size: money in among the latest expenses showed a minus ("-€150.00"); it now reads "+€150.00", as in the app
+
 ## [2.7.0] - 2026-12-21
 
 ### Added
