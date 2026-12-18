@@ -57,14 +57,10 @@ void main() {
     home: Scaffold(body: child),
   );
 
-  Widget page({
-    void Function(ExpenseDetails)? saved,
-    void Function(double?)? payment,
-  }) => ExpenseFormPage(
+  Widget page({void Function(ExpenseDetails)? saved}) => ExpenseFormPage(
     group: group,
     onExpenseSaved: saved ?? (_) {},
     onCategoryAdded: (_) {},
-    onRecordPayment: (s) => payment?.call(s.groupAmount),
   );
 
   testWidgets('the page title switches to money in, saved negative', (
@@ -82,7 +78,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('New expense'));
     await tester.pumpAndSettle();
     expect(find.text('What are you adding?'), findsOneWidget);
-    expect(find.text('Payment'), findsOneWidget);
+    expect(find.text('Payment'), findsNothing);
     await tester.tap(find.text('Money in'));
     await tester.pumpAndSettle();
 
@@ -105,36 +101,6 @@ void main() {
     expect(saved.single.amount, -120);
     expect(saved.single.isIncome, isTrue);
     expect(saved.single.paidBy.id, 'anna');
-  });
-
-  testWidgets('Payment hands over what was typed', (tester) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.625;
-    addTearDown(tester.view.reset);
-    final payments = <double?>[];
-    await tester.pumpWidget(
-      app(
-        Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => page(payment: payments.add),
-              ),
-            ),
-            child: const Text('open'),
-          ),
-        ),
-      ),
-    );
-    await tester.tap(find.text('open'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first, '25');
-    await tester.tap(find.bySemanticsLabel('New expense'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Payment'));
-    await tester.pumpAndSettle();
-    expect(payments, [25]);
-    expect(find.text('New expense'), findsNothing);
   });
 
   testWidgets('the quick-add sheet has no kind title (no sheet on a sheet)', (

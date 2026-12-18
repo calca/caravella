@@ -1263,8 +1263,6 @@
   ,"kind_expense_hint": "Qualcuno ha pagato per il gruppo"
   ,"kind_income": "Entrata"
   ,"kind_income_hint": "Soldi tornati: cauzione, rimborso, cashback"
-  ,"kind_payment": "Pagamento"
-  ,"kind_payment_hint": "Da una persona a un’altra"
   ,"new_income": "Nuova entrata"
   ,"edit_income": "Modifica entrata"
   ,"received_by": "Ricevuto da"

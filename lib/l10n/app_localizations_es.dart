@@ -3708,12 +3708,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dinero devuelto: una fianza, un reembolso, un cashback';
 
   @override
-  String get kind_payment => 'Pago';
-
-  @override
-  String get kind_payment_hint => 'De una persona a otra';
-
-  @override
   String get new_income => 'Nuevo ingreso';
 
   @override

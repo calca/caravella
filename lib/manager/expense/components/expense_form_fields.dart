@@ -42,10 +42,6 @@ class ExpenseFormFields extends StatelessWidget {
   /// Where "New expense ▾" goes, which switches to money in (#877).
   final ExpenseKindTitleMode kindTitle;
 
-  /// "Payment" in the kind sheet: leaves the form for the payment sheet
-  /// (#838). Null where the form can't turn into one (editing).
-  final VoidCallback? onRecordPayment;
-
   const ExpenseFormFields({
     super.key,
     required this.controller,
@@ -63,7 +59,6 @@ class ExpenseFormFields extends StatelessWidget {
     this.editHeader = false,
     this.groupTitle,
     this.kindTitle = ExpenseKindTitleMode.none,
-    this.onRecordPayment,
   });
 
   @override
@@ -282,7 +277,6 @@ class ExpenseFormFields extends StatelessWidget {
       current: controller.state.income
           ? ExpenseKind.income
           : ExpenseKind.expense,
-      withPayment: onRecordPayment != null,
     );
     switch (kind) {
       case null:
@@ -291,8 +285,6 @@ class ExpenseFormFields extends StatelessWidget {
         controller.setIncome(false);
       case ExpenseKind.income:
         controller.setIncome(true);
-      case ExpenseKind.payment:
-        onRecordPayment?.call();
     }
   }
 
@@ -431,8 +423,9 @@ class ExpenseFormFields extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         color: isTouched && !isValid
-            ? Theme.of(context).colorScheme.errorContainer
-                  .withValues(alpha: 0.08)
+            ? Theme.of(
+                context,
+              ).colorScheme.errorContainer.withValues(alpha: 0.08)
             : null,
       ),
       child: field,
