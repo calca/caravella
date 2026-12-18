@@ -1,0 +1,116 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Montserrat; src: url(../../assets/fonts/Montserrat-Regular.ttf); font-weight: 400; }
+  @font-face { font-family: Montserrat; src: url(../../assets/fonts/Montserrat-Bold.ttf); font-weight: 700; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow: hidden; }
+  body {
+    font-family: Montserrat, "PingFang SC", "Hiragino Sans GB", sans-serif;
+    color: #fff; position: relative;
+    background:
+      radial-gradient(60% 45% at 85% 8%, rgba(178, 223, 219, .38), transparent 60%),
+      radial-gradient(50% 45% at 0% 100%, rgba(0, 77, 64, .55), transparent 65%),
+      linear-gradient(160deg, #00a493 0%, #009688 45%, #00695c 100%);
+  }
+  body.alt {
+    background:
+      radial-gradient(60% 45% at 15% 8%, rgba(255, 255, 255, .22), transparent 60%),
+      radial-gradient(50% 45% at 100% 100%, rgba(0, 77, 64, .5), transparent 65%),
+      linear-gradient(200deg, #26a69a 0%, #00897b 50%, #00695c 100%);
+  }
+  .caption { position: absolute; text-align: center; }
+  h1 { font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
+  p { color: #e0f2f1; line-height: 1.3; }
+  .device { position: absolute; background: #0e2a2d;
+            box-shadow: 0 60px 110px rgba(0, 30, 28, .45), inset 0 0 0 4px rgba(255,255,255,.08); }
+  .device canvas { display: block; }
+  /* The unfolded inner screen's crease. */
+  .crease { position: absolute; top: 0; bottom: 0; left: 50%; width: 36px; margin-left: -18px;
+            background: linear-gradient(90deg, transparent, rgba(0,0,0,.05) 45%, rgba(255,255,255,.07) 55%, transparent);
+            pointer-events: none; }
+  body.landscape .crease { left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 36px; margin: -18px 0 0;
+            background: linear-gradient(180deg, transparent, rgba(0,0,0,.05) 45%, rgba(255,255,255,.07) 55%, transparent); }
+
+  /* 1:1, unfolded */
+  body.square { width: 2160px; height: 2160px; }
+  .square .caption { top: 170px; left: 160px; right: 160px; }
+  .square h1 { font-size: 118px; }
+  .square p { margin-top: 36px; font-size: 58px; }
+  .square .device { left: 50%; top: 640px; margin-left: -770px; padding: 34px; border-radius: 90px; }
+  .square canvas { width: 1472px; border-radius: 60px; }
+
+  /* 4:3, unfolded in landscape */
+  body.wide { width: 2880px; height: 2160px; }
+  .wide .caption { left: 170px; width: 820px; top: 50%; transform: translateY(-50%); text-align: left; }
+  .wide h1 { font-size: 112px; }
+  .wide p { margin-top: 40px; font-size: 56px; }
+  .wide .device { right: 150px; top: 50%; margin-top: -814px; padding: 34px; border-radius: 90px; }
+  .wide canvas { height: 1560px; border-radius: 60px; }
+
+  /* 10:16, folded outer screen: caption below, the screen's lower part shown */
+  body.tall { width: 1350px; height: 2160px; }
+  .tall .caption { bottom: 150px; left: 90px; right: 90px; }
+  .tall h1 { font-size: 92px; }
+  .tall p { margin-top: 30px; font-size: 46px; }
+  .tall .device { left: 50%; bottom: 540px; margin-left: -520px; padding: 30px; border-radius: 120px; }
+  .tall canvas { width: 980px; border-radius: 92px; }
+</style>
+</head>
+<body>
+  <div class="caption"><h1 id="title"></h1><p id="sub"></p></div>
+  <div class="device"><canvas id="screen"></canvas><div class="crease" id="crease"></div></div>
+<script>
+// Foldable screenshots for Play (3 needed: unfolded 1:1, unfolded 4:3,
+// folded portrait 10:16). Raw captures: dev profile build on the
+// Caravella_Fold_API36 emulator (Pixel 9 Pro Fold, API 36), demo data from
+// demo/make_demo.py with the clock on its date, status bar in demo mode.
+// Render each with ?lang=xx&i=N at the page's own size.
+const SHOTS = [
+  { file: "raw/fold-home.png", key: "home", kind: "square", crease: true },
+  { file: "raw/fold-stats.png", key: "stats", kind: "wide", crease: true, landscape: true },
+  { file: "raw/fold-add.png", key: "add", kind: "tall" },
+];
+const T = {
+  en: { home: ["Made for foldables too", "Open it up: your group and its latest expenses"],
+        stats: ["Room for every number", "Balances and statistics on the big screen"],
+        add: ["Folded? Add it anyway", "A new expense from the outer screen in seconds"] },
+  it: { home: ["Pensata anche per i pieghevoli", "Aprilo: il tuo gruppo e le ultime spese"],
+        stats: ["Spazio per ogni numero", "Saldi e statistiche sul grande schermo"],
+        add: ["Chiuso? Aggiungi lo stesso", "Una nuova spesa dallo schermo esterno in pochi secondi"] },
+  es: { home: ["Pensada también para plegables", "Ábrelo: tu grupo y sus últimos gastos"],
+        stats: ["Espacio para cada número", "Saldos y estadísticas en la pantalla grande"],
+        add: ["¿Cerrado? Añádelo igual", "Un gasto nuevo desde la pantalla exterior en segundos"] },
+  pt: { home: ["Feita também para dobráveis", "Abra: seu grupo e as últimas despesas"],
+        stats: ["Espaço para cada número", "Saldos e estatísticas na tela grande"],
+        add: ["Fechado? Adicione mesmo assim", "Uma nova despesa pela tela externa em segundos"] },
+  zh: { home: ["折叠屏同样好用", "展开即可查看群组和最近支出"],
+        stats: ["数字一目了然", "在大屏上查看结余和统计"],
+        add: ["合上也能记账", "在外屏几秒记一笔"] },
+};
+const q = new URLSearchParams(location.search);
+const lang = q.get("lang") || "en";
+const idx = +(q.get("i") || 0);
+const shot = SHOTS[idx], [title, sub] = T[lang][shot.key];
+document.documentElement.lang = lang;
+document.body.classList.add(shot.kind);
+if (idx % 2) document.body.classList.add("alt");
+if (shot.landscape) document.body.classList.add("landscape");
+if (!shot.crease) document.getElementById("crease").remove();
+document.getElementById("title").textContent = title;
+document.getElementById("sub").textContent = sub;
+
+const img = new Image();
+img.onload = async () => {
+  await document.fonts.ready;
+  const canvas = document.getElementById("screen");
+  canvas.width = img.width; canvas.height = img.height;
+  canvas.getContext("2d").drawImage(img, 0, 0);
+  document.body.dataset.ready = "1";
+};
+img.src = shot.file;
+</script>
+</body>
+</html>
