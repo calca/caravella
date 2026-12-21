@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
+- `home_widget` 0.11: Android tells a tap on the widget from a reopened app correctly, also after it closed the app.
 
 ## [2.7.0] - 2026-12-21
 
