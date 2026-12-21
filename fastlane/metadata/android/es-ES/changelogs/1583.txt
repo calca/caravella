@@ -1,0 +1,5 @@
+Versión 2.7.1 - Widget siempre al día
+
+• El widget de la pantalla de inicio se actualiza enseguida al eliminar un gasto; antes mantenía el total anterior hasta volver a abrir la app
+
+¡Gracias por usar Caravella!

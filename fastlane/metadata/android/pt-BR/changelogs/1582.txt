@@ -1,0 +1,5 @@
+Versão 2.7.1 - Widget sempre atualizado
+
+• O widget da tela inicial é atualizado na hora quando você exclui uma despesa; antes mantinha o total antigo até abrir o app de novo
+
+Obrigado por usar o Caravella!

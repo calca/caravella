@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.1] - 2026-12-21
+
 ### Fixed
 - Home-screen widget: an expense deleted from the group page stayed in the widget, with the old total, until the app was opened again.
 
@@ -870,7 +872,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Material 3 design with dark/light theme support
 - Cross-platform support (Android, iOS, Web, Desktop)
 
-[Unreleased]: https://github.com/calca/caravella/compare/v2.7.0...HEAD
+[Unreleased]: https://github.com/calca/caravella/compare/v2.7.1...HEAD
+[2.7.1]: https://github.com/calca/caravella/compare/v2.7.0...v2.7.1
 [2.7.0]: https://github.com/calca/caravella/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/calca/caravella/compare/v2.5.2...v2.6.0
 [2.5.2]: https://github.com/calca/caravella/compare/v2.5.1...v2.5.2

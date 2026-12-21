@@ -1,3 +1,7 @@
+## 2.7.1 (21.12.2026)
+
+- **Correzioni**: Il widget della schermata Home si aggiorna subito quando elimini una spesa; prima teneva il vecchio totale finché non riaprivi l'app
+
 ## 2.7.0 (21.12.2026)
 
 - **Novità**: Widget per la schermata Home: quanto ha speso un gruppo, in tutto e oggi, in quattro misure; il suo + aggiunge una spesa sopra il launcher, senza aprire l'app

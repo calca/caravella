@@ -1,0 +1,5 @@
+Versione 2.7.1 - Widget sempre aggiornato
+
+• Il widget della schermata Home si aggiorna subito quando elimini una spesa; prima teneva il vecchio totale finché non riaprivi l'app
+
+Grazie per usare Caravella!
