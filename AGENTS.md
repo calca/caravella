@@ -5,7 +5,7 @@ Working instructions for AI coding agents (Claude Code, GitHub Copilot, Codex, G
 ## Project
 
 - Caravella: a group expense tracker in Flutter 3 stable + Material 3, Android first. Flavors via `--flavor dev|staging|prod` with the matching `--dart-define=FLAVOR=…`.
-- CI uses Flutter **3.50.0** stable; use the same locally. Runs on macOS/zsh.
+- CI uses Flutter **3.50.3** stable; use the same locally. Runs on macOS/zsh.
 - Multi-package: core logic in `packages/caravella_core`, shared UI in `packages/caravella_core_ui`, the app in `lib/` (see Package boundaries).
 
 ## Commands

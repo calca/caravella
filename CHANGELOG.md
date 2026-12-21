@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
+
 ## [2.7.0] - 2026-12-21
 
 ### Added

@@ -41,6 +41,8 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final filename = CsvExporter.buildFilename(trip);
         String? dirPath;
         try {
+          // Path-based save; pickDirectory() (Uri) is a separate migration.
+          // ignore: deprecated_member_use
           dirPath = await FilePicker.getDirectoryPath(
             dialogTitle: gloc.csv_select_directory_title,
           );
@@ -94,6 +96,8 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final filename = OfxExporter.buildFilename(trip);
         String? dirPath;
         try {
+          // Path-based save; pickDirectory() (Uri) is a separate migration.
+          // ignore: deprecated_member_use
           dirPath = await FilePicker.getDirectoryPath(
             dialogTitle: gloc.ofx_select_directory_title,
           );
@@ -146,6 +150,8 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final filename = MarkdownExporter.buildFilename(trip);
         String? dirPath;
         try {
+          // Path-based save; pickDirectory() (Uri) is a separate migration.
+          // ignore: deprecated_member_use
           dirPath = await FilePicker.getDirectoryPath(
             dialogTitle: gloc.markdown_select_directory_title,
           );
@@ -210,6 +216,8 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
         final nav = Navigator.of(sheetCtx);
         String? dirPath;
         try {
+          // Path-based save; pickDirectory() (Uri) is a separate migration.
+          // ignore: deprecated_member_use
           dirPath = await FilePicker.getDirectoryPath(
             dialogTitle: gloc.pdf_select_directory_title,
           );

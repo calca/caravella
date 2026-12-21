@@ -30,7 +30,7 @@ Run this first, before the fresh install of the setup: it is the only step that 
 ```bash
 git worktree add /tmp/old v2.4.4 && git worktree add /tmp/new $RC
 (cd /tmp/old && flutter pub get && flutter build apk --flavor staging --debug --dart-define=FLAVOR=staging)  # Flutter 3.47.6
-(cd /tmp/new && flutter pub get && flutter build apk --flavor staging --debug --dart-define=FLAVOR=staging)  # Flutter 3.50.0
+(cd /tmp/new && flutter pub get && flutter build apk --flavor staging --debug --dart-define=FLAVOR=staging)  # Flutter 3.50.3
 adb -s $DEV uninstall $PKG
 adb -s $DEV install /tmp/old/build/app/outputs/flutter-apk/app-staging-debug.apk
 ```
