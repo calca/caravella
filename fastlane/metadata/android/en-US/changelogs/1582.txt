@@ -1,0 +1,5 @@
+Version 2.7.1 - Widget always up to date
+
+• The Home-screen widget is updated right away when you delete an expense; it kept the old total until you opened the app again
+
+Thanks for using Caravella!
