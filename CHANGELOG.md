@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Home-screen widget: an expense deleted from the group page stayed in the widget, with the old total, until the app was opened again.
+
 ## [2.7.0] - 2026-12-21
 
 ### Added
