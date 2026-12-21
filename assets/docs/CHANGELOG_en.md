@@ -1,3 +1,7 @@
+## 2.7.1 (21.12.2026)
+
+- **Fixes**: The Home-screen widget is updated right away when you delete an expense; it kept the old total until you opened the app again
+
 ## 2.7.0 (21.12.2026)
 
 - **New**: Home-screen widget: how much a group has spent, in all and today, in four sizes; its + adds an expense over the launcher, without opening the app

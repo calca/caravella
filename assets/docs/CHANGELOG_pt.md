@@ -1,3 +1,7 @@
+## 2.7.1 (21.12.2026)
+
+- **Correções**: O widget da tela inicial é atualizado na hora quando você exclui uma despesa; antes mantinha o total antigo até abrir o app de novo
+
 ## 2.7.0 (21.12.2026)
 
 - **Novidade**: Widget para a tela inicial: quanto um grupo gastou, no total e hoje, em quatro tamanhos; o seu + adiciona uma despesa sobre o launcher, sem abrir o app

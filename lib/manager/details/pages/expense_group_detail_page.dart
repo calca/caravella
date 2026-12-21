@@ -493,6 +493,8 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
             _trip!.id,
             expense.id,
           );
+          // Home and the home-screen widgets show the totals.
+          _groupNotifier?.notifyGroupUpdated(_trip!.id);
 
           // Update notification if enabled
           await NotificationManager().updateNotificationForGroupById(

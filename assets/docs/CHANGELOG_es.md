@@ -1,3 +1,7 @@
+## 2.7.1 (21.12.2026)
+
+- **Correcciones**: El widget de la pantalla de inicio se actualiza enseguida al eliminar un gasto; antes mantenía el total anterior hasta volver a abrir la app
+
 ## 2.7.0 (21.12.2026)
 
 - **Novedad**: Widget para la pantalla de inicio: cuánto ha gastado un grupo, en total y hoy, en cuatro tamaños; su + añade un gasto sobre el launcher, sin abrir la app
