@@ -75,6 +75,8 @@ class CsvIntroPage extends StatelessWidget {
     final gloc = gen.AppLocalizations.of(context);
     String? dir;
     try {
+      // Path-based save; pickDirectory() (Uri) is a separate migration.
+      // ignore: deprecated_member_use
       dir = await FilePicker.getDirectoryPath(
         dialogTitle: gloc.csv_select_directory_title,
       );

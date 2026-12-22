@@ -613,10 +613,14 @@ void main() {
       final sub = lan.events.listen((e) {
         if (e is SyncStarted) exchanges++;
       });
+      final synced = orchestrator.events.firstWhere((e) => e is SyncCompleted);
       for (var i = 0; i < 3; i++) {
         orchestrator.requestLanSync(delay: const Duration(milliseconds: 50));
       }
       await Future<void>.delayed(const Duration(milliseconds: 500));
+      // On a slow machine the exchange can still be running: closing B's
+      // database under it failed the test.
+      await synced.timeout(const Duration(seconds: 10));
       await sub.cancel();
 
       expect(exchanges, 1);
