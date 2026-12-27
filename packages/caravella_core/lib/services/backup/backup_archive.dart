@@ -14,6 +14,7 @@ import '../../sync/delta_builder.dart';
 import '../../sync/file_refs.dart';
 import '../../sync/file_transfer.dart';
 import '../logging/logger_service.dart';
+import '../media/photo_metadata.dart';
 import '../storage/attachments_storage_service.dart';
 
 /// Where a file restored for the group [groupId] (titled [groupTitle]) is
@@ -129,9 +130,9 @@ class BackupArchive {
 
   /// Writes the zip of [groups] and the files at [paths] to [zipPath],
   /// in another isolate. The files are copied into it a piece at a time,
-  /// never read whole: memory stays small however much the photos and
-  /// PDFs weigh (#715; building the zip in memory took about three times
-  /// their size). Same content as [encode].
+  /// photos one by one (without their metadata, #921): memory stays small
+  /// however much they weigh in all (#715; building the zip in memory took
+  /// about three times their size). Same content as [encode].
   static Future<void> write(
     String zipPath,
     List<ExpenseGroup> groups,
@@ -164,7 +165,15 @@ class BackupArchive {
       for (final path in paths) {
         final entry = 'files/$n/${FileRefs.displayName(path)}';
         try {
-          await encoder.addFile(File(path), entry, ZipFileEncoder.store);
+          if (FileTransfer.isPhoto(path)) {
+            // Without where it was taken, if saved before #921.
+            final bytes = PhotoMetadata.strip(await File(path).readAsBytes());
+            encoder.addArchiveFile(
+              ArchiveFile.noCompress(entry, bytes.length, bytes),
+            );
+          } else {
+            await encoder.addFile(File(path), entry, ZipFileEncoder.store);
+          }
         } on FileSystemException catch (e) {
           // Gone since it was listed: the backup goes on without it.
           skipped.add('$e');

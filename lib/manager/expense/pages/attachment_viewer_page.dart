@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:caravella_core/caravella_core.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
@@ -145,9 +149,23 @@ class _AttachmentViewerPageState extends State<AttachmentViewerPage> {
     );
   }
 
+  /// A photo saved before #921 still has where it was taken: a copy
+  /// without it goes out, and the saved one stays as it is.
+  Future<String> _withoutMetadata(String filePath) async {
+    if (!FileTransfer.isPhoto(filePath)) return filePath;
+    final folder = Directory(
+      path.join((await getTemporaryDirectory()).path, 'shared_photo'),
+    );
+    // The one shared before.
+    if (await folder.exists()) await folder.delete(recursive: true);
+    await folder.create(recursive: true);
+    final copy = path.join(folder.path, path.basename(filePath));
+    return (await PhotoMetadata.copy(File(filePath), copy)).path;
+  }
+
   Future<void> _shareAttachment() async {
     try {
-      final filePath = _controller.currentAttachment;
+      final filePath = await _withoutMetadata(_controller.currentAttachment);
       // ignore: deprecated_member_use
       await Share.shareXFiles(
         [XFile(filePath)],

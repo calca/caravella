@@ -161,7 +161,7 @@ class AddExpenseController {
           group.id,
           picked.name,
         );
-        await File(picked.path).copy(receipt);
+        await PhotoMetadata.copy(File(picked.path), receipt);
       } catch (e) {
         LoggerService.warning(
           'Could not keep the receipt photo: $e',

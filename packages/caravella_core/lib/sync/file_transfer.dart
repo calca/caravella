@@ -6,6 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 import 'package:caravella_core/data/sqlite_tables.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
+import 'package:caravella_core/services/media/photo_metadata.dart';
 import 'package:caravella_core/services/storage/attachments_storage_service.dart';
 import 'package:caravella_core/sync/file_refs.dart';
 import 'package:caravella_core/sync/sync_dao.dart';
@@ -161,14 +162,16 @@ class FileTransfer {
     return used;
   }
 
-  /// [path]'s bytes as they go to another device: a photo smaller, null
-  /// over [maxBytes] or unreadable.
+  /// [path]'s bytes as they go to another device: a photo smaller and
+  /// without its metadata, null over [maxBytes] or unreadable.
   Future<Uint8List?> bytesToSend(String path) async {
     try {
       final file = File(path);
-      final bytes = isPhoto(path) && _shrink != null
+      var bytes = isPhoto(path) && _shrink != null
           ? await _shrink(file) ?? await _readUpTo(file)
           : await _readUpTo(file);
+      // One saved before #921 still has where it was taken.
+      if (bytes != null && isPhoto(path)) bytes = PhotoMetadata.strip(bytes);
       return bytes != null && bytes.length <= maxBytes ? bytes : null;
     } catch (e) {
       LoggerService.warning('Cannot read $path: $e', name: _tag);
