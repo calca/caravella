@@ -929,7 +929,7 @@ class PdfReportExporter {
             ? img.copyResize(image, width: pixels)
             : img.copyResize(image, height: pixels);
       }
-      return img.encodeJpg(image, quality: 72);
+      return PhotoMetadata.strip(img.encodeJpg(image, quality: 72));
     } catch (_) {
       return null;
     }

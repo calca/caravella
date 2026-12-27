@@ -88,8 +88,11 @@ class ImageCompressionServiceImpl implements ImageCompressionService {
             )
           : image;
 
-      // Compress as JPEG
-      final compressed = img.encodeJpg(resized, quality: params.quality);
+      // Compress as JPEG, without the photo's hidden data (#921): the encoder
+      // writes back the EXIF it read.
+      final compressed = PhotoMetadata.strip(
+        img.encodeJpg(resized, quality: params.quality),
+      );
 
       // Write back to original file
       await file.writeAsBytes(compressed);

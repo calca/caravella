@@ -334,7 +334,7 @@ class GroupFormController {
       final dir = await getApplicationDocumentsDirectory();
       final name = 'group_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final target = File('${dir.path}/$name');
-      await file.copy(target.path);
+      await PhotoMetadata.copy(file, target.path);
       // The card's tone under this photo, measured now and kept, so every
       // card shows it from the first frame.
       await PhotoTone.load(target.path, Brightness.dark);

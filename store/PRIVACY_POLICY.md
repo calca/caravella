@@ -1,6 +1,6 @@
 # Privacy Policy for Caravella
 
-**Last updated: 17 December 2026**
+**Last updated: 27 December 2026**
 
 ## Overview
 
@@ -56,6 +56,7 @@ In builds that offer it, you can back up your data to your own Google Drive, on 
 - **Optional Feature**: Camera access is only used when you choose to take photos for group backgrounds or expense attachments
 - **User Control**: You can use the app without ever providing camera access
 - **Local Storage**: Photos are stored locally on your device, and leave it only through the sync, backups and exports you choose
+- **No hidden data**: The location, date and phone model a camera writes inside a photo are removed when you add it, and from photos added with earlier versions when they leave your device
 
 ### Receipt Scanning
 - **Optional Feature**: Receipt scanning only runs when you choose to scan a receipt

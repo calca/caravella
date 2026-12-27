@@ -141,7 +141,9 @@ class AttachmentStateManager extends ChangeNotifier {
   }
 
   /// Save attachment to app storage and compress if needed
-  /// This now runs compression in a separate isolate (non-blocking)
+  /// This now runs compression in a separate isolate (non-blocking).
+  /// A photo is saved without its hidden data, such as where it was taken
+  /// (#921).
   Future<String> _saveAttachment(String sourcePath) async {
     try {
       LoggerService.debug('Saving attachment: $sourcePath', name: 'attachment');
@@ -172,7 +174,7 @@ class AttachmentStateManager extends ChangeNotifier {
               name: 'attachment',
             );
             _updateProcessingState(AttachmentProcessingState.saving);
-            await sourceFile.copy(targetPath);
+            await PhotoMetadata.copy(sourceFile, targetPath);
             LoggerService.info(
               'Small image saved without compression: $targetPath',
               name: 'attachment',
@@ -186,7 +188,7 @@ class AttachmentStateManager extends ChangeNotifier {
               name: 'attachment',
             );
             _updateProcessingState(AttachmentProcessingState.saving);
-            await sourceFile.copy(targetPath);
+            await PhotoMetadata.copy(sourceFile, targetPath);
             LoggerService.info(
               'Large image saved without compression: $targetPath',
               name: 'attachment',
@@ -213,7 +215,7 @@ class AttachmentStateManager extends ChangeNotifier {
             'Copying compressed image to: $targetPath',
             name: 'attachment',
           );
-          await compressed.copy(targetPath);
+          await PhotoMetadata.copy(compressed, targetPath);
 
           LoggerService.info(
             'Image compressed and saved: $targetPath',
@@ -227,7 +229,7 @@ class AttachmentStateManager extends ChangeNotifier {
           );
           // If compression fails, fall back to simple copy
           _updateProcessingState(AttachmentProcessingState.saving);
-          await File(sourcePath).copy(targetPath);
+          await PhotoMetadata.copy(File(sourcePath), targetPath);
           LoggerService.info(
             'Image saved without compression: $targetPath',
             name: 'attachment',
@@ -242,7 +244,7 @@ class AttachmentStateManager extends ChangeNotifier {
         'Copying non-image file to: $targetPath',
         name: 'attachment',
       );
-      await File(sourcePath).copy(targetPath);
+      await PhotoMetadata.copy(File(sourcePath), targetPath);
       LoggerService.info('File saved: $targetPath', name: 'attachment');
       return targetPath;
     } catch (e, stackTrace) {
