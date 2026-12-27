@@ -14,11 +14,22 @@ void main() {
   };
 
   group('device-to-device delta', () {
-    test('this app reads up to version 4 and writes 3 only when needed', () {
-      expect(DeltaBuilder.schemaVersion, 4);
-      Map<String, dynamic> group({Object? sharedWith}) => {
+    test('this app reads up to version 5 and writes more only when needed', () {
+      expect(DeltaBuilder.schemaVersion, 5);
+      Map<String, dynamic> group({
+        Object? sharedWith,
+        Object? split,
+        Object? payers,
+        double amount = 1,
+      }) => {
         'expenses': [
-          {'id': 'e', 'sharedWith': ?sharedWith},
+          {
+            'id': 'e',
+            'amount': amount,
+            'sharedWith': ?sharedWith,
+            'split': ?split,
+            'payers': ?payers,
+          },
         ],
       };
       expect(DeltaBuilder.schemaFor([group()]), 2);
@@ -29,6 +40,22 @@ void main() {
         ]),
         3,
         reason: 'an expense for only some people (#733)',
+      );
+      expect(DeltaBuilder.schemaFor([group(amount: -1)]), 4);
+      expect(
+        DeltaBuilder.schemaFor([
+          group(amount: -1),
+          group(split: {'mode': 'shares'}),
+        ]),
+        5,
+        reason: 'unequal parts (#878)',
+      );
+      expect(
+        DeltaBuilder.schemaFor([
+          group(payers: {'anna': 1, 'luca': 1}),
+        ]),
+        5,
+        reason: 'several payers (#879)',
       );
     });
 
@@ -54,9 +81,9 @@ void main() {
 
     test('a delta from a newer app is refused', () {
       expect(
-        () => DeltaBuilder.parseDelta(delta(schema: 5)),
+        () => DeltaBuilder.parseDelta(delta(schema: 6)),
         throwsA(
-          isA<NewerFormatException>().having((e) => e.version, 'version', 5),
+          isA<NewerFormatException>().having((e) => e.version, 'version', 6),
         ),
       );
     });

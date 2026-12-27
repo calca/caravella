@@ -104,8 +104,6 @@ class _ImportPreviewPageState extends State<ImportPreviewPage> {
     final warnings = [
       if (draft.otherCurrencyRows > 0)
         gloc.import_warn_currency(draft.otherCurrencyRows),
-      if (draft.splitIntoParts > 0)
-        gloc.import_warn_parts(draft.splitIntoParts),
       if (draft.severalPayers > 0)
         gloc.import_warn_several(draft.severalPayers),
       if (draft.incomeRows > 0) gloc.import_warn_income(draft.incomeRows),

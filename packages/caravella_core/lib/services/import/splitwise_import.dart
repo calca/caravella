@@ -1,5 +1,6 @@
 import '../../model/expense_details.dart';
 import '../../model/expense_participant.dart';
+import '../../model/expense_split.dart';
 import '../../model/settle_payment.dart';
 import 'csv_table.dart';
 import 'import_draft.dart';
@@ -21,10 +22,12 @@ import 'import_draft.dart';
 ///   the positive value to who has the negative one;
 /// - one payer, equal shares: one expense, for everyone or for those it
 ///   was split among ([ExpenseDetails.sharedWith], #733);
-/// - one payer, unequal shares: one expense per person, for that person
-///   ([ImportDraft.splitIntoParts]);
-/// - several payers: one expense per payer and debtor, so the balances
-///   stay right ([ImportDraft.severalPayers]);
+/// - one payer, unequal shares: one expense with exact amounts
+///   ([ExpenseDetails.split], #878);
+/// - several payers: one expense paid by all of them
+///   ([ExpenseDetails.payers], #879). The file says what each got back, not
+///   what they paid: what they paid for themselves is taken as equal, so
+///   total and balances are right ([ImportDraft.severalPayers]);
 /// - nothing owed by anyone (someone paid only for themselves): skipped,
 ///   the file doesn't say who.
 abstract final class SplitwiseImport {
@@ -109,7 +112,7 @@ abstract final class SplitwiseImport {
 
     final expenses = <ExpenseDetails>[];
     final payments = <SettlePayment>[];
-    var skipped = 0, otherCurrency = 0, parts = 0, several = 0, income = 0;
+    var skipped = 0, otherCurrency = 0, several = 0, income = 0;
     for (final row in rows) {
       final date = ImportValues.date(CsvTable.cell(row, 0), dayFirst: dayFirst);
       final signedCost = ImportValues.amount(CsvTable.cell(row, 3));
@@ -167,53 +170,58 @@ abstract final class SplitwiseImport {
       }
       if (sign < 0) income++;
       final category = names.category(categoryName, fallback: otherCategory);
+      final costCents = (cost * 100).round();
       ExpenseDetails expense(
-        ExpenseParticipant paidBy,
-        int cents,
-        List<ExpenseParticipant>? forWhom, {
-        String? suffix,
-      }) => ExpenseDetails(
-        name: suffix == null ? description : '$description ($suffix)',
-        amount: sign * cents / 100,
-        paidBy: paidBy,
-        category: category,
-        date: date,
-        sharedWith: forWhom == null || forWhom.length == people.length
-            ? null
-            : [for (final p in forWhom) p.id],
-      );
+        Map<ExpenseParticipant, int> paid,
+        Map<ExpenseParticipant, int> shares,
+      ) {
+        final values = shares.values;
+        final even =
+            values.reduce((a, b) => a > b ? a : b) -
+                values.reduce((a, b) => a < b ? a : b) <=
+            1;
+        return ExpenseDetails(
+          name: description,
+          amount: sign * costCents / 100,
+          paidBy: paid.entries.reduce((a, b) => b.value > a.value ? b : a).key,
+          payers: {for (final e in paid.entries) e.key.id: e.value},
+          category: category,
+          date: date,
+          sharedWith: !even || shares.length == people.length
+              ? null
+              : [
+                  for (final p in people)
+                    if (shares.containsKey(p)) p.id,
+                ],
+          split: even
+              ? null
+              : ExpenseSplit(SplitMode.amounts, {
+                  for (final e in shares.entries) e.key.id: e.value,
+                }),
+        );
+      }
 
-      if (positives.length > 1) {
-        several++;
-        for (final (from, to, cents) in _pairs(positives, negatives)) {
-          expenses.add(expense(from, cents, [to]));
-        }
+      // What the payers got back is what they paid less their own share:
+      // the rest of the cost, which they paid for themselves.
+      final back = positives.fold(0, (sum, e) => sum + e.value);
+      final own = allocateCents(costCents > back ? costCents - back : 0, {
+        for (final e in positives) e.key.id: 1,
+      });
+      if (negatives.isEmpty && own.isEmpty) {
+        skipped++;
         continue;
       }
-      final payer = positives.single.key;
-      final costCents = (cost * 100).round();
-      final shares = <ExpenseParticipant, int>{
-        for (final e in negatives) e.key: -e.value,
-        if (costCents - net[payer]! > 0) payer: costCents - net[payer]!,
-      };
-      final values = shares.values;
-      final even =
-          values.reduce((a, b) => a > b ? a : b) -
-              values.reduce((a, b) => a < b ? a : b) <=
-          1;
-      if (even) {
-        expenses.add(
-          expense(payer, costCents, [
-            for (final p in people)
-              if (shares.containsKey(p)) p,
-          ]),
-        );
-      } else {
-        parts++;
-        for (final e in shares.entries) {
-          expenses.add(expense(payer, e.value, [e.key], suffix: e.key.name));
-        }
-      }
+      if (positives.length > 1) several++;
+      expenses.add(
+        expense(
+          {for (final e in positives) e.key: e.value + (own[e.key.id] ?? 0)},
+          {
+            for (final e in negatives) e.key: -e.value,
+            for (final e in positives)
+              if ((own[e.key.id] ?? 0) > 0) e.key: own[e.key.id]!,
+          },
+        ),
+      );
     }
 
     return ImportDraft(
@@ -224,7 +232,6 @@ abstract final class SplitwiseImport {
       currencyCode: currency,
       skippedRows: skipped,
       otherCurrencyRows: otherCurrency,
-      splitIntoParts: parts,
       severalPayers: several,
       incomeRows: income,
     );

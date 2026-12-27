@@ -23,12 +23,8 @@ class ImportDraft {
   /// doesn't convert them.
   final int otherCurrencyRows;
 
-  /// Expenses shared unequally, each made into one expense per person
-  /// (balances stay the same).
-  final int splitIntoParts;
-
-  /// Expenses paid by more than one person: balances stay the same, the
-  /// total may not.
+  /// Expenses paid by more than one person: total and balances are right,
+  /// how much each one paid is an estimate.
   final int severalPayers;
 
   /// Rows that came in as money in (#877): a refund, a deposit back.
@@ -42,7 +38,6 @@ class ImportDraft {
     this.currencyCode,
     this.skippedRows = 0,
     this.otherCurrencyRows = 0,
-    this.splitIntoParts = 0,
     this.severalPayers = 0,
     this.incomeRows = 0,
   });

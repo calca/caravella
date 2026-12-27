@@ -1,5 +1,7 @@
 import 'package:caravella_core/caravella_core.dart';
 
+import 'split_entry.dart';
+
 /// Immutable state class for expense form
 /// Contains all form field values and computed validation state
 class ExpenseFormState {
@@ -16,6 +18,12 @@ class ExpenseFormState {
 
   /// Who the expense is split among (ids), null for everyone (#733).
   final List<String>? sharedWith;
+
+  /// The unequal parts being typed (#878), null for equal shares.
+  final SplitEntry? split;
+
+  /// Who paid what when several people did (#879), null for [paidBy] alone.
+  final PayersEntry? payers;
 
   /// The group's second currency when [amount] is typed in it; null when
   /// it is in the group's own currency.
@@ -46,6 +54,8 @@ class ExpenseFormState {
     this.attachments = const [],
     this.assignedTo = const [],
     this.sharedWith,
+    this.split,
+    this.payers,
     this.entryCurrency,
     this.income = false,
     this.isDirty = false,
@@ -80,6 +90,54 @@ class ExpenseFormState {
     _ => null,
   };
 
+  /// [amount] in cents of the currency it is typed in, which exact amounts
+  /// and payers add up to.
+  int get typedCents => ((amount ?? 0) * 100).round();
+
+  bool get isSplitValid => split?.isComplete(typedCents) ?? true;
+  bool get arePayersValid => payers?.isComplete(typedCents) ?? true;
+
+  /// Who it is split among and in which parts, as saved. Parts that are all
+  /// the same are equal shares, which an app before 2.8 can read too.
+  (List<String>?, ExpenseSplit?) splitFor(
+    List<ExpenseParticipant> participants,
+  ) {
+    final split = this.split;
+    if (split == null || !isSplitValid) return (sharedWith, null);
+    if (split.parts.values.toSet().length > 1) {
+      return (null, ExpenseSplit(split.mode, split.parts));
+    }
+    final ids = [
+      for (final p in participants)
+        if (split.parts.containsKey(p.id)) p.id,
+    ];
+    return (ids.length == participants.length ? null : ids, null);
+  }
+
+  /// What each one paid, as saved; null when it is one person.
+  Map<String, int>? get payersToSave =>
+      (payers?.typed.length ?? 0) < 2 || !arePayersValid
+      ? null
+      : payers!.amounts(typedCents);
+
+  /// The expense as it stands, to say each one's part before it is saved.
+  /// Null until there is an amount and who paid.
+  ExpenseDetails? preview(List<ExpenseParticipant> participants) {
+    final by = paidBy;
+    if (by == null || !isAmountValid) return null;
+    final (who, parts) = splitFor(participants);
+    return ExpenseDetails(
+      id: '',
+      category: category ?? ExpenseCategory(name: ''),
+      amount: signedGroupAmount,
+      paidBy: by,
+      date: date,
+      sharedWith: who,
+      split: parts,
+      payers: payersToSave,
+    );
+  }
+
   // Computed validation state
   bool get isNameValid => name.trim().isNotEmpty;
   bool get isAmountValid => amount != null && amount! > 0;
@@ -91,6 +149,8 @@ class ExpenseFormState {
       isNameValid &&
       isAmountValid &&
       isPaidByValid &&
+      isSplitValid &&
+      arePayersValid &&
       isCategoryValid(categories);
 
   // Factory for creating initial state
@@ -112,6 +172,9 @@ class ExpenseFormState {
     ExpenseDetails expense,
     List<ExpenseCategory> categories,
   ) {
+    final typed =
+        ((expense.original?.amount ?? expense.amount?.abs() ?? 0) * 100)
+            .round();
     return ExpenseFormState(
       category: categories.firstWhere(
         (c) => c.id == expense.category.id,
@@ -132,6 +195,17 @@ class ExpenseFormState {
       note: expense.note ?? '',
       attachments: List.from(expense.attachments),
       sharedWith: expense.sharedWith,
+      split: switch (expense.split) {
+        final split? => SplitEntry.of(split, typed),
+        null => null,
+      },
+      // Brought to the total, as for SplitEntry.of.
+      payers: switch (expense.payers) {
+        final payers? => PayersEntry(
+          typed > 0 ? allocateCents(typed, payers) : payers,
+        ),
+        null => null,
+      },
     );
   }
 
@@ -147,6 +221,8 @@ class ExpenseFormState {
     List<String>? attachments,
     List<ExpenseParticipant>? assignedTo,
     Object? sharedWith = _notProvided,
+    Object? split = _notProvided,
+    Object? payers = _notProvided,
     Object? entryCurrency = _notProvided,
     bool? income,
     bool? isDirty,
@@ -170,6 +246,8 @@ class ExpenseFormState {
       sharedWith: sharedWith == _notProvided
           ? this.sharedWith
           : sharedWith as List<String>?,
+      split: split == _notProvided ? this.split : split as SplitEntry?,
+      payers: payers == _notProvided ? this.payers : payers as PayersEntry?,
       entryCurrency: entryCurrency == _notProvided
           ? this.entryCurrency
           : entryCurrency as SecondCurrency?,
@@ -181,23 +259,6 @@ class ExpenseFormState {
       nameTouched: nameTouched ?? this.nameTouched,
       paidByTouched: paidByTouched ?? this.paidByTouched,
       categoryTouched: categoryTouched ?? this.categoryTouched,
-    );
-  }
-
-  // Convert to ExpenseDetails model
-  ExpenseDetails toExpense({String? id}) {
-    return ExpenseDetails(
-      id: id,
-      category: category!,
-      name: name.isEmpty ? null : name,
-      amount: signedGroupAmount,
-      paidBy: paidBy!,
-      date: date,
-      location: location,
-      note: note.isEmpty ? null : note,
-      attachments: attachments,
-      original: original,
-      sharedWith: sharedWith,
     );
   }
 

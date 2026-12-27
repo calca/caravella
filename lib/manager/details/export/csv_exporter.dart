@@ -18,9 +18,13 @@ class CsvExporter {
     // importing the file again would lose them (only payers and the
     // names in this column become people).
     final people = group.participants;
-    final payers = {for (final e in group.expenses) e.paidBy.id};
+    final payers = {
+      for (final e in group.expenses) ...e.payers?.keys ?? [e.paidBy.id],
+    };
     final withSplit =
-        group.expenses.any((e) => e.isSplitAmongSome(people)) ||
+        group.expenses.any(
+          (e) => e.split != null || e.isSplitAmongSome(people),
+        ) ||
         people.any((p) => !payers.contains(p.id));
 
     // Intestazione localizzata
@@ -46,7 +50,11 @@ class CsvExporter {
         [
           _escape(e.name ?? ''),
           CurrencyDisplay.formatCurrencyText(e.amount ?? 0, '').trim(),
-          _escape(e.paidBy.name),
+          _escape(
+            e.payers == null
+                ? e.paidBy.name
+                : _parts(e.paidCents(people), people),
+          ),
           _escape(e.category.name),
           e.date.toIso8601String().split('T').first,
           _escape(e.note ?? ''),
@@ -61,7 +69,11 @@ class CsvExporter {
             },
             e.original?.code ?? '',
           ],
-          if (withSplit) _escape(_names(e.splitAmong(people))),
+          if (withSplit)
+            _escape(switch (e.weightedShares(people)) {
+              final cents? => _parts(cents, people),
+              null => _names(e.splitAmong(people)),
+            }),
         ].join(','),
       );
     }
@@ -82,6 +94,18 @@ class CsvExporter {
         .replaceAll(RegExp(r'_+'), '_')
         .trim();
     return '${date}_${safeTitle}_export.csv';
+  }
+
+  /// "Anna: 50.00; Marco: 34.00" (#878, #879): each one's part of the
+  /// amount, which the import reads back. One person alone ends with ";",
+  /// as in [_names].
+  static String _parts(Map<String, int> cents, List<ExpenseParticipant> who) {
+    final parts = [
+      for (final p in who)
+        if ((cents[p.id] ?? 0) != 0)
+          '${p.name}: ${CurrencyDisplay.formatCurrencyText(cents[p.id]!.abs() / 100, '').trim()}',
+    ];
+    return parts.length == 1 ? '${parts.single};' : parts.join('; ');
   }
 
   /// "Luca; Marco". One name with a comma ("Rossi, Mario") ends with ";",

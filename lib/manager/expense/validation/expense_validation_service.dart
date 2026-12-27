@@ -90,6 +90,8 @@ class ExpenseValidationService {
     return isNameValid(state.name) &&
         isAmountValid(state.amount) &&
         isPaidByValid(state.paidBy) &&
+        state.isSplitValid &&
+        state.arePayersValid &&
         isCategoryValid(state.category, categories);
   }
 
@@ -109,6 +111,8 @@ class ExpenseValidationService {
     if (!isPaidByValid(state.paidBy)) {
       errors.add('Missing paid-by participant');
     }
+    if (!state.isSplitValid) errors.add('Split does not add up');
+    if (!state.arePayersValid) errors.add('Payers do not add up');
     if (!isCategoryValid(state.category, categories)) {
       errors.add('Missing category');
     }

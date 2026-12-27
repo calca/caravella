@@ -48,18 +48,29 @@ class DeltaBuilder {
   /// 4 (2.7): money in (#877), an expense with a negative `amount`. Only a
   /// delta holding one is version 4, so a 2.6 peer, which can't show or
   /// edit it, refuses just that one ("update Caravella").
-  static const int schemaVersion = 4;
+  ///
+  /// 5 (2.8): an expense split in unequal parts (`split`, #878) or paid by
+  /// several people (`payers`, #879). Only a delta holding one is version
+  /// 5, so a 2.7 peer, which would split it equally or credit one person,
+  /// refuses it. Every delta from 2.8 says [knowsSplitsKey]: from one that
+  /// doesn't, this device's parts and payers are kept.
+  static const int schemaVersion = 5;
 
-  /// The version a delta holding [groups] (as JSON) is written with: 4 with
-  /// money in, 3 when an expense is split among only some people, else 2.
+  /// Set in every delta by an app that knows `split` and `payers`, so an
+  /// expense without them has none, rather than having lost them.
+  static const String knowsSplitsKey = 'knows_splits';
+
+  /// The version a delta holding [groups] (as JSON) is written with: 5 with
+  /// unequal parts or several payers, 4 with money in, 3 when an expense is split among only some people, else 2.
   static int schemaFor(List<Map<String, dynamic>> groups) {
     var schema = 2;
     for (final group in groups) {
       for (final e in (group['expenses'] as List? ?? const [])) {
         if (e is! Map) continue;
+        if (e['split'] != null || e['payers'] != null) return 5;
         final amount = e['amount'];
-        if (amount is num && amount < 0) return 4;
-        if (e['sharedWith'] != null) schema = 3;
+        if (amount is num && amount < 0) schema = 4;
+        if (e['sharedWith'] != null && schema < 3) schema = 3;
       }
     }
     return schema;
@@ -208,6 +219,7 @@ class DeltaBuilder {
 
     return <String, dynamic>{
       'schema': schemaFor(groups),
+      knowsSplitsKey: true,
       'device_id': identity.deviceId,
       'device_name': identity.deviceName,
       'timestamp': timestamp ?? SyncClock.nowMs(),

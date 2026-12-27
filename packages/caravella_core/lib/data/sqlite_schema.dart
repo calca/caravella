@@ -79,6 +79,8 @@ Future<void> createSqliteSchema(Database db) async {
       updated_by_user_name TEXT,
       original TEXT,
       shared_with TEXT,
+      split TEXT,
+      payers TEXT,
       updated_at INTEGER NOT NULL DEFAULT 0,
       FOREIGN KEY (group_id) REFERENCES $kTableGroups (id) ON DELETE CASCADE,
       FOREIGN KEY (category_id) REFERENCES $kTableCategories (id),

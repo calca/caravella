@@ -41,6 +41,7 @@ class _Phone {
     if (delta.isEmpty) return delta;
     final out = {...delta}
       ..remove('reads')
+      ..remove(DeltaBuilder.knowsSplitsKey)
       ..remove('acked')
       ..['schema'] = 2;
     out['groups'] = [
@@ -49,7 +50,10 @@ class _Phone {
           ...g,
           'expenses': [
             for (final e in (g['expenses'] as List).cast<Map>())
-              Map<String, dynamic>.from(e)..remove('sharedWith'),
+              Map<String, dynamic>.from(e)
+                ..remove('sharedWith')
+                ..remove('split')
+                ..remove('payers'),
           ],
         },
     ];

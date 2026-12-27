@@ -95,7 +95,7 @@ class GroupBalancesView extends StatelessWidget {
     // With an expense for only some people (#733) there's no one share
     // per person: no "share per person" card, the total alone.
     final evenly = !group.expenses.any(
-      (e) => e.isSplitAmongSome(group.participants),
+      (e) => e.split != null || e.isSplitAmongSome(group.participants),
     );
 
     String summary() => [

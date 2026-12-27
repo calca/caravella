@@ -1,5 +1,6 @@
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
@@ -27,13 +28,67 @@ abstract final class SplitText {
     return gloc.split_among_count(among.length);
   }
 
+  /// "Split by shares" (#878).
+  static String mode(gen.AppLocalizations gloc, SplitMode mode) =>
+      switch (mode) {
+        SplitMode.shares => gloc.split_by_shares,
+        SplitMode.percent => gloc.split_by_percent,
+        SplitMode.amounts => gloc.split_by_amounts,
+      };
+
+  /// "by shares", after something else.
+  static String modeLower(gen.AppLocalizations gloc, SplitMode mode) =>
+      switch (mode) {
+        SplitMode.shares => gloc.split_by_shares_lower,
+        SplitMode.percent => gloc.split_by_percent_lower,
+        SplitMode.amounts => gloc.split_by_amounts_lower,
+      };
+
+  /// "Anna 400.00 € · Luca 200.00 €": each one's share of [expense].
+  static String each(
+    ExpenseDetails expense,
+    List<ExpenseParticipant> participants,
+    String Function(double) money,
+  ) {
+    final shares = expense.sharesAmong(participants);
+    return [
+      for (final p in participants)
+        if (shares[p.id] case final share?) '${p.name} ${money(share.abs())}',
+    ].join(' · ');
+  }
+
+  /// Who paid: "Anna", or "Anna 50.00 € · Marco 34.00 €" (#879).
+  static String payers(
+    ExpenseDetails expense,
+    List<ExpenseParticipant> participants,
+    String Function(double) money,
+  ) {
+    if (expense.payers == null) return expense.paidBy.name;
+    final cents = expense.paidCents(participants);
+    return [
+      for (final p in participants)
+        if (cents[p.id] case final paid?)
+          '${p.name} ${money(paid.abs() / 100)}',
+    ].join(' · ');
+  }
+
+  /// [part] hundredths without needless decimals: "4.5", "33.33", "50".
+  static String hundredths(int part, Locale? locale) =>
+      NumberFormat('0.##', locale?.toString()).format(part / 100);
+
+  /// A person's shares: "½", "2".
+  static String share(int part, Locale? locale) =>
+      part == 50 ? '½' : hundredths(part, locale);
+
   /// After payer and category in the expense list: "for Luca", "for 4
-  /// participants"; null when it is split among everyone.
+  /// participants", "by shares"; null when it is split equally among
+  /// everyone.
   static String? list(
     gen.AppLocalizations gloc,
     ExpenseDetails expense,
     List<ExpenseParticipant> participants,
   ) {
+    if (expense.split case final split?) return modeLower(gloc, split.mode);
     if (!expense.isSplitAmongSome(participants)) return null;
     final among = expense.splitAmong(participants);
     return gloc.split_for_lower(

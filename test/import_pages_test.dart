@@ -53,7 +53,6 @@ void main() {
     expect(en.import_warn_currency(1), startsWith('1 expense in another'));
     final it = lookupAppLocalizations(const Locale('it'));
     expect(it.import_warn_several(1), startsWith('1 spesa pagata'));
-    expect(it.import_warn_parts(3), startsWith('3 spese con'));
   });
 
   testWidgets('the columns found, and the first rows as they come in', (
@@ -142,7 +141,8 @@ void main() {
       find.textContaining('1 expense in another currency'),
       findsOneWidget,
     );
-    expect(find.textContaining('one expense per person'), findsOneWidget);
+    // Unequal shares come in as they are (#878): nothing to warn about.
+    expect(find.textContaining('unequal'), findsNothing);
 
     await tester.tap(find.text('Create group'));
     // The group is saved to a real SQLite file: up to 5 s on a busy CI
@@ -161,7 +161,7 @@ void main() {
     expect(group.currency, '€');
     expect(group.currencyCode, 'EUR');
     expect(group.payments, hasLength(1));
-    expect(group.expenses, hasLength(4));
+    expect(group.expenses, hasLength(3));
   });
 
   testWidgets('the figures stay on one line on a narrow phone', (tester) async {

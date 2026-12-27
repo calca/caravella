@@ -3438,13 +3438,8 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String import_warn_parts(int count) {
-    return '$count 笔不均分的支出已拆分为每人一笔：余额不变。';
-  }
-
-  @override
   String import_warn_several(int count) {
-    return '$count 笔支出由多人支付：余额不变，总额可能不同。';
+    return '$count 笔支出由多人支付：总额和余额正确，每人支付的金额为估算。';
   }
 
   @override
@@ -3760,4 +3755,93 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_font_system => '系统';
+
+  @override
+  String get split_mode_equal => '平分';
+
+  @override
+  String get split_mode_shares => '份数';
+
+  @override
+  String get split_mode_amounts => '金额';
+
+  @override
+  String get split_by_shares => '按份数分摊';
+
+  @override
+  String get split_by_percent => '按百分比分摊';
+
+  @override
+  String get split_by_amounts => '按金额分摊';
+
+  @override
+  String get split_by_shares_lower => '按份数';
+
+  @override
+  String get split_by_percent_lower => '按百分比';
+
+  @override
+  String get split_by_amounts_lower => '按金额';
+
+  @override
+  String split_shares_each(String count, String amount) {
+    return '$count 份 · 每份 $amount';
+  }
+
+  @override
+  String get split_each_part => '每人应承担多少';
+
+  @override
+  String split_part_of(String name) {
+    return '$name 的部分';
+  }
+
+  @override
+  String split_missing(String amount) {
+    return '还差 $amount';
+  }
+
+  @override
+  String split_too_much(String amount) {
+    return '多出 $amount';
+  }
+
+  @override
+  String split_give_rest(String name) {
+    return '余下的归 $name';
+  }
+
+  @override
+  String split_total_ok(String sum, String total) {
+    return '$sum / $total';
+  }
+
+  @override
+  String split_less(String name) {
+    return '减少 $name 的份数';
+  }
+
+  @override
+  String split_more(String name) {
+    return '增加 $name 的份数';
+  }
+
+  @override
+  String get payers_several => '多人支付';
+
+  @override
+  String get payers_one => '仅一人';
+
+  @override
+  String get payers_rest => '自动计算余额';
+
+  @override
+  String cannot_delete_participant_split(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在 $count 笔支出中有份额，无法删除',
+    );
+    return '$_temp0';
+  }
 }

@@ -71,7 +71,10 @@ class BackupArchive {
   ///
   /// 4 (2.7): money in (#877), an expense with a negative `amount`; only a
   /// backup holding one is format 4, which 2.6 refuses.
-  static const int formatVersion = 4;
+  ///
+  /// 5 (2.8): unequal parts (#878) or several payers (#879); only a backup
+  /// holding one is format 5, which 2.7 refuses.
+  static const int formatVersion = 5;
 
   /// The format a backup of [groups] (as JSON) is written with: the same
   /// rule as the sync's ([DeltaBuilder.schemaFor]).

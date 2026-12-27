@@ -257,7 +257,10 @@ class ExpenseGroup {
       totals[p.id] = 0.0;
     }
     for (final e in expenses) {
-      totals[e.paidBy.id] = (totals[e.paidBy.id] ?? 0.0) + (e.amount ?? 0.0);
+      for (final MapEntry(key: id, value: cents)
+          in e.paidCents(participants).entries) {
+        totals[id] = (totals[id] ?? 0.0) + cents / 100;
+      }
     }
     return totals;
   }
@@ -266,8 +269,9 @@ class ExpenseGroup {
   Map<String, int> getParticipantActivityCounts() {
     final counts = <String, int>{};
     for (final e in expenses) {
-      final id = e.paidBy.id;
-      counts[id] = (counts[id] ?? 0) + 1;
+      for (final id in e.payers?.keys ?? [e.paidBy.id]) {
+        counts[id] = (counts[id] ?? 0) + 1;
+      }
     }
     return counts;
   }
@@ -336,10 +340,11 @@ class ExpenseGroup {
   List<ExpenseParticipant> getParticipantsByLastUsed() {
     final lastUsed = <String, DateTime>{};
     for (final e in expenses) {
-      final id = e.paidBy.id;
-      final current = lastUsed[id];
-      if (current == null || e.date.isAfter(current)) {
-        lastUsed[id] = e.date;
+      for (final id in e.payers?.keys ?? [e.paidBy.id]) {
+        final current = lastUsed[id];
+        if (current == null || e.date.isAfter(current)) {
+          lastUsed[id] = e.date;
+        }
       }
     }
     return _sortByLastUsed(participants, (p) => p.id, lastUsed);

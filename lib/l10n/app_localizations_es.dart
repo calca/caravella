@@ -3569,27 +3569,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String import_warn_parts(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count gastos con partes distintas se convirtieron en un gasto por persona: los saldos no cambian.',
-      one:
-          '$count gasto con partes distintas se convirtió en un gasto por persona: los saldos no cambian.',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String import_warn_several(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
       other:
-          '$count gastos pagados por varias personas: los saldos no cambian, el total puede variar.',
+          '$count gastos pagados por varias personas: el total y los saldos son correctos; lo que pagó cada una es una estimación.',
       one:
-          '$count gasto pagado por varias personas: los saldos no cambian, el total puede variar.',
+          '$count gasto pagado por varias personas: el total y los saldos son correctos; lo que pagó cada una es una estimación.',
     );
     return '$_temp0';
   }
@@ -3926,4 +3913,94 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_font_system => 'Sistema';
+
+  @override
+  String get split_mode_equal => 'Iguales';
+
+  @override
+  String get split_mode_shares => 'Partes';
+
+  @override
+  String get split_mode_amounts => 'Importes';
+
+  @override
+  String get split_by_shares => 'Dividido por partes';
+
+  @override
+  String get split_by_percent => 'Dividido por porcentaje';
+
+  @override
+  String get split_by_amounts => 'Dividido por importes';
+
+  @override
+  String get split_by_shares_lower => 'por partes';
+
+  @override
+  String get split_by_percent_lower => 'por porcentaje';
+
+  @override
+  String get split_by_amounts_lower => 'por importes';
+
+  @override
+  String split_shares_each(String count, String amount) {
+    return '$count partes · $amount cada una';
+  }
+
+  @override
+  String get split_each_part => 'Lo que le toca a cada uno';
+
+  @override
+  String split_part_of(String name) {
+    return 'Parte de $name';
+  }
+
+  @override
+  String split_missing(String amount) {
+    return 'Faltan $amount';
+  }
+
+  @override
+  String split_too_much(String amount) {
+    return 'Sobran $amount';
+  }
+
+  @override
+  String split_give_rest(String name) {
+    return 'Dar el resto a $name';
+  }
+
+  @override
+  String split_total_ok(String sum, String total) {
+    return '$sum de $total';
+  }
+
+  @override
+  String split_less(String name) {
+    return 'Menos partes para $name';
+  }
+
+  @override
+  String split_more(String name) {
+    return 'Más partes para $name';
+  }
+
+  @override
+  String get payers_several => 'Varias personas';
+
+  @override
+  String get payers_one => 'Una sola persona';
+
+  @override
+  String get payers_rest => 'El resto, automático';
+
+  @override
+  String cannot_delete_participant_split(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tiene una parte en $count gastos: no se puede eliminar',
+      one: 'Tiene una parte en 1 gasto: no se puede eliminar',
+    );
+    return '$_temp0';
+  }
 }

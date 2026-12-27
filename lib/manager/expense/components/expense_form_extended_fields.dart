@@ -7,12 +7,15 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import '../widgets/date_selector_widget.dart';
 import '../widgets/note_input_widget.dart';
+import '../widgets/split_editor.dart';
 import '../widgets/split_row.dart';
 import '../widgets/detail_row.dart';
 import '../widgets/attachment_input_widget.dart';
 import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
 import '../state/expense_form_controller.dart';
+import '../state/split_entry.dart';
+import '../widgets/part_field.dart';
 
 /// The "Details" part of the expense form (canvas Fix26 C): the date first,
 /// under its title; then what isn't there yet as dashed pills under
@@ -117,7 +120,7 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     final hasAttachments = state.attachments.isNotEmpty;
     final showNote = _noteOpened || _controller.noteController.text.isNotEmpty;
     final canSplit = widget.participants.length >= 2;
-    final splitSome = state.sharedWith != null;
+    final splitSome = state.sharedWith != null || state.split != null;
     final showSplit = canSplit && (_splitOpened || splitSome);
 
     final moreDetails = widget.onMoreDetails;
@@ -145,14 +148,17 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               if (canSplit && splitSome)
                 FormPill(
                   icon: Icons.groups_outlined,
-                  label: SplitText.row(
-                    gloc,
-                    ExpenseDetails.splitOf(
-                      state.sharedWith,
+                  label: switch (state.split) {
+                    final split? => SplitText.mode(gloc, split.mode),
+                    null => SplitText.row(
+                      gloc,
+                      ExpenseDetails.splitOf(
+                        state.sharedWith,
+                        widget.participants,
+                      ),
                       widget.participants,
                     ),
-                    widget.participants,
-                  ),
+                  },
                   onTap: moreDetails,
                 ),
               FormPill(
@@ -188,6 +194,16 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
         : SplitPicker.shareText(gloc, among, each);
     // Under "For Luca", the amount alone ("12.00 € for Luca" said it twice).
     final shareUnder = among.length == 1 ? each : share;
+    final split = state.split;
+    final String splitTitle;
+    final String? splitUnder;
+    if (split == null) {
+      splitTitle = SplitText.row(gloc, among, widget.participants);
+      splitUnder = shareUnder;
+    } else {
+      splitTitle = SplitText.mode(gloc, split.mode);
+      splitUnder = _partsLine(gloc, split);
+    }
     final missing = <Widget>[
       if (canSplit && !showSplit && enabled)
         FormPill(
@@ -233,22 +249,44 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       if (showSplit)
         _splitEditing && enabled
             ? TapRegion(
-                // A tap outside folds it back into its summary.
-                onTapOutside: (_) => setState(() => _splitEditing = false),
+                // A tap outside folds it back into its summary. Not with
+                // unequal parts (#878): the list is long, and scrolling to
+                // its end starts with a touch outside too.
+                onTapOutside: (_) {
+                  if (_controller.state.split == null) _closeSplit();
+                },
                 child: DetailRow(
                   icon: Icons.groups_outlined,
                   alignTop: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      DetailText(gloc.split_title, sub: share),
-                      SplitPicker(
-                        showTitle: false,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: DetailText(
+                              gloc.split_title,
+                              sub: split == null
+                                  ? share
+                                  : _editingLine(gloc, split),
+                              problem: split != null && _typedWrong(split),
+                            ),
+                          ),
+                          if (split != null)
+                            IconButton(
+                              icon: const Icon(Icons.expand_less_rounded),
+                              tooltip: MaterialLocalizations.of(
+                                context,
+                              ).expandedIconTapHint,
+                              onPressed: _closeSplit,
+                            ),
+                        ],
+                      ),
+                      SplitEditor(
+                        controller: _controller,
                         participants: widget.participants,
-                        sharedWith: state.sharedWith,
-                        amount: state.groupAmount,
                         currency: widget.currency,
-                        onChanged: (ids) {
+                        onEqualChanged: (ids) {
                           // Back to everyone folds it into its pill again.
                           if (ids == null) {
                             setState(() {
@@ -258,7 +296,6 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
                           }
                           _controller.updateSharedWith(ids);
                         },
-                        enabled: enabled,
                       ),
                     ],
                   ),
@@ -270,8 +307,9 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
                     ? () => setState(() => _splitEditing = true)
                     : null,
                 child: DetailText(
-                  SplitText.row(gloc, among, widget.participants),
-                  sub: shareUnder,
+                  splitTitle,
+                  sub: splitUnder,
+                  problem: !state.isSplitValid,
                 ),
               ),
       if (hasPlace) _place(enabled, asRow: true),
@@ -336,6 +374,63 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
           ),
         ],
       ],
+    );
+  }
+
+  void _closeSplit() => setState(() => _splitEditing = false);
+
+  /// Under an unequal split once closed (#878): each one's share, or what
+  /// is wrong with it (Save is off until it adds up).
+  String? _partsLine(gen.AppLocalizations gloc, SplitEntry split) {
+    final state = _controller.state;
+    final locale = Localizations.maybeLocaleOf(context);
+    String money(double v, [String? currency]) =>
+        CurrencyDisplay.formatLocalizedText(
+          v,
+          currency ?? widget.currency,
+          locale,
+        );
+    if (!state.isSplitValid) {
+      final missing = split.missing(state.typedCents);
+      if (missing == 0) return gloc.split_each_part;
+      return PartsStatus.missingText(
+        gloc,
+        missing,
+        (v) => split.mode == SplitMode.percent
+            ? '${SplitText.hundredths(v, locale)}%'
+            : money(v / 100, state.entryCurrency?.symbol),
+      );
+    }
+    final preview = state.preview(widget.participants);
+    return preview == null
+        ? null
+        : SplitText.each(preview, widget.participants, money);
+  }
+
+  /// Something was typed, and it doesn't add up.
+  bool _typedWrong(SplitEntry split) =>
+      split.sum > 0 && !_controller.state.isSplitValid;
+
+  /// Beside "For whom" while its parts are typed: "4.5 shares · 200.00 €
+  /// each", or what to type.
+  String? _editingLine(gen.AppLocalizations gloc, SplitEntry split) {
+    // Said here too: the line under the parts is behind the keyboard.
+    if (_typedWrong(split)) return _partsLine(gloc, split);
+    final amount = _controller.state.groupAmount;
+    if (split.mode != SplitMode.shares ||
+        split.sum == 0 ||
+        amount == null ||
+        amount <= 0) {
+      return gloc.split_each_part;
+    }
+    final locale = Localizations.maybeLocaleOf(context);
+    return gloc.split_shares_each(
+      SplitText.hundredths(split.sum, locale),
+      CurrencyDisplay.formatLocalizedText(
+        amount * 100 / split.sum,
+        widget.currency,
+        locale,
+      ),
     );
   }
 
