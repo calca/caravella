@@ -42,7 +42,11 @@ class ParticipantSelectorWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormSectionLabel(label ?? gloc.paid_by),
+        FormSectionLabel(
+          label ?? gloc.paid_by,
+          actionLabel: onSeveral == null ? null : gloc.payers_several,
+          onAction: onSeveral,
+        ),
         ChipSelectorRow<ExpenseParticipant>(
           items: participants,
           selected: selectedParticipant,
@@ -61,13 +65,6 @@ class ParticipantSelectorWidget extends StatelessWidget {
           sheetTitle: gloc.participants_label,
           singleLine: singleLine,
         ),
-        if (onSeveral != null)
-          FormPill(
-            label: gloc.payers_several,
-            icon: Icons.group_add_outlined,
-            style: FormPillStyle.add,
-            onTap: onSeveral,
-          ),
       ],
     );
   }

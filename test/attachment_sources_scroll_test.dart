@@ -5,12 +5,10 @@ import 'package:io_caravella_egm/manager/expense/widgets/attachment_input_widget
 import 'package:material_ui/material_ui.dart';
 
 /// With several details above, the attachment pill sits at the bottom of
-/// the page: its sources (photo, video, gallery, file) must scroll into
-/// view when it opens, not stay under the bottom edge (2.6 rc.4 test).
+/// the page: its menu (photo, video, gallery, file) must open
+/// on screen, not under the bottom edge (2.6 rc.4 test).
 void main() {
-  testWidgets('opening the attachment sources scrolls them into view', (
-    tester,
-  ) async {
+  testWidgets('the attachment sources open on screen', (tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -52,12 +50,18 @@ void main() {
     await tester.tap(find.widgetWithText(FormPill, l10n.attachment_source));
     await tester.pumpAndSettle();
 
-    final file = find.widgetWithText(FormPill, l10n.from_files);
+    final file = find.text(l10n.from_files);
     expect(file, findsOneWidget);
     expect(
       tester.getRect(file).bottom,
       lessThanOrEqualTo(800),
       reason: 'the last source is on screen',
     );
+
+    // Back closes the menu, not the page.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(file, findsNothing);
+    expect(find.byType(AttachmentInputWidget), findsOneWidget);
   });
 }

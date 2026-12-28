@@ -115,7 +115,9 @@ class ExpenseFormController extends ChangeNotifier {
     if (_isInitializing) return;
     final amount = ExpenseValidationService.parseAmount(amountController.text);
     if (amount == _state.amount) return;
-    _updateState(_state.copyWith(amount: amount, isDirty: true));
+    final next = _state.copyWith(amount: amount, isDirty: true);
+    // Who has no typed part of the split follows the new amount.
+    _updateState(next.copyWith(split: next.split?.balanced(next.typedCents)));
   }
 
   void _onNoteChanged() {
@@ -203,7 +205,7 @@ class ExpenseFormController extends ChangeNotifier {
     if (mode == null) {
       final ids = [
         for (final p in participants)
-          if (split!.parts.containsKey(p.id)) p.id,
+          if (split!.ids.contains(p.id)) p.id,
       ];
       who = ids.isEmpty || ids.length == participants.length ? null : ids;
       next = null;
@@ -216,14 +218,15 @@ class ExpenseFormController extends ChangeNotifier {
           : null;
       next = split != null
           ? split.inMode(mode, _state.typedCents)
+          : mode == SplitMode.shares
+          ? SplitEntry(mode, usual?.parts ?? {for (final p in among) p.id: 100})
+          // The rest goes to everyone until a part is typed: it adds up from
+          // the start.
           : SplitEntry(
               mode,
-              usual?.parts ??
-                  {
-                    if (mode == SplitMode.shares)
-                      for (final p in among) p.id: 100,
-                  },
-            );
+              const {},
+              usual?.parts ?? {for (final p in among) p.id: 1},
+            ).balanced(_state.typedCents);
     }
     _updateState(
       _state.copyWith(sharedWith: who, split: next, isDirty: !_isInitializing),
@@ -240,6 +243,56 @@ class ExpenseFormController extends ChangeNotifier {
         isDirty: !_isInitializing,
       ),
     );
+  }
+
+  /// What [id] owes as typed (percent or amounts), null for their part of
+  /// the rest. Typed over equal shares it makes them exact amounts.
+  void typeSplitPart(
+    String id,
+    int? part,
+    List<ExpenseParticipant> participants,
+  ) {
+    if (_state.split == null) {
+      if (part == null || part <= 0) return;
+      setSplitMode(SplitMode.amounts, participants);
+    }
+    _updateState(
+      _state.copyWith(
+        split: _state.split!.typed(id, part, _state.typedCents),
+        isDirty: !_isInitializing,
+      ),
+    );
+  }
+
+  /// Takes [id] in the split, or out of it; somebody always stays.
+  void toggleSplitPerson(String id, List<ExpenseParticipant> participants) {
+    final split = _state.split;
+    if (split != null) {
+      final next = split.toggled(id, _state.typedCents);
+      if (identical(next, split)) return;
+      _updateState(_state.copyWith(split: next, isDirty: !_isInitializing));
+      return;
+    }
+    final among = {
+      for (final p in ExpenseDetails.splitOf(_state.sharedWith, participants))
+        p.id,
+    };
+    if (!among.remove(id)) among.add(id);
+    if (among.isEmpty) return;
+    updateSharedWith(
+      among.length == participants.length
+          ? null
+          : [
+              for (final p in participants)
+                if (among.contains(p.id)) p.id,
+            ],
+    );
+  }
+
+  /// Once "For whom" is closed: percent or amounts chosen with nothing typed
+  /// are equal shares.
+  void settleSplit(List<ExpenseParticipant> participants) {
+    if (_state.split?.isEven ?? false) setSplitMode(null, participants);
   }
 
   /// Several people paid (#879), starting from who paid so far; off, only

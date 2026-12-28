@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
+import 'anchored_menu.dart';
 import 'attachments/attachment_row.dart';
 import 'attachments/attachment_state_manager.dart';
 import '../errors/expense_error_handler.dart';
@@ -90,7 +91,7 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
 
     if (widget.asPill) {
       final busy = _stateManager.isProcessing;
-      final pill = FormPill(
+      Widget pill(VoidCallback toggle) => FormPill(
         icon: busy ? null : Icons.attach_file_rounded,
         leading: busy
             ? SizedBox.square(
@@ -104,12 +105,25 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
         // Same pill as under the list once there is one.
         label: widget.pillLabel ?? loc.attachment_source,
         style: FormPillStyle.add,
-        onTap: widget.enabled && !busy ? _toggleSources : null,
+        onTap: widget.enabled && !busy ? toggle : null,
       );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [pill, _sources(context)],
+      // The sources in a menu over the page: nothing in it moves.
+      return Builder(
+        builder: (context) => pill(
+          () => showAnchoredMenu(context, [
+            for (final (icon, label, source, media) in _choices(loc))
+              (
+                label: label,
+                icon: icon,
+                selected: false,
+                onTap: () => _handleAttachmentSelection(
+                  this.context,
+                  source,
+                  mediaType: media,
+                ),
+              ),
+          ]),
+        ),
       );
     }
 
@@ -225,23 +239,35 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
     );
   }
 
+  /// Where an attachment can come from.
+  List<(IconData, String, AttachmentSource, CameraMediaType?)> _choices(
+    gen.AppLocalizations loc,
+  ) => [
+    (
+      Icons.photo_camera_outlined,
+      loc.attachment_take_photo,
+      AttachmentSource.camera,
+      CameraMediaType.photo,
+    ),
+    (
+      Icons.videocam_outlined,
+      loc.attachment_record_video,
+      AttachmentSource.camera,
+      CameraMediaType.video,
+    ),
+    (
+      Icons.photo_library_outlined,
+      loc.from_gallery,
+      AttachmentSource.gallery,
+      null,
+    ),
+    (Icons.attach_file_rounded, loc.from_files, AttachmentSource.files, null),
+  ];
+
   /// Photo, video, gallery and file as pills, under the "add" pill while
   /// [_choosing]; the sheet grows to show them.
   Widget _sources(BuildContext context) {
     final loc = gen.AppLocalizations.of(context);
-    Widget source(
-      IconData icon,
-      String label,
-      AttachmentSource source, [
-      CameraMediaType? media,
-    ]) => FormPill(
-      icon: icon,
-      label: label,
-      onTap: () {
-        setState(() => _choosing = false);
-        _handleAttachmentSelection(context, source, mediaType: media);
-      },
-    );
     return AnimatedSize(
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOutCubic,
@@ -256,28 +282,19 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  source(
-                    Icons.photo_camera_outlined,
-                    loc.attachment_take_photo,
-                    AttachmentSource.camera,
-                    CameraMediaType.photo,
-                  ),
-                  source(
-                    Icons.videocam_outlined,
-                    loc.attachment_record_video,
-                    AttachmentSource.camera,
-                    CameraMediaType.video,
-                  ),
-                  source(
-                    Icons.photo_library_outlined,
-                    loc.from_gallery,
-                    AttachmentSource.gallery,
-                  ),
-                  source(
-                    Icons.attach_file_rounded,
-                    loc.from_files,
-                    AttachmentSource.files,
-                  ),
+                  for (final (icon, label, source, media) in _choices(loc))
+                    FormPill(
+                      icon: icon,
+                      label: label,
+                      onTap: () {
+                        setState(() => _choosing = false);
+                        _handleAttachmentSelection(
+                          context,
+                          source,
+                          mediaType: media,
+                        );
+                      },
+                    ),
                 ],
               ),
             ),

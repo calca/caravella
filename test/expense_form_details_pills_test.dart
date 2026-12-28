@@ -7,7 +7,7 @@ import 'package:io_caravella_egm/manager/expense/components/expense_form_compone
 import 'package:io_caravella_egm/manager/expense/components/expense_form_config.dart';
 import 'package:io_caravella_egm/manager/expense/state/expense_form_controller.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/note_input_widget.dart';
-import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_sheet.dart';
 
 /// Expense form, option C: who paid and category as pills under their
 /// labels, then date / place / attachments / note as "Details" pills.
@@ -70,10 +70,6 @@ void main() {
   ) async {
     final l10n = await pumpForm(tester);
 
-    expect(
-      find.text(l10n.expense_details_section.toUpperCase()),
-      findsOneWidget,
-    );
     // The date is always set: a row of the card ("Today, Saturday 17
     // October"), not a pill (canvas D2-bis).
     expect(find.textContaining('${l10n.today}, '), findsOneWidget);
@@ -120,7 +116,7 @@ void main() {
   });
 
   testWidgets('a filled expense: one card, a row per detail, no titles; '
-      'the split row opens in place (canvas D2-bis)', (tester) async {
+      'the split row opens its sheet (canvas Full28A)', (tester) async {
     final anna = ExpenseParticipant(id: 'p1', name: 'Anna');
     final luca = ExpenseParticipant(id: 'p2', name: 'Luca');
     final l10n = await pumpForm(
@@ -142,10 +138,10 @@ void main() {
     expect(find.text(l10n.split_title.toUpperCase()), findsNothing);
     expect(find.text('For Luca'), findsOneWidget);
     expect(find.text('Margherita'), findsOneWidget);
-    expect(find.byType(SplitPicker), findsNothing);
+    expect(find.byType(SplitSheet), findsNothing);
 
     await tester.tap(find.text('For Luca'));
     await tester.pumpAndSettle();
-    expect(find.byType(SplitPicker), findsOneWidget);
+    expect(find.byType(SplitSheet), findsOneWidget);
   });
 }

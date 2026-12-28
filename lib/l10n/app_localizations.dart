@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -81,7 +81,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,7 +90,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -7172,6 +7175,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'“{title}” archived. Its repeating expenses stop'**
   String group_archived_repeat_toast(String title);
+
+  /// Title of the sheet with the expense date and how it repeats
+  ///
+  /// In en, this message translates to:
+  /// **'When'**
+  String get when_title;
+
+  /// Under the date of an expense that does not repeat
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn’t repeat'**
+  String get repeat_off;
+
+  /// Beside a person the expense is not split with
+  ///
+  /// In en, this message translates to:
+  /// **'Not included'**
+  String get split_left_out;
 }
 
 class _AppLocalizationsDelegate

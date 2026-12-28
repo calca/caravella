@@ -1400,4 +1400,7 @@
   ,"repeat_stop_title": "¿Detener «{name}»?"
   ,"cannot_delete_participant_repeat": "Está en un gasto que se repite: no se puede eliminar"
   ,"group_archived_repeat_toast": "«{title}» archivado. Sus gastos que se repiten se detienen"
+  ,"when_title": "Cuándo"
+  ,"repeat_off": "No se repite"
+  ,"split_left_out": "No participa"
 }

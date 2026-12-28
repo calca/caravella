@@ -3995,4 +3995,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String group_archived_repeat_toast(String title) {
     return '“$title”已归档，其重复支出已停止';
   }
+
+  @override
+  String get when_title => '时间';
+
+  @override
+  String get repeat_off => '不重复';
+
+  @override
+  String get split_left_out => '不参与';
 }

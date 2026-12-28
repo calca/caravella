@@ -251,18 +251,50 @@ class _DashedStadiumPainter extends CustomPainter {
 class FormSectionLabel extends StatelessWidget {
   final String label;
 
-  const FormSectionLabel(this.label, {super.key});
+  /// A quiet text button at the end of the line ("Several people").
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  const FormSectionLabel(
+    this.label, {
+    super.key,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final text = Semantics(
+      header: true,
+      child: Text(label.toUpperCase(), style: SettingsLabel.styleOf(theme)),
+    );
+    if (actionLabel case final action?) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(child: text),
+            const SizedBox(width: 8),
+            Flexible(
+              child: TextButton(
+                onPressed: onAction,
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.only(left: 8),
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(action, textAlign: TextAlign.end),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Padding(
       // On the same line as the pills and fields under it.
       padding: const EdgeInsets.fromLTRB(0, 16, 0, 8),
-      child: Semantics(
-        header: true,
-        child: Text(label.toUpperCase(), style: SettingsLabel.styleOf(theme)),
-      ),
+      child: text,
     );
   }
 }

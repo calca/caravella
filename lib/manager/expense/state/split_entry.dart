@@ -7,7 +7,11 @@ class SplitEntry {
   final SplitMode mode;
   final Map<String, int> parts;
 
-  const SplitEntry(this.mode, [this.parts = const {}]);
+  /// Percent and amounts: who has no typed part and gets the rest, shared
+  /// among them by these weights, while the others' are typed.
+  final Map<String, int> auto;
+
+  const SplitEntry(this.mode, [this.parts = const {}, this.auto = const {}]);
 
   /// [split] as typed again for an expense of [totalCents]. Exact amounts
   /// are brought to that total: another phone may have changed only it.
@@ -17,6 +21,16 @@ class SplitEntry {
         ? allocateCents(totalCents, split.parts)
         : split.parts,
   );
+
+  /// Everyone it is for, also with nothing (yet) to share.
+  Set<String> get ids => {...parts.keys, ...auto.keys};
+
+  /// Nobody's part was typed and they are all the same: equal shares, bar
+  /// the odd cent.
+  bool get isEven =>
+      auto.isNotEmpty &&
+      auto.length == ids.length &&
+      auto.values.toSet().length == 1;
 
   int get sum => parts.values.fold<int>(0, (a, b) => a + b);
 
@@ -36,6 +50,69 @@ class SplitEntry {
     if (part > 0) id: part,
   });
 
+  /// [id]'s part as typed; empty or zero, they get the rest again. The
+  /// others without a typed part follow.
+  SplitEntry typed(String id, int? part, int totalCents) {
+    final set = part != null && part > 0;
+    return SplitEntry(
+      mode,
+      {
+        for (final e in parts.entries)
+          if (e.key != id) e.key: e.value,
+        if (set) id: part,
+      },
+      {
+        for (final e in auto.entries)
+          if (e.key != id) e.key: e.value,
+        if (!set) id: auto[id] ?? _weight,
+      },
+    ).balanced(totalCents);
+  }
+
+  /// With [id] in the split, or out of it; never empty.
+  SplitEntry toggled(String id, int totalCents) {
+    if (ids.contains(id)) {
+      if (ids.length == 1) return this;
+      return SplitEntry(
+        mode,
+        {
+          for (final e in parts.entries)
+            if (e.key != id) e.key: e.value,
+        },
+        {
+          for (final e in auto.entries)
+            if (e.key != id) e.key: e.value,
+        },
+      ).balanced(totalCents);
+    }
+    if (mode == SplitMode.shares) return withPart(id, 100);
+    return SplitEntry(mode, parts, {...auto, id: _weight}).balanced(totalCents);
+  }
+
+  /// As much of the rest as the others who get it, on average.
+  int get _weight => auto.isEmpty
+      ? 1
+      : (auto.values.fold<int>(0, (a, b) => a + b) / auto.length).round().clamp(
+          1,
+          1 << 30,
+        );
+
+  /// The rest of [totalCents] given to who has no typed part.
+  SplitEntry balanced(int totalCents) {
+    if (auto.isEmpty || mode == SplitMode.shares) return this;
+    final typed = {
+      for (final e in parts.entries)
+        if (!auto.containsKey(e.key)) e.key: e.value,
+    };
+    final rest = SplitEntry(mode, typed).missing(totalCents);
+    return SplitEntry(mode, {
+      ...typed,
+      if (rest > 0)
+        for (final e in allocateCents(rest, auto).entries)
+          if (e.value > 0) e.key: e.value,
+    }, auto);
+  }
+
   /// Who "Give the rest to …" offers: the first person still without a
   /// part after the last one with it, or else the first without. Null when
   /// nobody has a part yet, or nothing is left.
@@ -51,18 +128,23 @@ class SplitEntry {
   }
 
   /// The same split in another [to] mode: percent and amounts follow what
-  /// was there, once it adds up; shares restart from one each.
+  /// was there, once it adds up, and who had no typed part still gets the
+  /// rest; shares restart from one each.
   SplitEntry inMode(SplitMode to, int totalCents) {
     if (to == mode) return this;
     if (to == SplitMode.shares) {
-      return SplitEntry(to, {for (final id in parts.keys) id: 100});
+      return SplitEntry(to, {for (final id in ids) id: 100});
     }
-    if (!isComplete(totalCents)) return SplitEntry(to);
+    if (!isComplete(totalCents)) {
+      return SplitEntry(to, const {}, {
+        for (final id in ids) id: 1,
+      }).balanced(totalCents);
+    }
     final target = to == SplitMode.percent ? 10000 : totalCents;
     return SplitEntry(to, {
       for (final e in allocateCents(target, parts).entries)
         if (e.value > 0) e.key: e.value,
-    });
+    }, mode == SplitMode.shares ? parts : auto);
   }
 
   /// The next step of − and + on a share: 0, ½, 1, 2, 3…

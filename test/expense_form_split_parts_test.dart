@@ -8,10 +8,10 @@ import 'package:io_caravella_egm/manager/expense/components/expense_form_compone
 import 'package:io_caravella_egm/manager/expense/components/expense_form_config.dart';
 import 'package:io_caravella_egm/manager/expense/state/split_entry.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/part_field.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// #878 and #879 in the expense form (canvas Split28A, Split28Importi and
-/// Split28Paga).
+/// #878 and #879 in the expense form (canvas Per28C1-C4 and Split28Paga).
 void main() {
   final anna = ExpenseParticipant(name: 'Anna', id: 'anna');
   final luca = ExpenseParticipant(name: 'Luca', id: 'luca');
@@ -57,6 +57,57 @@ void main() {
       expect(entry.restTo(people, 8400), sofia);
       expect(entry.withPart('sofia', 1).restTo(people, 8400), luca);
       expect(const SplitEntry(SplitMode.amounts).restTo(people, 8400), isNull);
+    });
+  });
+
+  group('the rest goes by itself', () {
+    const even = {'anna': 1, 'luca': 1, 'marco': 1, 'sofia': 1};
+    final all = const SplitEntry(SplitMode.amounts, {}, even).balanced(8400);
+
+    test('to who has no typed part, and back', () {
+      expect(all.parts.values, everyElement(2100));
+      expect(all.isEven, isTrue);
+      final one = all.typed('anna', 3000, 8400);
+      expect(one.parts, {
+        'anna': 3000,
+        'luca': 1800,
+        'marco': 1800,
+        'sofia': 1800,
+      });
+      expect(one.isEven, isFalse);
+      expect(one.balanced(9000).parts['luca'], 2000, reason: 'a new amount');
+      expect(one.typed('anna', null, 8400).parts, all.parts);
+      expect(one.toggled('sofia', 8400).parts, {
+        'anna': 3000,
+        'luca': 2700,
+        'marco': 2700,
+      });
+    });
+
+    test('too much is said, and nobody is lost', () {
+      final over = all.typed('anna', 9000, 8400);
+      expect(over.missing(8400), -600);
+      expect(over.ids, hasLength(4));
+      expect(over.typed('anna', 8000, 8400).isComplete(8400), isTrue);
+    });
+
+    test('percent from shares keeps their proportions', () {
+      final percent = const SplitEntry(SplitMode.shares, {
+        'anna': 100,
+        'luca': 200,
+        'marco': 100,
+      }).inMode(SplitMode.percent, 8400);
+      expect(percent.parts['luca'], 5000);
+      expect(percent.typed('anna', 4000, 8400).parts, {
+        'anna': 4000,
+        'luca': 4000,
+        'marco': 2000,
+      });
+    });
+
+    test('somebody always stays', () {
+      final one = const SplitEntry(SplitMode.shares, {'anna': 100});
+      expect(identical(one.toggled('anna', 8400), one), isTrue);
     });
   });
 
@@ -133,76 +184,197 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder field(String name) => find.descendant(
-    of: find.ancestor(of: find.text(name).last, matching: find.byType(PartRow)),
+  Finder field(String name, [Type row = SplitPersonRow]) => find.descendant(
+    of: find.ancestor(of: find.text(name).last, matching: find.byType(row)),
     matching: find.byType(TextField),
   );
 
-  Future<void> openSplit(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(FormPill, 'For whom'));
+  /// One of the symbols beside the sheet's title.
+  Finder mode(String symbol) => find.descendant(
+    of: find.byType(PillSegmentedControl),
+    matching: find.text(symbol),
+  );
+  String typedIn(WidgetTester tester, String name) =>
+      tester.widget<TextField>(field(name)).controller!.text;
+
+  Future<void> openSplit(
+    WidgetTester tester, [
+    String row = 'Split among everyone',
+  ]) async {
+    await tester.ensureVisible(find.text(row));
+    await tester.tap(find.text(row));
     await tester.pumpAndSettle();
   }
 
+  Future<void> done(WidgetTester tester) async {
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SplitSheet), findsNothing);
+  }
+
+  Future<void> tick(WidgetTester tester, String name) async {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(SplitPersonRow),
+        matching: find.text(name),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('equal: a tick takes someone out, the figures follow', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    expect(find.text('€21.00 per person'), findsOneWidget);
+    await openSplit(tester);
+    expect(
+      find.text('Split among everyone · €21.00 per person'),
+      findsOneWidget,
+    );
+    expect(typedIn(tester, 'Luca'), '21.00');
+    await tick(tester, 'Sofia');
+    expect(typedIn(tester, 'Luca'), '28.00');
+    expect(find.text('Not included'), findsOneWidget);
+    for (final name in ['Marco', 'Luca', 'Anna']) {
+      await tick(tester, name);
+    }
+    expect(typedIn(tester, 'Anna'), '84.00', reason: 'the last one stays');
+    await done(tester);
+    expect(find.text('For Anna'), findsOneWidget);
+    save!();
+    await tester.pumpAndSettle();
+    expect(saved.single.sharedWith, ['anna']);
+  });
+
+  testWidgets('a figure typed over equal shares: exact amounts, the others '
+      'share the rest', (tester) async {
+    await pumpForm(tester);
+    await openSplit(tester);
+    await tester.tap(field('Anna'));
+    await tester.pump();
+    final focus = tester.binding.focusManager.primaryFocus;
+    tester.testTextInput.enterText('30');
+    await tester.pumpAndSettle();
+    expect(
+      tester.binding.focusManager.primaryFocus,
+      focus,
+      reason: 'the keyboard stays',
+    );
+    expect(find.text('Split by amounts'), findsWidgets);
+    expect(typedIn(tester, 'Sofia'), '18.00');
+    expect(find.text('The rest, by itself'), findsNWidgets(3));
+    await tester.enterText(field('Luca'), '31,00');
+    await tester.pumpAndSettle();
+    expect(typedIn(tester, 'Marco'), '11.50');
+    await done(tester);
+    expect(valid, isTrue);
+    save!();
+    await tester.pumpAndSettle();
+    expect(saved.single.split!.mode, SplitMode.amounts);
+    expect(saved.single.split!.parts, {
+      'anna': 3000,
+      'luca': 3100,
+      'marco': 1150,
+      'sofia': 1150,
+    });
+  });
+
+  testWidgets('too much: said under the title and on the page, Save off', (
+    tester,
+  ) async {
+    await pumpForm(tester);
+    await openSplit(tester);
+    await tester.enterText(field('Anna'), '90');
+    await tester.pumpAndSettle();
+    expect(valid, isFalse);
+    // On the page behind, and in the sheet.
+    expect(find.text('€6.00 too much'), findsNWidgets(2));
+    // Emptied, she shares the rest again.
+    await tester.enterText(field('Anna'), '');
+    await tester.pumpAndSettle();
+    expect(typedIn(tester, 'Luca'), '21.00');
+    await done(tester);
+    expect(
+      find.text('Split among everyone'),
+      findsOneWidget,
+      reason: 'nothing typed is an equal split',
+    );
+  });
+
   testWidgets('shares: one each, then two for Anna', (tester) async {
     await pumpForm(tester);
-    expect(find.text('Shares'), findsNothing, reason: 'only once opened');
     await openSplit(tester);
-    await tester.tap(find.text('Shares'));
+    await tester.tap(mode('½'));
     await tester.pumpAndSettle();
     expect(find.text('4 shares · €21.00 each'), findsOneWidget);
-    // A touch elsewhere (scrolling) leaves it open; the arrow closes it.
-    await tester.tap(find.text('CATEGORY'));
-    await tester.pumpAndSettle();
-    expect(find.text('Shares'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.expand_less_rounded));
-    await tester.pumpAndSettle();
-    expect(find.text('Shares'), findsNothing);
-    await tester.tap(find.text('Split by shares'));
-    await tester.pumpAndSettle();
+    final before = tester.getTopLeft(find.text('Sofia').last);
     await tester.tap(find.byTooltip('More shares for Anna'));
     await tester.tap(find.byTooltip('Fewer shares for Sofia'));
     await tester.pump();
     await tester.tap(find.byTooltip('Fewer shares for Sofia'));
     await tester.pumpAndSettle();
+    expect(find.text('Not included'), findsOneWidget);
     expect(find.text('€42.00'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Marco').last).dy, lessThan(before.dy));
+    await done(tester);
     expect(find.textContaining('Paid by Anna · by shares'), findsOneWidget);
     expect(valid, isTrue);
   });
 
-  testWidgets('amounts: Save is off until they add up; the rest in a tap', (
-    tester,
-  ) async {
+  testWidgets('the rows stay where they are in every mode', (tester) async {
     await pumpForm(tester);
     await openSplit(tester);
-    await tester.tap(find.text('Amounts'));
-    await tester.pumpAndSettle();
-    expect(find.text('€84.00 missing'), findsOneWidget);
-    expect(valid, isFalse);
-    await tester.enterText(field('Anna'), '28');
-    await tester.enterText(field('Luca'), '31,00');
-    await tester.enterText(field('Marco'), '15');
-    await tester.pumpAndSettle();
-    // Under the parts and, for when the keyboard hides that, the title.
-    expect(find.text('€10.00 missing'), findsNWidgets(2));
-    expect(valid, isFalse);
-    await tester.tap(find.text('Give the rest to Sofia'));
-    await tester.pumpAndSettle();
-    expect(find.text('€84.00 of €84.00'), findsOneWidget);
-    expect(valid, isTrue);
-    await tester.enterText(field('Anna'), '30');
-    await tester.pumpAndSettle();
-    expect(find.text('€2.00 too much'), findsNWidgets(2));
-    expect(valid, isFalse);
+    List<double> tops() => [
+      for (final e in find.byType(SplitPersonRow).evaluate())
+        tester.getTopLeft(find.byWidget(e.widget)).dy,
+    ];
+    final start = tops();
+    for (final symbol in ['½', '%', '€', '=']) {
+      await tester.tap(mode(symbol));
+      await tester.pumpAndSettle();
+      expect(tops(), start, reason: symbol);
+    }
   });
 
-  testWidgets('percent: what is missing is a percentage', (tester) async {
+  testWidgets('percent: the rest is a percentage too', (tester) async {
     await pumpForm(tester);
     await openSplit(tester);
-    await tester.tap(find.text('%'));
+    await tester.tap(mode('%'));
     await tester.pumpAndSettle();
+    expect(typedIn(tester, 'Anna'), '25');
     await tester.enterText(field('Anna'), '85');
     await tester.pumpAndSettle();
-    expect(find.text('15% missing'), findsNWidgets(2));
+    expect(typedIn(tester, 'Luca'), '5');
+    expect(find.text('€71.40'), findsOneWidget);
+    await tester.enterText(field('Anna'), '110');
+    await tester.pumpAndSettle();
+    expect(find.text('10% too much'), findsNWidgets(2));
+  });
+
+  testWidgets('saved amounts: the last one can take what is missing', (
+    tester,
+  ) async {
+    await pumpForm(
+      tester,
+      expense: ExpenseDetails(
+        id: 'e',
+        name: 'Dinner',
+        amount: 84,
+        paidBy: anna,
+        category: food,
+        date: DateTime(2026, 12, 19),
+        split: ExpenseSplit(SplitMode.amounts, {'anna': 5000, 'luca': 3400}),
+      ),
+    );
+    await openSplit(tester, 'Split by amounts');
+    await tester.enterText(field('Anna'), '40');
+    await tester.pumpAndSettle();
+    expect(find.text('€10.00 missing'), findsNWidgets(2));
+    await tester.tap(find.text('Give the rest to Luca'));
+    await tester.pumpAndSettle();
+    expect(typedIn(tester, 'Luca'), '44.00');
+    expect(valid, isTrue);
   });
 
   testWidgets('several people: the untyped one gets the rest', (tester) async {
@@ -213,7 +385,7 @@ void main() {
     await tester.tap(find.text('Marco'));
     await tester.pumpAndSettle();
     expect(find.byType(PartRow), findsNWidgets(2));
-    await tester.enterText(field('Anna'), '50');
+    await tester.enterText(field('Anna', PartRow), '50');
     await tester.pumpAndSettle();
     expect(find.text('The rest, by itself'), findsOneWidget);
     expect(find.text('34.00'), findsOneWidget);
@@ -252,9 +424,8 @@ void main() {
       find.text('Anna €400.00 · Luca €200.00 · Marco €200.00 · Sofia €100.00'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Split by shares'));
-    await tester.pumpAndSettle();
-    expect(find.text('½'), findsOneWidget);
+    await openSplit(tester, 'Split by shares');
+    expect(find.text('½'), findsNWidgets(2), reason: 'the mode and Sofia');
     expect(find.text('4.5 shares · €200.00 each'), findsOneWidget);
   });
 
@@ -266,10 +437,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Marco'));
     await tester.pumpAndSettle();
-    await tester.enterText(field('Anna'), '30');
+    await tester.enterText(field('Anna', PartRow), '30');
     await openSplit(tester);
-    await tester.tap(find.text('Shares'));
+    await tester.tap(mode('½'));
     await tester.pumpAndSettle();
+    await done(tester);
     save!();
     await tester.pumpAndSettle();
     var e = saved.single;
@@ -279,8 +451,10 @@ void main() {
     expect(e.split, isNull, reason: 'one share each is an equal split');
     expect(e.sharedWith, isNull);
 
+    await openSplit(tester, 'Split by shares');
     await tester.tap(find.byTooltip('More shares for Luca'));
     await tester.pumpAndSettle();
+    await done(tester);
     save!();
     await tester.pumpAndSettle();
     e = saved.last;
@@ -350,22 +524,14 @@ void main() {
       final gloc = gen.AppLocalizations.of(
         tester.element(find.byType(ExpenseFormComponent)),
       );
-      await tester.tap(find.widgetWithText(FormPill, gloc.payers_several));
+      await tester.tap(find.text(gloc.payers_several));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Marco'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(
-        find.widgetWithText(FormPill, gloc.split_title),
-      );
-      await tester.tap(find.widgetWithText(FormPill, gloc.split_title));
-      await tester.pumpAndSettle();
-      for (final mode in [
-        gloc.split_mode_amounts,
-        '%',
-        gloc.split_mode_shares,
-      ]) {
-        await tester.ensureVisible(find.text(mode).first);
-        await tester.tap(find.text(mode).first);
+      await openSplit(tester, gloc.split_everyone);
+      for (final symbol in ['€', '%', '½', '=']) {
+        await tester.ensureVisible(mode(symbol));
+        await tester.tap(mode(symbol));
         await tester.pumpAndSettle();
       }
       expect(tester.takeException(), isNull);

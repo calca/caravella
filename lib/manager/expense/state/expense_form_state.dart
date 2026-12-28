@@ -110,7 +110,7 @@ class ExpenseFormState {
   ) {
     final split = this.split;
     if (split == null || !isSplitValid) return (sharedWith, null);
-    if (split.parts.values.toSet().length > 1) {
+    if (!split.isEven && split.parts.values.toSet().length > 1) {
       return (null, ExpenseSplit(split.mode, split.parts));
     }
     final ids = [

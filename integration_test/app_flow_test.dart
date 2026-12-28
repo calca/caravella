@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:io_caravella_egm/main.dart' as app;
 import 'package:io_caravella_egm/manager/details/widgets/record_payment_sheet.dart';
-import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The main flows of the real app on a device, from a fresh install: the
@@ -103,17 +102,15 @@ void main() {
     // For Bruno only (#733): Anna paid his dinner, he owes all of it.
     await _tap(tester, find.text('Expenses'));
     await _tap(tester, find.text('Dinner').first, frames: 16);
-    // The Details' "For whom" pill opens the people in its row (D2-bis).
-    await _tapVisible(tester, find.widgetWithText(FormPill, 'For whom'));
-    expect(find.byType(SplitPicker), findsOneWidget);
-    await _tapVisible(
+    // Its row opens the sheet; the tick takes Anna out.
+    await _tapVisible(tester, find.text('Split among everyone'));
+    expect(find.byType(SplitSheet), findsOneWidget);
+    await _tap(
       tester,
-      find.descendant(
-        of: find.byType(SplitPicker),
-        matching: find.text('Bruno'),
-      ),
+      find.descendant(of: find.byType(SplitSheet), matching: find.text('Anna')),
     );
-    expect(find.textContaining(RegExp(r'80\.00.* for Bruno')), findsOneWidget);
+    await _tap(tester, find.text('Done'), frames: 20);
+    expect(find.text('For Bruno'), findsOneWidget);
     await _tap(tester, find.text('Save'), frames: 20);
     expect(find.textContaining('for Bruno'), findsWidgets);
     await _tap(tester, find.text('Balances'), frames: 20);

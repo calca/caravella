@@ -39,7 +39,11 @@ class PayersEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FormSectionLabel(state.income ? gloc.received_by : gloc.paid_by),
+        FormSectionLabel(
+          state.income ? gloc.received_by : gloc.paid_by,
+          actionLabel: gloc.payers_one,
+          onAction: () => controller.setSeveralPayers(false),
+        ),
         Wrap(
           spacing: AppSpacing.xs,
           runSpacing: 0,
@@ -57,12 +61,6 @@ class PayersEditor extends StatelessWidget {
                     : FormPillStyle.normal,
                 onTap: () => controller.togglePayer(p, participants),
               ),
-            FormPill(
-              label: gloc.payers_one,
-              icon: Icons.person_outline_rounded,
-              style: FormPillStyle.add,
-              onTap: () => controller.setSeveralPayers(false),
-            ),
           ],
         ),
         if (payers.typed.length > 1) ...[
