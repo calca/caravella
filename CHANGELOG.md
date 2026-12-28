@@ -17,12 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Videos too (MP4, MOV, 3GP): the place, the date, the phone's model and the track of positions some cameras record are taken out when you add one, without compressing it again; videos added before are cleaned when you share them
 
 ### Changed
+- Flutter 3.50.4 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
 - The full expense page is calmer: for whom and when are two rows that always say how things are and open a sheet each, so the page no longer moves while you fill it in. The place, attachment and note are small pills under them until used, and the attachment's choices open in a menu
-- Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
 - `home_widget` 0.11: Android tells a tap on the widget from a reopened app correctly, also after it closed the app.
 - Share & export › download, and the example CSV: the file is saved from the system's "Save as" screen, where you can also change its name or pick a place like Google Drive. A second file with the same name gets a number instead of replacing the first (#917)
 
 ### Fixed
+- Opening a backup or another zip file: `archive` 4.8.3, with its security fixes against files made to use up the phone's memory
 - Home: a person or category added in the quick-add sheet, then closed without saving an expense, wasn't there when the sheet was opened again, and adding another one removed the first from the group. They now stay
 - PDF report: on a slow connection the map of the expenses was often left out, because one piece that didn't arrive was enough to drop it. A piece that stalls is now asked again, and the map is made even when a few are missing (#918)
 
