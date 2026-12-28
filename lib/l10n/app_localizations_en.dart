@@ -108,10 +108,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get group_total => 'Total';
 
   @override
-  String get markdown_select_directory_title =>
-      'Select folder to save Markdown';
-
-  @override
   String get markdown_save_error => 'Couldn’t save the Markdown file';
 
   @override
@@ -534,13 +530,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get group_deleted_success => 'Group deleted';
 
   @override
-  String get csv_select_directory_title => 'Select folder to save CSV';
-
-  @override
   String get csv_save_error => 'Couldn’t save the CSV file';
-
-  @override
-  String get ofx_select_directory_title => 'Select folder to save OFX';
 
   @override
   String get ofx_save_error => 'Couldn’t save the OFX file';
@@ -2553,6 +2543,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get add_name_error => 'Couldn’t add it, try again';
 
   @override
+  String file_saved(String file) {
+    return '“$file” saved';
+  }
+
+  @override
   String file_saved_in(String file, String folder) {
     return '“$file” saved in $folder';
   }
@@ -3876,9 +3871,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String pdf_footer(String date) {
     return 'Made with Caravella · $date';
   }
-
-  @override
-  String get pdf_select_directory_title => 'Select folder to save the PDF';
 
   @override
   String get pdf_error => 'Couldn’t create the PDF';

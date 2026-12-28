@@ -52,7 +52,6 @@
   "group_total": "总计",
   "view_all_groups": "查看所有群组",
   "@view_all_groups": {"description": "从空状态查看所有已归档群组的 CTA 标签"},
-  "markdown_select_directory_title": "选择保存 Markdown 的文件夹",
   "markdown_save_error": "保存 Markdown 文件时出错",
   "share_label": "分享",
   "export_share": "分享和导出",
@@ -153,9 +152,7 @@
   "@group_deleted_success": {
     "description": "删除费用群组后的提示信息"
   },
-  "csv_select_directory_title": "选择保存 CSV 的文件夹",
   "csv_save_error": "保存 CSV 文件时出错",
-  "ofx_select_directory_title": "选择保存 OFX 的文件夹",
   "ofx_save_error": "保存 OFX 文件时出错",
   "csv_expense_name": "描述",
   "csv_amount": "金额",
@@ -1263,6 +1260,7 @@
   ,"groups_load_error": "无法加载群组"
   ,"group_not_found_toast": "此群组已不存在"
   ,"add_name_error": "无法添加，请重试"
+  ,"file_saved": "“{file}”已保存"
   ,"file_saved_in": "“{file}”已保存到 {folder}"
   ,"sync_to_fix_title": "待处理"
   ,"sync_unknown_device": "未知设备"
@@ -1631,7 +1629,6 @@
   ,"pdf_attachment_missing": "{name} · 不在此手机上"
   ,"pdf_attachment_listed": "{name} · 未包含"
   ,"pdf_footer": "由 Caravella 生成 · {date}"
-  ,"pdf_select_directory_title": "选择保存 PDF 的文件夹"
   ,"pdf_error": "无法创建 PDF"
   ,"settings_font": "字体"
   ,"settings_font_caravella": "Caravella"

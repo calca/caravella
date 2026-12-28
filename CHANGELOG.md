@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
 - `home_widget` 0.11: Android tells a tap on the widget from a reopened app correctly, also after it closed the app.
+- Share & export › download, and the example CSV: the file is saved from the system's "Save as" screen, where you can also change its name or pick a place like Google Drive. A second file with the same name gets a number instead of replacing the first (#917)
 
 ### Fixed
 - PDF report: on a slow connection the map of the expenses was often left out, because one piece that didn't arrive was enough to drop it. A piece that stalls is now asked again, and the map is made even when a few are missing (#918)

@@ -1,11 +1,11 @@
-import 'dart:io';
+import 'dart:convert';
 
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../services/export_file_saver.dart';
 import 'csv_columns_page.dart';
 
 /// The example file's name ("Download the example").
@@ -73,36 +73,13 @@ class CsvIntroPage extends StatelessWidget {
 
   Future<void> _download(BuildContext context) async {
     final gloc = gen.AppLocalizations.of(context);
-    String? dir;
-    try {
-      // Path-based save; pickDirectory() (Uri) is a separate migration.
-      // ignore: deprecated_member_use
-      dir = await FilePicker.getDirectoryPath(
-        dialogTitle: gloc.csv_select_directory_title,
-      );
-    } catch (_) {
-      dir = null;
-    }
-    if (dir == null || !context.mounted) return;
-    try {
-      await File(
-        '$dir/$csvExampleFileName',
-      ).writeAsString(csvImportExample(gloc));
-      if (!context.mounted) return;
-      AppToast.show(
-        context,
-        gloc.file_saved_in(
-          csvExampleFileName,
-          dir.split(Platform.pathSeparator).last,
-        ),
-        type: ToastType.success,
-      );
-    } catch (e) {
-      LoggerService.warning('Example not saved: $e', name: 'import');
-      if (context.mounted) {
-        AppToast.show(context, gloc.csv_save_error, type: ToastType.error);
-      }
-    }
+    await saveExportFile(
+      context,
+      filename: csvExampleFileName,
+      bytes: utf8.encode(csvImportExample(gloc)),
+      mimeType: 'text/csv',
+      errorText: gloc.csv_save_error,
+    );
   }
 
   @override

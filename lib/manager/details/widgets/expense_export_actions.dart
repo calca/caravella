@@ -4,12 +4,13 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
+import '../../../services/export_file_saver.dart';
 import 'export_options_sheet.dart';
 import '../export/ofx_exporter.dart';
 import '../export/csv_exporter.dart';
@@ -38,36 +39,14 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final rootContext = context; // capture for toasts
         final csv = CsvExporter.generate(trip, gloc);
         if (csv.isEmpty) return;
-        final filename = CsvExporter.buildFilename(trip);
-        String? dirPath;
-        try {
-          // Path-based save; pickDirectory() (Uri) is a separate migration.
-          // ignore: deprecated_member_use
-          dirPath = await FilePicker.getDirectoryPath(
-            dialogTitle: gloc.csv_select_directory_title,
-          );
-        } catch (_) {
-          dirPath = null;
-        }
-        if (dirPath == null) return;
-        try {
-          final file = File('$dirPath/$filename');
-          await file.writeAsString(csv);
-          if (!rootContext.mounted) return;
-          final msg = gloc.file_saved_in(
-            filename,
-            dirPath.split(Platform.pathSeparator).last,
-          );
-          AppToast.show(rootContext, msg, type: ToastType.success);
-          nav.pop();
-        } catch (e) {
-          if (!rootContext.mounted) return;
-          AppToast.show(
-            rootContext,
-            gloc.csv_save_error,
-            type: ToastType.error,
-          );
-        }
+        final saved = await saveExportFile(
+          rootContext,
+          filename: CsvExporter.buildFilename(trip),
+          bytes: utf8.encode(csv),
+          mimeType: 'text/csv',
+          errorText: gloc.csv_save_error,
+        );
+        if (saved && rootContext.mounted) nav.pop();
       },
       onShareCsv: () async {
         final gloc = gen.AppLocalizations.of(context);
@@ -93,36 +72,14 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final rootContext = context; // capture for toasts
         final ofx = OfxExporter.generate(trip);
         if (ofx.isEmpty) return;
-        final filename = OfxExporter.buildFilename(trip);
-        String? dirPath;
-        try {
-          // Path-based save; pickDirectory() (Uri) is a separate migration.
-          // ignore: deprecated_member_use
-          dirPath = await FilePicker.getDirectoryPath(
-            dialogTitle: gloc.ofx_select_directory_title,
-          );
-        } catch (_) {
-          dirPath = null;
-        }
-        if (dirPath == null) return;
-        try {
-          final file = File('$dirPath/$filename');
-          await file.writeAsString(ofx);
-          if (!rootContext.mounted) return;
-          final msg = gloc.file_saved_in(
-            filename,
-            dirPath.split(Platform.pathSeparator).last,
-          );
-          AppToast.show(rootContext, msg, type: ToastType.success);
-          nav.pop();
-        } catch (e) {
-          if (!rootContext.mounted) return;
-          AppToast.show(
-            rootContext,
-            gloc.ofx_save_error,
-            type: ToastType.error,
-          );
-        }
+        final saved = await saveExportFile(
+          rootContext,
+          filename: OfxExporter.buildFilename(trip),
+          bytes: utf8.encode(ofx),
+          mimeType: 'application/x-ofx',
+          errorText: gloc.ofx_save_error,
+        );
+        if (saved && rootContext.mounted) nav.pop();
       },
       onShareOfx: () async {
         final nav = Navigator.of(sheetCtx);
@@ -147,36 +104,14 @@ void showExpenseExportOptionsSheet(BuildContext context, ExpenseGroup? trip) {
         final rootContext = context;
         final markdown = MarkdownExporter.generate(trip, gloc);
         if (markdown.isEmpty) return;
-        final filename = MarkdownExporter.buildFilename(trip);
-        String? dirPath;
-        try {
-          // Path-based save; pickDirectory() (Uri) is a separate migration.
-          // ignore: deprecated_member_use
-          dirPath = await FilePicker.getDirectoryPath(
-            dialogTitle: gloc.markdown_select_directory_title,
-          );
-        } catch (_) {
-          dirPath = null;
-        }
-        if (dirPath == null) return;
-        try {
-          final file = File('$dirPath/$filename');
-          await file.writeAsString(markdown);
-          if (!rootContext.mounted) return;
-          final msg = gloc.file_saved_in(
-            filename,
-            dirPath.split(Platform.pathSeparator).last,
-          );
-          AppToast.show(rootContext, msg, type: ToastType.success);
-          nav.pop();
-        } catch (e) {
-          if (!rootContext.mounted) return;
-          AppToast.show(
-            rootContext,
-            gloc.markdown_save_error,
-            type: ToastType.error,
-          );
-        }
+        final saved = await saveExportFile(
+          rootContext,
+          filename: MarkdownExporter.buildFilename(trip),
+          bytes: utf8.encode(markdown),
+          mimeType: 'text/markdown',
+          errorText: gloc.markdown_save_error,
+        );
+        if (saved && rootContext.mounted) nav.pop();
       },
       onShareMarkdown: () async {
         final gloc = gen.AppLocalizations.of(context);
@@ -214,35 +149,22 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
       onSave: (choice) async {
         final gloc = gen.AppLocalizations.of(context);
         final nav = Navigator.of(sheetCtx);
-        String? dirPath;
-        try {
-          // Path-based save; pickDirectory() (Uri) is a separate migration.
-          // ignore: deprecated_member_use
-          dirPath = await FilePicker.getDirectoryPath(
-            dialogTitle: gloc.pdf_select_directory_title,
-          );
-        } catch (_) {
-          dirPath = null;
-        }
-        if (dirPath == null || !context.mounted) return;
-        final filename = PdfReportExporter.buildFilename(choice.report);
         try {
           final (bytes, mapMissing) = await _buildPdf(
             gloc,
             choice,
             TypographyNotifier.of(context)?.font ?? AppFont.caravella,
           );
-          await File('$dirPath/$filename').writeAsBytes(bytes);
           if (!context.mounted) return;
-          AppToast.show(
+          final saved = await saveExportFile(
             context,
-            gloc.file_saved_in(
-              filename,
-              dirPath.split(Platform.pathSeparator).last,
-            ),
-            type: ToastType.success,
+            filename: PdfReportExporter.buildFilename(choice.report),
+            bytes: bytes,
+            mimeType: 'application/pdf',
+            errorText: gloc.pdf_error,
           );
-          if (mapMissing && context.mounted) {
+          if (!saved || !context.mounted) return;
+          if (mapMissing) {
             AppToast.show(
               context,
               gloc.pdf_map_unavailable,
@@ -252,7 +174,7 @@ void showPdfReportSheet(BuildContext context, ExpenseGroup group) {
           nav.pop();
         } catch (e, st) {
           LoggerService.error(
-            'PDF report not saved',
+            'PDF report not made',
             name: 'manager.export',
             error: e,
             stackTrace: st,
