@@ -15,6 +15,12 @@ plugins {
 val enableAndroidWidgetOverride: Boolean? = (project.findProperty("enableAndroidWidget") as? String)?.toBoolean()
     ?: System.getenv("ENABLE_ANDROID_WIDGET")?.toBoolean()
 
+// The smaller APK of the GitHub releases: only this ABI's native libraries
+// (`flutter build apk --target-platform android-arm64 -P apkAbi=arm64-v8a`).
+// Not --split-per-abi, which raises the versionCode: from such an APK Android
+// refuses to go to the universal one of the same version, or to a later one.
+val apkAbi: String? = project.findProperty("apkAbi") as? String
+
 // Release signing key (android/key.properties, written by CI from secrets).
 // Without it — local checkouts, F-Droid — release builds come out unsigned
 // instead of failing on an empty signing config; F-Droid signs the APK itself.
@@ -60,6 +66,14 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    if (apkAbi != null) {
+        packaging {
+            jniLibs.excludes += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+                .filter { it != apkAbi }
+                .map { "lib/$it/**" }
+        }
     }
 
     buildFeatures {
