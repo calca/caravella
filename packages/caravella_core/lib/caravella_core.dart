@@ -57,6 +57,7 @@ export 'services/media/file_picker_service.dart';
 export 'services/media/image_compression_service.dart';
 export 'services/media/location_service_abstraction.dart';
 export 'services/media/photo_metadata.dart';
+export 'services/media/video_metadata.dart';
 
 // Services - Shortcuts
 export 'services/shortcuts/app_shortcuts_service.dart';

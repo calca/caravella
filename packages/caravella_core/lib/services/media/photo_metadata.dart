@@ -7,6 +7,8 @@ import 'package:archive/archive.dart' show getCrc32;
 
 import '../../sync/file_transfer.dart';
 import '../logging/logger_service.dart';
+import 'iso_boxes.dart';
+import 'video_metadata.dart';
 
 /// Takes the hidden data out of a photo (#921): where and when it was
 /// taken, the phone's model, captions, embedded previews.
@@ -34,8 +36,8 @@ class PhotoMetadata {
     return bytes;
   }
 
-  /// Copies [source] to [targetPath], a photo without its metadata; any
-  /// other file (by its name) as it is.
+  /// Copies [source] to [targetPath], a photo without its metadata, a video
+  /// too ([VideoMetadata]); any other file (by its name) as it is.
   static Future<File> copy(File source, String targetPath) async {
     final sourcePath = source.path;
     if (FileTransfer.isPhoto(sourcePath) || FileTransfer.isPhoto(targetPath)) {
@@ -51,6 +53,9 @@ class PhotoMetadata {
           name: 'attachment',
         );
       }
+    }
+    if (FileTransfer.isVideo(sourcePath) || FileTransfer.isVideo(targetPath)) {
+      return VideoMetadata.copy(source, targetPath);
     }
     return source.copy(targetPath);
   }
@@ -215,9 +220,9 @@ class PhotoMetadata {
   /// (it is one of the picture's properties).
   static Uint8List _stripHeif(Uint8List source) {
     final b = Uint8List.fromList(source);
-    final meta = _boxes(b, 0, b.length).where((x) => x.type == 'meta');
+    final meta = isoBoxes(b, 0, b.length).where((x) => x.type == 'meta');
     if (meta.isEmpty) return source;
-    final inner = _boxes(b, meta.first.start + 4, meta.first.end).toList();
+    final inner = isoBoxes(b, meta.first.start + 4, meta.first.end).toList();
     final iinf = inner.where((x) => x.type == 'iinf').firstOrNull;
     final iloc = inner.where((x) => x.type == 'iloc').firstOrNull;
     final idat = inner.where((x) => x.type == 'idat').firstOrNull;
@@ -225,7 +230,7 @@ class PhotoMetadata {
 
     final hidden = <int, String>{};
     final entries = iinf.start + (b[iinf.start] == 0 ? 6 : 8);
-    for (final infe in _boxes(b, entries, iinf.end)) {
+    for (final infe in isoBoxes(b, entries, iinf.end)) {
       final version = b[infe.start];
       if (version < 2) continue;
       final wide = version > 2;
@@ -277,29 +282,6 @@ class PhotoMetadata {
       }
     }
     return b;
-  }
-
-  /// The boxes between [from] and [to]: each one's type and where its
-  /// content starts and ends.
-  static Iterable<({String type, int start, int end})> _boxes(
-    Uint8List b,
-    int from,
-    int to,
-  ) sync* {
-    var i = from;
-    while (i + 8 <= to) {
-      var size = _u32(b, i);
-      var header = 8;
-      if (size == 1) {
-        size = ByteData.sublistView(b).getUint64(i + 8);
-        header = 16;
-      } else if (size == 0) {
-        size = to - i;
-      }
-      if (size < header || i + size > to) return;
-      yield (type: _ascii(b, i + 4, 4), start: i + header, end: i + size);
-      i += size;
-    }
   }
 
   // EXIF ---------------------------------------------------------------

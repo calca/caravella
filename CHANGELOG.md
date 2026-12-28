@@ -11,11 +11,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - For whom: an expense can be split in unequal parts. Under "For whom", beside "Equally": Shares (− and +: 0, ½, 1, 2…), % and Amounts, a line per person with what it comes to. With % and Amounts a line says what is missing or too much, a tap gives the rest to whoever is still without, and Save waits until it adds up. Balances, Settle up, statistics, CSV, Markdown, PDF and backup follow the parts; the list says "by shares". A phone still on 2.7 keeps syncing until such an expense is added, then asks to update Caravella (#878)
 - Several people paying one expense: on the full expense page, "Several people" after "Paid by". Pick two or more and type what each one paid: whoever has no amount gets the rest. Balances credit each one, and the list shows "Anna and Marco". Money in works the same with "Received by" (#879)
 - Import from a Splitwise export: an expense with unequal shares or several payers stays one expense, with its total (it became one per person). The file doesn't say how much each of several payers put in: that part is an estimate, total and balances are right
-- Photos you add (attachments, receipts, group covers) are saved without the hidden data the camera writes in them: where and when they were taken, the phone's model. The picture's quality doesn't change, and it still shows the right way up. Photos added before are cleaned when they leave the phone: shared, synced, in a backup or in the PDF report. Videos are not covered (#921)
+- Photos you add (attachments, receipts, group covers) are saved without the hidden data the camera writes in them: where and when they were taken, the phone's model. The picture's quality doesn't change, and it still shows the right way up. Photos added before are cleaned when they leave the phone: shared, synced, in a backup or in the PDF report (#921)
+- Videos too (MP4, MOV, 3GP): the place, the date, the phone's model and the track of positions some cameras record are taken out when you add one, without compressing it again; videos added before are cleaned when you share them
 
 ### Changed
 - Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
 - `home_widget` 0.11: Android tells a tap on the widget from a reopened app correctly, also after it closed the app.
+
+### Fixed
+- PDF report: on a slow connection the map of the expenses was often left out, because one piece that didn't arrive was enough to drop it. A piece that stalls is now asked again, and the map is made even when a few are missing (#918)
 
 ## [2.7.1] - 2026-12-21
 
