@@ -49,7 +49,7 @@ void main() {
         home: ExpenseFormPage(
           group: group,
           initialExpense: expense,
-          onExpenseSaved: (_) {},
+          onExpenseSaved: (_, _) {},
           onCategoryAdded: (_) {},
         ),
       ),

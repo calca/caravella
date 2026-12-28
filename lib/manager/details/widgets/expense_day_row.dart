@@ -28,6 +28,9 @@ class ExpenseDayRow extends StatelessWidget {
   /// How the group usually splits: the row only says when it isn't so.
   final GroupSplit? usualSplit;
 
+  /// Whether it is one that repeats (#602): a small mark says so.
+  final bool repeats;
+
   const ExpenseDayRow({
     super.key,
     required this.expense,
@@ -37,6 +40,7 @@ class ExpenseDayRow extends StatelessWidget {
     this.showMonth = false,
     this.participants = const [],
     this.usualSplit,
+    this.repeats = false,
   });
 
   @override
@@ -77,6 +81,7 @@ class ExpenseDayRow extends StatelessWidget {
       label: [
         title,
         subtitle,
+        if (repeats) gloc.repeat_title,
         DateFormat.MMMMEEEEd(locale).format(date),
         CurrencyDisplay.formatEntryText(
           expense.amount ?? 0,
@@ -147,12 +152,26 @@ class ExpenseDayRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    HighlightedText(
-                      text: subtitle,
-                      query: highlightQuery ?? '',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: s.onSurfaceVariant,
-                      ),
+                    Row(
+                      children: [
+                        if (repeats) ...[
+                          Icon(
+                            Icons.repeat_rounded,
+                            size: 14,
+                            color: s.primary,
+                          ),
+                          const SizedBox(width: 4),
+                        ],
+                        Flexible(
+                          child: HighlightedText(
+                            text: subtitle,
+                            query: highlightQuery ?? '',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: s.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

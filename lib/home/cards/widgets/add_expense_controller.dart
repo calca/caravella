@@ -289,7 +289,7 @@ class AddExpenseController {
           group: currentGroup,
           initialExpense: partialExpense,
           autofocusAmount: !fromSheet,
-          onExpenseSaved: (expense) async {
+          onExpenseSaved: (expense, repeat) async {
             final expenseWithId = expense.copyWith(
               id: DateTime.now().millisecondsSinceEpoch.toString(),
             );
@@ -297,6 +297,7 @@ class AddExpenseController {
             await ExpenseGroupStorageV2.addExpenseToGroup(
               currentGroup.id,
               expenseWithId,
+              repeat: repeat,
             );
 
             await groupNotifier.refreshGroup();

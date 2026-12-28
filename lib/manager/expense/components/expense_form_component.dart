@@ -289,6 +289,8 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
                 onMoreDetails: _isQuickAdd ? _orchestrator.expand : null,
                 participants: _lifecycleManager.participants,
                 currency: widget.config.currency ?? '',
+                repeatGroup: widget.config.repeatGroup,
+                expense: widget.config.initialExpense,
               ),
             ),
             if (widget.config.showActionsRow) ...[

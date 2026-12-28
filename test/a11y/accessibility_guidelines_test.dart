@@ -129,7 +129,7 @@ final _screens =
         () => ExpenseFormPage(
           group: _group,
           initialExpense: _group.expenses.first,
-          onExpenseSaved: (_) {},
+          onExpenseSaved: (_, _) {},
           onCategoryAdded: (_) {},
         ),
         null,
@@ -141,7 +141,7 @@ final _screens =
       'expense form (new)': (
         () => ExpenseFormPage(
           group: _group,
-          onExpenseSaved: (_) {},
+          onExpenseSaved: (_, _) {},
           onCategoryAdded: (_) {},
         ),
         null,

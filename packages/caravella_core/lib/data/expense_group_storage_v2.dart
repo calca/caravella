@@ -6,6 +6,7 @@ import '../model/settle_payment.dart';
 import '../model/payout.dart';
 import '../model/group_budget.dart';
 import '../model/group_split.dart';
+import '../model/recurring_expense.dart';
 import '../model/expense_details.dart';
 import '../model/expense_participant.dart';
 import '../model/expense_category.dart';
@@ -280,11 +281,78 @@ class ExpenseGroupStorageV2 {
     return result.unwrapOr([]);
   }
 
-  /// Adds a new expense to an existing expense group
+  /// Adds the expenses that repeat (#602) due by now; returns how many per
+  /// group, empty when there were none.
+  static Future<Map<String, int>> addDueExpenses([DateTime? now]) async {
+    final result = await _repository.addDueExpenses(now ?? DateTime.now());
+    if (result.isFailure) {
+      LoggerService.warning(
+        'Failed to add the expenses that repeat: ${result.error}',
+        name: 'storage',
+      );
+    }
+    return result.unwrapOr(const {});
+  }
+
+  /// Stops the rule [ruleId] of [groupId]: the expenses it added stay.
+  static Future<bool> stopRecurring(String groupId, String ruleId) async {
+    final current = await getTripById(groupId);
+    if (current == null) return false;
+    final at = DateTime.now().millisecondsSinceEpoch;
+    final result = await _repository.saveGroup(
+      current.copyWith(
+        recurring: [
+          for (final r in current.recurring) r.id == ruleId ? r.stopped(at) : r,
+        ],
+      ),
+    );
+    if (result.isFailure) {
+      LoggerService.warning(
+        'Failed to stop an expense that repeats: ${result.error}',
+        name: 'storage',
+      );
+    }
+    return result.isSuccess;
+  }
+
+  /// Puts back the rules of [before] that archiving [before] stopped: Undo.
+  static Future<void> restoreRecurring(ExpenseGroup before) async {
+    final rules = {
+      for (final r in before.activeRecurring)
+        r.id: r.copyWith(changedAt: DateTime.now().millisecondsSinceEpoch),
+    };
+    if (rules.isEmpty) return;
+    final current = await getTripById(before.id);
+    if (current == null) return;
+    final result = await _repository.saveGroup(
+      current.copyWith(
+        recurring: [for (final r in current.recurring) rules[r.id] ?? r],
+      ),
+    );
+    if (result.isFailure) {
+      LoggerService.warning(
+        'Failed to put back the expenses that repeat: ${result.error}',
+        name: 'storage',
+      );
+    }
+  }
+
+  /// The rules of [group] once [expense] is saved with [repeat] (#602).
+  static List<RecurringExpense> _recurring(
+    ExpenseGroup group,
+    ExpenseDetails expense,
+    RepeatEdit? repeat,
+  ) => repeat == null
+      ? group.recurring
+      : RecurringExpense.applied(group, expense, repeat, now: DateTime.now());
+
+  /// Adds a new expense to an existing expense group, repeating as [repeat]
+  /// says (#602; null: it doesn't).
   static Future<void> addExpenseToGroup(
     String groupId,
-    ExpenseDetails expense,
-  ) async {
+    ExpenseDetails expense, {
+    RepeatEdit? repeat,
+  }) async {
     final groupResult = await _repository.getGroupById(groupId);
     if (groupResult.isFailure) {
       LoggerService.warning(
@@ -310,7 +378,10 @@ class ExpenseGroupStorageV2 {
     );
     final updatedExpenses = List<ExpenseDetails>.from(group.expenses)
       ..add(stampedExpense);
-    final updatedGroup = group.copyWith(expenses: updatedExpenses);
+    final updatedGroup = group.copyWith(
+      expenses: updatedExpenses,
+      recurring: _recurring(group, stampedExpense, repeat),
+    );
 
     final saveResult = await _repository.saveGroup(updatedGroup);
     if (saveResult.isFailure) {
@@ -343,7 +414,7 @@ class ExpenseGroupStorageV2 {
   ]) async {
     final group = hintGroup ?? (await getTripById(groupId));
     if (group == null) return false;
-    return group.expenses.any((e) => e.dependsOn(participantId));
+    return group.dependsOn(participantId);
   }
 
   /// Returns true if the category with [categoryId] is referenced by any
@@ -356,7 +427,7 @@ class ExpenseGroupStorageV2 {
   ]) async {
     final group = hintGroup ?? (await getTripById(groupId));
     if (group == null) return false;
-    return group.expenses.any((e) => e.category.id == categoryId);
+    return group.usesCategory(categoryId);
   }
 
   /// Removes a participant from the group's participants list only if it's
@@ -371,8 +442,7 @@ class ExpenseGroupStorageV2 {
     if (group == null) return false;
 
     // If the participant is still referenced by any expense, do not remove.
-    final isAssigned = group.expenses.any((e) => e.dependsOn(participantId));
-    if (isAssigned) return false;
+    if (group.dependsOn(participantId)) return false;
 
     final updatedParticipants = group.participants
         .where((p) => p.id != participantId)
@@ -389,11 +459,13 @@ class ExpenseGroupStorageV2 {
     return true;
   }
 
-  /// Updates an existing expense in an expense group
+  /// Updates an existing expense in an expense group. [repeat] changes how
+  /// it repeats (#602); null leaves that as it is.
   static Future<void> updateExpenseToGroup(
     String groupId,
-    ExpenseDetails updatedExpense,
-  ) async {
+    ExpenseDetails updatedExpense, {
+    RepeatEdit? repeat,
+  }) async {
     final groupResult = await _repository.getGroupById(groupId);
     if (groupResult.isFailure) {
       LoggerService.warning(
@@ -435,7 +507,10 @@ class ExpenseGroupStorageV2 {
     final updatedExpenses = List<ExpenseDetails>.from(group.expenses);
     updatedExpenses[expenseIndex] = stampedExpense;
 
-    final updatedGroup = group.copyWith(expenses: updatedExpenses);
+    final updatedGroup = group.copyWith(
+      expenses: updatedExpenses,
+      recurring: _recurring(group, stampedExpense, repeat),
+    );
 
     final saveResult = await _repository.saveGroup(updatedGroup);
     if (saveResult.isFailure) {
@@ -568,8 +643,7 @@ class ExpenseGroupStorageV2 {
     final group = hintGroup ?? (await getTripById(groupId));
     if (group == null) return false;
 
-    final isAssigned = group.expenses.any((e) => e.category.id == categoryId);
-    if (isAssigned) return false;
+    if (group.usesCategory(categoryId)) return false;
 
     final updatedCategories = group.categories
         .where((c) => c.id != categoryId)

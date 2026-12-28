@@ -6,6 +6,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:provider/provider.dart';
 
 import '../manager/details/pages/expense_group_detail_page.dart';
+import '../services/notification_manager.dart';
 import '../sync/sync_activity.dart';
 import '../sync/sync_settings_screen.dart';
 
@@ -24,7 +25,8 @@ enum AppTab { home, groups }
 ///
 /// It also announces groups shared with this device by another one
 /// ([SyncActivity.takeReceived]), and a group taken off it or this phone
-/// forgotten by another one ([SyncActivity.takeNotices]), with a toast.
+/// forgotten by another one ([SyncActivity.takeNotices]), with a toast. And
+/// it adds the expenses that repeat (#602) when the app opens or comes back.
 class AppShell extends StatefulWidget {
   final Widget home;
   final Widget groups;
@@ -35,11 +37,68 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   final ValueNotifier<AppTab> _tab = ValueNotifier(AppTab.home);
   final Map<AppTab, FloatingNavAction?> _actions = {};
   bool _navVisible = true;
   SyncActivity? _syncActivity;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _addDueExpenses());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _addDueExpenses();
+  }
+
+  bool _addingDue = false;
+
+  /// "2 repeating expenses added · Open", when some were due.
+  Future<void> _addDueExpenses() async {
+    if (_addingDue) return;
+    _addingDue = true;
+    final Map<String, int> added;
+    try {
+      added = await ExpenseGroupStorageV2.addDueExpenses();
+    } finally {
+      _addingDue = false;
+    }
+    if (added.isEmpty || !mounted) return;
+    try {
+      final groups = context.read<ExpenseGroupNotifier>();
+      // The one open, too.
+      await groups.refreshGroup();
+      added.keys.forEach(groups.notifyGroupUpdated);
+    } on ProviderNotFoundException {
+      // Widget tests without the app's providers.
+    }
+    final only = added.length == 1
+        ? await ExpenseGroupStorageV2.getTripById(added.keys.single)
+        : null;
+    if (!mounted) return;
+    final gloc = gen.AppLocalizations.of(context);
+    AppToast.show(
+      context,
+      gloc.repeat_added(added.values.fold(0, (a, b) => a + b)),
+      type: ToastType.success,
+      icon: Icons.repeat_rounded,
+      actionLabel: only == null ? null : gloc.toast_open,
+      onAction: only == null
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ExpenseGroupDetailPage(trip: only),
+              ),
+            ),
+    );
+    for (final id in added.keys) {
+      await NotificationManager().updateNotificationForGroupById(id, gloc);
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -195,6 +254,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _syncActivity?.removeListener(_announceReceived);
     _tab.dispose();
     super.dispose();

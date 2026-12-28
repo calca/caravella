@@ -17,6 +17,10 @@ class ExpenseFormConfig {
   final Function(String) onCategoryAdded;
   final Function(String)? onParticipantAdded;
   final VoidCallback? onDelete;
+
+  /// Called right before [onExpenseAdded] with how the expense repeats
+  /// (#602), null when that didn't change.
+  final void Function(RepeatEdit?)? onRepeatSaved;
   final void Function(ExpenseFormState)? onExpand;
   final void Function(bool)? onFormValidityChanged;
   final void Function(VoidCallback?)? onSaveCallbackChanged;
@@ -69,6 +73,10 @@ class ExpenseFormConfig {
   /// How the group usually splits its expenses: a new one starts from it
   /// (#878); null for equally.
   final GroupSplit? defaultSplit;
+
+  /// The group, where an expense can be made to repeat (#602); null where
+  /// it can't (the quick-add sheet).
+  final ExpenseGroup? repeatGroup;
   final DateTime? tripStartDate;
   final DateTime? tripEndDate;
   final String? newlyAddedCategory;
@@ -92,6 +100,7 @@ class ExpenseFormConfig {
     required this.onCategoryAdded,
     this.onParticipantAdded,
     this.onDelete,
+    this.onRepeatSaved,
     this.onExpand,
     this.onFormValidityChanged,
     this.onSaveCallbackChanged,
@@ -116,6 +125,7 @@ class ExpenseFormConfig {
     this.secondCurrency,
     this.startInSecondCurrency = false,
     this.defaultSplit,
+    this.repeatGroup,
     this.tripStartDate,
     this.tripEndDate,
     this.newlyAddedCategory,
@@ -222,6 +232,10 @@ class ExpenseFormConfig {
       isReadOnly: isReadOnly,
     );
   }
+
+  /// How the expense being edited repeats now; null when it doesn't.
+  RecurringExpense? get recurring =>
+      isEditMode ? repeatGroup?.recurringOf(initialExpense!.id) : null;
 
   bool get isEditMode =>
       initialExpense?.id != null && initialExpense!.id.isNotEmpty;

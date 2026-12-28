@@ -30,6 +30,9 @@ class ExpenseSearchPage extends StatefulWidget {
   /// How the group usually splits (#878).
   final GroupSplit? usualSplit;
 
+  /// The ids of the expenses that repeat (#602), marked in the list.
+  final Set<String> repeatingIds;
+
   const ExpenseSearchPage({
     super.key,
     required this.expenses,
@@ -39,6 +42,7 @@ class ExpenseSearchPage extends StatefulWidget {
     required this.groupName,
     required this.onExpenseTap,
     this.usualSplit,
+    this.repeatingIds = const {},
   });
 
   /// Opens the search page and returns the tapped expense (if any).
@@ -51,6 +55,7 @@ class ExpenseSearchPage extends StatefulWidget {
     required String groupName,
     required void Function(ExpenseDetails) onExpenseTap,
     GroupSplit? usualSplit,
+    Set<String> repeatingIds = const {},
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute(
@@ -62,6 +67,7 @@ class ExpenseSearchPage extends StatefulWidget {
           groupName: groupName,
           onExpenseTap: onExpenseTap,
           usualSplit: usualSplit,
+          repeatingIds: repeatingIds,
         ),
       ),
     );
@@ -585,6 +591,7 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
       showMonth: true,
       participants: widget.participants,
       usualSplit: widget.usualSplit,
+      repeats: widget.repeatingIds.contains(expense.id),
       highlightQuery: _searchQuery.trim().isEmpty ? null : _searchQuery,
       onTap: () {
         _unfocus();

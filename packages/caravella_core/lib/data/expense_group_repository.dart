@@ -103,6 +103,10 @@ abstract class IExpenseGroupRepository {
     ExpenseLocation location,
   );
 
+  /// Adds the expenses that repeat (#602) due up to [now] to the groups in
+  /// use; returns how many per group, empty when there were none.
+  Future<StorageResult<Map<String, int>>> addDueExpenses(DateTime now);
+
   /// Validates that a group is consistent and valid
   StorageResult<void> validateGroup(ExpenseGroup group);
 

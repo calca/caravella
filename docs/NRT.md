@@ -123,6 +123,7 @@ Then uninstall and go on with the rc's own APK, as in the setup.
 | 6.5 | Record a payment (last row): pick who gives, to whom, an amount | The giver isn't offered as receiver; Save is off until all is set. Saved, it is among the payments made, and only those two balances move. Nothing in the expense list, totals or statistics |
 | 6.6 | New expense: Pizza 12 €, paid by Anna; More details, tap "Split among everyone", tap Luca | "For whom" opens under the details, in the same page, with Luca chosen and "12.00 € for Luca"; "Paid by Anna" without a per-person amount. Saved: the list says "Anna · Food · for Luca"; in Balances Luca owes Anna 12 € more, no one else moves; the "Share per person" card is gone |
 | 6.7 | The same group synced with a phone still on 2.5 | Before the Pizza, syncing works as usual. After it, the 2.5 phone says to update Caravella and keeps its data; once updated, it gets the Pizza "for Luca" |
+| 6.8 | Open an expense, "Repeat" › Month, save. Move the phone's date two months ahead and reopen the app; then change the amount of the last one | Two expenses with their own day and the repeat mark, a notice says so, reopening adds no more. Saving asks "Only this one" or "This and the next ones". "Never" stops it: Group settings › Repeating expenses lists it as ended |
 
 ## 7. Statistics
 

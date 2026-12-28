@@ -32,6 +32,10 @@ class ExpenseFormState {
   /// Money in (#877): [amount] is typed positive and saved negative.
   final bool income;
 
+  /// How often it repeats (#602), null for never, and its last day.
+  final RepeatEvery? repeat;
+  final DateTime? repeatUntil;
+
   // UI state
   final bool isDirty;
   final bool isExpanded;
@@ -58,6 +62,8 @@ class ExpenseFormState {
     this.payers,
     this.entryCurrency,
     this.income = false,
+    this.repeat,
+    this.repeatUntil,
     this.isDirty = false,
     this.isExpanded = false,
     this.isRetrievingLocation = false,
@@ -173,8 +179,9 @@ class ExpenseFormState {
   // Factory for creating state from existing expense
   factory ExpenseFormState.fromExpense(
     ExpenseDetails expense,
-    List<ExpenseCategory> categories,
-  ) {
+    List<ExpenseCategory> categories, {
+    RecurringExpense? recurring,
+  }) {
     final typed =
         ((expense.original?.amount ?? expense.amount?.abs() ?? 0) * 100)
             .round();
@@ -191,6 +198,8 @@ class ExpenseFormState {
       amount: expense.original?.amount ?? expense.amount?.abs(),
       entryCurrency: expense.original?.currency,
       income: expense.isIncome,
+      repeat: recurring?.every,
+      repeatUntil: recurring?.until,
       paidBy: expense.paidBy,
       date: expense.date,
       location: expense.location,
@@ -228,6 +237,8 @@ class ExpenseFormState {
     Object? payers = _notProvided,
     Object? entryCurrency = _notProvided,
     bool? income,
+    Object? repeat = _notProvided,
+    Object? repeatUntil = _notProvided,
     bool? isDirty,
     bool? isExpanded,
     bool? isRetrievingLocation,
@@ -255,6 +266,10 @@ class ExpenseFormState {
           ? this.entryCurrency
           : entryCurrency as SecondCurrency?,
       income: income ?? this.income,
+      repeat: repeat == _notProvided ? this.repeat : repeat as RepeatEvery?,
+      repeatUntil: repeatUntil == _notProvided
+          ? this.repeatUntil
+          : repeatUntil as DateTime?,
       isDirty: isDirty ?? this.isDirty,
       isExpanded: isExpanded ?? this.isExpanded,
       isRetrievingLocation: isRetrievingLocation ?? this.isRetrievingLocation,

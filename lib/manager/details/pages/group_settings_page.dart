@@ -9,6 +9,7 @@ import '../../group/pages/expense_group_general_page.dart';
 import '../../group/pages/expense_group_participants_page.dart';
 import '../../group/pages/expense_group_categories_page.dart';
 import '../../group/pages/expense_group_split_page.dart';
+import '../../group/pages/expense_group_recurring_page.dart';
 import '../../group/pages/expense_group_other_page.dart';
 import '../../group/pages/expense_group_sync_page.dart';
 import '../../group/group_edit_mode.dart';
@@ -115,6 +116,15 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
                     _ => gloc.split_mode_equal,
                   },
                   onTap: () => _openSplitPage(context),
+                ),
+              if (trip.recurring.isNotEmpty)
+                SettingsTile(
+                  icon: Icons.repeat_rounded,
+                  title: gloc.repeat_page_title,
+                  subtitle: gloc.repeat_active_count(
+                    trip.activeRecurring.length,
+                  ),
+                  onTap: () => _openRecurringPage(context),
                 ),
               SettingsTile(
                 icon: Icons.savings_outlined,
@@ -267,6 +277,19 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
     widget.onGroupUpdated?.call();
   }
 
+  Future<void> _openRecurringPage(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExpenseGroupRecurringPage(
+          trip: _currentTrip,
+          onChanged: widget.onGroupUpdated,
+        ),
+      ),
+    );
+    final updated = await ExpenseGroupStorageV2.getTripById(_currentTrip.id);
+    if (updated != null && mounted) setState(() => _currentTrip = updated);
+  }
+
   Future<void> _openCategoriesPage(BuildContext context) async {
     final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
@@ -338,18 +361,24 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
   }
 
   /// Archives or unarchives the group, then says so with Undo (which
-  /// switches it back, without a second toast).
+  /// switches it back, without a second toast; [undoing] an archive also
+  /// puts back the expenses that repeated in it).
   Future<void> _handleArchiveToggle(
     BuildContext context, {
     bool announce = true,
+    ExpenseGroup? undoing,
   }) async {
     final gloc = gen.AppLocalizations.of(context);
     final groupNotifier = Provider.of<ExpenseGroupNotifier>(
       context,
       listen: false,
     );
-    final newArchivedState = !_currentTrip.archived;
-    await groupNotifier.updateGroupArchive(_currentTrip.id, newArchivedState);
+    final before = _currentTrip;
+    final newArchivedState = !before.archived;
+    await groupNotifier.updateGroupArchive(before.id, newArchivedState);
+    if (undoing != null && !newArchivedState) {
+      await ExpenseGroupStorageV2.restoreRecurring(undoing);
+    }
 
     if (!mounted) return;
 
@@ -369,11 +398,19 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       AppToast.show(
         context,
         newArchivedState
-            ? gloc.group_archived_toast(title)
+            ? before.activeRecurring.isEmpty
+                  ? gloc.group_archived_toast(title)
+                  : gloc.group_archived_repeat_toast(title)
             : gloc.group_unarchived_toast(title),
         actionLabel: gloc.undo,
         onAction: () {
-          if (mounted) _handleArchiveToggle(this.context, announce: false);
+          if (mounted) {
+            _handleArchiveToggle(
+              this.context,
+              announce: false,
+              undoing: before,
+            );
+          }
         },
       );
     }

@@ -6956,6 +6956,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'equally'**
   String get split_equal_lower;
+
+  /// Expense form: dashed pill that makes the expense repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeat_pill;
+
+  /// Expense form row: the expense repeats; also said after a repeating expense in the list
+  ///
+  /// In en, this message translates to:
+  /// **'Repeats'**
+  String get repeat_title;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get repeat_never;
+
+  /// Segment after 'Repeats': every week
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get repeat_week;
+
+  /// Segment after 'Repeats': every month
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get repeat_month;
+
+  /// Segment after 'Repeats': every year
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get repeat_year;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every week'**
+  String get repeat_every_week;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every month'**
+  String get repeat_every_month;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every year'**
+  String get repeat_every_year;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every week, on {day}'**
+  String repeat_every_week_on(String day);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every month, on day {day}'**
+  String repeat_every_month_on(int day);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Every year, on {date}'**
+  String repeat_every_year_on(String date);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'next: {date}'**
+  String repeat_next(String date);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Until'**
+  String get repeat_until;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String repeat_until_day(String date);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'No end'**
+  String get repeat_no_end;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'no more to add'**
+  String get repeat_none_next;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn’t repeat any more'**
+  String get repeat_never_title;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'No more will be added. Those already in the list stay.'**
+  String get repeat_stopped_hint;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to change?'**
+  String get repeat_change_title;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Only this one'**
+  String get repeat_only_this;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'This and the next ones'**
+  String get repeat_this_and_next;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'The next ones stay as they were'**
+  String get repeat_next_stay;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'The next ones stay at {amount}'**
+  String repeat_next_stay_amount(String amount);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'The next ones change too. Those already added stay as they are'**
+  String get repeat_next_change;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from {date}. Those already added stay as they are'**
+  String repeat_next_change_amount(String amount, String date);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating expenses'**
+  String get repeat_page_title;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'They are added by themselves when you open the app.'**
+  String get repeat_page_hint;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{None active} other{{count} active}}'**
+  String repeat_active_count(int count);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get repeat_ended;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'ended {date}'**
+  String repeat_ended_on(String date);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 repeating expense added} other{{count} repeating expenses added}}'**
+  String repeat_added(int count);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get repeat_stop;
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Stop “{name}”?'**
+  String repeat_stop_title(String name);
+
+  /// Expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'Is in an expense that repeats, so can’t be deleted'**
+  String get cannot_delete_participant_repeat;
+
+  /// Toast after archiving a group with expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” archived. Its repeating expenses stop'**
+  String group_archived_repeat_toast(String title);
 }
 
 class _AppLocalizationsDelegate

@@ -130,6 +130,7 @@ class ExpenseFormLifecycleManager with WidgetsBindingObserver {
       return ExpenseFormState.fromExpense(
         config.initialExpense!,
         config.categories,
+        recurring: config.recurring,
       );
     }
     return ExpenseFormState.initial(

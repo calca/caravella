@@ -6,6 +6,7 @@ import 'expense_group_type.dart';
 import 'group_budget.dart';
 import 'group_split.dart';
 import 'payout.dart';
+import 'recurring_expense.dart';
 import 'second_currency.dart';
 import 'settle_payment.dart';
 
@@ -52,6 +53,9 @@ class ExpenseGroup {
   /// How new expenses start split (#878); null for equally among everyone.
   final GroupSplit? defaultSplit;
 
+  /// The expenses that repeat (#602), the ones that ended included.
+  final List<RecurringExpense> recurring;
+
   ExpenseGroup({
     required this.title,
     required this.expenses,
@@ -76,6 +80,7 @@ class ExpenseGroup {
     this.currencyCode,
     this.payouts = const {},
     this.defaultSplit,
+    this.recurring = const [],
   }) : timestamp = timestamp ?? DateTime.now(),
        id = id ?? const Uuid().v4();
 
@@ -126,6 +131,7 @@ class ExpenseGroup {
       currencyCode: json['currencyCode'] as String?,
       payouts: payoutsFromJson(json['payouts']),
       defaultSplit: GroupSplit.fromJson(json['defaultSplit']),
+      recurring: RecurringExpense.listFromJson(json['recurring']),
     );
   }
 
@@ -155,7 +161,48 @@ class ExpenseGroup {
     // before 2.7, which doesn't know them (see ConflictResolver).
     'payouts': payoutsToJson(payouts),
     if (defaultSplit != null) 'defaultSplit': defaultSplit!.toJson(),
+    if (recurring.isNotEmpty)
+      'recurring': [for (final r in recurring) r.toJson()],
   };
+
+  /// The rule [expenseId] repeats with (#602); null when it doesn't, or not
+  /// any more. One set on that expense comes before the one that added it.
+  RecurringExpense? recurringOf(String expenseId) {
+    final rules = activeRecurring;
+    return rules.where((r) => r.firstId == expenseId).firstOrNull ??
+        rules.where((r) => r.expenseIds.contains(expenseId)).firstOrNull;
+  }
+
+  /// The rules that will still add expenses. Of two set on the same expense
+  /// (on two phones) only the newer counts.
+  late final List<RecurringExpense> activeRecurring = [
+    for (final r in recurring)
+      if (r.isActive &&
+          !recurring.any(
+            (o) =>
+                o.firstId == r.firstId &&
+                o.id != r.id &&
+                (o.changedAt > r.changedAt ||
+                    (o.changedAt == r.changedAt && o.id.compareTo(r.id) > 0)),
+          ))
+        r,
+  ];
+
+  /// The ids of the expenses that repeat, to mark them in a list.
+  late final Set<String> repeatingIds = {
+    for (final r in activeRecurring) ...r.expenseIds,
+  };
+
+  /// Whether [participantId] can't leave the group: an expense, or one that
+  /// repeats, depends on them.
+  bool dependsOn(String participantId) =>
+      expenses.any((e) => e.dependsOn(participantId)) ||
+      activeRecurring.any((r) => r.template.dependsOn(participantId));
+
+  /// Whether [categoryId] is of an expense, or of one that repeats.
+  bool usesCategory(String categoryId) =>
+      expenses.any((e) => e.category.id == categoryId) ||
+      activeRecurring.any((r) => r.template.category.id == categoryId);
 
   /// How [participantId] gets paid; empty when they haven't said.
   List<Payout> payoutsOf(String participantId) =>
@@ -186,6 +233,7 @@ class ExpenseGroup {
     Object? currencyCode = _notProvided,
     Map<String, List<Payout>>? payouts,
     Object? defaultSplit = _notProvided,
+    List<RecurringExpense>? recurring,
   }) {
     return ExpenseGroup(
       id: id ?? this.id,
@@ -220,6 +268,7 @@ class ExpenseGroup {
       defaultSplit: defaultSplit == _notProvided
           ? this.defaultSplit
           : defaultSplit as GroupSplit?,
+      recurring: recurring ?? this.recurring,
     );
   }
 

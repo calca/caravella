@@ -33,7 +33,8 @@ Future<void> createSqliteSchema(Database db) async {
       budget_period TEXT,
       second_currency TEXT,
       payouts TEXT,
-      default_split TEXT
+      default_split TEXT,
+      recurring TEXT
     )
   ''');
 
