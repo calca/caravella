@@ -20,7 +20,9 @@ import '../../../sync/sync_activity.dart';
 class ExpenseFormPage extends StatefulWidget {
   final ExpenseGroup group;
   final ExpenseDetails? initialExpense;
-  final void Function(ExpenseDetails) onExpenseSaved;
+
+  /// The expense, and how it repeats from now on (#602; null: as it did).
+  final void Function(ExpenseDetails, RepeatEdit?) onExpenseSaved;
   final void Function(String) onCategoryAdded;
   final void Function(String)? onParticipantAdded;
   final VoidCallback? onDelete;
@@ -50,6 +52,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
   VoidCallback? _scanCallback;
   VoidCallback? _scanFromGalleryCallback;
   bool _income = false;
+  RepeatEdit? _repeat;
 
   /// The page's scroll: the form scrolls a focused field (the note, all of
   /// it) above the keyboard and the Save bar.
@@ -416,7 +419,10 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           startInSecondCurrency:
                               widget.group.lastExpenseInSecondCurrency,
                           autoLocationEnabled: widget.group.autoLocationEnabled,
-                          onExpenseAdded: widget.onExpenseSaved,
+                          repeatGroup: widget.group,
+                          onRepeatSaved: (edit) => _repeat = edit,
+                          onExpenseAdded: (expense) =>
+                              widget.onExpenseSaved(expense, _repeat),
                           onCategoryAdded: widget.onCategoryAdded,
                           onParticipantAdded: widget.onParticipantAdded,
                           onDelete: widget.onDelete,

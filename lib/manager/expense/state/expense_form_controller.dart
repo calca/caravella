@@ -288,6 +288,18 @@ class ExpenseFormController extends ChangeNotifier {
     );
   }
 
+  /// How often the expense repeats (#602), null for never.
+  void updateRepeat(RepeatEvery? every, DateTime? until) {
+    if (every == _state.repeat && until == _state.repeatUntil) return;
+    _updateState(
+      _state.copyWith(
+        repeat: every,
+        repeatUntil: every == null ? null : until,
+        isDirty: !_isInitializing,
+      ),
+    );
+  }
+
   void updateDate(DateTime date) {
     _updateState(_state.copyWith(date: date, isDirty: !_isInitializing));
   }

@@ -33,7 +33,11 @@ class ParticipantsEditor extends StatelessWidget {
             (state.originalGroup?.expenses ?? const <ExpenseDetails>[])
                 .where((e) => e.dependsOn(id))
                 .length;
-        return parts == 0 ? null : loc.cannot_delete_participant_split(parts);
+        if (parts > 0) return loc.cannot_delete_participant_split(parts);
+        // Or in one that repeats (#602).
+        return state.originalGroup?.dependsOn(id) ?? false
+            ? loc.cannot_delete_participant_repeat
+            : null;
       },
     );
   }

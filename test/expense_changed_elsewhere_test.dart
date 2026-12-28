@@ -89,7 +89,7 @@ void main() {
                     builder: (_) => ExpenseFormPage(
                       group: group,
                       initialExpense: group.expenses.single,
-                      onExpenseSaved: (_) {},
+                      onExpenseSaved: (_, _) {},
                       onCategoryAdded: (_) {},
                     ),
                   ),

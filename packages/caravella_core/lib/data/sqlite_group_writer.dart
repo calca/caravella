@@ -97,6 +97,9 @@ class SqliteGroupWriter {
   /// The `groups` columns that are not the group's own fields: sync
   /// bookkeeping, `timestamp` (when the group was last used) and this
   /// phone's own switches (its pin, notification, sharing, automatic place).
+  /// And the expenses that repeat (#602), which sync merges one by one:
+  /// opening the app adds the ones due, and that alone must not make this
+  /// phone's name or budget the newer ones.
   static const _notMetadata = {
     'pinned',
     'device_id',
@@ -108,6 +111,7 @@ class SqliteGroupWriter {
     'notification_enabled',
     'sync_enabled',
     'auto_location_enabled',
+    'recurring',
   };
 
   /// Whether saving [group] as [row] over the stored row [old] changes the

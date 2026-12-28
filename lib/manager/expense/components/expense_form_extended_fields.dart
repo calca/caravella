@@ -10,6 +10,7 @@ import '../widgets/note_input_widget.dart';
 import '../widgets/split_editor.dart';
 import '../widgets/split_row.dart';
 import '../widgets/detail_row.dart';
+import '../widgets/repeat_row.dart';
 import '../widgets/attachment_input_widget.dart';
 import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
@@ -43,6 +44,11 @@ class ExpenseFormExtendedFields extends StatefulWidget {
   final List<ExpenseParticipant> participants;
   final String currency;
 
+  /// The group, when the expense can be made to repeat (#602), and the
+  /// expense being edited.
+  final ExpenseGroup? repeatGroup;
+  final ExpenseDetails? expense;
+
   const ExpenseFormExtendedFields({
     super.key,
     required this.controller,
@@ -57,6 +63,8 @@ class ExpenseFormExtendedFields extends StatefulWidget {
     this.onMoreDetails,
     this.participants = const [],
     this.currency = '',
+    this.repeatGroup,
+    this.expense,
   });
 
   @override
@@ -71,7 +79,41 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
   /// The split's row shows the people to pick (not its summary).
   bool _splitEditing = false;
 
+  bool _repeatEditing = false;
+
   ExpenseFormController get _controller => widget.controller;
+
+  /// How the expense repeats as saved.
+  RecurringExpense? get _rule => switch (widget.expense) {
+    final e? when e.id.isNotEmpty => widget.repeatGroup?.recurringOf(e.id),
+    _ => null,
+  };
+
+  void _setRepeat(RepeatEvery? every, DateTime? until) {
+    _controller.updateRepeat(every, until);
+    // A new one back to never folds into its pill again.
+    if (every == null && _rule == null) setState(() => _repeatEditing = false);
+  }
+
+  /// The rule with what is chosen, as saving it would make it.
+  RecurringExpense? _repeatPreview(ExpenseGroup group) {
+    final state = _controller.state;
+    final every = state.repeat;
+    if (every == null) return null;
+    final expense = ExpenseDetails(
+      id: widget.expense?.id ?? '',
+      category: ExpenseCategory(name: '', id: ''),
+      amount: 0,
+      paidBy: ExpenseParticipant(name: '', id: ''),
+      date: state.date,
+    );
+    return RecurringExpense.applied(
+      group,
+      expense,
+      RepeatEdit(every, until: state.repeatUntil, changeNext: false),
+      now: DateTime.now(),
+    ).last;
+  }
 
   @override
   void initState() {
@@ -204,6 +246,11 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       splitTitle = SplitText.mode(gloc, split.mode);
       splitUnder = _partsLine(gloc, split);
     }
+    final repeatGroup = widget.repeatGroup;
+    final rule = _rule;
+    final showRepeat =
+        repeatGroup != null && (rule != null || state.repeat != null);
+    final repeatPreview = showRepeat ? _repeatPreview(repeatGroup) : null;
     final missing = <Widget>[
       if (canSplit && !showSplit && enabled)
         FormPill(
@@ -214,6 +261,16 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             _splitOpened = true;
             _splitEditing = true;
           }),
+        ),
+      if (repeatGroup != null && !showRepeat && enabled)
+        FormPill(
+          icon: Icons.repeat_rounded,
+          label: gloc.repeat_pill,
+          style: FormPillStyle.add,
+          onTap: () {
+            setState(() => _repeatEditing = true);
+            _controller.updateRepeat(RepeatEvery.month, null);
+          },
         ),
       if (!hasPlace && enabled) _place(enabled),
       if (!hasAttachments && enabled)
@@ -312,6 +369,17 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
                   problem: !state.isSplitValid,
                 ),
               ),
+      if (showRepeat)
+        RepeatRow(
+          every: state.repeat,
+          until: state.repeatUntil,
+          // The days are the first one's, not of the one being looked at.
+          start: repeatPreview?.start ?? state.date,
+          next: repeatPreview?.next,
+          editing: _repeatEditing && enabled,
+          onEdit: enabled ? () => setState(() => _repeatEditing = true) : null,
+          onChanged: _setRepeat,
+        ),
       if (hasPlace) _place(enabled, asRow: true),
       if (hasAttachments)
         DetailRow(

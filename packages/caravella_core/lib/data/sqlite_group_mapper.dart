@@ -12,6 +12,7 @@ import '../model/expense_group_type.dart';
 import '../model/group_budget.dart';
 import '../model/group_split.dart';
 import '../model/payout.dart';
+import '../model/recurring_expense.dart';
 import '../model/second_currency.dart';
 import '../model/settle_payment.dart';
 import '../services/logging/logger_service.dart';
@@ -163,6 +164,9 @@ class SqliteGroupMapper {
       ),
       payouts: payoutsFromColumn(map['payouts']),
       defaultSplit: jsonColumn(map['default_split'], GroupSplit.fromJson),
+      recurring:
+          jsonColumn(map['recurring'], RecurringExpense.listFromJson) ??
+          const [],
     );
   }
 
@@ -231,6 +235,10 @@ class SqliteGroupMapper {
   static String? toJsonColumn(Map<String, dynamic>? json) =>
       json == null ? null : jsonEncode(json);
 
+  /// The `recurring` column (#602): a JSON list, null for none.
+  static String? recurringToColumn(List<RecurringExpense> rules) =>
+      rules.isEmpty ? null : jsonEncode([for (final r in rules) r.toJson()]);
+
   /// Reads a JSON object column back with [parse]; an unreadable one counts
   /// as none.
   static T? jsonColumn<T>(Object? value, T? Function(Object?) parse) {
@@ -280,6 +288,7 @@ class SqliteGroupMapper {
       'second_currency': toJsonColumn(group.secondCurrency?.toJson()),
       'payouts': payoutsToColumn(group),
       'default_split': toJsonColumn(group.defaultSplit?.toJson()),
+      'recurring': recurringToColumn(group.recurring),
       'device_id': deviceId,
       'updated_at': nowMs,
       'deleted': 0,

@@ -4008,4 +4008,147 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get split_equal_lower => 'in parti uguali';
+
+  @override
+  String get repeat_pill => 'Ripeti';
+
+  @override
+  String get repeat_title => 'Si ripete';
+
+  @override
+  String get repeat_never => 'Mai';
+
+  @override
+  String get repeat_week => 'Settimana';
+
+  @override
+  String get repeat_month => 'Mese';
+
+  @override
+  String get repeat_year => 'Anno';
+
+  @override
+  String get repeat_every_week => 'Ogni settimana';
+
+  @override
+  String get repeat_every_month => 'Ogni mese';
+
+  @override
+  String get repeat_every_year => 'Ogni anno';
+
+  @override
+  String repeat_every_week_on(String day) {
+    return 'Ogni settimana, $day';
+  }
+
+  @override
+  String repeat_every_month_on(int day) {
+    return 'Ogni mese, il giorno $day';
+  }
+
+  @override
+  String repeat_every_year_on(String date) {
+    return 'Ogni anno, il $date';
+  }
+
+  @override
+  String repeat_next(String date) {
+    return 'prossima: $date';
+  }
+
+  @override
+  String get repeat_until => 'Fino al';
+
+  @override
+  String repeat_until_day(String date) {
+    return 'fino al $date';
+  }
+
+  @override
+  String get repeat_no_end => 'Senza fine';
+
+  @override
+  String get repeat_none_next => 'nessun’altra';
+
+  @override
+  String get repeat_never_title => 'Non si ripete più';
+
+  @override
+  String get repeat_stopped_hint =>
+      'Non se ne aggiungono altre. Quelle già in lista restano.';
+
+  @override
+  String get repeat_change_title => 'Cosa vuoi cambiare?';
+
+  @override
+  String get repeat_only_this => 'Solo questa';
+
+  @override
+  String get repeat_this_and_next => 'Questa e le prossime';
+
+  @override
+  String get repeat_next_stay => 'Le prossime restano com’erano';
+
+  @override
+  String repeat_next_stay_amount(String amount) {
+    return 'Le prossime restano di $amount';
+  }
+
+  @override
+  String get repeat_next_change =>
+      'Cambiano anche le prossime. Quelle già aggiunte restano come sono';
+
+  @override
+  String repeat_next_change_amount(String amount, String date) {
+    return '$amount dal $date. Quelle già aggiunte restano come sono';
+  }
+
+  @override
+  String get repeat_page_title => 'Spese che si ripetono';
+
+  @override
+  String get repeat_page_hint => 'Si aggiungono da sole quando apri l’app.';
+
+  @override
+  String repeat_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attive',
+      one: '1 attiva',
+      zero: 'Nessuna attiva',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeat_ended => 'Finite';
+
+  @override
+  String repeat_ended_on(String date) {
+    return 'finita il $date';
+  }
+
+  @override
+  String repeat_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiunte $count spese che si ripetono',
+      one: 'Aggiunta 1 spesa che si ripete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeat_stop => 'Ferma';
+
+  @override
+  String repeat_stop_title(String name) {
+    return 'Fermare «$name»?';
+  }
+
+  @override
+  String get cannot_delete_participant_repeat =>
+      'È in una spesa che si ripete: non si può eliminare';
 }

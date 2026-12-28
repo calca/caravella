@@ -29,6 +29,9 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
   /// How the group usually splits (#878).
   final GroupSplit? usualSplit;
 
+  /// The ids of the expenses that repeat (#602), marked in the list.
+  final Set<String> repeatingIds;
+
   const WeekGroupedExpenseSliver({
     super.key,
     required this.expenses,
@@ -38,6 +41,7 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
     this.arrivedExpenseIds = const {},
     this.participants = const [],
     this.usualSplit,
+    this.repeatingIds = const {},
   });
 
   /// Expenses grouped by calendar day, days and expenses newest first.
@@ -82,6 +86,7 @@ class WeekGroupedExpenseSliver extends StatelessWidget {
         arrivedExpenseIds: arrivedExpenseIds,
         participants: participants,
         usualSplit: usualSplit,
+        repeatingIds: repeatingIds,
       ),
     );
   }
@@ -98,6 +103,7 @@ class _WeekSection extends StatelessWidget {
   /// The group's people, to say who an expense is for (#733).
   final List<ExpenseParticipant> participants;
   final GroupSplit? usualSplit;
+  final Set<String> repeatingIds;
 
   const _WeekSection({
     required this.weekStart,
@@ -108,6 +114,7 @@ class _WeekSection extends StatelessWidget {
     this.arrivedExpenseIds = const {},
     this.participants = const [],
     required this.usualSplit,
+    required this.repeatingIds,
   });
 
   @override
@@ -203,6 +210,7 @@ class _WeekSection extends StatelessWidget {
                           currency: currency,
                           participants: participants,
                           usualSplit: usualSplit,
+                          repeats: repeatingIds.contains(expenses[i].id),
                           onTap: () => onExpenseTap(expenses[i]),
                         ),
                       ),

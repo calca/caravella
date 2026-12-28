@@ -405,6 +405,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
       categories: _trip!.categories,
       participants: _trip!.participants,
       usualSplit: _trip!.defaultSplit,
+      repeatingIds: _trip!.repeatingIds,
       currency: _trip!.currency,
       groupName: _trip!.title,
       onExpenseTap: _openEditExpense,
@@ -542,7 +543,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
       builder: (sheetCtx) => ExpenseFormPage(
         group: _trip!,
         initialExpense: expense,
-        onExpenseSaved: (updatedExpense) async {
+        onExpenseSaved: (updatedExpense, repeat) async {
           final gloc = gen.AppLocalizations.of(sheetCtx);
           final expenseWithId = updatedExpense.copyWith(id: expense.id);
 
@@ -555,11 +556,13 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
             await ExpenseGroupStorageV2.updateExpenseToGroup(
               _trip!.id,
               expenseWithId,
+              repeat: repeat,
             );
           } else {
             await ExpenseGroupStorageV2.addExpenseToGroup(
               _trip!.id,
               expenseWithId,
+              repeat: repeat,
             );
           }
 
@@ -763,6 +766,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         arrivedExpenseIds: _arrivedExpenseIds,
         participants: trip.participants,
         usualSplit: trip.defaultSplit,
+        repeatingIds: trip.repeatingIds,
       ),
       1 => SliverToBoxAdapter(
         child: GroupBalancesView(

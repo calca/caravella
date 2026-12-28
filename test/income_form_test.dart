@@ -59,7 +59,7 @@ void main() {
 
   Widget page({void Function(ExpenseDetails)? saved}) => ExpenseFormPage(
     group: group,
-    onExpenseSaved: saved ?? (_) {},
+    onExpenseSaved: (expense, _) => saved?.call(expense),
     onCategoryAdded: (_) {},
   );
 

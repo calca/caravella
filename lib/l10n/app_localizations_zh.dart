@@ -3852,4 +3852,142 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get split_equal_lower => '平均分摊';
+
+  @override
+  String get repeat_pill => '重复';
+
+  @override
+  String get repeat_title => '重复';
+
+  @override
+  String get repeat_never => '从不';
+
+  @override
+  String get repeat_week => '每周';
+
+  @override
+  String get repeat_month => '每月';
+
+  @override
+  String get repeat_year => '每年';
+
+  @override
+  String get repeat_every_week => '每周';
+
+  @override
+  String get repeat_every_month => '每月';
+
+  @override
+  String get repeat_every_year => '每年';
+
+  @override
+  String repeat_every_week_on(String day) {
+    return '每周（$day）';
+  }
+
+  @override
+  String repeat_every_month_on(int day) {
+    return '每月 $day 日';
+  }
+
+  @override
+  String repeat_every_year_on(String date) {
+    return '每年 $date';
+  }
+
+  @override
+  String repeat_next(String date) {
+    return '下次：$date';
+  }
+
+  @override
+  String get repeat_until => '截止日期';
+
+  @override
+  String repeat_until_day(String date) {
+    return '截至 $date';
+  }
+
+  @override
+  String get repeat_no_end => '无截止日期';
+
+  @override
+  String get repeat_none_next => '不再添加';
+
+  @override
+  String get repeat_never_title => '不再重复';
+
+  @override
+  String get repeat_stopped_hint => '不会再添加。列表中已有的会保留。';
+
+  @override
+  String get repeat_change_title => '您想更改哪些？';
+
+  @override
+  String get repeat_only_this => '仅此一笔';
+
+  @override
+  String get repeat_this_and_next => '此笔及以后的';
+
+  @override
+  String get repeat_next_stay => '以后的保持不变';
+
+  @override
+  String repeat_next_stay_amount(String amount) {
+    return '以后的仍为 $amount';
+  }
+
+  @override
+  String get repeat_next_change => '以后的也会更改。已添加的保持不变';
+
+  @override
+  String repeat_next_change_amount(String amount, String date) {
+    return '从 $date 起为 $amount。已添加的保持不变';
+  }
+
+  @override
+  String get repeat_page_title => '重复支出';
+
+  @override
+  String get repeat_page_hint => '打开应用时会自动添加。';
+
+  @override
+  String repeat_active_count(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项进行中',
+      zero: '无进行中',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeat_ended => '已结束';
+
+  @override
+  String repeat_ended_on(String date) {
+    return '结束于 $date';
+  }
+
+  @override
+  String repeat_added(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已添加 $count 笔重复支出',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repeat_stop => '停止';
+
+  @override
+  String repeat_stop_title(String name) {
+    return '停止“$name”？';
+  }
+
+  @override
+  String get cannot_delete_participant_repeat => '参与了重复支出，无法删除';
 }

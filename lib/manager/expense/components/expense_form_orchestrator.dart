@@ -4,6 +4,7 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'expense_form_config.dart';
 import '../state/expense_form_controller.dart';
+import '../widgets/repeat_change_dialog.dart';
 
 /// Orchestrates business logic for ExpenseFormComponent
 ///
@@ -72,6 +73,11 @@ class ExpenseFormOrchestrator {
       'Created expense for saving: ${expense.toString()}',
       name: 'expense.save',
     );
+    if (config.onRepeatSaved case final onRepeatSaved?) {
+      final (:go, :edit) = await _repeatEdit(context, expense);
+      if (!go) return;
+      onRepeatSaved(edit);
+    }
     config.onExpenseAdded(expense);
 
     if (config.shouldAutoClose && context.mounted) {
@@ -108,6 +114,58 @@ class ExpenseFormOrchestrator {
   }
 
   // Private methods
+
+  /// Whether a save is waiting for the answer below: a second tap on Save
+  /// doesn't ask twice.
+  bool _asking = false;
+
+  /// How [expense] repeats from now on (#602), null when that is as it was.
+  /// Asks whether the next ones change too when something that repeats did;
+  /// not `go`: back to the form, nothing saved.
+  Future<({bool go, RepeatEdit? edit})> _repeatEdit(
+    BuildContext context,
+    ExpenseDetails expense,
+  ) async {
+    final rule = config.recurring;
+    final every = controller.state.repeat;
+    final until = controller.state.repeatUntil;
+    if (rule == null || every == null) {
+      return (
+        go: true,
+        edit: rule == null && every == null
+            ? null
+            : RepeatEdit(every, until: until),
+      );
+    }
+    if (every != rule.every) {
+      return (go: true, edit: RepeatEdit(every, until: until));
+    }
+    final before = config.initialExpense!;
+    var changeNext = false;
+    if (RecurringExpense.differs(before, expense) &&
+        RecurringExpense.differs(rule.template, expense)) {
+      if (_asking) return (go: false, edit: null);
+      _asking = true;
+      final answer = await showDialog<bool>(
+        context: context,
+        builder: (_) => RepeatChangeDialog(
+          rule: rule,
+          expense: expense,
+          currency: config.currency ?? '',
+        ),
+      );
+      _asking = false;
+      if (answer == null) return (go: false, edit: null);
+      changeNext = answer;
+    }
+    final moved = rule.firstId == before.id && before.date != expense.date;
+    return (
+      go: true,
+      edit: changeNext || until != rule.until || moved
+          ? RepeatEdit(every, until: until, changeNext: changeNext)
+          : null,
+    );
+  }
 
   bool? _income;
 

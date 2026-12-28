@@ -10,6 +10,7 @@ import 'package:caravella_core/data/sqlite_group_writer.dart';
 import 'package:caravella_core/data/sqlite_tables.dart';
 import 'package:caravella_core/model/expense_details.dart';
 import 'package:caravella_core/model/expense_group.dart';
+import 'package:caravella_core/model/recurring_expense.dart';
 import 'package:caravella_core/model/second_currency.dart';
 import 'package:caravella_core/services/logging/logger_service.dart';
 import 'package:caravella_core/sync/delta_builder.dart';
@@ -283,6 +284,16 @@ class ConflictResolver {
             }
             if (mine != null) group = _keepCurrencyCode(group, mine);
             if (mine != null) group = _keepPayouts(group, mine, remoteJson);
+            // One by one, whichever group is newer; an app before 2.8 has
+            // none and removes none (#602).
+            if (mine != null) {
+              group = group.copyWith(
+                recurring: RecurringExpense.merged(
+                  mine.recurring,
+                  group.recurring,
+                ),
+              );
+            }
           }
 
           // A peer on 2.4 doesn't know payments, budgets or second
@@ -684,6 +695,11 @@ class ConflictResolver {
     final metaFromThem = remoteMetaAt > myMetaAt;
     var changed = metaFromThem;
 
+    // The expenses that repeat (#602): the newer copy of each rule,
+    // whichever side the group's own fields come from.
+    final recurring = RecurringExpense.merged(mine.recurring, theirs.recurring);
+    if (!RecurringExpense.sameList(recurring, mine.recurring)) changed = true;
+
     // Deleted expenses: the later deletion of each, from both sides.
     final tombstones = {...myTombstones};
     remoteTombstones.forEach((id, at) {
@@ -725,7 +741,11 @@ class ConflictResolver {
     final known = {
       for (final p in [...theirs.participants, ...mine.participants]) p.id: p,
     };
-    for (final e in expenses) {
+    for (final e in [
+      ...expenses,
+      for (final r in recurring)
+        if (r.isActive) r.template,
+    ]) {
       if (!participants.any((p) => p.id == e.paidBy.id)) {
         participants.add(e.paidBy);
       }
@@ -744,6 +764,7 @@ class ConflictResolver {
         expenses: expenses,
         participants: participants,
         categories: categories,
+        recurring: recurring,
         payments: [
           for (final p in base.payments)
             if (ids.contains(p.fromId) && ids.contains(p.toId)) p,
@@ -955,6 +976,7 @@ class ConflictResolver {
     'default_split': SqliteGroupMapper.toJsonColumn(
       group.defaultSplit?.toJson(),
     ),
+    'recurring': SqliteGroupMapper.recurringToColumn(group.recurring),
     'device_id': deviceId,
     'updated_at': updatedAt,
     'meta_updated_at': metaUpdatedAt,

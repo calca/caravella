@@ -1841,4 +1841,74 @@
   ,"@split_default_left_out": {"description": "Under a person with no part in the group's default split"}
   ,"split_equal_lower": "equally"
   ,"@split_equal_lower": {"description": "In the expense list, after payer and category, when the group usually splits in unequal parts and this expense is equal"}
+  ,"repeat_pill": "Repeat"
+  ,"@repeat_pill": {"description": "Expense form: dashed pill that makes the expense repeat (#602)"}
+  ,"repeat_title": "Repeats"
+  ,"@repeat_title": {"description": "Expense form row: the expense repeats; also said after a repeating expense in the list"}
+  ,"repeat_never": "Never"
+  ,"@repeat_never": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_week": "Week"
+  ,"@repeat_week": {"description": "Segment after 'Repeats': every week"}
+  ,"repeat_month": "Month"
+  ,"@repeat_month": {"description": "Segment after 'Repeats': every month"}
+  ,"repeat_year": "Year"
+  ,"@repeat_year": {"description": "Segment after 'Repeats': every year"}
+  ,"repeat_every_week": "Every week"
+  ,"@repeat_every_week": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_every_month": "Every month"
+  ,"@repeat_every_month": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_every_year": "Every year"
+  ,"@repeat_every_year": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_every_week_on": "Every week, on {day}"
+  ,"@repeat_every_week_on": {"description": "Expenses that repeat (#602)", "placeholders": {"day": {"type": "String"}}}
+  ,"repeat_every_month_on": "Every month, on day {day}"
+  ,"@repeat_every_month_on": {"description": "Expenses that repeat (#602)", "placeholders": {"day": {"type": "int"}}}
+  ,"repeat_every_year_on": "Every year, on {date}"
+  ,"@repeat_every_year_on": {"description": "Expenses that repeat (#602)", "placeholders": {"date": {"type": "String"}}}
+  ,"repeat_next": "next: {date}"
+  ,"@repeat_next": {"description": "Expenses that repeat (#602)", "placeholders": {"date": {"type": "String"}}}
+  ,"repeat_until": "Until"
+  ,"@repeat_until": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_until_day": "until {date}"
+  ,"@repeat_until_day": {"description": "Expenses that repeat (#602)", "placeholders": {"date": {"type": "String"}}}
+  ,"repeat_no_end": "No end"
+  ,"@repeat_no_end": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_none_next": "no more to add"
+  ,"@repeat_none_next": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_never_title": "Doesn’t repeat any more"
+  ,"@repeat_never_title": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_stopped_hint": "No more will be added. Those already in the list stay."
+  ,"@repeat_stopped_hint": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_change_title": "What do you want to change?"
+  ,"@repeat_change_title": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_only_this": "Only this one"
+  ,"@repeat_only_this": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_this_and_next": "This and the next ones"
+  ,"@repeat_this_and_next": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_next_stay": "The next ones stay as they were"
+  ,"@repeat_next_stay": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_next_stay_amount": "The next ones stay at {amount}"
+  ,"@repeat_next_stay_amount": {"description": "Expenses that repeat (#602)", "placeholders": {"amount": {"type": "String"}}}
+  ,"repeat_next_change": "The next ones change too. Those already added stay as they are"
+  ,"@repeat_next_change": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_next_change_amount": "{amount} from {date}. Those already added stay as they are"
+  ,"@repeat_next_change_amount": {"description": "Expenses that repeat (#602)", "placeholders": {"amount": {"type": "String"}, "date": {"type": "String"}}}
+  ,"repeat_page_title": "Repeating expenses"
+  ,"@repeat_page_title": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_page_hint": "They are added by themselves when you open the app."
+  ,"@repeat_page_hint": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_active_count": "{count, plural, =0{None active} other{{count} active}}"
+  ,"@repeat_active_count": {"description": "Expenses that repeat (#602)", "placeholders": {"count": {"type": "int"}}}
+  ,"repeat_ended": "Ended"
+  ,"@repeat_ended": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_ended_on": "ended {date}"
+  ,"@repeat_ended_on": {"description": "Expenses that repeat (#602)", "placeholders": {"date": {"type": "String"}}}
+  ,"repeat_added": "{count, plural, =1{1 repeating expense added} other{{count} repeating expenses added}}"
+  ,"@repeat_added": {"description": "Expenses that repeat (#602)", "placeholders": {"count": {"type": "int"}}}
+  ,"repeat_stop": "Stop"
+  ,"@repeat_stop": {"description": "Expenses that repeat (#602)"}
+  ,"repeat_stop_title": "Stop “{name}”?"
+  ,"@repeat_stop_title": {"description": "Expenses that repeat (#602)", "placeholders": {"name": {"type": "String"}}}
+  ,"cannot_delete_participant_repeat": "Is in an expense that repeats, so can’t be deleted"
+  ,"@cannot_delete_participant_repeat": {"description": "Expenses that repeat (#602)"}
 }

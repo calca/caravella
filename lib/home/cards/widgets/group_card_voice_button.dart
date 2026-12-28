@@ -358,13 +358,14 @@ class _GroupCardVoiceButtonState extends State<GroupCardVoiceButton>
                 return ExpenseFormPage(
                   group: group,
                   initialExpense: partialExpense,
-                  onExpenseSaved: (expense) async {
+                  onExpenseSaved: (expense, repeat) async {
                     final expenseWithId = expense.copyWith(
                       id: DateTime.now().millisecondsSinceEpoch.toString(),
                     );
                     await ExpenseGroupStorageV2.addExpenseToGroup(
                       group.id,
                       expenseWithId,
+                      repeat: repeat,
                     );
                     await groupNotifier.refreshGroup();
                     groupNotifier.notifyGroupUpdated(group.id);

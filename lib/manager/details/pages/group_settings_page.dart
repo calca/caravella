@@ -9,6 +9,7 @@ import '../../group/pages/expense_group_general_page.dart';
 import '../../group/pages/expense_group_participants_page.dart';
 import '../../group/pages/expense_group_categories_page.dart';
 import '../../group/pages/expense_group_split_page.dart';
+import '../../group/pages/expense_group_recurring_page.dart';
 import '../../group/pages/expense_group_other_page.dart';
 import '../../group/pages/expense_group_sync_page.dart';
 import '../../group/group_edit_mode.dart';
@@ -115,6 +116,15 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
                     _ => gloc.split_mode_equal,
                   },
                   onTap: () => _openSplitPage(context),
+                ),
+              if (trip.recurring.isNotEmpty)
+                SettingsTile(
+                  icon: Icons.repeat_rounded,
+                  title: gloc.repeat_page_title,
+                  subtitle: gloc.repeat_active_count(
+                    trip.activeRecurring.length,
+                  ),
+                  onTap: () => _openRecurringPage(context),
                 ),
               SettingsTile(
                 icon: Icons.savings_outlined,
@@ -265,6 +275,19 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
     final updated = await ExpenseGroupStorageV2.getTripById(_currentTrip.id);
     if (updated != null && mounted) setState(() => _currentTrip = updated);
     widget.onGroupUpdated?.call();
+  }
+
+  Future<void> _openRecurringPage(BuildContext context) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExpenseGroupRecurringPage(
+          trip: _currentTrip,
+          onChanged: widget.onGroupUpdated,
+        ),
+      ),
+    );
+    final updated = await ExpenseGroupStorageV2.getTripById(_currentTrip.id);
+    if (updated != null && mounted) setState(() => _currentTrip = updated);
   }
 
   Future<void> _openCategoriesPage(BuildContext context) async {

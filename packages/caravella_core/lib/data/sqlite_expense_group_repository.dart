@@ -9,6 +9,7 @@ import '../model/expense_details.dart';
 import '../model/expense_location.dart';
 import '../model/expense_participant.dart';
 import '../model/expense_category.dart';
+import '../model/recurring_expense.dart';
 import '../services/logging/logger_service.dart';
 import 'expense_group_repository.dart';
 import 'storage_errors.dart';
@@ -31,7 +32,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 23;
+  static const int _databaseVersion = 24;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -485,6 +486,18 @@ class SqliteExpenseGroupRepository
         name: 'storage.sqlite',
       );
     }
+    if (oldVersion < 24) {
+      // The expenses that repeat (2.8, #602), as a JSON list; null for
+      // none. As for v18, it may be there.
+      final columns = await db.rawQuery('PRAGMA table_info($kTableGroups)');
+      if (!columns.any((c) => c['name'] == 'recurring')) {
+        await db.execute('ALTER TABLE $kTableGroups ADD COLUMN recurring TEXT');
+      }
+      LoggerService.info(
+        'Database migration to v24 complete',
+        name: 'storage.sqlite',
+      );
+    }
   }
 
   /// Runs [op], measuring its performance (via [measureOperation]) and
@@ -660,7 +673,9 @@ class SqliteExpenseGroupRepository
           // Update group metadata. Their time moves only when the group's
           // own fields change (sync takes them from the newer side), not for
           // this phone's switches.
-          final row = _mapper.groupToMap(group);
+          // The expenses that repeat are not edited here, and may have moved
+          // on since [group] was read.
+          final row = _mapper.groupToMap(group)..remove('recurring');
           final old = await txn.query(
             kTableGroups,
             where: 'id = ?',
@@ -892,6 +907,65 @@ class SqliteExpenseGroupRepository
           where: 'id = ? AND group_id = ?',
           whereArgs: [expenseId, groupId],
         );
+      },
+    );
+  }
+
+  @override
+  Future<StorageResult<Map<String, int>>> addDueExpenses(DateTime now) {
+    return _guarded(
+      'addDueExpenses',
+      'Failed to add the expenses that repeat',
+      () async {
+        final db = await database;
+        return db.transaction((txn) async {
+          final added = <String, int>{};
+          final groups = await _mapper.loadAllGroups(
+            txn,
+            where: 'archived = 0 AND recurring IS NOT NULL',
+          );
+          for (final group in groups) {
+            final there = {
+              for (final e in group.expenses) e.id,
+              // One deleted, here or on another phone, stays deleted.
+              for (final row in await txn.query(
+                kTableExpenseTombstones,
+                columns: ['expense_id'],
+                where: 'group_id = ?',
+                whereArgs: [group.id],
+              ))
+                row['expense_id'] as String,
+            };
+            final expenses = <ExpenseDetails>[];
+            final stamps = <String, int>{};
+            final moved = <String, RecurringExpense>{};
+            for (final rule in group.activeRecurring) {
+              final due = rule.due(group, now);
+              if (due.isEmpty) continue;
+              moved[rule.id] = rule.copyWith(through: due.last.date);
+              for (final e in due) {
+                if (!there.add(e.id)) continue;
+                expenses.add(e);
+                stamps[e.id] = rule.stampFor(e.date);
+              }
+            }
+            if (moved.isEmpty) continue;
+            final updated = group.copyWith(
+              expenses: [...group.expenses, ...expenses],
+              recurring: [for (final r in group.recurring) moved[r.id] ?? r],
+            );
+            final row = _mapper.groupToMap(updated);
+            await SqliteGroupWriter.write(
+              txn,
+              updated,
+              row,
+              changedAt: row['updated_at'] as int,
+              expenseStamps: stamps,
+            );
+            if (expenses.isNotEmpty) added[group.id] = expenses.length;
+          }
+          return added;
+        });
       },
     );
   }

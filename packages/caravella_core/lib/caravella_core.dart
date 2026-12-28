@@ -19,6 +19,7 @@ export 'model/expense_participant.dart';
 export 'model/expense_split.dart';
 export 'model/group_budget.dart';
 export 'model/group_split.dart';
+export 'model/recurring_expense.dart';
 export 'model/second_currency.dart';
 export 'model/group_settlements.dart';
 export 'model/settle_payment.dart';
