@@ -3,15 +3,21 @@ import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
+import '../../expense/widgets/split_row.dart';
+
 /// Bottom sheet that displays expense details when clicking on a map marker
 class ExpenseMapDetailSheet extends StatelessWidget {
   final List<ExpenseDetails> expenses;
   final String currency;
 
+  /// The group's people, to say who paid (#879).
+  final List<ExpenseParticipant> participants;
+
   const ExpenseMapDetailSheet({
     super.key,
     required this.expenses,
     required this.currency,
+    this.participants = const [],
   });
 
   String _formatLocationAddress(ExpenseLocation? location) {
@@ -130,11 +136,18 @@ class ExpenseMapDetailSheet extends StatelessWidget {
             ),
           // List of expenses at this location
           ...expenses.map((expense) {
+            final several = SplitText.severalPayers(
+              gloc,
+              expense,
+              participants,
+            );
             return ExpenseAmountCard(
               title: expense.name ?? expense.category.name,
               amount: expense.amount ?? 0,
               checked: false,
               paidBy: expense.paidBy,
+              payers: several?.$1 ?? const [],
+              payersLabel: several?.$2,
               category: expense.isIncome
                   ? gen.AppLocalizations.of(context).kind_income
                   : expense.category.name,

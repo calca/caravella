@@ -65,6 +65,10 @@ class ExpenseFormConfig {
   /// Whether a new expense starts in [secondCurrency]: the group's latest
   /// expense was entered in it.
   final bool startInSecondCurrency;
+
+  /// How the group usually splits its expenses: a new one starts from it
+  /// (#878); null for equally.
+  final GroupSplit? defaultSplit;
   final DateTime? tripStartDate;
   final DateTime? tripEndDate;
   final String? newlyAddedCategory;
@@ -111,6 +115,7 @@ class ExpenseFormConfig {
     this.currency,
     this.secondCurrency,
     this.startInSecondCurrency = false,
+    this.defaultSplit,
     this.tripStartDate,
     this.tripEndDate,
     this.newlyAddedCategory,

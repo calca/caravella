@@ -27,6 +27,9 @@ class ExpenseSearchPage extends StatefulWidget {
   final String groupName;
   final void Function(ExpenseDetails) onExpenseTap;
 
+  /// How the group usually splits (#878).
+  final GroupSplit? usualSplit;
+
   const ExpenseSearchPage({
     super.key,
     required this.expenses,
@@ -35,6 +38,7 @@ class ExpenseSearchPage extends StatefulWidget {
     required this.currency,
     required this.groupName,
     required this.onExpenseTap,
+    this.usualSplit,
   });
 
   /// Opens the search page and returns the tapped expense (if any).
@@ -46,6 +50,7 @@ class ExpenseSearchPage extends StatefulWidget {
     required String currency,
     required String groupName,
     required void Function(ExpenseDetails) onExpenseTap,
+    GroupSplit? usualSplit,
   }) {
     return Navigator.of(context).push(
       MaterialPageRoute(
@@ -56,6 +61,7 @@ class ExpenseSearchPage extends StatefulWidget {
           currency: currency,
           groupName: groupName,
           onExpenseTap: onExpenseTap,
+          usualSplit: usualSplit,
         ),
       ),
     );
@@ -578,6 +584,7 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
       currency: widget.currency,
       showMonth: true,
       participants: widget.participants,
+      usualSplit: widget.usualSplit,
       highlightQuery: _searchQuery.trim().isEmpty ? null : _searchQuery,
       onTap: () {
         _unfocus();

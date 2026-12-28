@@ -1831,4 +1831,14 @@
   ,"@payers_rest": {"description": "Under a payer whose amount wasn’t typed: it is what the others left"}
   ,"cannot_delete_participant_split": "{count, plural, =1{Has a part in 1 expense, so can’t be deleted} other{Has a part in {count} expenses, so can’t be deleted}}"
   ,"@cannot_delete_participant_split": {"description": "Why a person can’t be removed from the group: a part of their own in unequal splits, or paid some of an expense", "placeholders": {"count": {"type": "int"}}}
+  ,"split_default_title": "Expense split"
+  ,"@split_default_title": {"description": "Group settings: row and page with how new expenses start split (#878)"}
+  ,"split_default_hint": "New expenses start like this. Those already there don’t change, and in each expense you can choose differently."
+  ,"@split_default_hint": {"description": "Under the default split's options"}
+  ,"split_default_not_saved": "Not saved: the percentages don’t add up to 100"
+  ,"@split_default_not_saved": {"description": "Toast on leaving the page with percentages that don't make 100"}
+  ,"split_default_left_out": "Not in new expenses"
+  ,"@split_default_left_out": {"description": "Under a person with no part in the group's default split"}
+  ,"split_equal_lower": "equally"
+  ,"@split_equal_lower": {"description": "In the expense list, after payer and category, when the group usually splits in unequal parts and this expense is equal"}
 }

@@ -3982,4 +3982,21 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_default_title => 'Divisão das despesas';
+
+  @override
+  String get split_default_hint =>
+      'As novas despesas começam assim. As que já existem não mudam, e em cada despesa você pode escolher outra divisão.';
+
+  @override
+  String get split_default_not_saved =>
+      'Não foi salva: as porcentagens não somam 100';
+
+  @override
+  String get split_default_left_out => 'Fora das novas despesas';
+
+  @override
+  String get split_equal_lower => 'em partes iguais';
 }

@@ -412,6 +412,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           showActionsRow: false,
                           currency: widget.group.currency,
                           secondCurrency: widget.group.secondCurrency,
+                          defaultSplit: widget.group.defaultSplit,
                           startInSecondCurrency:
                               widget.group.lastExpenseInSecondCurrency,
                           autoLocationEnabled: widget.group.autoLocationEnabled,

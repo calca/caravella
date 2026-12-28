@@ -10,6 +10,7 @@ import '../model/expense_location.dart';
 import '../model/expense_author.dart';
 import '../model/expense_group_type.dart';
 import '../model/group_budget.dart';
+import '../model/group_split.dart';
 import '../model/payout.dart';
 import '../model/second_currency.dart';
 import '../model/settle_payment.dart';
@@ -161,6 +162,7 @@ class SqliteGroupMapper {
         SecondCurrency.fromJson,
       ),
       payouts: payoutsFromColumn(map['payouts']),
+      defaultSplit: jsonColumn(map['default_split'], GroupSplit.fromJson),
     );
   }
 
@@ -277,6 +279,7 @@ class SqliteGroupMapper {
       ...budgetToColumns(group.budget),
       'second_currency': toJsonColumn(group.secondCurrency?.toJson()),
       'payouts': payoutsToColumn(group),
+      'default_split': toJsonColumn(group.defaultSplit?.toJson()),
       'device_id': deviceId,
       'updated_at': nowMs,
       'deleted': 0,

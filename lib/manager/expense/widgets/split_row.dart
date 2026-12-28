@@ -16,6 +16,25 @@ abstract final class SplitText {
     );
   }
 
+  /// Who paid [expense], who paid the most first, and their names in the
+  /// group's order as the list has them; null when it is one person.
+  static (List<ExpenseParticipant>, String)? severalPayers(
+    gen.AppLocalizations gloc,
+    ExpenseDetails expense,
+    List<ExpenseParticipant> participants,
+  ) {
+    final who = expense.payersAmong(participants);
+    if (who.length < 2) return null;
+    final cents = expense.paidCents(participants);
+    int paid(ExpenseParticipant p) => (cents[p.id] ?? 0).abs();
+    final sorted = [...who]
+      ..sort((a, b) {
+        final byPaid = paid(b).compareTo(paid(a));
+        return byPaid != 0 ? byPaid : who.indexOf(a).compareTo(who.indexOf(b));
+      });
+    return (sorted, names(gloc, who));
+  }
+
   /// The form's row: "Split among everyone", "For Luca and Marco" (up to
   /// three people), "Split among 4".
   static String row(
@@ -76,20 +95,28 @@ abstract final class SplitText {
   static String hundredths(int part, Locale? locale) =>
       NumberFormat('0.##', locale?.toString()).format(part / 100);
 
+  /// Hundredths of a percent to one decimal: "44.4".
+  static String tenths(double part, Locale? locale) =>
+      NumberFormat('0.#', locale?.toString()).format(part / 100);
+
   /// A person's shares: "½", "2".
   static String share(int part, Locale? locale) =>
       part == 50 ? '½' : hundredths(part, locale);
 
   /// After payer and category in the expense list: "for Luca", "for 4
-  /// participants", "by shares"; null when it is split equally among
-  /// everyone.
+  /// participants", "by shares"; null when it is split as the group usually
+  /// does ([usual], else equally among everyone).
   static String? list(
     gen.AppLocalizations gloc,
     ExpenseDetails expense,
-    List<ExpenseParticipant> participants,
-  ) {
+    List<ExpenseParticipant> participants, {
+    GroupSplit? usual,
+  }) {
+    if (usual?.isFollowedBy(expense, participants) ?? false) return null;
     if (expense.split case final split?) return modeLower(gloc, split.mode);
-    if (!expense.isSplitAmongSome(participants)) return null;
+    if (!expense.isSplitAmongSome(participants)) {
+      return usual == null ? null : gloc.split_equal_lower;
+    }
     final among = expense.splitAmong(participants);
     return gloc.split_for_lower(
       among.length <= 3

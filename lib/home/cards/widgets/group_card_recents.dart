@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/split_row.dart';
 import '../../../manager/details/pages/expense_group_detail_page.dart';
 
 class GroupCardRecents extends StatefulWidget {
@@ -168,6 +169,11 @@ class _GroupCardRecentsState extends State<GroupCardRecents> {
                 ].asMap().entries.map((entry) {
                   final index = entry.key;
                   final e = entry.value;
+                  final several = SplitText.severalPayers(
+                    widget.localizations,
+                    e,
+                    widget.group.participants,
+                  );
                   final row = TweenAnimationBuilder<double>(
                     duration: Duration(milliseconds: 400 + (index * 100)),
                     tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -189,6 +195,8 @@ class _GroupCardRecentsState extends State<GroupCardRecents> {
                         amount: e.amount ?? 0,
                         checked: true,
                         paidBy: e.paidBy,
+                        payers: several?.$1 ?? const [],
+                        payersLabel: several?.$2,
                         category: e.isIncome
                             ? gen.AppLocalizations.of(ctx).kind_income
                             : e.category.name,

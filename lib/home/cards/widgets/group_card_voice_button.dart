@@ -286,6 +286,11 @@ class _GroupCardVoiceButtonState extends State<GroupCardVoiceButton>
     final gloc = gen.AppLocalizations.of(context);
     final notifier = Provider.of<ExpenseGroupNotifier>(context, listen: false);
 
+    // As the group usually splits (#878).
+    final usual = GroupSplit.forNewExpense(
+      widget.group.defaultSplit,
+      widget.group.participants,
+    );
     final expense = ExpenseDetails(
       amount: amount,
       paidBy: paidBy,
@@ -294,6 +299,8 @@ class _GroupCardVoiceButtonState extends State<GroupCardVoiceButton>
       name: parsed['name'] as String?,
       note: null,
       location: null,
+      sharedWith: usual.sharedWith,
+      split: usual.split,
     );
 
     await ExpenseGroupStorageV2.addExpenseToGroup(widget.group.id, expense);
@@ -323,6 +330,11 @@ class _GroupCardVoiceButtonState extends State<GroupCardVoiceButton>
     final currentGroup = widget.group;
     notifier.setCurrentGroup(currentGroup);
 
+    // As the group usually splits (#878).
+    final usual = GroupSplit.forNewExpense(
+      widget.group.defaultSplit,
+      widget.group.participants,
+    );
     final partialExpense = ExpenseDetails(
       amount: parsed['amount'] as double?,
       paidBy: paidBy ?? ExpenseParticipant(name: ''),
@@ -331,6 +343,8 @@ class _GroupCardVoiceButtonState extends State<GroupCardVoiceButton>
       name: parsed['name'] as String?,
       note: null,
       location: null,
+      sharedWith: usual.sharedWith,
+      split: usual.split,
     );
 
     final parentContext = context;

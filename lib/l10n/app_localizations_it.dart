@@ -3991,4 +3991,21 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_default_title => 'Divisione delle spese';
+
+  @override
+  String get split_default_hint =>
+      'Le nuove spese partono così. Quelle già inserite non cambiano, e in ogni spesa puoi scegliere diversamente.';
+
+  @override
+  String get split_default_not_saved =>
+      'Non salvata: le percentuali non arrivano a 100';
+
+  @override
+  String get split_default_left_out => 'Fuori dalle nuove spese';
+
+  @override
+  String get split_equal_lower => 'in parti uguali';
 }

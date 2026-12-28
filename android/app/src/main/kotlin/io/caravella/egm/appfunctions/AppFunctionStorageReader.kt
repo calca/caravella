@@ -616,6 +616,16 @@ internal object AppFunctionStorageReader {
                 // The expense's own last-change time (schema v11), which sync
                 // merges by.
                 if ("updated_at" in expenseColumns) values.put("updated_at", now)
+                // Split as the group usually does (schema v23).
+                if ("default_split" in columnsOf(db, TABLE_GROUPS)) {
+                    val rule = db.query(
+                        TABLE_GROUPS, arrayOf("default_split"), "id = ?", arrayOf(groupId), null, null, null,
+                    ).use { if (it.moveToFirst()) it.getString(0) else null }
+                    val people = db.query(
+                        TABLE_PARTICIPANTS, arrayOf("id"), "group_id = ?", arrayOf(groupId), null, null, null,
+                    ).use { cur -> buildList { while (cur.moveToNext()) add(cur.getString(0)) } }
+                    for ((column, value) in GroupSplit.columns(rule, people)) values.put(column, value)
+                }
                 db.beginTransaction()
                 try {
                     // insertOrThrow throws on constraint violation – no -1 check needed

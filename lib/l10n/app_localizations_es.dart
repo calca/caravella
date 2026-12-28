@@ -3992,4 +3992,21 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_default_title => 'División de los gastos';
+
+  @override
+  String get split_default_hint =>
+      'Los gastos nuevos empiezan así. Los que ya están no cambian, y en cada gasto puedes elegir otra cosa.';
+
+  @override
+  String get split_default_not_saved =>
+      'No se ha guardado: los porcentajes no suman 100';
+
+  @override
+  String get split_default_left_out => 'Fuera de los gastos nuevos';
+
+  @override
+  String get split_equal_lower => 'a partes iguales';
 }

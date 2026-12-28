@@ -6926,6 +6926,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Has a part in 1 expense, so can’t be deleted} other{Has a part in {count} expenses, so can’t be deleted}}'**
   String cannot_delete_participant_split(int count);
+
+  /// Group settings: row and page with how new expenses start split (#878)
+  ///
+  /// In en, this message translates to:
+  /// **'Expense split'**
+  String get split_default_title;
+
+  /// Under the default split's options
+  ///
+  /// In en, this message translates to:
+  /// **'New expenses start like this. Those already there don’t change, and in each expense you can choose differently.'**
+  String get split_default_hint;
+
+  /// Toast on leaving the page with percentages that don't make 100
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: the percentages don’t add up to 100'**
+  String get split_default_not_saved;
+
+  /// Under a person with no part in the group's default split
+  ///
+  /// In en, this message translates to:
+  /// **'Not in new expenses'**
+  String get split_default_left_out;
+
+  /// In the expense list, after payer and category, when the group usually splits in unequal parts and this expense is equal
+  ///
+  /// In en, this message translates to:
+  /// **'equally'**
+  String get split_equal_lower;
 }
 
 class _AppLocalizationsDelegate

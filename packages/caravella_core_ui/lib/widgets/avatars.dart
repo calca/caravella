@@ -59,6 +59,78 @@ class ParticipantAvatar extends StatelessWidget {
   }
 }
 
+/// Who paid an expense, in the room of one [ParticipantAvatar] of [size]
+/// (canvas Split28Avatar): two people as two smaller overlapping avatars,
+/// from three on the first and how many more ("+2").
+class PayersAvatar extends StatelessWidget {
+  /// Who paid the most first; at least one.
+  final List<ExpenseParticipant> payers;
+  final double size;
+
+  /// What screen readers say: the names, in the app's language.
+  final String? semanticLabel;
+
+  const PayersAvatar({
+    super.key,
+    required this.payers,
+    required this.size,
+    this.semanticLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (payers.length == 1) {
+      return ParticipantAvatar(participant: payers.first, size: size);
+    }
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    // Small enough that the one in front leaves the other's letters free.
+    final small = size * 0.6;
+    // Parts it from the one behind.
+    const ring = 1.5;
+    final others = payers.length - 1;
+    return Semantics(
+      label: semanticLabel ?? payers.map((p) => p.name).join(', '),
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            ParticipantAvatar(participant: payers.first, size: small),
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                padding: const EdgeInsets.all(ring),
+                decoration: BoxDecoration(
+                  color: s.raisedSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: others == 1
+                    ? ParticipantAvatar(participant: payers.last, size: small)
+                    : CircleAvatar(
+                        radius: small / 2,
+                        backgroundColor: s.onSurface,
+                        child: Text(
+                          '+$others',
+                          textScaler: TextScaler.noScaling,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: s.raisedSurface,
+                            fontWeight: FontWeight.bold,
+                            fontSize: small * 0.4,
+                          ),
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Circular avatar showing an expense group's initials, colored from its
 /// palette index (or a legacy raw ARGB value).
 class ExpenseGroupAvatar extends StatelessWidget {
