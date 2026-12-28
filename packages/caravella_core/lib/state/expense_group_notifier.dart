@@ -115,8 +115,13 @@ class ExpenseGroupNotifier extends ChangeNotifier {
     // Notify before saving, so the form updates at once
     notifyListeners();
 
+    final group = _currentGroup!;
     try {
-      await ExpenseGroupStorageV2.updateGroupMetadata(_currentGroup!);
+      await ExpenseGroupStorageV2.updateGroupMetadata(group);
+      // Saved even if no expense follows: pages with their own copy of the
+      // group reload it. A form opened from an old copy would miss the
+      // new category, and its next save would delete it.
+      notifyGroupUpdated(group.id);
     } catch (e) {
       LoggerService.error(
         'Error updating group metadata after adding category',
@@ -146,8 +151,13 @@ class ExpenseGroupNotifier extends ChangeNotifier {
     // Notify before saving, so the form updates at once
     notifyListeners();
 
+    final group = _currentGroup!;
     try {
-      await ExpenseGroupStorageV2.updateGroupMetadata(_currentGroup!);
+      await ExpenseGroupStorageV2.updateGroupMetadata(group);
+      // Saved even if no expense follows: pages with their own copy of the
+      // group reload it. A form opened from an old copy would miss the
+      // new participant, and its next save would delete it.
+      notifyGroupUpdated(group.id);
     } catch (e) {
       LoggerService.error(
         'Error updating group metadata after adding participant',
