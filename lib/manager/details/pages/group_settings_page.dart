@@ -361,18 +361,24 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
   }
 
   /// Archives or unarchives the group, then says so with Undo (which
-  /// switches it back, without a second toast).
+  /// switches it back, without a second toast; [undoing] an archive also
+  /// puts back the expenses that repeated in it).
   Future<void> _handleArchiveToggle(
     BuildContext context, {
     bool announce = true,
+    ExpenseGroup? undoing,
   }) async {
     final gloc = gen.AppLocalizations.of(context);
     final groupNotifier = Provider.of<ExpenseGroupNotifier>(
       context,
       listen: false,
     );
-    final newArchivedState = !_currentTrip.archived;
-    await groupNotifier.updateGroupArchive(_currentTrip.id, newArchivedState);
+    final before = _currentTrip;
+    final newArchivedState = !before.archived;
+    await groupNotifier.updateGroupArchive(before.id, newArchivedState);
+    if (undoing != null && !newArchivedState) {
+      await ExpenseGroupStorageV2.restoreRecurring(undoing);
+    }
 
     if (!mounted) return;
 
@@ -392,11 +398,19 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       AppToast.show(
         context,
         newArchivedState
-            ? gloc.group_archived_toast(title)
+            ? before.activeRecurring.isEmpty
+                  ? gloc.group_archived_toast(title)
+                  : gloc.group_archived_repeat_toast(title)
             : gloc.group_unarchived_toast(title),
         actionLabel: gloc.undo,
         onAction: () {
-          if (mounted) _handleArchiveToggle(this.context, announce: false);
+          if (mounted) {
+            _handleArchiveToggle(
+              this.context,
+              announce: false,
+              undoing: before,
+            );
+          }
         },
       );
     }

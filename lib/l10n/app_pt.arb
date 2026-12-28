@@ -1375,4 +1375,5 @@
   ,"repeat_stop": "Parar"
   ,"repeat_stop_title": "Parar “{name}”?"
   ,"cannot_delete_participant_repeat": "Está em uma despesa que se repete: não pode ser excluído"
+  ,"group_archived_repeat_toast": "“{title}” arquivado. As despesas que se repetem param"
 }

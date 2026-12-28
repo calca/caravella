@@ -79,9 +79,14 @@ Future<void> _executeArchiveAction(
       toastContext,
       isArchived
           ? gloc.group_unarchived_toast(trip.title)
-          : gloc.group_archived_toast(trip.title),
+          : trip.activeRecurring.isEmpty
+          ? gloc.group_archived_toast(trip.title)
+          : gloc.group_archived_repeat_toast(trip.title),
       actionLabel: gloc.undo,
-      onAction: () => onArchiveToggle(trip.id, isArchived),
+      onAction: () async {
+        await onArchiveToggle(trip.id, isArchived);
+        if (!isArchived) await ExpenseGroupStorageV2.restoreRecurring(trip);
+      },
     );
   }
 }

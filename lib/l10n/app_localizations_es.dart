@@ -4152,4 +4152,9 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cannot_delete_participant_repeat =>
       'Está en un gasto que se repite: no se puede eliminar';
+
+  @override
+  String group_archived_repeat_toast(String title) {
+    return '«$title» archivado. Sus gastos que se repiten se detienen';
+  }
 }

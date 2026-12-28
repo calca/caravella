@@ -870,18 +870,45 @@ class SqliteExpenseGroupRepository
   /// `updated_at` and `meta_updated_at` move, so it syncs and the other
   /// phones archive it too (the trip is over for everyone). Nothing moves
   /// when it already is.
+  ///
+  /// The expenses that repeat (#602) stop: the group is over. Taking it out
+  /// of the archive doesn't start them again (the ones of a group archived by
+  /// an app before 2.8 stop then), or all those missed would arrive at once.
   static Future<void> _setArchived(
     Database db,
     String groupId,
     bool archived,
   ) async {
     final now = SyncClock.nowMs();
-    await db.update(
-      kTableGroups,
-      {'archived': archived ? 1 : 0, 'updated_at': now, 'meta_updated_at': now},
-      where: 'id = ? AND archived = ?',
-      whereArgs: [groupId, archived ? 0 : 1],
-    );
+    await db.transaction((txn) async {
+      final rows = await txn.query(
+        kTableGroups,
+        columns: ['recurring'],
+        where: 'id = ? AND archived = ?',
+        whereArgs: [groupId, archived ? 0 : 1],
+      );
+      if (rows.isEmpty) return;
+      final rules =
+          SqliteGroupMapper.jsonColumn(
+            rows.first['recurring'],
+            RecurringExpense.listFromJson,
+          ) ??
+          const <RecurringExpense>[];
+      await txn.update(
+        kTableGroups,
+        {
+          'archived': archived ? 1 : 0,
+          'updated_at': now,
+          'meta_updated_at': now,
+          if (rules.any((r) => r.isActive))
+            'recurring': SqliteGroupMapper.recurringToColumn([
+              for (final r in rules) r.isActive ? r.stopped(now) : r,
+            ]),
+        },
+        where: 'id = ?',
+        whereArgs: [groupId],
+      );
+    });
   }
 
   @override

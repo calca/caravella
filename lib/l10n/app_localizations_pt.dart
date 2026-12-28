@@ -4143,4 +4143,9 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get cannot_delete_participant_repeat =>
       'Está em uma despesa que se repete: não pode ser excluído';
+
+  @override
+  String group_archived_repeat_toast(String title) {
+    return '“$title” arquivado. As despesas que se repetem param';
+  }
 }

@@ -1696,4 +1696,5 @@
   ,"repeat_stop": "停止"
   ,"repeat_stop_title": "停止“{name}”？"
   ,"cannot_delete_participant_repeat": "参与了重复支出，无法删除"
+  ,"group_archived_repeat_toast": "“{title}”已归档，其重复支出已停止"
 }

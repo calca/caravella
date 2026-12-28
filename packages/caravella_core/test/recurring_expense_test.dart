@@ -385,6 +385,27 @@ void main() {
       expect(await addDue(a, DateTime(2026, 9, 3)), 0);
     });
 
+    test('archiving stops them, for the other phones too', () async {
+      await save(a, start());
+      await send(a, b);
+      await Future<void>.delayed(const Duration(milliseconds: 3));
+      (await a.archiveGroup('house')).unwrap();
+      expect((await of(a)).activeRecurring, isEmpty);
+      await send(a, b);
+      expect((await of(b)).archived, isTrue);
+      expect((await of(b)).activeRecurring, isEmpty);
+      // Out of the archive nothing missed arrives.
+      (await a.unarchiveGroup('house')).unwrap();
+      expect(await addDue(a, DateTime(2026, 12, 1)), 0);
+      expect((await of(a)).recurring, hasLength(1));
+    });
+
+    test('archived by an older app: they stop when it comes back', () async {
+      await save(a, start().copyWith(archived: true));
+      (await a.unarchiveGroup('house')).unwrap();
+      expect(await addDue(a, DateTime(2026, 12, 1)), 0);
+    });
+
     test('changing the group\'s settings leaves the rules alone', () async {
       await save(a, start());
       final open = await of(a);

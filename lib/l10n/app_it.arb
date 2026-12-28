@@ -1377,4 +1377,5 @@
   ,"repeat_stop": "Ferma"
   ,"repeat_stop_title": "Fermare «{name}»?"
   ,"cannot_delete_participant_repeat": "È in una spesa che si ripete: non si può eliminare"
+  ,"group_archived_repeat_toast": "«{title}» archiviato. Le sue spese che si ripetono si fermano"
 }

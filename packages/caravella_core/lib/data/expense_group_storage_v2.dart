@@ -315,6 +315,28 @@ class ExpenseGroupStorageV2 {
     return result.isSuccess;
   }
 
+  /// Puts back the rules of [before] that archiving [before] stopped: Undo.
+  static Future<void> restoreRecurring(ExpenseGroup before) async {
+    final rules = {
+      for (final r in before.activeRecurring)
+        r.id: r.copyWith(changedAt: DateTime.now().millisecondsSinceEpoch),
+    };
+    if (rules.isEmpty) return;
+    final current = await getTripById(before.id);
+    if (current == null) return;
+    final result = await _repository.saveGroup(
+      current.copyWith(
+        recurring: [for (final r in current.recurring) rules[r.id] ?? r],
+      ),
+    );
+    if (result.isFailure) {
+      LoggerService.warning(
+        'Failed to put back the expenses that repeat: ${result.error}',
+        name: 'storage',
+      );
+    }
+  }
+
   /// The rules of [group] once [expense] is saved with [repeat] (#602).
   static List<RecurringExpense> _recurring(
     ExpenseGroup group,

@@ -3990,4 +3990,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannot_delete_participant_repeat => '参与了重复支出，无法删除';
+
+  @override
+  String group_archived_repeat_toast(String title) {
+    return '“$title”已归档，其重复支出已停止';
+  }
 }

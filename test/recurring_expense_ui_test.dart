@@ -289,6 +289,21 @@ void main() {
     expect(stored!.activeRecurring.single.id, rule.id);
   });
 
+  testWidgets('undoing an archive puts them back', (tester) async {
+    final group = await tester.runAsync(() async {
+      ExpenseGroupRepositoryFactory.reset();
+      useTestDatabase();
+      await ExpenseGroupStorageV2.addExpenseGroup(house(recurring: [rule]));
+      await ExpenseGroupStorageV2.updateGroupArchive('house', true);
+      await ExpenseGroupStorageV2.updateGroupArchive('house', false);
+      final stopped = await ExpenseGroupStorageV2.getTripById('house');
+      expect(stopped!.activeRecurring, isEmpty);
+      await ExpenseGroupStorageV2.restoreRecurring(house(recurring: [rule]));
+      return ExpenseGroupStorageV2.getTripById('house');
+    });
+    expect(group!.activeRecurring.single.next, rule.next);
+  });
+
   testWidgets('opening the app adds the ones due and says so, once', (
     tester,
   ) async {

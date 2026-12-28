@@ -7166,6 +7166,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Is in an expense that repeats, so can’t be deleted'**
   String get cannot_delete_participant_repeat;
+
+  /// Toast after archiving a group with expenses that repeat (#602)
+  ///
+  /// In en, this message translates to:
+  /// **'“{title}” archived. Its repeating expenses stop'**
+  String group_archived_repeat_toast(String title);
 }
 
 class _AppLocalizationsDelegate

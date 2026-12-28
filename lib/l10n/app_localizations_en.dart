@@ -4136,4 +4136,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cannot_delete_participant_repeat =>
       'Is in an expense that repeats, so can’t be deleted';
+
+  @override
+  String group_archived_repeat_toast(String title) {
+    return '“$title” archived. Its repeating expenses stop';
+  }
 }
