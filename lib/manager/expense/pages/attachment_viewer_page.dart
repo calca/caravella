@@ -149,10 +149,15 @@ class _AttachmentViewerPageState extends State<AttachmentViewerPage> {
     );
   }
 
-  /// A photo saved before #921 still has where it was taken: a copy
-  /// without it goes out, and the saved one stays as it is.
+  /// A photo or video saved before 2.8 (#921) still has where it was taken:
+  /// a copy without it goes out, and the saved one stays as it is.
   Future<String> _withoutMetadata(String filePath) async {
-    if (!FileTransfer.isPhoto(filePath)) return filePath;
+    if (FileTransfer.isVideo(filePath)) {
+      // Can be large: copied only when there is something to take out.
+      if (!await VideoMetadata.isPresent(filePath)) return filePath;
+    } else if (!FileTransfer.isPhoto(filePath)) {
+      return filePath;
+    }
     final folder = Directory(
       path.join((await getTemporaryDirectory()).path, 'shared_photo'),
     );
