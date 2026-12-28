@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Photos you add (attachments, receipts, group covers) are saved without the hidden data the camera writes in them: where and when they were taken, the phone's model. The picture's quality doesn't change, and it still shows the right way up. Photos added before are cleaned when they leave the phone: shared, synced, in a backup or in the PDF report. Videos are not covered (#921)
+- Photos you add (attachments, receipts, group covers) are saved without the hidden data the camera writes in them: where and when they were taken, the phone's model. The picture's quality doesn't change, and it still shows the right way up. Photos added before are cleaned when they leave the phone: shared, synced, in a backup or in the PDF report (#921)
+- Videos too (MP4, MOV, 3GP): the place, the date, the phone's model and the track of positions some cameras record are taken out when you add one, without compressing it again; videos added before are cleaned when you share them
 
 ### Changed
 - Flutter 3.50.3 (was 3.50.0), with its Android fixes for images drawn off screen (blank or partly drawn on some phones), and the packages at their latest compatible versions.
