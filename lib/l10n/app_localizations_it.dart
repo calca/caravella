@@ -4156,4 +4156,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String group_archived_repeat_toast(String title) {
     return '«$title» archiviato. Le sue spese che si ripetono si fermano';
   }
+
+  @override
+  String get when_title => 'Quando';
+
+  @override
+  String get repeat_off => 'Non si ripete';
+
+  @override
+  String get split_left_out => 'Non partecipa';
 }

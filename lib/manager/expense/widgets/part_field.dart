@@ -62,6 +62,9 @@ class PartField extends StatefulWidget {
 
   /// After the figure: "%" or the currency.
   final String? suffix;
+
+  /// Before it: the currency, in languages that write it there.
+  final String? prefix;
   final bool enabled;
 
   const PartField({
@@ -70,6 +73,7 @@ class PartField extends StatefulWidget {
     required this.onChanged,
     required this.semanticsLabel,
     this.suffix,
+    this.prefix,
     this.enabled = true,
   });
 
@@ -178,6 +182,7 @@ class _PartFieldState extends State<PartField> {
             filled: true,
             fillColor: s.raisedSurface,
             hintText: _hint,
+            prefixText: widget.prefix,
             suffixText: widget.suffix == null ? null : ' ${widget.suffix}',
             contentPadding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,

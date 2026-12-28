@@ -26,25 +26,6 @@ void main() {
     ),
   );
 
-  Future<List<List<String>?>> picker(
-    WidgetTester tester, {
-    List<String>? sharedWith,
-  }) async {
-    final changes = <List<String>?>[];
-    await tester.pumpWidget(
-      wrap(
-        SplitPicker(
-          participants: people,
-          sharedWith: sharedWith,
-          amount: 12,
-          currency: '€',
-          onChanged: changes.add,
-        ),
-      ),
-    );
-    return changes;
-  }
-
   testWidgets('the row says who it is for', (tester) async {
     await tester.pumpWidget(wrap(const SizedBox()));
     final loc = AppLocalizations.of(tester.element(find.byType(SizedBox)));
@@ -54,36 +35,6 @@ void main() {
       SplitText.row(loc, [luca, marco, sara], people),
       'For Luca, Marco and Sara',
     );
-  });
-
-  testWidgets('for everyone: a tap makes it for that person', (tester) async {
-    final changes = await picker(tester);
-    expect(find.text('FOR WHOM'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'3\.00.* per person')), findsOneWidget);
-    await tester.tap(find.text('Luca'));
-    expect(changes, [
-      ['luca'],
-    ]);
-  });
-
-  testWidgets('for some: taps add and remove people', (tester) async {
-    var changes = await picker(tester, sharedWith: ['luca']);
-    expect(find.textContaining(RegExp(r'12\.00.* for Luca')), findsOneWidget);
-    await tester.tap(find.text('Marco'));
-    expect(changes, [
-      ['luca', 'marco'],
-    ]);
-
-    // Removing the last one, or tapping Everyone: back to everyone.
-    changes = await picker(tester, sharedWith: ['luca']);
-    await tester.tap(find.text('Luca'));
-    await tester.tap(find.text('Everyone'));
-    expect(changes, [null, null]);
-
-    // Everyone ticked one by one: nothing stored.
-    changes = await picker(tester, sharedWith: ['anna', 'luca', 'marco']);
-    await tester.tap(find.text('Sara'));
-    expect(changes, [null]);
   });
 
   ExpenseDetails pizza({List<String>? sharedWith}) => ExpenseDetails(

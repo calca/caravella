@@ -7,7 +7,7 @@ import 'package:io_caravella_egm/main/app_shell.dart';
 import 'package:io_caravella_egm/main/caravella_app.dart';
 import 'package:io_caravella_egm/manager/details/widgets/expense_day_row.dart';
 import 'package:io_caravella_egm/manager/expense/pages/expense_form_page.dart';
-import 'package:io_caravella_egm/manager/expense/widgets/repeat_row.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/when_sheet.dart';
 import 'package:io_caravella_egm/manager/group/pages/expense_group_recurring_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -128,34 +128,52 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('made to repeat from its pill, every month first', (
-      tester,
-    ) async {
-      await open(tester, house(), expense: rent);
-      expect(find.byType(RepeatRow), findsNothing);
-      await tester.tap(find.text('Repeat'));
+    // The row of the date opens the sheet, "Never" there opens the menu.
+    Future<void> choose(WidgetTester tester, String from, String every) async {
+      await tester.tap(find.byIcon(Icons.event_outlined));
       await tester.pumpAndSettle();
+      expect(find.byType(WhenSheet), findsOneWidget);
+      await tester.tap(find.text(from).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(every).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> done(WidgetTester tester) async {
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WhenSheet), findsNothing);
+    }
+
+    testWidgets('made to repeat from the date\'s sheet', (tester) async {
+      await open(tester, house(), expense: rent);
+      expect(find.text('Doesn’t repeat'), findsOneWidget);
+      await choose(tester, 'Never', 'Every month');
       expect(find.text('Repeats'), findsOneWidget);
+      expect(find.textContaining('next: '), findsWidgets);
+      expect(find.text('No end'), findsOneWidget);
+      await done(tester);
       expect(
         find.textContaining('Every month, on day 1 · next:'),
         findsOneWidget,
       );
-      expect(find.text('No end'), findsOneWidget);
-      await tester.tap(find.text('Week'));
+      await choose(tester, 'Every month', 'Every week');
+      await done(tester);
       await save(tester);
       expect(saved.single.$2!.every, RepeatEvery.week);
       expect(saved.single.$2!.until, isNull);
     });
 
-    testWidgets('back to never is a pill again, and saves nothing', (
-      tester,
-    ) async {
+    testWidgets('back to never saves nothing', (tester) async {
       await open(tester, house(), expense: rent);
-      await tester.tap(find.text('Repeat'));
+      await choose(tester, 'Never', 'Every month');
+      await tester.tap(find.text('Every month').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Never'));
+      await tester.tap(find.text('Never').last);
       await tester.pumpAndSettle();
-      expect(find.byType(RepeatRow), findsNothing);
+      expect(find.text('No end'), findsNothing);
+      await done(tester);
+      expect(find.text('Doesn’t repeat'), findsOneWidget);
       await save(tester);
       expect(saved.single.$2, isNull);
     });
@@ -167,7 +185,7 @@ void main() {
     ) async {
       Future<void> change(String choice) async {
         await open(tester, repeating, expense: rent);
-        expect(find.text('Every month, on day 1'), findsOneWidget);
+        expect(find.textContaining('Every month, on day 1'), findsOneWidget);
         await tester.enterText(find.byType(TextField).at(1), '950');
         await save(tester);
         expect(find.text('What do you want to change?'), findsOneWidget);
@@ -199,11 +217,10 @@ void main() {
 
     testWidgets('stopped', (tester) async {
       await open(tester, repeating, expense: rent);
-      await tester.tap(find.text('Every month, on day 1'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Never'));
-      await tester.pumpAndSettle();
+      await choose(tester, 'Every month', 'Never');
       expect(find.textContaining('No more will be added'), findsOneWidget);
+      await done(tester);
+      expect(find.text('Doesn’t repeat any more'), findsOneWidget);
       await save(tester);
       expect(saved.single.$2, isNotNull);
       expect(saved.single.$2!.every, isNull);
@@ -211,8 +228,8 @@ void main() {
 
     testWidgets('fits at 200% text', (tester) async {
       await open(tester, repeating, expense: rent, textScale: 2);
-      await tester.ensureVisible(find.text('Every month, on day 1'));
-      await tester.tap(find.text('Every month, on day 1'));
+      await tester.ensureVisible(find.textContaining('Every month, on day 1'));
+      await tester.tap(find.textContaining('Every month, on day 1'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });

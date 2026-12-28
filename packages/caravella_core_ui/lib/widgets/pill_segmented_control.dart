@@ -19,6 +19,10 @@ class PillSegmentedControl extends StatelessWidget {
   final bool expand;
   final Set<int> disabled;
 
+  /// What screen readers say instead of [labels], for labels that are
+  /// symbols ("=", "%").
+  final List<String>? semanticLabels;
+
   const PillSegmentedControl({
     super.key,
     required this.labels,
@@ -26,6 +30,7 @@ class PillSegmentedControl extends StatelessWidget {
     required this.onChanged,
     this.expand = false,
     this.disabled = const {},
+    this.semanticLabels,
   });
 
   // 48 dp: Material's minimum touch target.
@@ -139,7 +144,7 @@ class PillSegmentedControl extends StatelessWidget {
       selected: selected,
       button: true,
       enabled: enabled,
-      label: labels[i],
+      label: semanticLabels?[i] ?? labels[i],
       onTap: onTap,
       excludeSemantics: true,
       child: InkWell(
