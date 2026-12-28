@@ -1913,4 +1913,10 @@
   ,"@cannot_delete_participant_repeat": {"description": "Expenses that repeat (#602)"}
   ,"group_archived_repeat_toast": "“{title}” archived. Its repeating expenses stop"
   ,"@group_archived_repeat_toast": {"description": "Toast after archiving a group with expenses that repeat (#602)", "placeholders": {"title": {"type": "String"}}}
+  ,"when_title": "When"
+  ,"@when_title": {"description": "Title of the sheet with the expense date and how it repeats"}
+  ,"repeat_off": "Doesn’t repeat"
+  ,"@repeat_off": {"description": "Under the date of an expense that does not repeat"}
+  ,"split_left_out": "Not included"
+  ,"@split_left_out": {"description": "Beside a person the expense is not split with"}
 }

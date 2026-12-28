@@ -12,6 +12,7 @@ import '../widgets/participant_selector_widget.dart';
 import '../widgets/category_selector_widget.dart';
 import '../widgets/expense_kind.dart';
 import '../widgets/payers_editor.dart';
+import '../widgets/smooth_size.dart';
 import '../widgets/split_row.dart';
 import '../state/expense_form_controller.dart';
 
@@ -459,7 +460,7 @@ class ExpenseFormFields extends StatelessWidget {
               ).colorScheme.errorContainer.withValues(alpha: 0.08)
             : null,
       ),
-      child: field,
+      child: SmoothSize(child: field),
     );
   }
 

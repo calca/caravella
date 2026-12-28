@@ -15,6 +15,13 @@ class CaravellaBottomSheetScaffold extends StatelessWidget {
   final bool scrollable;
   final bool showHandle;
   final ScrollController? scrollController;
+
+  /// Beside the title, or under it where there is no room.
+  final Widget? titleTrailing;
+
+  /// Under the content and always in sight: with it the content scrolls by
+  /// itself between the title and here, and the keyboard pushes both up.
+  final Widget? footer;
   const CaravellaBottomSheetScaffold({
     super.key,
     this.title,
@@ -25,10 +32,23 @@ class CaravellaBottomSheetScaffold extends StatelessWidget {
     this.scrollable = false,
     this.showHandle = true,
     this.scrollController,
+    this.titleTrailing,
+    this.footer,
   });
 
   @override
   Widget build(BuildContext context) {
+    final heading = title == null
+        ? null
+        : Semantics(
+            header: true,
+            child: Text(
+              title!,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          );
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,15 +75,19 @@ class CaravellaBottomSheetScaffold extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title!,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                if (titleTrailing == null)
+                  heading!
+                else
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 12,
+                      runSpacing: 8,
+                      children: [heading!, titleTrailing!],
                     ),
                   ),
-                ),
                 if (subtitle != null) ...[
                   const SizedBox(height: 2),
                   Text(
@@ -78,9 +102,31 @@ class CaravellaBottomSheetScaffold extends StatelessWidget {
           ),
           SizedBox(height: spacing + 4),
         ],
-        child,
+        if (footer == null)
+          child
+        else ...[
+          Flexible(
+            child: SingleChildScrollView(
+              controller: scrollController,
+              child: child,
+            ),
+          ),
+          const SizedBox(height: 14),
+          footer!,
+        ],
       ],
     );
+    if (footer != null) {
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(padding: padding, child: content),
+        ),
+      );
+    }
     final padded = Padding(padding: padding, child: content);
     return SafeArea(
       top: false,

@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
-import '../widgets/date_selector_widget.dart';
 import '../widgets/note_input_widget.dart';
-import '../widgets/split_editor.dart';
+import '../widgets/repeat_text.dart';
+import '../widgets/smooth_size.dart';
 import '../widgets/split_row.dart';
+import '../widgets/split_sheet.dart';
+import '../widgets/when_sheet.dart';
 import '../widgets/detail_row.dart';
-import '../widgets/repeat_row.dart';
 import '../widgets/attachment_input_widget.dart';
 import '../location/widgets/location_input_widget.dart';
 import '../pages/attachment_viewer_page.dart';
 import '../state/expense_form_controller.dart';
 import '../state/split_entry.dart';
-import '../widgets/part_field.dart';
 
 /// The "Details" part of the expense form (canvas Fix26 C): the date first,
 /// under its title; then what isn't there yet as dashed pills under
@@ -74,12 +74,6 @@ class ExpenseFormExtendedFields extends StatefulWidget {
 
 class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
   bool _noteOpened = false;
-  bool _splitOpened = false;
-
-  /// The split's row shows the people to pick (not its summary).
-  bool _splitEditing = false;
-
-  bool _repeatEditing = false;
 
   ExpenseFormController get _controller => widget.controller;
 
@@ -88,12 +82,6 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     final e? when e.id.isNotEmpty => widget.repeatGroup?.recurringOf(e.id),
     _ => null,
   };
-
-  void _setRepeat(RepeatEvery? every, DateTime? until) {
-    _controller.updateRepeat(every, until);
-    // A new one back to never folds into its pill again.
-    if (every == null && _rule == null) setState(() => _repeatEditing = false);
-  }
 
   /// The rule with what is chosen, as saving it would make it.
   RecurringExpense? _repeatPreview(ExpenseGroup group) {
@@ -163,7 +151,6 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     final showNote = _noteOpened || _controller.noteController.text.isNotEmpty;
     final canSplit = widget.participants.length >= 2;
     final splitSome = state.sharedWith != null || state.split != null;
-    final showSplit = canSplit && (_splitOpened || splitSome);
 
     final moreDetails = widget.onMoreDetails;
     if (moreDetails != null) {
@@ -215,12 +202,10 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       );
     }
 
-    // Canvas D2-bis (2026-12-09), on the page without a card: a row per
-    // detail with its
-    // icon where a title was and its content in full — date, for whom,
-    // place, attachments, note, in that order; what isn't there yet is a
-    // row of small dashed pills at the bottom of the same card. Tapping one
-    // makes it its row, in its place.
+    // Canvas Full28A (2026-12-28): the page stays still. A card with a row
+    // per detail, its content in words: for whom and when are always there
+    // and open a sheet; place, attachments and note once they are set. What
+    // isn't there yet is a small dashed pill under the card.
     final hasPlace = state.location != null;
     final among = ExpenseDetails.splitOf(state.sharedWith, widget.participants);
     final amount = state.groupAmount;
@@ -231,11 +216,10 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             widget.currency,
             Localizations.maybeLocaleOf(context),
           );
-    final share = each == null
-        ? null
-        : SplitPicker.shareText(gloc, among, each);
-    // Under "For Luca", the amount alone ("12.00 € for Luca" said it twice).
-    final shareUnder = among.length == 1 ? each : share;
+    // Under "For Luca", the amount alone.
+    final shareUnder = each == null || among.length == 1
+        ? each
+        : gloc.stats_per_person(each);
     final split = state.split;
     final String splitTitle;
     final String? splitUnder;
@@ -247,31 +231,10 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       splitUnder = _partsLine(gloc, split);
     }
     final repeatGroup = widget.repeatGroup;
-    final rule = _rule;
-    final showRepeat =
-        repeatGroup != null && (rule != null || state.repeat != null);
-    final repeatPreview = showRepeat ? _repeatPreview(repeatGroup) : null;
+    final repeatPreview = repeatGroup == null
+        ? null
+        : _repeatPreview(repeatGroup);
     final missing = <Widget>[
-      if (canSplit && !showSplit && enabled)
-        FormPill(
-          icon: Icons.groups_outlined,
-          label: gloc.split_title,
-          style: FormPillStyle.add,
-          onTap: () => setState(() {
-            _splitOpened = true;
-            _splitEditing = true;
-          }),
-        ),
-      if (repeatGroup != null && !showRepeat && enabled)
-        FormPill(
-          icon: Icons.repeat_rounded,
-          label: gloc.repeat_pill,
-          style: FormPillStyle.add,
-          onTap: () {
-            setState(() => _repeatEditing = true);
-            _controller.updateRepeat(RepeatEvery.month, null);
-          },
-        ),
       if (!hasPlace && enabled) _place(enabled),
       if (!hasAttachments && enabled)
         AttachmentInputWidget(
@@ -294,92 +257,44 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     ];
 
     final rows = <Widget>[
-      DateSelectorWidget(
-        asRow: true,
-        selectedDate: state.date,
-        tripStartDate: widget.tripStartDate,
-        tripEndDate: widget.tripEndDate,
-        onDateSelected: _controller.updateDate,
-        locale: widget.locale,
-        enabled: enabled,
-      ),
-      if (showSplit)
-        _splitEditing && enabled
-            ? TapRegion(
-                // A tap outside folds it back into its summary. Not with
-                // unequal parts (#878): the list is long, and scrolling to
-                // its end starts with a touch outside too.
-                onTapOutside: (_) {
-                  if (_controller.state.split == null) _closeSplit();
-                },
-                child: DetailRow(
-                  icon: Icons.groups_outlined,
-                  alignTop: true,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: DetailText(
-                              gloc.split_title,
-                              sub: split == null
-                                  ? share
-                                  : _editingLine(gloc, split),
-                              problem: split != null && _typedWrong(split),
-                            ),
-                          ),
-                          if (split != null)
-                            IconButton(
-                              icon: const Icon(Icons.expand_less_rounded),
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).expandedIconTapHint,
-                              onPressed: _closeSplit,
-                            ),
-                        ],
-                      ),
-                      SplitEditor(
-                        controller: _controller,
-                        participants: widget.participants,
-                        currency: widget.currency,
-                        onEqualChanged: (ids) {
-                          // Back to everyone folds it into its pill again.
-                          if (ids == null) {
-                            setState(() {
-                              _splitOpened = false;
-                              _splitEditing = false;
-                            });
-                          }
-                          _controller.updateSharedWith(ids);
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : DetailRow(
-                icon: Icons.groups_outlined,
-                onTap: enabled
-                    ? () => setState(() => _splitEditing = true)
-                    : null,
-                child: DetailText(
-                  splitTitle,
-                  sub: splitUnder,
-                  problem: !state.isSplitValid,
-                ),
-              ),
-      if (showRepeat)
-        RepeatRow(
-          every: state.repeat,
-          until: state.repeatUntil,
-          // The days are the first one's, not of the one being looked at.
-          start: repeatPreview?.start ?? state.date,
-          next: repeatPreview?.next,
-          editing: _repeatEditing && enabled,
-          onEdit: enabled ? () => setState(() => _repeatEditing = true) : null,
-          onChanged: _setRepeat,
+      if (canSplit)
+        DetailRow(
+          icon: Icons.groups_outlined,
+          chevron: enabled,
+          onTap: enabled
+              ? () => SplitSheet.show(
+                  context,
+                  controller: _controller,
+                  participants: widget.participants,
+                  currency: widget.currency,
+                )
+              : null,
+          child: DetailText(
+            splitTitle,
+            sub: splitUnder,
+            problem: !state.isSplitValid,
+          ),
         ),
+      DetailRow(
+        icon: Icons.event_outlined,
+        chevron: enabled,
+        onTap: enabled
+            ? () => WhenSheet.show(
+                context,
+                controller: _controller,
+                firstDate: widget.tripStartDate,
+                lastDate: widget.tripEndDate,
+                repeat: repeatGroup == null
+                    ? null
+                    : () => _repeatPreview(repeatGroup),
+                wasRepeating: _rule != null,
+              )
+            : null,
+        child: DetailText(
+          WhenSheet.dayText(gloc, state.date),
+          sub: repeatGroup == null ? null : _repeatLine(gloc, repeatPreview),
+        ),
+      ),
       if (hasPlace) _place(enabled, asRow: true),
       if (hasAttachments)
         DetailRow(
@@ -418,34 +333,44 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
         ),
     ];
 
-    final theme = Theme.of(context);
-    final line = CardOutline.colorFor(theme.brightness);
-    // On the page itself, like the rest of the form: no card behind it
-    // (with everything in it, the white card made the section too big).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FormSectionLabel(gloc.expense_details_section),
-        for (final (i, row) in rows.indexed) ...[
-          if (i > 0) Divider(height: 1, indent: 36, color: line),
-          row,
-        ],
-        if (missing.isNotEmpty) ...[
-          Divider(height: 1, color: line),
+        const SizedBox(height: AppSpacing.md),
+        SmoothSize(child: DetailsCard(children: rows)),
+        if (missing.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: 8),
             child: Wrap(
               spacing: AppSpacing.xs,
               runSpacing: 0,
               children: missing,
             ),
           ),
-        ],
       ],
     );
   }
 
-  void _closeSplit() => setState(() => _splitEditing = false);
+  /// Under the date: "Every month, on day 1 · next: 1 February".
+  String _repeatLine(gen.AppLocalizations gloc, RecurringExpense? rule) {
+    final state = _controller.state;
+    final every = state.repeat;
+    if (every == null) {
+      return _rule == null ? gloc.repeat_off : gloc.repeat_never_title;
+    }
+    final next = rule?.next;
+    final until = state.repeatUntil;
+    return [
+      // The days are the first one's, not of the one being looked at.
+      RepeatText.everyOn(gloc, every, rule?.start ?? state.date),
+      if (next == null)
+        gloc.repeat_none_next
+      else ...[
+        gloc.repeat_next(RepeatText.day(gloc, next)),
+        if (until != null) gloc.repeat_until_day(RepeatText.day(gloc, until)),
+      ],
+    ].join(' · ');
+  }
 
   /// Under an unequal split once closed (#878): each one's share, or what
   /// is wrong with it (Save is off until it adds up).
@@ -459,47 +384,13 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
           locale,
         );
     if (!state.isSplitValid) {
-      final missing = split.missing(state.typedCents);
-      if (missing == 0) return gloc.split_each_part;
-      return PartsStatus.missingText(
-        gloc,
-        missing,
-        (v) => split.mode == SplitMode.percent
-            ? '${SplitText.hundredths(v, locale)}%'
-            : money(v / 100, state.entryCurrency?.symbol),
-      );
+      return splitProblem(gloc, state, widget.currency, locale) ??
+          gloc.split_each_part;
     }
     final preview = state.preview(widget.participants);
     return preview == null
         ? null
         : SplitText.each(preview, widget.participants, money);
-  }
-
-  /// Something was typed, and it doesn't add up.
-  bool _typedWrong(SplitEntry split) =>
-      split.sum > 0 && !_controller.state.isSplitValid;
-
-  /// Beside "For whom" while its parts are typed: "4.5 shares · 200.00 €
-  /// each", or what to type.
-  String? _editingLine(gen.AppLocalizations gloc, SplitEntry split) {
-    // Said here too: the line under the parts is behind the keyboard.
-    if (_typedWrong(split)) return _partsLine(gloc, split);
-    final amount = _controller.state.groupAmount;
-    if (split.mode != SplitMode.shares ||
-        split.sum == 0 ||
-        amount == null ||
-        amount <= 0) {
-      return gloc.split_each_part;
-    }
-    final locale = Localizations.maybeLocaleOf(context);
-    return gloc.split_shares_each(
-      SplitText.hundredths(split.sum, locale),
-      CurrencyDisplay.formatLocalizedText(
-        amount * 100 / split.sum,
-        widget.currency,
-        locale,
-      ),
-    );
   }
 
   /// The place: a dashed pill while there is none, its row once set.
