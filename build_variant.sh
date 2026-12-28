@@ -47,6 +47,21 @@ pub_get() {
   flutter pub get
 }
 
+# Prints lockfile $1 with the packages that only lockfile $2 has added.
+add_missing_pins() {
+  awk '
+    /^[^ ]/ { section = $1; name = "" }
+    section == "packages:" && /^  [^ ]/ { name = $1 }
+    NR == FNR { if (name != "") locked[name] = 1; next }
+    FNR == 1 { while ((getline line < base) > 0) {
+      if (line ~ /^sdks:/) { sdks = line; break }
+      print line
+    } }
+    name != "" && !(name in locked) { print }
+    END { print sdks; while ((getline line < base) > 0) print line }
+  ' base="$1" "$1" "$2"
+}
+
 case "${1:-}" in
   "")
     current
@@ -106,7 +121,10 @@ YAML
     # Regenerates $FDROID_LOCK from pubspec.yaml + pubspec.lock in a scratch
     # copy, so the working tree is untouched. Starting from the committed
     # lockfile keeps every remaining package at its locked version: the
-    # result only drops the packages the F-Droid build doesn't have.
+    # result only drops the packages the F-Droid build doesn't have. The
+    # packages only that build has (camera, zxing2 and theirs) aren't in
+    # pubspec.lock: they start from the version in $FDROID_LOCK, or pub would
+    # take the newest and --check would fail whenever one is released.
     # --check fails instead of writing when $FDROID_LOCK is out of date.
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
@@ -116,6 +134,9 @@ YAML
     rsync -a --exclude .dart_tool --exclude build \
       --exclude caravella_gms/ --exclude google_drive_sync/ --exclude play_store_updates/ \
       packages "$tmp"/
+    if [[ -f $FDROID_LOCK ]]; then
+      add_missing_pins pubspec.lock "$FDROID_LOCK" > "$tmp/pubspec.lock"
+    fi
     (
       cd "$tmp"
       ./build_variant.sh foss --no-pub-get >/dev/null
