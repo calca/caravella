@@ -49,7 +49,6 @@
   "month_december": "Diciembre",
   "in_group_prefix": "en",
   "group_total": "Total",
-  "markdown_select_directory_title": "Seleccionar carpeta para guardar Markdown",
   "markdown_save_error": "No se pudo guardar el archivo Markdown",
   "share_label": "Compartir",
   "export_share": "Compartir y exportar",
@@ -185,9 +184,7 @@
   "refresh": "Actualizar",
   "group_deleted_success": "Grupo eliminado",
   "@group_deleted_success": {"description": "Mensaje mostrado después de eliminar un grupo de gastos"},
-  "csv_select_directory_title": "Seleccionar carpeta para guardar CSV",
   "csv_save_error": "No se pudo guardar el archivo CSV",
-  "ofx_select_directory_title": "Seleccionar carpeta para guardar OFX",
   "ofx_save_error": "No se pudo guardar el archivo OFX",
   "csv_expense_name": "Descripción",
   "csv_amount": "Cantidad",
@@ -966,6 +963,7 @@
   ,"groups_load_error": "No se pudieron cargar los grupos"
   ,"group_not_found_toast": "Este grupo ya no está"
   ,"add_name_error": "No se pudo añadir, inténtalo de nuevo"
+  ,"file_saved": "«{file}» guardado"
   ,"file_saved_in": "«{file}» guardado en {folder}"
   ,"sync_to_fix_title": "Por resolver"
   ,"sync_unknown_device": "Dispositivo desconocido"
@@ -1334,7 +1332,6 @@
   ,"pdf_attachment_missing": "{name} · no está en este teléfono"
   ,"pdf_attachment_listed": "{name} · no incluido"
   ,"pdf_footer": "Creado con Caravella · {date}"
-  ,"pdf_select_directory_title": "Seleccionar carpeta para guardar el PDF"
   ,"pdf_error": "No se pudo crear el PDF"
   ,"settings_font": "Fuente"
   ,"settings_font_caravella": "Caravella"

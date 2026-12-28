@@ -48,7 +48,6 @@
   "month_december": "December",
   "in_group_prefix": "in",
   "group_total": "Total",
-  "markdown_select_directory_title": "Select folder to save Markdown",
   "markdown_save_error": "Couldn’t save the Markdown file",
   "share_label": "Share",
   "export_share": "Share and export",
@@ -194,9 +193,7 @@
   "refresh": "Refresh",
   "group_deleted_success": "Group deleted",
   "@group_deleted_success": {"description": "Toast shown after deleting an expense group"},
-  "csv_select_directory_title": "Select folder to save CSV",
   "csv_save_error": "Couldn’t save the CSV file",
-  "ofx_select_directory_title": "Select folder to save OFX",
   "ofx_save_error": "Couldn’t save the OFX file",
   "csv_expense_name": "Description",
   "csv_amount": "Amount",
@@ -1087,6 +1084,8 @@
   ,"groups_load_error": "Couldn’t load the groups"
   ,"group_not_found_toast": "This group isn’t here any more"
   ,"add_name_error": "Couldn’t add it, try again"
+  ,"file_saved": "“{file}” saved"
+  ,"@file_saved": {"description": "Toast after an export is saved where the folder's name isn't known (Google Drive…)", "placeholders": {"file": {"type": "String"}}}
   ,"file_saved_in": "“{file}” saved in {folder}"
   ,"@group_archived_toast": {"placeholders": {"title": {"type": "String"}}}
   ,"@group_unarchived_toast": {"placeholders": {"title": {"type": "String"}}}
@@ -1778,8 +1777,6 @@
   ,"@pdf_attachment_listed": {"description": "PDF report: an attached file listed by name only (a PDF)", "placeholders": {"name": {"type": "String"}}}
   ,"pdf_footer": "Made with Caravella · {date}"
   ,"@pdf_footer": {"description": "PDF report footer, with the date it was made", "placeholders": {"date": {"type": "String"}}}
-  ,"pdf_select_directory_title": "Select folder to save the PDF"
-  ,"@pdf_select_directory_title": {"description": "Folder picker title when saving the PDF"}
   ,"pdf_error": "Couldn’t create the PDF"
   ,"@pdf_error": {"description": "Toast when the PDF couldn't be made or saved"}
   ,"settings_font": "Font"

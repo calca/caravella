@@ -107,9 +107,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_total => '总计';
 
   @override
-  String get markdown_select_directory_title => '选择保存 Markdown 的文件夹';
-
-  @override
   String get markdown_save_error => '保存 Markdown 文件时出错';
 
   @override
@@ -527,13 +524,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get group_deleted_success => '群组已删除';
 
   @override
-  String get csv_select_directory_title => '选择保存 CSV 的文件夹';
-
-  @override
   String get csv_save_error => '保存 CSV 文件时出错';
-
-  @override
-  String get ofx_select_directory_title => '选择保存 OFX 的文件夹';
 
   @override
   String get ofx_save_error => '保存 OFX 文件时出错';
@@ -2488,6 +2479,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get add_name_error => '无法添加，请重试';
 
   @override
+  String file_saved(String file) {
+    return '“$file”已保存';
+  }
+
+  @override
   String file_saved_in(String file, String folder) {
     return '“$file”已保存到 $folder';
   }
@@ -3737,9 +3733,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String pdf_footer(String date) {
     return '由 Caravella 生成 · $date';
   }
-
-  @override
-  String get pdf_select_directory_title => '选择保存 PDF 的文件夹';
 
   @override
   String get pdf_error => '无法创建 PDF';

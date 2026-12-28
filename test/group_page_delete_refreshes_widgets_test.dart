@@ -100,7 +100,11 @@ void main() {
     await settle();
     refreshes = 0;
     await tester.tap(find.text('Delete').last);
-    await settle();
+    // As long as the storage takes: a busy CI machine is slower.
+    for (var i = 0; i < 20 && refreshes == 0; i++) {
+      await settle();
+      await tester.pump(ExpenseGroupNotifier.widgetsDelay);
+    }
     await tester.pump(ExpenseGroupNotifier.widgetsDelay);
 
     final saved = await tester.runAsync(

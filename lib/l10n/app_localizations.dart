@@ -293,12 +293,6 @@ abstract class AppLocalizations {
   /// **'Total'**
   String get group_total;
 
-  /// No description provided for @markdown_select_directory_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Select folder to save Markdown'**
-  String get markdown_select_directory_title;
-
   /// No description provided for @markdown_save_error.
   ///
   /// In en, this message translates to:
@@ -1115,23 +1109,11 @@ abstract class AppLocalizations {
   /// **'Group deleted'**
   String get group_deleted_success;
 
-  /// No description provided for @csv_select_directory_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Select folder to save CSV'**
-  String get csv_select_directory_title;
-
   /// No description provided for @csv_save_error.
   ///
   /// In en, this message translates to:
   /// **'Couldn’t save the CSV file'**
   String get csv_save_error;
-
-  /// No description provided for @ofx_select_directory_title.
-  ///
-  /// In en, this message translates to:
-  /// **'Select folder to save OFX'**
-  String get ofx_select_directory_title;
 
   /// No description provided for @ofx_save_error.
   ///
@@ -4695,6 +4677,12 @@ abstract class AppLocalizations {
   /// **'Couldn’t add it, try again'**
   String get add_name_error;
 
+  /// Toast after an export is saved where the folder's name isn't known (Google Drive…)
+  ///
+  /// In en, this message translates to:
+  /// **'“{file}” saved'**
+  String file_saved(String file);
+
   /// Toast after an export is saved: the file's name and the folder's name (not the full path)
   ///
   /// In en, this message translates to:
@@ -6776,12 +6764,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Made with Caravella · {date}'**
   String pdf_footer(String date);
-
-  /// Folder picker title when saving the PDF
-  ///
-  /// In en, this message translates to:
-  /// **'Select folder to save the PDF'**
-  String get pdf_select_directory_title;
 
   /// Toast when the PDF couldn't be made or saved
   ///
