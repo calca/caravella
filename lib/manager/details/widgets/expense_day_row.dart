@@ -25,6 +25,9 @@ class ExpenseDayRow extends StatelessWidget {
   /// The group's people, to say who an expense is for (#733).
   final List<ExpenseParticipant> participants;
 
+  /// How the group usually splits: the row only says when it isn't so.
+  final GroupSplit? usualSplit;
+
   const ExpenseDayRow({
     super.key,
     required this.expense,
@@ -33,6 +36,7 @@ class ExpenseDayRow extends StatelessWidget {
     this.highlightQuery,
     this.showMonth = false,
     this.participants = const [],
+    this.usualSplit,
   });
 
   @override
@@ -54,6 +58,7 @@ class ExpenseDayRow extends StatelessWidget {
             gen.AppLocalizations.of(context),
             expense,
             participants,
+            usual: usualSplit,
           );
     // Money in (#877) has no category of its own: it says what it is.
     final income = expense.isIncome;

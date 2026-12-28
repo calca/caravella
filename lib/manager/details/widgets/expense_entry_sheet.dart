@@ -164,6 +164,7 @@ class ExpenseEntrySheetState extends State<ExpenseEntrySheet> {
                         groupId: widget.group.id,
                         currency: widget.group.currency,
                         secondCurrency: widget.group.secondCurrency,
+                        defaultSplit: widget.group.defaultSplit,
                         startInSecondCurrency:
                             widget.group.lastExpenseInSecondCurrency,
                         autoLocationEnabled: widget.group.autoLocationEnabled,

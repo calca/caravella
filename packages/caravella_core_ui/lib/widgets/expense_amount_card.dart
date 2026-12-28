@@ -14,6 +14,11 @@ class ExpenseAmountCard extends StatelessWidget {
   final double amount;
   final bool checked;
   final ExpenseParticipant? paidBy;
+
+  /// When several people paid (#879): all of them, who paid the most first,
+  /// in place of [paidBy]; and their names for screen readers.
+  final List<ExpenseParticipant> payers;
+  final String? payersLabel;
   final String? category;
   final DateTime? date;
   final String currency;
@@ -35,6 +40,8 @@ class ExpenseAmountCard extends StatelessWidget {
     required this.amount,
     required this.checked,
     this.paidBy,
+    this.payers = const [],
+    this.payersLabel,
     this.category,
     this.date,
     this.currency = '€',
@@ -76,7 +83,11 @@ class ExpenseAmountCard extends StatelessWidget {
           children: [
             // Participant Avatar on the left
             if (paidBy != null) ...[
-              ParticipantAvatar(participant: paidBy!, size: compact ? 32 : 52),
+              PayersAvatar(
+                payers: payers.length > 1 ? payers : [paidBy!],
+                size: compact ? 32 : 52,
+                semanticLabel: payersLabel,
+              ),
               SizedBox(width: compact ? 8 : 12),
             ],
             // Main info (title, person, date)

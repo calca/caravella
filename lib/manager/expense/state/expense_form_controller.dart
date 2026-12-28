@@ -29,9 +29,13 @@ class ExpenseFormController extends ChangeNotifier {
   List<ExpenseCategory> _categories;
   bool _isInitializing = true;
 
+  /// How the group usually splits its expenses (#878).
+  final GroupSplit? defaultSplit;
+
   ExpenseFormController({
     required ExpenseFormState initialState,
     required List<ExpenseCategory> categories,
+    this.defaultSplit,
   }) : _state = initialState,
        _categories = List.from(categories) {
     _initializeFromState();
@@ -205,16 +209,21 @@ class ExpenseFormController extends ChangeNotifier {
       next = null;
     } else {
       who = null;
+      final among = ExpenseDetails.splitOf(_state.sharedWith, participants);
+      // From equal shares, the group's own parts for the people it is for.
+      final usual = defaultSplit?.mode == mode
+          ? defaultSplit!.among(among)
+          : null;
       next = split != null
           ? split.inMode(mode, _state.typedCents)
-          : SplitEntry(mode, {
-              if (mode == SplitMode.shares)
-                for (final p in ExpenseDetails.splitOf(
-                  _state.sharedWith,
-                  participants,
-                ))
-                  p.id: 100,
-            });
+          : SplitEntry(
+              mode,
+              usual?.parts ??
+                  {
+                    if (mode == SplitMode.shares)
+                      for (final p in among) p.id: 100,
+                  },
+            );
     }
     _updateState(
       _state.copyWith(sharedWith: who, split: next, isDirty: !_isInitializing),
@@ -368,6 +377,7 @@ class ExpenseFormController extends ChangeNotifier {
       categories: categories,
       // The next expense starts in the currency of the last one.
       entryCurrency: _state.entryCurrency,
+      defaultSplit: defaultSplit,
     );
     _initializeFromState();
     _isInitializing = false;

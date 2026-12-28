@@ -4,6 +4,7 @@ import 'expense_participant.dart';
 import 'expense_category.dart';
 import 'expense_group_type.dart';
 import 'group_budget.dart';
+import 'group_split.dart';
 import 'payout.dart';
 import 'second_currency.dart';
 import 'settle_payment.dart';
@@ -48,6 +49,9 @@ class ExpenseGroup {
   /// Satispay, IBAN. Shown in Settle up and added to the reminders.
   final Map<String, List<Payout>> payouts;
 
+  /// How new expenses start split (#878); null for equally among everyone.
+  final GroupSplit? defaultSplit;
+
   ExpenseGroup({
     required this.title,
     required this.expenses,
@@ -71,6 +75,7 @@ class ExpenseGroup {
     this.secondCurrency,
     this.currencyCode,
     this.payouts = const {},
+    this.defaultSplit,
   }) : timestamp = timestamp ?? DateTime.now(),
        id = id ?? const Uuid().v4();
 
@@ -120,6 +125,7 @@ class ExpenseGroup {
       secondCurrency: SecondCurrency.fromJson(json['secondCurrency']),
       currencyCode: json['currencyCode'] as String?,
       payouts: payoutsFromJson(json['payouts']),
+      defaultSplit: GroupSplit.fromJson(json['defaultSplit']),
     );
   }
 
@@ -148,6 +154,7 @@ class ExpenseGroup {
     // Always there, even empty: a group without the key comes from an app
     // before 2.7, which doesn't know them (see ConflictResolver).
     'payouts': payoutsToJson(payouts),
+    if (defaultSplit != null) 'defaultSplit': defaultSplit!.toJson(),
   };
 
   /// How [participantId] gets paid; empty when they haven't said.
@@ -178,6 +185,7 @@ class ExpenseGroup {
     Object? secondCurrency = _notProvided,
     Object? currencyCode = _notProvided,
     Map<String, List<Payout>>? payouts,
+    Object? defaultSplit = _notProvided,
   }) {
     return ExpenseGroup(
       id: id ?? this.id,
@@ -209,6 +217,9 @@ class ExpenseGroup {
           ? this.currencyCode
           : currencyCode as String?,
       payouts: payouts ?? this.payouts,
+      defaultSplit: defaultSplit == _notProvided
+          ? this.defaultSplit
+          : defaultSplit as GroupSplit?,
     );
   }
 

@@ -170,6 +170,11 @@ class AddExpenseController {
         receipt = null;
       }
       if (!context.mounted) return;
+      // As the group usually splits (#878).
+      final usual = GroupSplit.forNewExpense(
+        group.defaultSplit,
+        group.participants,
+      );
       showAddExpenseSheet(
         context,
         group,
@@ -184,6 +189,8 @@ class AddExpenseController {
           category: ExpenseCategory(name: ''),
           date: DateTime.now(),
           attachments: [?receipt],
+          sharedWith: usual.sharedWith,
+          split: usual.split,
         ),
       );
     } on PlatformException catch (e) {
@@ -254,6 +261,9 @@ class AddExpenseController {
 
     ExpenseDetails? partialExpense;
     if (partialState != null) {
+      final (sharedWith, split) = partialState.splitFor(
+        currentGroup.participants,
+      );
       partialExpense = ExpenseDetails(
         id: '',
         name: partialState.name.isEmpty ? null : partialState.name,
@@ -267,6 +277,8 @@ class AddExpenseController {
         location: partialState.location,
         note: partialState.note.isEmpty ? null : partialState.note,
         attachments: partialState.attachments,
+        sharedWith: sharedWith,
+        split: split,
       );
     }
 

@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../group/pages/expense_group_general_page.dart';
 import '../../group/pages/expense_group_participants_page.dart';
 import '../../group/pages/expense_group_categories_page.dart';
+import '../../group/pages/expense_group_split_page.dart';
 import '../../group/pages/expense_group_other_page.dart';
 import '../../group/pages/expense_group_sync_page.dart';
 import '../../group/group_edit_mode.dart';
@@ -103,6 +104,18 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
                     : names(trip.categories.map((c) => c.name)),
                 onTap: () => _openCategoriesPage(context),
               ),
+              // Alone there is nobody to split with.
+              if (trip.participants.length > 1)
+                SettingsTile(
+                  icon: Icons.pie_chart_outline_rounded,
+                  title: gloc.split_default_title,
+                  subtitle: switch (trip.defaultSplit?.mode) {
+                    SplitMode.shares => gloc.split_mode_shares,
+                    SplitMode.percent => '%',
+                    _ => gloc.split_mode_equal,
+                  },
+                  onTap: () => _openSplitPage(context),
+                ),
               SettingsTile(
                 icon: Icons.savings_outlined,
                 title: gloc.budget,
@@ -240,6 +253,18 @@ class _GroupSettingsPageState extends State<GroupSettingsPage> {
       }
       widget.onGroupUpdated?.call();
     }
+  }
+
+  Future<void> _openSplitPage(BuildContext context) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (ctx) => ExpenseGroupSplitPage(trip: _currentTrip),
+      ),
+    );
+    if (changed != true) return;
+    final updated = await ExpenseGroupStorageV2.getTripById(_currentTrip.id);
+    if (updated != null && mounted) setState(() => _currentTrip = updated);
+    widget.onGroupUpdated?.call();
   }
 
   Future<void> _openCategoriesPage(BuildContext context) async {

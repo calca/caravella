@@ -3984,4 +3984,21 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_default_title => 'Expense split';
+
+  @override
+  String get split_default_hint =>
+      'New expenses start like this. Those already there don’t change, and in each expense you can choose differently.';
+
+  @override
+  String get split_default_not_saved =>
+      'Not saved: the percentages don’t add up to 100';
+
+  @override
+  String get split_default_left_out => 'Not in new expenses';
+
+  @override
+  String get split_equal_lower => 'equally';
 }

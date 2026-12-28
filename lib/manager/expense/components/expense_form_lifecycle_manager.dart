@@ -46,6 +46,7 @@ class ExpenseFormLifecycleManager with WidgetsBindingObserver {
     _controller = ExpenseFormController(
       initialState: _buildInitialState(),
       categories: _categories,
+      defaultSplit: config.defaultSplit,
     );
 
     // Initialize scroll coordinator
@@ -137,6 +138,7 @@ class ExpenseFormLifecycleManager with WidgetsBindingObserver {
       entryCurrency: config.startInSecondCurrency
           ? config.secondCurrency
           : null,
+      defaultSplit: config.defaultSplit,
     );
   }
 

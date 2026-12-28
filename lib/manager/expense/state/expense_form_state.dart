@@ -158,10 +158,13 @@ class ExpenseFormState {
     required List<ExpenseParticipant> participants,
     required List<ExpenseCategory> categories,
     SecondCurrency? entryCurrency,
+    GroupSplit? defaultSplit,
   }) {
+    final split = defaultSplit?.among(participants);
     return ExpenseFormState(
       date: DateTime.now(),
       entryCurrency: entryCurrency,
+      split: split == null ? null : SplitEntry(split.mode, split.parts),
       paidBy: participants.isNotEmpty ? participants.first : null,
       category: categories.isNotEmpty ? categories.first : null,
     );

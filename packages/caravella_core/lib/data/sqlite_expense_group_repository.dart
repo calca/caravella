@@ -31,7 +31,7 @@ class SqliteExpenseGroupRepository
     with PerformanceMonitoring
     implements IExpenseGroupRepository {
   static const String _databaseName = 'expense_groups.db';
-  static const int _databaseVersion = 22;
+  static const int _databaseVersion = 23;
 
   // Table names — accessible for SyncDao and other sync infrastructure
   static const String tableGroups = kTableGroups;
@@ -468,6 +468,20 @@ class SqliteExpenseGroupRepository
       }
       LoggerService.info(
         'Database migration to v22 complete',
+        name: 'storage.sqlite',
+      );
+    }
+    if (oldVersion < 23) {
+      // How a group's new expenses start split (2.8, #878), as JSON; null
+      // for equally. As for v18, it may be there.
+      final columns = await db.rawQuery('PRAGMA table_info($kTableGroups)');
+      if (!columns.any((c) => c['name'] == 'default_split')) {
+        await db.execute(
+          'ALTER TABLE $kTableGroups ADD COLUMN default_split TEXT',
+        );
+      }
+      LoggerService.info(
+        'Database migration to v23 complete',
         name: 'storage.sqlite',
       );
     }

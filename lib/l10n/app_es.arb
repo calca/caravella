@@ -1362,4 +1362,9 @@
   ,"payers_one": "Una sola persona"
   ,"payers_rest": "El resto, automático"
   ,"cannot_delete_participant_split": "{count, plural, =1{Tiene una parte en 1 gasto: no se puede eliminar} other{Tiene una parte en {count} gastos: no se puede eliminar}}"
+  ,"split_default_title": "División de los gastos"
+  ,"split_default_hint": "Los gastos nuevos empiezan así. Los que ya están no cambian, y en cada gasto puedes elegir otra cosa."
+  ,"split_default_not_saved": "No se ha guardado: los porcentajes no suman 100"
+  ,"split_default_left_out": "Fuera de los gastos nuevos"
+  ,"split_equal_lower": "a partes iguales"
 }

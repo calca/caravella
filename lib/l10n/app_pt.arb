@@ -1338,4 +1338,9 @@
   ,"payers_one": "Uma só pessoa"
   ,"payers_rest": "O resto, automático"
   ,"cannot_delete_participant_split": "{count, plural, =1{Tem uma parte em 1 despesa: não pode ser excluído} other{Tem uma parte em {count} despesas: não pode ser excluído}}"
+  ,"split_default_title": "Divisão das despesas"
+  ,"split_default_hint": "As novas despesas começam assim. As que já existem não mudam, e em cada despesa você pode escolher outra divisão."
+  ,"split_default_not_saved": "Não foi salva: as porcentagens não somam 100"
+  ,"split_default_left_out": "Fora das novas despesas"
+  ,"split_equal_lower": "em partes iguais"
 }

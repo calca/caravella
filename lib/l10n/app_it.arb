@@ -1340,4 +1340,9 @@
   ,"payers_one": "Una sola persona"
   ,"payers_rest": "Il resto, da solo"
   ,"cannot_delete_participant_split": "{count, plural, =1{Ha una parte in 1 spesa: non si può eliminare} other{Ha una parte in {count} spese: non si può eliminare}}"
+  ,"split_default_title": "Divisione delle spese"
+  ,"split_default_hint": "Le nuove spese partono così. Quelle già inserite non cambiano, e in ogni spesa puoi scegliere diversamente."
+  ,"split_default_not_saved": "Non salvata: le percentuali non arrivano a 100"
+  ,"split_default_left_out": "Fuori dalle nuove spese"
+  ,"split_equal_lower": "in parti uguali"
 }

@@ -275,7 +275,11 @@ class ConflictResolver {
             );
             if (mine != null) group = _keepOwnFiles(group, mine);
             if (mine != null && !knowsParts) {
-              group = _keepSplits(group, mine, who: keepLocalSplits);
+              group = _keepSplits(
+                group,
+                mine,
+                who: keepLocalSplits,
+              ).copyWith(defaultSplit: mine.defaultSplit);
             }
             if (mine != null) group = _keepCurrencyCode(group, mine);
             if (mine != null) group = _keepPayouts(group, mine, remoteJson);
@@ -652,6 +656,7 @@ class ConflictResolver {
       for (final e in theirs.expenses) {
         if (!identical(e, before[e.id])) splitKept.add(e.id);
       }
+      theirs = theirs.copyWith(defaultSplit: mine.defaultSplit);
     }
     theirs = _keepCurrencyCode(theirs, mine);
     theirs = _keepPayouts(theirs, mine, remoteJson);
@@ -947,6 +952,9 @@ class ConflictResolver {
       group.secondCurrency?.toJson(),
     ),
     'payouts': SqliteGroupMapper.payoutsToColumn(group),
+    'default_split': SqliteGroupMapper.toJsonColumn(
+      group.defaultSplit?.toJson(),
+    ),
     'device_id': deviceId,
     'updated_at': updatedAt,
     'meta_updated_at': metaUpdatedAt,

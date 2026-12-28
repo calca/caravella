@@ -1659,4 +1659,9 @@
   ,"payers_one": "仅一人"
   ,"payers_rest": "自动计算余额"
   ,"cannot_delete_participant_split": "{count, plural, other{在 {count} 笔支出中有份额，无法删除}}"
+  ,"split_default_title": "支出分摊方式"
+  ,"split_default_hint": "新支出默认按此分摊。已有的支出不变，每笔支出也可单独选择。"
+  ,"split_default_not_saved": "未保存：百分比之和不等于 100"
+  ,"split_default_left_out": "不参与新支出"
+  ,"split_equal_lower": "平均分摊"
 }

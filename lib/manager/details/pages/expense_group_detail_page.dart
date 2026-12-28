@@ -404,6 +404,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
       expenses: _trip!.expenses,
       categories: _trip!.categories,
       participants: _trip!.participants,
+      usualSplit: _trip!.defaultSplit,
       currency: _trip!.currency,
       groupName: _trip!.title,
       onExpenseTap: _openEditExpense,
@@ -761,6 +762,7 @@ class _ExpenseGroupDetailPageState extends State<ExpenseGroupDetailPage>
         highlightedExpenseId: _newlyAddedExpenseId,
         arrivedExpenseIds: _arrivedExpenseIds,
         participants: trip.participants,
+        usualSplit: trip.defaultSplit,
       ),
       1 => SliverToBoxAdapter(
         child: GroupBalancesView(

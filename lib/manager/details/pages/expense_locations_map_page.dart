@@ -117,6 +117,7 @@ class _ExpenseLocationsMapPageState extends State<ExpenseLocationsMapPage> {
       builder: (context) => ExpenseMapDetailSheet(
         expenses: expenses,
         currency: widget.group.currency,
+        participants: widget.group.participants,
       ),
     );
   }

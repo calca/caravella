@@ -3844,4 +3844,19 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get split_default_title => '支出分摊方式';
+
+  @override
+  String get split_default_hint => '新支出默认按此分摊。已有的支出不变，每笔支出也可单独选择。';
+
+  @override
+  String get split_default_not_saved => '未保存：百分比之和不等于 100';
+
+  @override
+  String get split_default_left_out => '不参与新支出';
+
+  @override
+  String get split_equal_lower => '平均分摊';
 }
