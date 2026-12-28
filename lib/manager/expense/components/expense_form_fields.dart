@@ -11,6 +11,8 @@ import '../widgets/category_dialog.dart';
 import '../widgets/participant_selector_widget.dart';
 import '../widgets/category_selector_widget.dart';
 import '../widgets/expense_kind.dart';
+import '../widgets/payers_editor.dart';
+import '../widgets/split_row.dart';
 import '../state/expense_form_controller.dart';
 
 /// Builds the core form fields: amount, description, paid-by and category.
@@ -32,6 +34,10 @@ class ExpenseFormFields extends StatelessWidget {
 
   /// Paid-by and category on one line each (quick-add sheet).
   final bool compactPills;
+
+  /// Whether "Several people" is offered after the people who may have paid
+  /// (#879).
+  final bool allowSeveralPayers;
 
   /// See [ExpenseFormConfig.editHeader].
   final bool editHeader;
@@ -56,6 +62,7 @@ class ExpenseFormFields extends StatelessWidget {
     this.onParticipantsUpdated,
     this.isReadOnly = false,
     this.compactPills = false,
+    this.allowSeveralPayers = false,
     this.editHeader = false,
     this.groupTitle,
     this.kindTitle = ExpenseKindTitleMode.none,
@@ -198,8 +205,9 @@ class ExpenseFormFields extends StatelessWidget {
   }
 
   /// "Paid by Anna · 21.00 € per person": the expense is split evenly among
-  /// the group's people, or those it's for (#733). Just "Paid by Anna" when
-  /// it's for one person; null with one person or no amount yet.
+  /// the group's people, or those it's for (#733); "Paid by Anna and Marco ·
+  /// by shares" otherwise. Just "Paid by Anna" when it's for one person;
+  /// null with one person or no amount yet.
   String? _shareLine(gen.AppLocalizations gloc, Locale locale) {
     final paidBy = controller.state.paidBy;
     final total = controller.state.groupAmount;
@@ -210,13 +218,23 @@ class ExpenseFormFields extends StatelessWidget {
       participants,
     );
     final by = controller.state.income ? gloc.received_by : gloc.paid_by;
-    if (among.length < 2) return '$by ${paidBy.name}';
+    final typed = controller.state.payers?.typed;
+    final who = typed == null
+        ? paidBy.name
+        : SplitText.names(gloc, [
+            for (final p in participants)
+              if (typed.containsKey(p.id)) p,
+          ]);
+    if (controller.state.split case final split?) {
+      return '$by $who · ${SplitText.modeLower(gloc, split.mode)}';
+    }
+    if (among.length < 2) return '$by $who';
     final each = CurrencyDisplay.formatLocalizedText(
       total / among.length,
       currency ?? '',
       locale,
     );
-    return '$by ${paidBy.name} · ${gloc.stats_per_person(each)}';
+    return '$by $who · ${gloc.stats_per_person(each)}';
   }
 
   /// Money in (#877): "Anna holds it: in Balances they owe 90.00 € to the
@@ -230,9 +248,10 @@ class ExpenseFormFields extends StatelessWidget {
       return null;
     }
     if (participants.length < 2) return null;
-    final among = ExpenseDetails.splitOf(state.sharedWith, participants);
-    final own = among.any((p) => p.id == who.id) ? total / among.length : 0;
-    final owes = total - own;
+    // With several people it would take a line each: Balances says it.
+    if ((state.payers?.typed.length ?? 1) > 1) return null;
+    final own = state.preview(participants)?.sharesAmong(participants)[who.id];
+    final owes = total - (own?.abs() ?? 0);
     if (owes < 0.005) return null;
     return gloc.income_effect(
       who.name,
@@ -371,17 +390,29 @@ class ExpenseFormFields extends StatelessWidget {
       children: [
         _buildFieldWithStatus(
           context,
-          ParticipantSelectorWidget(
-            participants: participants,
-            selectedParticipant: controller.state.paidBy,
-            onParticipantSelected: controller.updatePaidBy,
-            onAddParticipantInline: onParticipantAdded != null
-                ? (name) => _onAddParticipantInline(context, name)
-                : null,
-            enabled: !isReadOnly,
-            singleLine: compactPills,
-            label: income ? gloc.received_by : null,
-          ),
+          controller.state.payers != null && !isReadOnly
+              ? PayersEditor(
+                  controller: controller,
+                  participants: participants,
+                  currency: currency ?? '',
+                )
+              : ParticipantSelectorWidget(
+                  participants: participants,
+                  selectedParticipant: controller.state.paidBy,
+                  onParticipantSelected: controller.updatePaidBy,
+                  onAddParticipantInline: onParticipantAdded != null
+                      ? (name) => _onAddParticipantInline(context, name)
+                      : null,
+                  enabled: !isReadOnly,
+                  singleLine: compactPills,
+                  label: income ? gloc.received_by : null,
+                  onSeveral:
+                      allowSeveralPayers &&
+                          participants.length > 1 &&
+                          !isReadOnly
+                      ? () => controller.setSeveralPayers(true)
+                      : null,
+                ),
           controller.isPaidByValid,
           controller.paidByTouched,
         ),

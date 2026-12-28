@@ -20,6 +20,9 @@ class ParticipantSelectorWidget extends StatelessWidget {
   /// The label instead of "Paid by": "Received by" for money in (#877).
   final String? label;
 
+  /// Opens "several people paid" (#879); null where it isn't offered.
+  final VoidCallback? onSeveral;
+
   const ParticipantSelectorWidget({
     super.key,
     required this.participants,
@@ -29,6 +32,7 @@ class ParticipantSelectorWidget extends StatelessWidget {
     this.enabled = true,
     this.singleLine = false,
     this.label,
+    this.onSeveral,
   });
 
   @override
@@ -57,6 +61,13 @@ class ParticipantSelectorWidget extends StatelessWidget {
           sheetTitle: gloc.participants_label,
           singleLine: singleLine,
         ),
+        if (onSeveral != null)
+          FormPill(
+            label: gloc.payers_several,
+            icon: Icons.group_add_outlined,
+            style: FormPillStyle.add,
+            onTap: onSeveral,
+          ),
       ],
     );
   }

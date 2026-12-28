@@ -198,7 +198,7 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
         final name = expense.name?.toLowerCase() ?? '';
         final note = expense.note?.toLowerCase() ?? '';
         final category = expense.category.name.toLowerCase();
-        final paidBy = expense.paidBy.name.toLowerCase();
+        final paidBy = _payerNames(expense).toLowerCase();
         final location = expense.location?.displayText.toLowerCase() ?? '';
         final amount = expense.amount?.toString() ?? '';
         return name.contains(query) ||
@@ -233,7 +233,11 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
     // Participant filter
     if (_selectedParticipantId != null) {
       filtered = filtered
-          .where((e) => e.paidBy.id == _selectedParticipantId)
+          .where(
+            (e) =>
+                e.paidBy.id == _selectedParticipantId ||
+                (e.payers?.containsKey(_selectedParticipantId) ?? false),
+          )
           .toList();
     }
 
@@ -399,8 +403,9 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
               children: [
                 Text(
                   gloc.filters,
-                  style: Theme.of(sheetContext).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
+                  style: Theme.of(
+                    sheetContext,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 ..._filterSections(gloc, onChanged: () => setSheet(() {})),
                 const SizedBox(height: 24),
@@ -416,6 +421,10 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
     );
   }
 
+  /// Everyone who paid [e] (#879).
+  String _payerNames(ExpenseDetails e) =>
+      e.payersAmong(widget.participants).map((p) => p.name).join(' ');
+
   /// Why [e] matched when the query isn't in its title, category or payer
   /// (shown under the row): its place or its note.
   (IconData, String)? _matchReason(ExpenseDetails e) {
@@ -423,7 +432,7 @@ class _ExpenseSearchPageState extends State<ExpenseSearchPage> {
     if (q.isEmpty) return null;
     if ((e.name ?? '').toLowerCase().contains(q) ||
         e.category.name.toLowerCase().contains(q) ||
-        e.paidBy.name.toLowerCase().contains(q)) {
+        _payerNames(e).toLowerCase().contains(q)) {
       return null;
     }
     final place = e.location?.displayText ?? '';

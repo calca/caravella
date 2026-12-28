@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../components/expense_form_component.dart';
+import '../widgets/split_row.dart';
 import '../components/expense_form_config.dart';
 import '../widgets/expense_authorship_info.dart';
 import '../widgets/expense_kind.dart';
@@ -248,7 +249,20 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     buffer.writeln(
       '${gloc.amount}: ${CurrencyDisplay.formatLocalizedText(expense.amount ?? 0, widget.group.currency, Localizations.maybeLocaleOf(context))}',
     );
-    buffer.writeln('${gloc.paid_by}: ${expense.paidBy.name}');
+    final people = widget.group.participants;
+    String money(double v) => CurrencyDisplay.formatLocalizedText(
+      v,
+      widget.group.currency,
+      Localizations.maybeLocaleOf(context),
+    );
+    buffer.writeln(
+      '${gloc.paid_by}: ${SplitText.payers(expense, people, money)}',
+    );
+    if (expense.split != null) {
+      buffer.writeln(
+        '${gloc.split_title}: ${SplitText.each(expense, people, money)}',
+      );
+    }
     buffer.writeln('${gloc.category}: ${expense.category.name}');
     buffer.writeln(
       '${gloc.csv_date}: ${expense.date.toIso8601String().split("T").first}',

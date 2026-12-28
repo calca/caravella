@@ -9,6 +9,8 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
+
+import '../../expense/widgets/split_row.dart';
 import 'package:path/path.dart' as p;
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -209,6 +211,8 @@ class PdfReportExporter {
     ].join(' · ');
 
     final people = report.group.participants;
+    String cash(double v) =>
+        CurrencyDisplay.formatLocalizedText(v, group.currency, Locale(locale));
     // With the map, the expenses that have a place get its number: one
     // per place, as on the map.
     final pins = map != null
@@ -222,7 +226,7 @@ class PdfReportExporter {
           name: e.name?.trim().isNotEmpty == true ? e.name!.trim() : '—',
           // Money in (#877) as in the list: "Money in", "+120,00 €".
           category: e.isIncome ? loc.kind_income : e.category.name,
-          paidBy: e.paidBy.name,
+          paidBy: e.payersAmong(people).map((p) => p.name).join(', '),
           amount: CurrencyDisplay.formatEntryText(
             e.amount ?? 0,
             group.currency,
@@ -235,7 +239,11 @@ class PdfReportExporter {
                 o.symbol,
                 Locale(locale),
               ),
-            if (e.isSplitAmongSome(people))
+            if (e.payers != null)
+              '${e.isIncome ? loc.received_by : loc.paid_by} ${SplitText.payers(e, people, cash)}',
+            if (e.split != null)
+              loc.pdf_for_whom(SplitText.each(e, people, cash))
+            else if (e.isSplitAmongSome(people))
               loc.pdf_for_whom(
                 e.splitAmong(people).map((p) => p.name).join(', '),
               ),

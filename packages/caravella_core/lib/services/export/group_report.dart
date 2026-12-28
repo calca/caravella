@@ -139,10 +139,11 @@ class GroupReport {
     for (final e in expenses) {
       final amount = e.amount;
       if (amount == null) continue;
-      paid[e.paidBy.id] = (paid[e.paidBy.id] ?? 0) + amount;
-      final among = e.splitAmong(group.participants);
-      for (final p in among) {
-        share[p.id] = (share[p.id] ?? 0) + amount / among.length;
+      for (final p in e.paidCents(group.participants).entries) {
+        paid[p.key] = (paid[p.key] ?? 0) + p.value / 100;
+      }
+      for (final p in e.sharesAmong(group.participants).entries) {
+        share[p.key] = (share[p.key] ?? 0) + p.value;
       }
       // Categories count spending only, as the statistics do (#877).
       if (e.isIncome) continue;

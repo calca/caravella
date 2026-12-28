@@ -320,7 +320,7 @@ class ExpenseGroupStorageV2 {
   ]) async {
     final group = hintGroup ?? (await getTripById(groupId));
     if (group == null) return false;
-    return group.expenses.any((e) => e.paidBy.id == participantId);
+    return group.expenses.any((e) => e.dependsOn(participantId));
   }
 
   /// Returns true if the category with [categoryId] is referenced by any
@@ -348,7 +348,7 @@ class ExpenseGroupStorageV2 {
     if (group == null) return false;
 
     // If the participant is still referenced by any expense, do not remove.
-    final isAssigned = group.expenses.any((e) => e.paidBy.id == participantId);
+    final isAssigned = group.expenses.any((e) => e.dependsOn(participantId));
     if (isAssigned) return false;
 
     final updatedParticipants = group.participants

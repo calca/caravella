@@ -67,7 +67,9 @@ class OfxExporter {
         expense.name ?? expense.category.name,
       );
       buffer.writeln('            <NAME>$description</NAME>');
-      final payee = _sanitizeXmlValue(expense.paidBy.name);
+      final payee = _sanitizeXmlValue(
+        expense.payersAmong(group.participants).map((p) => p.name).join(', '),
+      );
       buffer.writeln('            <PAYEE>$payee</PAYEE>');
       if (expense.note != null && expense.note!.isNotEmpty) {
         final memo = _sanitizeXmlValue(

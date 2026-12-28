@@ -58,7 +58,10 @@ class ExpenseDayRow extends StatelessWidget {
     // Money in (#877) has no category of its own: it says what it is.
     final income = expense.isIncome;
     final subtitle = [
-      expense.paidBy.name,
+      if (expense.payers == null || participants.isEmpty)
+        expense.paidBy.name
+      else
+        SplitText.names(gloc, expense.payersAmong(participants)),
       income ? gloc.kind_income : expense.category.name,
       ?split,
     ].join(' · ');

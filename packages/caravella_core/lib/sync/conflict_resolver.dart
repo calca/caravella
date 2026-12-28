@@ -85,9 +85,11 @@ class ConflictResolver {
     // Deltas older than schema 2 don't know `payments`, `budget`,
     // `secondCurrency` or an expense's `original`: keep ours.
     final keepLocalPayments = (parsed['schema'] as int? ?? 1) < 2;
-    // Deltas older than schema 3 (2.5) don't know who an expense is split
-    // among (#733): keep ours.
-    final keepLocalSplits = (parsed['schema'] as int? ?? 1) < 3;
+    // An app before 2.8 doesn't know unequal parts nor several payers
+    // (#878, #879), and one older than schema 3 (2.5) not even who an
+    // expense is split among (#733): keep ours.
+    final knowsParts = parsed[DeltaBuilder.knowsSplitsKey] == true;
+    final keepLocalSplits = !knowsParts && (parsed['schema'] as int? ?? 1) < 3;
     final peerName = parsed['device_name'] as String? ?? 'Unknown';
     final remoteGroups = (parsed['groups'] as List)
         .cast<Map<String, dynamic>>();
@@ -233,6 +235,7 @@ class ConflictResolver {
               remoteSyncVersion: remoteSyncVersion,
               peerId: peerId,
               keepLocalSplits: keepLocalSplits,
+              keepLocalParts: !knowsParts,
             );
             changed ? applied++ : skipped++;
             if (changed) {
@@ -271,8 +274,8 @@ class ConflictResolver {
               groupId,
             );
             if (mine != null) group = _keepOwnFiles(group, mine);
-            if (mine != null && keepLocalSplits) {
-              group = _keepSplits(group, mine);
+            if (mine != null && !knowsParts) {
+              group = _keepSplits(group, mine, who: keepLocalSplits);
             }
             if (mine != null) group = _keepCurrencyCode(group, mine);
             if (mine != null) group = _keepPayouts(group, mine, remoteJson);
@@ -573,18 +576,44 @@ class ConflictResolver {
       ? theirs
       : theirs.copyWith(payouts: mine.payouts);
 
-  /// [theirs] with who each expense is split among as [mine] has it: a peer
-  /// before 2.6 (#733) doesn't know it and sends its expenses without it.
-  static ExpenseGroup _keepSplits(ExpenseGroup theirs, ExpenseGroup mine) {
-    final splits = {
+  /// [theirs] with how each expense is split and who paid it as [mine] has
+  /// it, where the peer's app doesn't know: the unequal parts and several
+  /// payers before 2.8 (#878, #879), and with [who] also who it is split
+  /// among, before 2.6 (#733). If the peer picked another payer, that one
+  /// stands. Expenses it leaves alone stay the same objects.
+  static ExpenseGroup _keepSplits(
+    ExpenseGroup theirs,
+    ExpenseGroup mine, {
+    required bool who,
+  }) {
+    final ours = {
       for (final e in mine.expenses)
-        if (e.sharedWith != null) e.id: e.sharedWith,
+        if (e.split != null ||
+            e.payers != null ||
+            (who && e.sharedWith != null))
+          e.id: e,
     };
-    if (splits.isEmpty) return theirs;
+    if (ours.isEmpty) return theirs;
+    ExpenseDetails keep(ExpenseDetails their, ExpenseDetails our) {
+      final split = their.split == null && our.split != null;
+      final sharedWith =
+          who && their.sharedWith == null && our.sharedWith != null;
+      final payers =
+          their.payers == null &&
+          our.payers != null &&
+          their.paidBy.id == our.paidBy.id;
+      if (!split && !sharedWith && !payers) return their;
+      return their.copyWith(
+        split: split ? our.split : their.split,
+        sharedWith: sharedWith ? our.sharedWith : their.sharedWith,
+        payers: payers ? our.payers : their.payers,
+      );
+    }
+
     return theirs.copyWith(
       expenses: [
         for (final e in theirs.expenses)
-          splits.containsKey(e.id) ? e.copyWith(sharedWith: splits[e.id]) : e,
+          if (ours[e.id] case final our?) keep(e, our) else e,
       ],
     );
   }
@@ -601,6 +630,7 @@ class ConflictResolver {
     required int remoteSyncVersion,
     required String peerId,
     bool keepLocalSplits = false,
+    bool keepLocalParts = false,
   }) async {
     final groupId = local['id'] as String;
     const mapper = SqliteGroupMapper();
@@ -616,11 +646,11 @@ class ConflictResolver {
     // to it with the split — otherwise both phones keep a different copy
     // with the same time, and neither ever gives way.
     final splitKept = <String>{};
-    if (keepLocalSplits) {
-      final before = {for (final e in theirs.expenses) e.id: e.sharedWith};
-      theirs = _keepSplits(theirs, mine);
+    if (keepLocalParts) {
+      final before = {for (final e in theirs.expenses) e.id: e};
+      theirs = _keepSplits(theirs, mine, who: keepLocalSplits);
       for (final e in theirs.expenses) {
-        if (e.sharedWith != null && before[e.id] == null) splitKept.add(e.id);
+        if (!identical(e, before[e.id])) splitKept.add(e.id);
       }
     }
     theirs = _keepCurrencyCode(theirs, mine);
@@ -687,9 +717,17 @@ class ConflictResolver {
     final base = metaFromThem ? theirs : mine;
     final participants = [...base.participants];
     final categories = [...base.categories];
+    final known = {
+      for (final p in [...theirs.participants, ...mine.participants]) p.id: p,
+    };
     for (final e in expenses) {
       if (!participants.any((p) => p.id == e.paidBy.id)) {
         participants.add(e.paidBy);
+      }
+      // And whoever has a part in it, or paid some of it (#878, #879).
+      for (final id in [...?e.split?.parts.keys, ...?e.payers?.keys]) {
+        if (participants.any((p) => p.id == id)) continue;
+        if (known[id] case final p?) participants.add(p);
       }
       if (!categories.any((c) => c.id == e.category.id)) {
         categories.add(e.category);

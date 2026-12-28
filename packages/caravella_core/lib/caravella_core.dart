@@ -16,6 +16,7 @@ export 'model/expense_group_type.dart';
 export 'model/group_type_template.dart';
 export 'model/expense_location.dart';
 export 'model/expense_participant.dart';
+export 'model/expense_split.dart';
 export 'model/group_budget.dart';
 export 'model/second_currency.dart';
 export 'model/group_settlements.dart';

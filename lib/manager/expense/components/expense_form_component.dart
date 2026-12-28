@@ -94,6 +94,7 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
           config: widget.config,
           controller: _controller,
           formKey: _formKey,
+          participants: () => _lifecycleManager.participants,
         );
         _orchestrator.initialize();
 
@@ -267,6 +268,8 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
               // One line of pills each, in the sheet and on the full page
               // alike: "+N" opens the rest in place (no sheet on top).
               compactPills: true,
+              // Several people paid (#879): on the full page only.
+              allowSeveralPayers: !_isQuickAdd,
               editHeader: widget.config.editHeader,
               groupTitle: widget.config.headerGroupName,
               kindTitle: widget.config.kindTitle,

@@ -1616,9 +1616,7 @@
   ,"@import_stat_total": {"description": "Import preview: label under the total"}
   ,"import_warn_currency": "{count, plural, one {{count} expense in another currency left out: the file doesn’t convert it.} other {{count} expenses in other currencies left out: the file doesn’t convert them.}}"
   ,"@import_warn_currency": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
-  ,"import_warn_parts": "{count, plural, one {{count} expense with unequal shares became one expense per person: the balances stay the same.} other {{count} expenses with unequal shares became one expense per person: the balances stay the same.}}"
-  ,"@import_warn_parts": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
-  ,"import_warn_several": "{count, plural, one {{count} expense paid by more than one person: the balances stay the same, the total may differ.} other {{count} expenses paid by more than one person: the balances stay the same, the total may differ.}}"
+  ,"import_warn_several": "{count, plural, one {{count} expense paid by more than one person: total and balances are right, how much each one paid is an estimate.} other {{count} expenses paid by more than one person: total and balances are right, how much each one paid is an estimate.}}"
   ,"@import_warn_several": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
   ,"import_warn_skipped": "{count, plural, one {{count} row without a date or an amount left out.} other {{count} rows without a date or an amount left out.}}"
   ,"@import_warn_skipped": {"description": "Import preview warning", "placeholders": {"count": {"type": "int"}}}
@@ -1792,4 +1790,48 @@
   ,"@settings_font_readable": {"description": "Font choice: Atkinson Hyperlegible, easiest to read"}
   ,"settings_font_system": "System"
   ,"@settings_font_system": {"description": "Font choice: the phone's own font"}
+  ,"split_mode_equal": "Equally"
+  ,"@split_mode_equal": {"description": "Expense form, For whom: equal shares (first of four segments, keep it short)"}
+  ,"split_mode_shares": "Shares"
+  ,"@split_mode_shares": {"description": "Expense form, For whom: so many shares each (segment, keep it short)"}
+  ,"split_mode_amounts": "Amounts"
+  ,"@split_mode_amounts": {"description": "Expense form, For whom: an exact amount each (segment, keep it short)"}
+  ,"split_by_shares": "Split by shares"
+  ,"@split_by_shares": {"description": "Expense form: the row of an expense split in shares"}
+  ,"split_by_percent": "Split by percent"
+  ,"@split_by_percent": {"description": "Expense form: the row of an expense split in percentages"}
+  ,"split_by_amounts": "Split by amounts"
+  ,"@split_by_amounts": {"description": "Expense form: the row of an expense split in exact amounts"}
+  ,"split_by_shares_lower": "by shares"
+  ,"@split_by_shares_lower": {"description": "After who paid, in the expense list: Anna · Food · by shares"}
+  ,"split_by_percent_lower": "by percent"
+  ,"@split_by_percent_lower": {"description": "After who paid, in the expense list: Anna · Food · by percent"}
+  ,"split_by_amounts_lower": "by amounts"
+  ,"@split_by_amounts_lower": {"description": "After who paid, in the expense list: Anna · Food · by amounts"}
+  ,"split_shares_each": "{count} shares · {amount} each"
+  ,"@split_shares_each": {"description": "Expense form, For whom with shares: how many in all (may be 4.5) and what one is worth", "placeholders": {"count": {"type": "String"}, "amount": {"type": "String"}}}
+  ,"split_each_part": "What each one owes"
+  ,"@split_each_part": {"description": "Expense form, For whom with percent or amounts: what the fields are"}
+  ,"split_part_of": "{name}’s part"
+  ,"@split_part_of": {"description": "Screen reader label of the field with a person’s amount or percent", "placeholders": {"name": {"type": "String"}}}
+  ,"split_missing": "{amount} missing"
+  ,"@split_missing": {"description": "Under the parts of an expense: what is left to give out (10.00 € or 15%)", "placeholders": {"amount": {"type": "String"}}}
+  ,"split_too_much": "{amount} too much"
+  ,"@split_too_much": {"description": "Under the parts of an expense: they add up to more than it (10.00 € or 15%)", "placeholders": {"amount": {"type": "String"}}}
+  ,"split_give_rest": "Give the rest to {name}"
+  ,"@split_give_rest": {"description": "Button beside what is missing: fills in this person’s part", "placeholders": {"name": {"type": "String"}}}
+  ,"split_total_ok": "{sum} of {total}"
+  ,"@split_total_ok": {"description": "Under the parts of an expense: they add up", "placeholders": {"sum": {"type": "String"}, "total": {"type": "String"}}}
+  ,"split_less": "Fewer shares for {name}"
+  ,"@split_less": {"description": "Tooltip of the minus button", "placeholders": {"name": {"type": "String"}}}
+  ,"split_more": "More shares for {name}"
+  ,"@split_more": {"description": "Tooltip of the plus button", "placeholders": {"name": {"type": "String"}}}
+  ,"payers_several": "Several people"
+  ,"@payers_several": {"description": "Expense form, after the people who may have paid: more than one did"}
+  ,"payers_one": "One person"
+  ,"@payers_one": {"description": "Expense form, while several payers are picked: back to one"}
+  ,"payers_rest": "The rest, by itself"
+  ,"@payers_rest": {"description": "Under a payer whose amount wasn’t typed: it is what the others left"}
+  ,"cannot_delete_participant_split": "{count, plural, =1{Has a part in 1 expense, so can’t be deleted} other{Has a part in {count} expenses, so can’t be deleted}}"
+  ,"@cannot_delete_participant_split": {"description": "Why a person can’t be removed from the group: a part of their own in unequal splits, or paid some of an expense", "placeholders": {"count": {"type": "int"}}}
 }

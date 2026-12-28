@@ -1,4 +1,5 @@
 import '../../model/expense_details.dart';
+import '../../model/expense_split.dart';
 import 'csv_table.dart';
 import 'import_draft.dart';
 
@@ -180,8 +181,33 @@ abstract final class CsvImport {
       if (amount < 0) income++;
       rows.add((row, date, amount));
     }
+    // "Anna: 50.00; Marco: 34.00" (Caravella's export, #878 and #879): each
+    // one's part of the row's amount, in cents. Null for anything else.
+    Map<String, int>? parts(List<String> row, CsvField field, double amount) {
+      final found = <String, int>{};
+      final text = cell(row, field);
+      if (!text.contains(';')) return null;
+      final pieces = text.split(';').where((p) => p.trim().isNotEmpty);
+      for (final piece in pieces) {
+        final colon = piece.lastIndexOf(':');
+        if (colon < 1) return null;
+        final name = piece.substring(0, colon).trim();
+        final value = ImportValues.amount(piece.substring(colon + 1).trim());
+        if (name.isEmpty || value == null || value <= 0) return null;
+        found[name] = (found[name] ?? 0) + (value * 100).round();
+      }
+      final sum = found.values.fold(0, (a, b) => a + b);
+      return found.isNotEmpty && sum == (amount.abs() * 100).round()
+          ? found
+          : null;
+    }
+
     // Everyone who paid, then whoever a split names.
-    for (final (row, _, _) in rows) {
+    for (final (row, _, amount) in rows) {
+      if (parts(row, CsvField.paidBy, amount) case final several?) {
+        several.keys.forEach(names.person);
+        continue;
+      }
       final who = cell(row, CsvField.paidBy);
       names.person(who.isEmpty ? payer : who);
     }
@@ -198,20 +224,30 @@ abstract final class CsvImport {
       ];
     }
 
-    for (final (row, _, _) in rows) {
-      splitNames(row).forEach(names.person);
+    for (final (row, _, amount) in rows) {
+      (parts(row, CsvField.splitAmong, amount)?.keys ?? splitNames(row))
+          .forEach(names.person);
     }
     final people = names.people;
-    final expenses = [
-      for (final (row, date, amount) in rows)
+    Map<String, int> byId(Map<String, int> byName) => {
+      for (final e in byName.entries) names.person(e.key).id: e.value,
+    };
+    final expenses = <ExpenseDetails>[];
+    for (final (row, date, amount) in rows) {
+      final paid = parts(row, CsvField.paidBy, amount);
+      final split = parts(row, CsvField.splitAmong, amount);
+      final who = paid == null
+          ? cell(row, CsvField.paidBy)
+          : paid.entries.reduce((a, b) => b.value > a.value ? b : a).key;
+      expenses.add(
         ExpenseDetails(
           name: cell(row, CsvField.name),
           amount: (amount * 100).round() / 100,
-          paidBy: names.person(
-            cell(row, CsvField.paidBy).isEmpty
-                ? payer
-                : cell(row, CsvField.paidBy),
-          ),
+          paidBy: names.person(who.isEmpty ? payer : who),
+          payers: paid == null ? null : byId(paid),
+          split: split == null
+              ? null
+              : ExpenseSplit(SplitMode.amounts, byId(split)),
           category: names.category(
             cell(row, CsvField.category),
             fallback: otherCategory,
@@ -227,7 +263,8 @@ abstract final class CsvImport {
             _ => null,
           },
         ),
-    ];
+      );
+    }
     return ImportDraft(
       participants: people,
       categories: names.categories,

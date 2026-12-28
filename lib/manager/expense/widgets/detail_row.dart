@@ -66,7 +66,10 @@ class DetailText extends StatelessWidget {
   final String text;
   final String? sub;
 
-  const DetailText(this.text, {super.key, this.sub});
+  /// [sub] says what is wrong.
+  final bool problem;
+
+  const DetailText(this.text, {super.key, this.sub, this.problem = false});
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +85,14 @@ class DetailText extends StatelessWidget {
           ),
         ),
         if (sub case final sub?)
-          Text(sub, style: AppTextStyles.subtle(context)),
+          Text(
+            sub,
+            style: problem
+                ? AppTextStyles.subtle(
+                    context,
+                  )?.copyWith(color: theme.colorScheme.error)
+                : AppTextStyles.subtle(context),
+          ),
       ],
     );
   }

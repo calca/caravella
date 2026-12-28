@@ -44,13 +44,13 @@ void main() {
 
     test('a backup from a newer app is refused, not read with losses', () {
       final json = bytesOf({
-        'format': 5,
+        'format': 6,
         'groups': [aGroup('Trip').toJson()],
       });
       expect(
         () => BackupArchive.decode(json, isZip: false),
         throwsA(
-          isA<NewerFormatException>().having((e) => e.version, 'version', 5),
+          isA<NewerFormatException>().having((e) => e.version, 'version', 6),
         ),
       );
     });

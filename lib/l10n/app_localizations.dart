@@ -6294,13 +6294,7 @@ abstract class AppLocalizations {
   /// Import preview warning
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one {{count} expense with unequal shares became one expense per person: the balances stay the same.} other {{count} expenses with unequal shares became one expense per person: the balances stay the same.}}'**
-  String import_warn_parts(int count);
-
-  /// Import preview warning
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one {{count} expense paid by more than one person: the balances stay the same, the total may differ.} other {{count} expenses paid by more than one person: the balances stay the same, the total may differ.}}'**
+  /// **'{count, plural, one {{count} expense paid by more than one person: total and balances are right, how much each one paid is an estimate.} other {{count} expenses paid by more than one person: total and balances are right, how much each one paid is an estimate.}}'**
   String import_warn_several(int count);
 
   /// Import preview warning
@@ -6818,6 +6812,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get settings_font_system;
+
+  /// Expense form, For whom: equal shares (first of four segments, keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Equally'**
+  String get split_mode_equal;
+
+  /// Expense form, For whom: so many shares each (segment, keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get split_mode_shares;
+
+  /// Expense form, For whom: an exact amount each (segment, keep it short)
+  ///
+  /// In en, this message translates to:
+  /// **'Amounts'**
+  String get split_mode_amounts;
+
+  /// Expense form: the row of an expense split in shares
+  ///
+  /// In en, this message translates to:
+  /// **'Split by shares'**
+  String get split_by_shares;
+
+  /// Expense form: the row of an expense split in percentages
+  ///
+  /// In en, this message translates to:
+  /// **'Split by percent'**
+  String get split_by_percent;
+
+  /// Expense form: the row of an expense split in exact amounts
+  ///
+  /// In en, this message translates to:
+  /// **'Split by amounts'**
+  String get split_by_amounts;
+
+  /// After who paid, in the expense list: Anna · Food · by shares
+  ///
+  /// In en, this message translates to:
+  /// **'by shares'**
+  String get split_by_shares_lower;
+
+  /// After who paid, in the expense list: Anna · Food · by percent
+  ///
+  /// In en, this message translates to:
+  /// **'by percent'**
+  String get split_by_percent_lower;
+
+  /// After who paid, in the expense list: Anna · Food · by amounts
+  ///
+  /// In en, this message translates to:
+  /// **'by amounts'**
+  String get split_by_amounts_lower;
+
+  /// Expense form, For whom with shares: how many in all (may be 4.5) and what one is worth
+  ///
+  /// In en, this message translates to:
+  /// **'{count} shares · {amount} each'**
+  String split_shares_each(String count, String amount);
+
+  /// Expense form, For whom with percent or amounts: what the fields are
+  ///
+  /// In en, this message translates to:
+  /// **'What each one owes'**
+  String get split_each_part;
+
+  /// Screen reader label of the field with a person’s amount or percent
+  ///
+  /// In en, this message translates to:
+  /// **'{name}’s part'**
+  String split_part_of(String name);
+
+  /// Under the parts of an expense: what is left to give out (10.00 € or 15%)
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} missing'**
+  String split_missing(String amount);
+
+  /// Under the parts of an expense: they add up to more than it (10.00 € or 15%)
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} too much'**
+  String split_too_much(String amount);
+
+  /// Button beside what is missing: fills in this person’s part
+  ///
+  /// In en, this message translates to:
+  /// **'Give the rest to {name}'**
+  String split_give_rest(String name);
+
+  /// Under the parts of an expense: they add up
+  ///
+  /// In en, this message translates to:
+  /// **'{sum} of {total}'**
+  String split_total_ok(String sum, String total);
+
+  /// Tooltip of the minus button
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer shares for {name}'**
+  String split_less(String name);
+
+  /// Tooltip of the plus button
+  ///
+  /// In en, this message translates to:
+  /// **'More shares for {name}'**
+  String split_more(String name);
+
+  /// Expense form, after the people who may have paid: more than one did
+  ///
+  /// In en, this message translates to:
+  /// **'Several people'**
+  String get payers_several;
+
+  /// Expense form, while several payers are picked: back to one
+  ///
+  /// In en, this message translates to:
+  /// **'One person'**
+  String get payers_one;
+
+  /// Under a payer whose amount wasn’t typed: it is what the others left
+  ///
+  /// In en, this message translates to:
+  /// **'The rest, by itself'**
+  String get payers_rest;
+
+  /// Why a person can’t be removed from the group: a part of their own in unequal splits, or paid some of an expense
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Has a part in 1 expense, so can’t be deleted} other{Has a part in {count} expenses, so can’t be deleted}}'**
+  String cannot_delete_participant_split(int count);
 }
 
 class _AppLocalizationsDelegate

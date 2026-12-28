@@ -4,6 +4,8 @@ import 'package:caravella_core/caravella_core.dart';
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 
+import '../../expense/widgets/split_row.dart';
+
 /// Utility for generating Markdown export for an expense group.
 class MarkdownExporter {
   const MarkdownExporter._();
@@ -120,9 +122,15 @@ class MarkdownExporter {
     // Who each expense is for, only when some is for only some people
     // (#733).
     final people = group.participants;
-    final withSplit = group.expenses.any((e) => e.isSplitAmongSome(people));
+    final withSplit = group.expenses.any(
+      (e) => e.split != null || e.isSplitAmongSome(people),
+    );
     String split(ExpenseDetails e) => withSplit
-        ? ' ${_escape(e.isSplitAmongSome(people) ? e.splitAmong(people).map((p) => p.name).join(', ') : loc.split_all)} |'
+        ? ' ${_escape(e.split != null
+              ? SplitText.each(e, people, money)
+              : e.isSplitAmongSome(people)
+              ? e.splitAmong(people).map((p) => p.name).join(', ')
+              : loc.split_all)} |'
         : '';
 
     // Table header
@@ -134,7 +142,7 @@ class MarkdownExporter {
     // Expense rows
     for (final e in group.expenses) {
       buffer.writeln(
-        '| ${_escape(e.name ?? '')} | ${money(e.amount ?? 0)} | ${_escape(e.paidBy.name)} | ${_escape(e.category.name)} | ${_formatDate(e.date)} | ${_escape(e.note ?? '')} | ${_escape(e.location?.displayText ?? '')} |${split(e)}',
+        '| ${_escape(e.name ?? '')} | ${money(e.amount ?? 0)} | ${_escape(SplitText.payers(e, people, money))} | ${_escape(e.category.name)} | ${_formatDate(e.date)} | ${_escape(e.note ?? '')} | ${_escape(e.location?.displayText ?? '')} |${split(e)}',
       );
     }
 

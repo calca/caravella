@@ -44,8 +44,9 @@ class Settlement {
 }
 
 /// Each participant's balance, keyed by participant id: what they paid
-/// minus their equal share of each expense they are in (everyone's, or
-/// only some people's since 2.6, see [ExpenseDetails.splitAmong]).
+/// minus their share of each expense they are in (everyone's, or only some
+/// people's since 2.6, see [ExpenseDetails.splitAmong]; equal, or by parts
+/// since 2.8, see [ExpenseSplit]).
 /// Positive = gets money back, negative = owes. Sums to zero (up to
 /// rounding).
 Map<String, double> computeBalances(ExpenseGroup trip) {
@@ -60,18 +61,28 @@ Map<String, double> computeBalances(ExpenseGroup trip) {
 /// would leave "0.01" leftovers. Returns the balances and that multiple.
 (Map<String, int>, int) _scaledBalances(ExpenseGroup trip) {
   final people = trip.participants;
+  // An unequal split (#878) is in whole cents already, so only equal ones
+  // count for the multiple.
   final splits = [
     for (final e in trip.expenses)
-      if (e.amount != null) (e, e.splitAmong(people)),
+      if (e.amount != null) (e, e.splitAmong(people), e.weightedShares(people)),
   ];
   var n = people.isEmpty ? 1 : people.length;
-  for (final (_, among) in splits) {
-    n = _lcm(n, among.length);
+  for (final (_, among, weighted) in splits) {
+    if (weighted == null) n = _lcm(n, among.length);
   }
   final scaled = {for (final p in people) p.id: 0};
-  for (final (e, among) in splits) {
+  for (final (e, among, weighted) in splits) {
     final cents = (e.amount! * 100).round();
-    scaled[e.paidBy.id] = (scaled[e.paidBy.id] ?? 0) + cents * n;
+    for (final MapEntry(key: id, value: paid) in e.paidCents(people).entries) {
+      scaled[id] = (scaled[id] ?? 0) + paid * n;
+    }
+    if (weighted != null) {
+      for (final MapEntry(key: id, value: share) in weighted.entries) {
+        scaled[id] = scaled[id]! - share * n;
+      }
+      continue;
+    }
     final share = cents * (n ~/ among.length);
     for (final p in among) {
       scaled[p.id] = scaled[p.id]! - share;

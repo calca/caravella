@@ -121,21 +121,24 @@ void main() {
       expect(balances(d), {'Anna': 10, 'Luca': 0, 'Marco': -10});
     });
 
-    test('unequal shares: one expense per person, same balances', () {
+    test('unequal shares: one expense with exact amounts (#878)', () {
       final d = read('2026-11-12,Groceries,Food,100,EUR,70,-50,-20\n');
-      expect(d.splitIntoParts, 1);
-      expect(d.expenses.map((e) => e.name), [
-        'Groceries (Luca)',
-        'Groceries (Marco)',
-        'Groceries (Anna)',
-      ]);
-      expect(d.total, 100);
+      final e = d.expenses.single;
+      expect(e.name, 'Groceries');
+      expect(e.split!.mode, SplitMode.amounts);
+      expect(e.sharedWith, isNull);
+      final [anna, luca, marco] = d.participants;
+      expect(e.split!.parts, {luca.id: 5000, marco.id: 2000, anna.id: 3000});
       expect(balances(d), {'Anna': 70, 'Luca': -50, 'Marco': -20});
     });
 
-    test('several payers: balances stay right', () {
+    test('several payers: one expense, total and balances right (#879)', () {
       final d = read('2026-11-12,Party,Fun,90,EUR,30,30,-60\n');
       expect(d.severalPayers, 1);
+      final e = d.expenses.single;
+      final [anna, luca, _] = d.participants;
+      expect(e.payers, {anna.id: 4500, luca.id: 4500});
+      expect(d.total, 90);
       expect(balances(d), {'Anna': 30, 'Luca': 30, 'Marco': -60});
     });
 

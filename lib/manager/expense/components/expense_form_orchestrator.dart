@@ -14,10 +14,14 @@ class ExpenseFormOrchestrator {
   final ExpenseFormController controller;
   final GlobalKey<FormState> formKey;
 
+  /// The group's people now: someone may have been added in the form.
+  final List<ExpenseParticipant> Function() participants;
+
   ExpenseFormOrchestrator({
     required this.config,
     required this.controller,
     required this.formKey,
+    required this.participants,
   });
 
   /// Initialize orchestrator and setup listeners
@@ -121,17 +125,26 @@ class ExpenseFormOrchestrator {
   }
 
   ExpenseDetails _buildExpenseFromState() {
+    final people = participants();
+    final (sharedWith, split) = controller.state.splitFor(people);
+    final payers = controller.state.payersToSave;
+    // Shown where there is room for one person: who paid the most.
+    final most = payers?.entries.reduce((a, b) => b.value > a.value ? b : a);
     return ExpenseDetails(
       name: controller.state.name,
       amount: controller.state.signedGroupAmount,
       original: controller.state.original,
-      paidBy: controller.state.paidBy!,
+      paidBy:
+          people.where((p) => p.id == most?.key).firstOrNull ??
+          controller.state.paidBy!,
       category: controller.state.category!,
       date: controller.state.date,
       note: controller.state.note,
       location: controller.state.location,
       attachments: controller.state.attachments,
-      sharedWith: controller.state.sharedWith,
+      sharedWith: sharedWith,
+      split: split,
+      payers: payers,
     );
   }
 

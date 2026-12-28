@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import '../model/expense_group.dart';
 import '../model/expense_details.dart';
 import '../model/expense_participant.dart';
+import '../model/expense_split.dart';
 import '../model/expense_category.dart';
 import '../model/expense_location.dart';
 import '../model/expense_author.dart';
@@ -350,6 +351,8 @@ class SqliteGroupMapper {
           : null,
       original: jsonColumn(map['original'], OriginalAmount.fromJson),
       sharedWith: sharedWithFromColumn(map['shared_with']),
+      split: jsonColumn(map['split'], ExpenseSplit.fromJson),
+      payers: jsonColumn(map['payers'], ExpenseSplit.partsFromJson),
     );
   }
 
@@ -418,6 +421,8 @@ class SqliteGroupMapper {
         final ids? => jsonEncode(ids),
         null => null,
       },
+      'split': toJsonColumn(expense.split?.toJson()),
+      'payers': toJsonColumn(expense.payers),
     };
   }
 }

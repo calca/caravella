@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'expense_form_state.dart';
+import 'split_entry.dart';
 import '../validation/expense_validation_service.dart';
 
 /// Controller for expense form that manages all TextEditingControllers,
@@ -186,6 +187,96 @@ class ExpenseFormController extends ChangeNotifier {
   /// Who the expense is split among (ids), null for everyone (#733).
   void updateSharedWith(List<String>? ids) {
     _updateState(_state.copyWith(sharedWith: ids, isDirty: !_isInitializing));
+  }
+
+  /// How the expense is split (#878): null for equal shares. The people it
+  /// was for, and the parts once they add up, carry over.
+  void setSplitMode(SplitMode? mode, List<ExpenseParticipant> participants) {
+    final split = _state.split;
+    if (mode == split?.mode) return;
+    final List<String>? who;
+    final SplitEntry? next;
+    if (mode == null) {
+      final ids = [
+        for (final p in participants)
+          if (split!.parts.containsKey(p.id)) p.id,
+      ];
+      who = ids.isEmpty || ids.length == participants.length ? null : ids;
+      next = null;
+    } else {
+      who = null;
+      next = split != null
+          ? split.inMode(mode, _state.typedCents)
+          : SplitEntry(mode, {
+              if (mode == SplitMode.shares)
+                for (final p in ExpenseDetails.splitOf(
+                  _state.sharedWith,
+                  participants,
+                ))
+                  p.id: 100,
+            });
+    }
+    _updateState(
+      _state.copyWith(sharedWith: who, split: next, isDirty: !_isInitializing),
+    );
+  }
+
+  /// [id]'s part of the split, in hundredths.
+  void updateSplitPart(String id, int part) {
+    final split = _state.split;
+    if (split == null || (split.parts[id] ?? 0) == part) return;
+    _updateState(
+      _state.copyWith(
+        split: split.withPart(id, part),
+        isDirty: !_isInitializing,
+      ),
+    );
+  }
+
+  /// Several people paid (#879), starting from who paid so far; off, only
+  /// the first of them did.
+  void setSeveralPayers(bool several) {
+    final by = _state.paidBy;
+    if (several == (_state.payers != null) || by == null) return;
+    _updateState(
+      _state.copyWith(
+        payers: several ? PayersEntry({by.id: null}) : null,
+        // Opening it changes nothing yet.
+        isDirty:
+            _state.isDirty || (!several && _state.payers!.typed.length > 1),
+      ),
+    );
+  }
+
+  /// Adds [p] to who paid, or takes them off.
+  void togglePayer(
+    ExpenseParticipant p,
+    List<ExpenseParticipant> participants,
+  ) {
+    final payers = _state.payers?.toggled(p.id);
+    if (payers == null || identical(payers, _state.payers)) return;
+    _setPayers(payers, participants);
+  }
+
+  /// What [id] paid in cents; null for their part of the rest.
+  void updatePayerAmount(
+    String id,
+    int? cents,
+    List<ExpenseParticipant> participants,
+  ) {
+    final payers = _state.payers;
+    if (payers == null || payers.typed[id] == cents) return;
+    _setPayers(payers.withAmount(id, cents), participants);
+  }
+
+  void _setPayers(PayersEntry payers, List<ExpenseParticipant> participants) {
+    // Whoever keeps being shown alone is still one of them.
+    final by = payers.typed.containsKey(_state.paidBy?.id)
+        ? null
+        : participants.where((p) => payers.typed.containsKey(p.id)).firstOrNull;
+    _updateState(
+      _state.copyWith(payers: payers, paidBy: by, isDirty: !_isInitializing),
+    );
   }
 
   void updateDate(DateTime date) {
