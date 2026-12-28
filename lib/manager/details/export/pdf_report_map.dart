@@ -211,12 +211,24 @@ class PdfReportMap {
     return (places, numbers);
   }
 
-  /// The map for [places], or null when there's nothing to show or a tile
-  /// can't be had (no connection): the report then goes without it.
+  /// Tiles asked for at the same time.
+  static const _atOnce = 8;
+
+  /// How many of [count] tiles the map can do without: one in eight, left
+  /// as plain background. With more missing it isn't worth showing.
+  static int _spare(int count) => count ~/ 8;
+
+  /// The map for [places], or null when there's nothing to show or too many
+  /// tiles can't be had (no connection): the report then goes without it.
+  ///
+  /// A tile gets [tileTimeout] and a second try, so one that stalls doesn't
+  /// use up the [timeout] of the whole map (#918); when that runs out, the
+  /// map is made of the tiles that arrived.
   static Future<PdfMapImage?> fetch(
     List<PdfMapPlace> places, {
     http.Client? client,
-    Duration timeout = const Duration(seconds: 20),
+    Duration timeout = const Duration(seconds: 30),
+    Duration tileTimeout = const Duration(seconds: 6),
   }) async {
     if (places.isEmpty) return null;
     final view = PdfMapView.fit([
@@ -225,33 +237,7 @@ class PdfReportMap {
     final own = client == null;
     final http.Client c = client ?? http.Client();
     try {
-      final count = 1 << view.zoom;
-      // One tile at a time can fail on a shaky connection or when the
-      // server is busy: each gets a second try before the map is given up.
-      Future<(int, int, Uint8List)> tile(int x, int y, {bool retry = true}) => c
-          .get(
-            Uri.parse('$_tiles/${view.zoom}/${x % count}/$y.png'),
-            headers: const {'User-Agent': _userAgent},
-          )
-          .then((r) {
-            if (r.statusCode != 200) {
-              throw http.ClientException('tile ${r.statusCode}');
-            }
-            return (x, y, r.bodyBytes);
-          })
-          .catchError((Object e) {
-            if (!retry) throw e;
-            LoggerService.debug(
-              'PDF map tile $x,$y again after: $e',
-              name: 'manager.export',
-            );
-            return Future<void>.delayed(
-              const Duration(milliseconds: 600),
-            ).then((_) => tile(x, y, retry: false));
-          });
-      final tiles = await Future.wait([
-        for (final (x, y) in view.tiles) tile(x, y),
-      ]).timeout(timeout);
+      final tiles = await _download(c, view, timeout, tileTimeout);
       final bytes = await compute(_compose, (view: view, tiles: tiles));
       return PdfMapImage(
         bytes: bytes,
@@ -271,6 +257,84 @@ class PdfReportMap {
     } finally {
       if (own) c.close();
     }
+  }
+
+  /// The tiles of [view] that arrive within [timeout]; throws when more
+  /// than [_spare] are missing, as soon as that's known.
+  static Future<List<(int, int, Uint8List)>> _download(
+    http.Client client,
+    PdfMapView view,
+    Duration timeout,
+    Duration tileTimeout,
+  ) async {
+    final count = 1 << view.zoom;
+    final wanted = view.tiles;
+    final spare = _spare(wanted.length);
+    final arrived = <(int, int, Uint8List)>[];
+    var next = 0;
+    var failed = 0;
+    var stopped = false;
+
+    Future<Uint8List> ask(int x, int y) async {
+      final r = await client
+          .get(
+            Uri.parse('$_tiles/${view.zoom}/${x % count}/$y.png'),
+            headers: const {'User-Agent': _userAgent},
+          )
+          .timeout(tileTimeout);
+      if (r.statusCode != 200) {
+        throw http.ClientException('tile ${r.statusCode}');
+      }
+      return r.bodyBytes;
+    }
+
+    // Takes the next tile until there are none left.
+    Future<void> worker() async {
+      while (!stopped && next < wanted.length) {
+        final (x, y) = wanted[next++];
+        try {
+          Uint8List data;
+          try {
+            data = await ask(x, y);
+          } catch (e) {
+            if (stopped) return;
+            LoggerService.debug(
+              'PDF map tile $x,$y again after: $e',
+              name: 'manager.export',
+            );
+            await Future<void>.delayed(const Duration(milliseconds: 600));
+            if (stopped) return;
+            data = await ask(x, y);
+          }
+          if (!stopped) arrived.add((x, y, data));
+        } catch (_) {
+          if (stopped) return;
+          failed++;
+          if (failed > spare) {
+            stopped = true;
+            rethrow;
+          }
+        }
+      }
+    }
+
+    try {
+      await Future.wait([
+        for (var i = 0; i < _atOnce; i++) worker(),
+      ], eagerError: true).timeout(timeout);
+    } on TimeoutException {
+      if (wanted.length - arrived.length > spare) rethrow;
+    } finally {
+      stopped = true;
+    }
+    final missing = wanted.length - arrived.length;
+    if (missing > 0) {
+      LoggerService.warning(
+        'PDF map made without $missing of ${wanted.length} tiles',
+        name: 'manager.export',
+      );
+    }
+    return arrived;
   }
 
   /// The tiles cut and laid into the window, as a JPEG.

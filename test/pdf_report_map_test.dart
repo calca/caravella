@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -151,6 +152,98 @@ void main() {
     );
     expect(map, isNotNull);
     expect(tries.values, everyElement(2));
+  });
+
+  test('fetch: a tile that stalls is asked again (#918)', () async {
+    final tries = <String, int>{};
+    final client = MockClient((request) {
+      final n = tries.update(request.url.path, (v) => v + 1, ifAbsent: () => 1);
+      // The first request of every tile never answers.
+      if (n == 1) return Completer<http.Response>().future;
+      return Future.value(http.Response.bytes(tile(), 200));
+    });
+    final map = await PdfReportMap.fetch(
+      PdfReportMap.places(report),
+      client: client,
+      tileTimeout: const Duration(milliseconds: 50),
+    );
+    expect(map, isNotNull);
+    expect(tries.values, everyElement(2));
+  });
+
+  final wanted = PdfMapView.fit([
+    for (final p in PdfReportMap.places(report)) (p.latitude, p.longitude),
+  ]).tiles.length;
+  final spare = wanted ~/ 8;
+
+  // The first [missing] tiles asked for never answer.
+  MockClient without(int missing) {
+    final lost = <String>{};
+    return MockClient((request) {
+      final path = request.url.path;
+      if (lost.contains(path) || lost.length < missing) {
+        lost.add(path);
+        return Completer<http.Response>().future;
+      }
+      return Future.value(http.Response.bytes(tile(), 200));
+    });
+  }
+
+  test(
+    'fetch: a few tiles never arrive: the map is made of the others',
+    () async {
+      expect(spare, greaterThan(0));
+      final map = await PdfReportMap.fetch(
+        PdfReportMap.places(report),
+        client: without(spare),
+        tileTimeout: const Duration(milliseconds: 50),
+      );
+      expect(map, isNotNull);
+    },
+  );
+
+  test(
+    'fetch: a few tiles still pending when the time is up: the same',
+    () async {
+      final map = await PdfReportMap.fetch(
+        PdfReportMap.places(report),
+        client: without(spare),
+        timeout: const Duration(milliseconds: 500),
+        tileTimeout: const Duration(minutes: 1),
+      );
+      expect(map, isNotNull);
+    },
+  );
+
+  test('fetch: too many tiles missing: no map (#918)', () async {
+    for (final (timeout, tileTimeout) in const [
+      (Duration(seconds: 30), Duration(milliseconds: 50)),
+      (Duration(milliseconds: 500), Duration(minutes: 1)),
+    ]) {
+      expect(
+        await PdfReportMap.fetch(
+          PdfReportMap.places(report),
+          client: without(spare + 1),
+          timeout: timeout,
+          tileTimeout: tileTimeout,
+        ),
+        isNull,
+      );
+    }
+  });
+
+  test('fetch: no more than 8 requests at the same time', () async {
+    var open = 0;
+    var most = 0;
+    final client = MockClient((_) async {
+      open++;
+      if (open > most) most = open;
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+      open--;
+      return http.Response.bytes(tile(), 200);
+    });
+    await PdfReportMap.fetch(PdfReportMap.places(report), client: client);
+    expect(most, lessThanOrEqualTo(8));
   });
 
   test('fetch: no connection, no map', () async {
