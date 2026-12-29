@@ -168,7 +168,7 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
       focus.addListener(() {
         if (!focus.hasFocus) return;
         Future.delayed(const Duration(milliseconds: 200), () {
-          scrollCoordinator.scrollToField(key);
+          if (mounted) scrollCoordinator.scrollToField(key, focus: focus);
         });
       });
     });

@@ -10,7 +10,7 @@ class NoteInputWidget extends StatelessWidget {
   final VoidCallback? onFieldSubmitted;
   final bool enabled;
 
-  /// In a row of the Details: no box, at least three lines.
+  /// In a row of the Details: no box.
   final bool bare;
 
   const NoteInputWidget({
@@ -37,8 +37,8 @@ class NoteInputWidget extends StatelessWidget {
         focusNode: focusNode,
         enabled: enabled,
         maxLines: null,
-        // Longer than the description: room for a few lines at a glance.
-        minLines: bare ? 3 : 4,
+        // Room for a few lines at a glance; it grows as it is written.
+        minLines: 5,
         style: textStyle ?? FormTheme.getMultilineTextStyle(context),
         decoration: bare
             ? InputDecoration.collapsed(hintText: gloc.note_hint)
