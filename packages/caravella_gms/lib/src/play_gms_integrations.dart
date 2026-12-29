@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'geolocator_position_provider.dart';
 import 'in_app_review_client.dart';
+import 'mlkit_receipt_camera.dart';
 import 'mlkit_receipt_text_recognizer.dart';
 import 'mobile_scanner_qr_view.dart';
 import 'nearby_bluetooth_sync_channel.dart';
@@ -22,6 +23,9 @@ class PlayGmsIntegrations extends GmsIntegrations {
   @override
   ReceiptTextRecognizer? createReceiptTextRecognizer() =>
       MlKitReceiptTextRecognizer();
+
+  @override
+  ReceiptCamera? get receiptCamera => const MlKitReceiptCamera();
 
   @override
   StoreReviewClient? get storeReview => const InAppReviewClient();

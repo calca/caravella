@@ -36,6 +36,10 @@ abstract class GmsIntegrations {
   /// scanning is hidden.
   ReceiptTextRecognizer? createReceiptTextRecognizer();
 
+  /// Camera made for receipts: finds the edges, crops and straightens.
+  /// `null` → the phone's camera app takes the picture.
+  ReceiptCamera? get receiptCamera => null;
+
   /// Store in-app review prompt. `null` → the app never asks for a rating.
   StoreReviewClient? get storeReview;
 
@@ -116,12 +120,29 @@ class NoGmsIntegrations extends GmsIntegrations {
 
 /// Extracts the text of an image (a receipt photo).
 abstract class ReceiptTextRecognizer {
-  /// All text recognized in the image at [imagePath], lines separated by
-  /// `\n`. Empty when nothing was found.
+  /// All text recognized in the image at [imagePath], one printed row per
+  /// line (`receiptRows`). Empty when nothing was found.
   Future<String> recognizeText(String imagePath);
 
   /// Releases the recognizer's native resources.
   Future<void> close();
+}
+
+/// Takes the picture of a receipt with a screen of its own.
+abstract class ReceiptCamera {
+  /// Path of the picture, or `null` when the user closed the screen.
+  /// Throws [ReceiptCameraUnavailable] when it can't open on this phone.
+  Future<String?> takePhoto();
+}
+
+/// [ReceiptCamera] can't open: the caller falls back to the camera app.
+class ReceiptCameraUnavailable implements Exception {
+  const ReceiptCameraUnavailable([this.message]);
+
+  final String? message;
+
+  @override
+  String toString() => 'ReceiptCameraUnavailable: $message';
 }
 
 /// The store's in-app review flow.

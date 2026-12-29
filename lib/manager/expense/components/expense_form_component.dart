@@ -415,12 +415,19 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
   /// camera or photos permission opens [showPermissionDeniedDialog].
   Future<void> _scanReceipt({required ImageSource source}) async {
     try {
-      final pickedFile = await _imagePicker.pickImage(source: source);
-      if (pickedFile == null || !mounted) return;
+      final File? imageFile;
+      if (source == ImageSource.camera) {
+        imageFile = await _receiptScanner.takeReceiptPhoto(
+          imagePicker: _imagePicker,
+        );
+      } else {
+        final picked = await _imagePicker.pickImage(source: source);
+        imageFile = picked == null ? null : File(picked.path);
+      }
+      if (imageFile == null || !mounted) return;
 
       setState(() => _scanLine = ReceiptScanStatus.reading);
 
-      final imageFile = File(pickedFile.path);
       final result = await _receiptScanner.scanReceipt(imageFile);
 
       if (!mounted) return;
