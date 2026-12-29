@@ -114,12 +114,25 @@ jobs:
           done
       - name: Build staging APK (signed)
         run: flutter build apk --flavor staging --release --build-name="${TAG#v}" --dart-define=FLAVOR=staging --dart-define=ENABLE_TALKER_SCREEN=true --dart-define=ENABLE_PLAY_UPDATES=true --dart-define=ENABLE_BLUETOOTH_SYNC=true --dart-define=ENABLE_GOOGLE_DRIVE_SYNC=true --dart-define=ENABLE_ANDROID_WIDGET=true --dart-define=UNSPLASH_ACCESS_KEY=$UNSPLASH_ACCESS_KEY
+      # Only today's phones (arm64), under half the size. Same versionCode as
+      # the universal one, so either can be installed over the other.
+      - name: Build staging APK for arm64 (signed)
+        run: |
+          mv build/app/outputs/flutter-apk/app-staging-release.apk universal.apk
+          flutter build apk --flavor staging --release --build-name="${TAG#v}" --dart-define=FLAVOR=staging --dart-define=ENABLE_TALKER_SCREEN=true --dart-define=ENABLE_PLAY_UPDATES=true --dart-define=ENABLE_BLUETOOTH_SYNC=true --dart-define=ENABLE_GOOGLE_DRIVE_SYNC=true --dart-define=ENABLE_ANDROID_WIDGET=true --dart-define=UNSPLASH_ACCESS_KEY=$UNSPLASH_ACCESS_KEY --target-platform android-arm64 -P apkAbi=arm64-v8a
+          mv build/app/outputs/flutter-apk/app-staging-release.apk arm64.apk
+          if unzip -l arm64.apk | grep -E ' lib/(armeabi-v7a|x86|x86_64)/'; then
+            echo "::error::arm64.apk has other ABIs' libraries"; exit 1
+          fi
       - name: Publish GitHub pre-release
         run: |
           APK="io_caravella_egm-staging-${TAG#v}.apk"
-          mv build/app/outputs/flutter-apk/app-staging-release.apk "$APK"
+          mv universal.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
-          gh release create "$TAG" "$APK" "$APK.sha256" \
+          ARM64="${APK%.apk}-arm64.apk"
+          mv arm64.apk "$ARM64"
+          sha256sum "$ARM64" > "$ARM64.sha256"
+          gh release create "$TAG" "$ARM64" "$ARM64.sha256" "$APK" "$APK.sha256" \
             --prerelease --latest=false \
             --target "$SHA" \
             --title "$TAG (test build)" \

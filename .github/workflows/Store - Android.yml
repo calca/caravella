@@ -147,6 +147,17 @@ jobs:
             build/app/outputs/native-debug-symbols/prodRelease/native-debug-symbols.zip
           if-no-files-found: warn
           retention-days: 90
+      # Only today's phones (arm64), under half the size. Same versionCode as
+      # the universal one, so either can be installed over the other.
+      # After the symbols above are kept: this build overwrites them.
+      - name: Build prod APK for arm64 (signed)
+        run: |
+          mv build/app/outputs/flutter-apk/app-prod-release.apk universal.apk
+          flutter build apk --flavor prod --release --dart-define=FLAVOR=prod --dart-define=ENABLE_PLAY_UPDATES=true --dart-define=ENABLE_BLUETOOTH_SYNC=true --dart-define=ENABLE_GOOGLE_DRIVE_SYNC=true --dart-define=ENABLE_ANDROID_WIDGET=true --dart-define=UNSPLASH_ACCESS_KEY=$UNSPLASH_ACCESS_KEY --target-platform android-arm64 -P apkAbi=arm64-v8a
+          mv build/app/outputs/flutter-apk/app-prod-release.apk arm64.apk
+          if unzip -l arm64.apk | grep -E ' lib/(armeabi-v7a|x86|x86_64)/'; then
+            echo "::error::arm64.apk has other ABIs' libraries"; exit 1
+          fi
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@v1
         with:
@@ -183,9 +194,12 @@ jobs:
               --tag "$TAG" --previous-tag "$PREVIOUS" > notes.md
           fi
           APK="io_caravella_egm-$VERSION.apk"
-          mv build/app/outputs/flutter-apk/app-prod-release.apk "$APK"
+          mv universal.apk "$APK"
           sha256sum "$APK" > "$APK.sha256"
-          gh release create "$TAG" "$APK" "$APK.sha256" \
+          ARM64="${APK%.apk}-arm64.apk"
+          mv arm64.apk "$ARM64"
+          sha256sum "$ARM64" > "$ARM64.sha256"
+          gh release create "$TAG" "$ARM64" "$ARM64.sha256" "$APK" "$APK.sha256" \
             --draft \
             --target "$(git rev-parse HEAD)" \
             --title "Caravella $VERSION" \
