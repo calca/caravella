@@ -112,4 +112,5 @@ export 'state/user_name_notifier.dart';
 // Proprietary (Google Mobile Services) integrations — implemented in caravella_gms
 export 'integrations/cloud_backup_store.dart';
 export 'integrations/gms_integrations.dart';
+export 'integrations/receipt_text_rows.dart';
 export 'integrations/update_localizations.dart';

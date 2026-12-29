@@ -27,6 +27,15 @@ class QuickAddActivity : FlutterActivity() {
         WindowCompat.enableEdgeToEdge(window)
     }
 
+    // Photos and videos start on the back camera (image_picker launches the
+    // camera app from here).
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        BackCamera.request(intent)
+        @Suppress("DEPRECATION")
+        super.startActivityForResult(intent, requestCode, options)
+    }
+
     override fun getDartEntrypointFunctionName(): String = "quickAddMain"
 
     override fun getDartEntrypointArgs(): List<String> =

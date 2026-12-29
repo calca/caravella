@@ -6,6 +6,7 @@ void main() {
     expect(gmsIntegrations.isAvailable, isFalse);
     expect(gmsIntegrations.createPositionProvider(), isNull);
     expect(gmsIntegrations.createReceiptTextRecognizer(), isNull);
+    expect(gmsIntegrations.receiptCamera, isNull);
     expect(gmsIntegrations.storeReview, isNull);
     expect(gmsIntegrations.createCloudChannel(), isNull);
     expect(gmsIntegrations.supportsBluetoothSync, isFalse);
