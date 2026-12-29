@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share & export › download, and the example CSV: the file is saved from the system's "Save as" screen, where you can also change its name or pick a place like Google Drive. A second file with the same name gets a number instead of replacing the first (#917)
 
 ### Fixed
+- Expense page: the note stayed partly hidden under the Save bar when the keyboard was slow to come up. The page now follows it, also while it grows, and it starts with five lines. Enter starts a new line, where it used to save an expense that was ready
 - Scanning a receipt with several items takes the total, by the words beside it ("Totale complessivo", "Total"…) and leaving out subtotal, VAT, cash and change: it took the first price from the top
 - Taking a photo or a video asks the camera app for the back camera: it opened on the last one used, also the selfie one. Not every camera app listens
 - Opening a backup or another zip file: `archive` 4.8.3, with its security fixes against files made to use up the phone's memory

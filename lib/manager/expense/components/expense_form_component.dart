@@ -168,7 +168,7 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
       focus.addListener(() {
         if (!focus.hasFocus) return;
         Future.delayed(const Duration(milliseconds: 200), () {
-          scrollCoordinator.scrollToField(key);
+          if (mounted) scrollCoordinator.scrollToField(key, focus: focus);
         });
       });
     });
@@ -283,8 +283,6 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
                 locale: locale,
                 groupId: widget.config.groupId,
                 groupName: widget.config.groupTitle ?? 'Unnamed',
-                isFormValid: _controller.isFormValid,
-                onSaveExpense: () => _orchestrator.saveExpense(context),
                 isReadOnly: widget.config.isReadOnly,
                 onMoreDetails: _isQuickAdd ? _orchestrator.expand : null,
                 participants: _lifecycleManager.participants,

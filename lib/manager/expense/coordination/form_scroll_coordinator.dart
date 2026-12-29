@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -18,21 +17,79 @@ class FormScrollCoordinator {
 
   /// Scrolls so the whole field is visible: above the keyboard and above
   /// whatever sits under the scrolling area (the expense page's Save bar,
-  /// which rises with the keyboard), and below the top. A tall field (the
-  /// note, four lines at least) is shown from its top when it can't fit.
-  /// Runs again once the keyboard has finished rising.
-  void scrollToField(GlobalKey? fieldKey) {
+  /// which rises with the keyboard), and below the top. A field taller than
+  /// the room is left where it is: the cursor is kept in view by itself.
+  ///
+  /// While [focus] is on the field it is done again whenever the room gets
+  /// smaller or the field taller: a keyboard can take a second to rise, and
+  /// a note grows as it is written.
+  void scrollToField(GlobalKey? fieldKey, {FocusNode? focus}) {
     if (fieldKey == null) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(fieldKey));
-    // The keyboard takes about 300 ms to rise: check again when it's up.
-    _again?.cancel();
-    _again = Timer(const Duration(milliseconds: 350), () => _reveal(fieldKey));
+    _following = fieldKey;
+    _room = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reveal(fieldKey);
+      if (focus != null) _follow(fieldKey, focus);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
-  Timer? _again;
+  GlobalKey? _following;
+  ({double bottom, double height, double extent})? _room;
 
-  /// The form is gone: no check pending.
-  void dispose() => _again?.cancel();
+  /// Looks after each frame that is drawn anyway (it asks for none).
+  void _follow(GlobalKey fieldKey, FocusNode focus) {
+    if (_following != fieldKey || !focus.hasFocus || !_context.mounted) return;
+    final before = _room;
+    final now = _measure(fieldKey);
+    _room = now;
+    if (before != null &&
+        now != null &&
+        (now.bottom < before.bottom ||
+            now.height > before.height ||
+            now.extent > before.extent)) {
+      _reveal(fieldKey);
+    }
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _follow(fieldKey, focus),
+    );
+  }
+
+  /// Where the visible part of the scrolling area ends, how tall the field
+  /// is and how far the page can scroll.
+  ({double bottom, double height, double extent})? _measure(GlobalKey key) {
+    final controller = _scrollController;
+    final ctx = key.currentContext;
+    if (controller == null || !controller.hasClients || ctx == null) {
+      return null;
+    }
+    final field = ctx.findRenderObject() as RenderBox?;
+    final view = _visibleArea(ctx);
+    if (field == null || !field.attached || view == null) return null;
+    return (
+      bottom: view.bottom,
+      height: field.size.height,
+      extent: controller.position.maxScrollExtent,
+    );
+  }
+
+  /// The part of the scrolling area above the keyboard, on screen.
+  ({double top, double bottom})? _visibleArea(BuildContext ctx) {
+    final viewport =
+        Scrollable.maybeOf(ctx)?.context.findRenderObject() as RenderBox?;
+    if (viewport == null || !viewport.attached) return null;
+    final top = viewport.localToGlobal(Offset.zero).dy;
+    final keyboardTop =
+        MediaQuery.sizeOf(_context).height -
+        MediaQuery.viewInsetsOf(_context).bottom;
+    return (
+      top: top,
+      bottom: math.min(top + viewport.size.height, keyboardTop),
+    );
+  }
+
+  /// The form is gone: nothing to follow.
+  void dispose() => _following = null;
 
   void _reveal(GlobalKey fieldKey) {
     final controller = _scrollController;
@@ -41,24 +98,20 @@ class FormScrollCoordinator {
     if (ctx == null || !_context.mounted) return;
     try {
       final field = ctx.findRenderObject() as RenderBox?;
-      final scrollable = Scrollable.maybeOf(ctx);
-      final viewport = scrollable?.context.findRenderObject() as RenderBox?;
-      if (field == null || !field.attached || viewport == null) return;
+      final view = _visibleArea(ctx);
+      if (field == null || !field.attached || view == null) return;
 
-      // The visible part of the scrolling area, on screen.
-      final viewTop = viewport.localToGlobal(Offset.zero).dy;
-      final keyboardTop =
-          MediaQuery.sizeOf(_context).height -
-          MediaQuery.viewInsetsOf(_context).bottom;
-      final viewBottom = math.min(viewTop + viewport.size.height, keyboardTop);
       const margin = 12.0;
       final top = field.localToGlobal(Offset.zero).dy;
       final bottom = top + field.size.height;
 
+      final highest = view.top + margin;
+      final lowest = view.bottom - margin;
+      if (field.size.height > lowest - highest) return;
+
       double delta = 0;
-      if (bottom > viewBottom - margin) delta = bottom - (viewBottom - margin);
-      // Never past its top: a field taller than the room shows its start.
-      if (top - delta < viewTop + margin) delta = top - (viewTop + margin);
+      if (bottom > lowest) delta = bottom - lowest;
+      if (top < highest) delta = top - highest;
       if (delta.abs() < 2) return;
 
       final target = (controller.offset + delta).clamp(
