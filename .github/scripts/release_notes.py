@@ -50,12 +50,17 @@ def main() -> int:
         )
     out.append(body)
     out.append("\n---")
+    out.append(
+        "**Which APK?** `-arm64` is for the phones of the last years, at less "
+        "than half the size. If it doesn't install, take the other one, for "
+        "every phone. Either can be installed over the other.\n"
+    )
     if a.kind == "store":
         out.append(
             "The same version is on [Google Play]"
             "(https://play.google.com/store/apps/details?id=io.caravella.egm). "
-            "The attached APK is for installing without Play: it is signed with "
-            "a different key than the Play Store app, so it can't update an "
+            "The attached APKs are for installing without Play: they are signed with "
+            "a different key than the Play Store app, so they can't update an "
             "installation that came from Play (uninstall that first; data is "
             "not carried over)."
         )
