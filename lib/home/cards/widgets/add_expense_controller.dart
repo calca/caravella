@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path/path.dart' as path;
 import '../../../services/receipt_scanner_service.dart';
 import 'package:caravella_core/caravella_core.dart' hide ImageSource;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
@@ -137,15 +138,19 @@ class AddExpenseController {
         ? gloc.receipt_scan_error
         : gloc.receipt_photo_error;
     try {
-      final picked = await ImagePicker().pickImage(source: ImageSource.camera);
+      final File? picked;
+      if (readReceipt) {
+        picked = await ReceiptScannerService().takeReceiptPhoto();
+      } else {
+        final photo = await ImagePicker().pickImage(source: ImageSource.camera);
+        picked = photo == null ? null : File(photo.path);
+      }
       if (picked == null || !context.mounted) return;
       double? amount;
       String? description;
       if (readReceipt) {
         AppToast.show(context, gloc.scanning_receipt);
-        final result = await ReceiptScannerService().scanReceipt(
-          File(picked.path),
-        );
+        final result = await ReceiptScannerService().scanReceipt(picked);
         if (!context.mounted) return;
         amount = result['amount'] as double?;
         description = result['description'] as String?;
@@ -159,9 +164,9 @@ class AddExpenseController {
         receipt = await AttachmentsStorageService.getAttachmentPath(
           group.title,
           group.id,
-          picked.name,
+          path.basename(picked.path),
         );
-        await PhotoMetadata.copy(File(picked.path), receipt);
+        await PhotoMetadata.copy(picked, receipt);
       } catch (e) {
         LoggerService.warning(
           'Could not keep the receipt photo: $e',

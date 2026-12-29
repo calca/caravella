@@ -6,6 +6,8 @@ Lets users scan a receipt (camera or gallery) to auto-fill an expense's amount a
 
 `ReceiptScannerService` (`lib/services/receipt_scanner_service.dart`, singleton) gets its text recognizer from `GmsIntegrations.instance.createReceiptTextRecognizer()`: in Play builds that's `MlKitReceiptTextRecognizer` (`packages/caravella_gms`), **`google_mlkit_text_recognition`** with `TextRecognitionScript.latin` — Latin script only, so it covers IT/EN/ES/PT but not the app's Chinese locale. The F-Droid build has no recognizer: `isAvailable` is false and `ExpenseFormComponent` hides both scan actions — see [caravella_gms](PACKAGE_CARAVELLA_GMS.md).
 
+`takeReceiptPhoto()` takes the picture. In Play builds `GmsIntegrations.instance.receiptCamera` is `MlKitReceiptCamera`: Google's document scanner (`play-services-mlkit-document-scanner`), a Play Services screen that finds the edges, takes the picture and crops it, without the app's camera permission. Its native side is `ReceiptCamera.kt` in `packages/caravella_gms/android`. The scanner is a module Play Services download: `ReceiptCamera.kt` first asks `ModuleInstall` whether it is there, and if not asks for it in the background and answers "unavailable" (opened without it, the scanner would show a download page that ends in an error when the download fails). On `ReceiptCameraUnavailable` — not downloaded yet, no Play Services, too little memory — the camera app takes the picture through `image_picker`. Photos from the gallery always use `image_picker`.
+
 `scanReceipt(File imageFile)`:
 1. `recognizer.recognizeText(imageFile.path)` — runs OCR, returning the plain text.
 2. `_parseReceiptText` regex-scans line by line for:
@@ -32,12 +34,14 @@ Camera permission is declared in `AndroidManifest.xml` (`android.permission.CAME
 - Works best with clear, well-lit receipt images.
 - Latin script only — doesn't help for the Chinese locale.
 - Amount extraction prioritizes "total" keywords but can pick up other numbers on ambiguous receipts.
+- The document scanner needs a phone with a Google account: on an emulator without one the module never arrives, and only the fallback can be tried.
 - Description extraction is heuristic and varies by receipt layout.
 
 ## Testing
 
 ```bash
-flutter test test/services/receipt_scanner_service_test.dart
+flutter test test/services/receipt_scanner_service_test.dart test/services/receipt_camera_test.dart
+(cd packages/caravella_gms && flutter test test/mlkit_receipt_camera_test.dart)
 ```
 
 ## See also
