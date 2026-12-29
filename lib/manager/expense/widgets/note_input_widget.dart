@@ -6,8 +6,6 @@ class NoteInputWidget extends StatelessWidget {
   final TextEditingController controller;
   final TextStyle? textStyle;
   final FocusNode? focusNode;
-  final TextInputAction? textInputAction;
-  final VoidCallback? onFieldSubmitted;
   final bool enabled;
 
   /// In a row of the Details: no box.
@@ -18,8 +16,6 @@ class NoteInputWidget extends StatelessWidget {
     required this.controller,
     this.textStyle,
     this.focusNode,
-    this.textInputAction,
-    this.onFieldSubmitted,
     this.enabled = true,
     this.bare = false,
   });
@@ -49,10 +45,8 @@ class NoteInputWidget extends StatelessWidget {
                 errorColor: s.error,
                 hintText: gloc.note_hint,
               ),
-        textInputAction: textInputAction ?? TextInputAction.newline,
-        onFieldSubmitted: onFieldSubmitted != null
-            ? (_) => onFieldSubmitted!()
-            : null,
+        // Enter always starts a new line; saving is for the button.
+        textInputAction: TextInputAction.newline,
       ),
     );
   }

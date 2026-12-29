@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share & export › download, and the example CSV: the file is saved from the system's "Save as" screen, where you can also change its name or pick a place like Google Drive. A second file with the same name gets a number instead of replacing the first (#917)
 
 ### Fixed
-- Expense page: the note stayed partly hidden under the Save bar when the keyboard was slow to come up. The page now follows it, also while it grows, and it starts with five lines
+- Expense page: the note stayed partly hidden under the Save bar when the keyboard was slow to come up. The page now follows it, also while it grows, and it starts with five lines. Enter starts a new line, where it used to save an expense that was ready
 - Opening a backup or another zip file: `archive` 4.8.3, with its security fixes against files made to use up the phone's memory
 - Home: a person or category added in the quick-add sheet, then closed without saving an expense, wasn't there when the sheet was opened again, and adding another one removed the first from the group. They now stay
 - PDF report: on a slow connection the map of the expenses was often left out, because one piece that didn't arrive was enough to drop it. A piece that stalls is now asked again, and the map is made even when a few are missing (#918)

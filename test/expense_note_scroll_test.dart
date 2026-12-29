@@ -76,7 +76,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  Future<void> openPage(WidgetTester tester) async {
+  Future<void> openPage(WidgetTester tester, {VoidCallback? onSaved}) async {
     tester.view.physicalSize = const Size(1080, 2160);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
@@ -91,7 +91,7 @@ void main() {
         home: ExpenseFormPage(
           group: group,
           initialExpense: expense.copyWith(note: ''),
-          onExpenseSaved: (_, _) {},
+          onExpenseSaved: (_, _) => onSaved?.call(),
           onCategoryAdded: (_) {},
         ),
       ),
@@ -138,6 +138,33 @@ void main() {
     );
     expect(field.minLines, 5);
     expect(field.maxLines, isNull);
+  });
+
+  testWidgets('Enter starts a new line, also when the expense can be saved', (
+    tester,
+  ) async {
+    var saved = 0;
+    await openPage(tester, onSaved: () => saved++);
+    await tester.ensureVisible(find.text('Note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Note'));
+    await tester.pumpAndSettle();
+    final note = find.descendant(
+      of: find.byType(NoteInputWidget),
+      matching: find.byType(EditableText),
+    );
+    // Something changed, so Save is on.
+    await tester.enterText(note, 'first');
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<EditableText>(note).textInputAction,
+      TextInputAction.newline,
+    );
+    await tester.testTextInput.receiveAction(TextInputAction.newline);
+    await tester.pumpAndSettle();
+    expect(saved, 0);
+    expect(find.byType(NoteInputWidget), findsOneWidget);
   });
 
   testWidgets('a note that grows stays above the bar', (tester) async {

@@ -31,8 +31,6 @@ class ExpenseFormExtendedFields extends StatefulWidget {
   final String locale;
   final String groupId;
   final String groupName;
-  final bool isFormValid;
-  final VoidCallback onSaveExpense;
   final bool isReadOnly;
 
   /// Set in the quick-add sheet: instead of the details, a "More details"
@@ -57,8 +55,6 @@ class ExpenseFormExtendedFields extends StatefulWidget {
     required this.locale,
     required this.groupId,
     required this.groupName,
-    required this.isFormValid,
-    required this.onSaveExpense,
     this.isReadOnly = false,
     this.onMoreDetails,
     this.participants = const [],
@@ -321,12 +317,6 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               bare: true,
               controller: _controller.noteController,
               focusNode: _controller.noteFocus,
-              textInputAction: widget.isFormValid
-                  ? TextInputAction.done
-                  : TextInputAction.newline,
-              onFieldSubmitted: widget.isFormValid
-                  ? widget.onSaveExpense
-                  : null,
               enabled: enabled,
             ),
           ),
