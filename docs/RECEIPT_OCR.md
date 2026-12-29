@@ -9,9 +9,9 @@ Lets users scan a receipt (camera or gallery) to auto-fill an expense's amount a
 `takeReceiptPhoto()` takes the picture. In Play builds `GmsIntegrations.instance.receiptCamera` is `MlKitReceiptCamera`: Google's document scanner (`play-services-mlkit-document-scanner`), a Play Services screen that finds the edges, takes the picture and crops it, without the app's camera permission. Its native side is `ReceiptCamera.kt` in `packages/caravella_gms/android`. The scanner is a module Play Services download: `ReceiptCamera.kt` first asks `ModuleInstall` whether it is there, and if not asks for it in the background and answers "unavailable" (opened without it, the scanner would show a download page that ends in an error when the download fails). On `ReceiptCameraUnavailable` — not downloaded yet, no Play Services, too little memory — the camera app takes the picture through `image_picker`. Photos from the gallery always use `image_picker`.
 
 `scanReceipt(File imageFile)`:
-1. `recognizer.recognizeText(imageFile.path)` — runs OCR, returning the plain text.
-2. `_parseReceiptText` regex-scans line by line for:
-   - **Amount** — keyword-adjacent numbers (`totale`, `total`, `subtotal`, `tot.`, `somma`), or `€`/`eur`-adjacent numbers, falling back to any `NN.NN`/`NN,NN` pattern if no keyword/currency match is found.
+1. `recognizer.recognizeText(imageFile.path)` — runs OCR and returns the text one printed row per line. ML Kit reads a receipt's columns apart (names in one block, prices in another), so `receiptRows` (`packages/caravella_core/lib/integrations/receipt_text_rows.dart`) puts the pieces at the same height back on one row, allowing for a tilted photo.
+2. `ReceiptTextParser` (`lib/services/receipt_text_parser.dart`) finds:
+   - **Amount** — the last price on the row that names the total, in Italian, English, Spanish or Portuguese: first the full wording ("totale complessivo", "amount due"), then "total", then what was paid ("importo pagato"); the price can also be alone on the row below. Rows with subtotal, VAT, cash, change or discounts don't count. Without any such word, the largest price left.
    - **Description** — the first plausible non-numeric, non-date line within the first 5 lines (merchant name/item guess).
 3. `dispose()` closes the recognizer — call this when the owning widget is disposed.
 
@@ -33,14 +33,15 @@ Camera permission is declared in `AndroidManifest.xml` (`android.permission.CAME
 
 - Works best with clear, well-lit receipt images.
 - Latin script only — doesn't help for the Chinese locale.
-- Amount extraction prioritizes "total" keywords but can pick up other numbers on ambiguous receipts.
+- Without a word for the total that the parser knows, the amount is only a guess (the largest price).
 - The document scanner needs a phone with a Google account: on an emulator without one the module never arrives, and only the fallback can be tried.
 - Description extraction is heuristic and varies by receipt layout.
 
 ## Testing
 
 ```bash
-flutter test test/services/receipt_scanner_service_test.dart test/services/receipt_camera_test.dart
+flutter test test/services/receipt_scanner_service_test.dart test/services/receipt_camera_test.dart test/services/receipt_text_parser_test.dart
+(cd packages/caravella_core && flutter test test/receipt_text_rows_test.dart)
 (cd packages/caravella_gms && flutter test test/mlkit_receipt_camera_test.dart)
 ```
 

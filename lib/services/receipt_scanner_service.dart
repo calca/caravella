@@ -2,12 +2,14 @@ import 'dart:io';
 import 'package:caravella_core/caravella_core.dart' hide ImageSource;
 import 'package:image_picker/image_picker.dart';
 
+import 'receipt_text_parser.dart';
+
 /// Service for scanning receipts using on-device OCR.
 ///
 /// Text recognition comes from [GmsIntegrations.createReceiptTextRecognizer]
 /// (ML Kit); builds without it (F-Droid) report [isAvailable] false and the
-/// expense form hides the scan buttons. The amount/description parsing here
-/// is plain Dart.
+/// expense form hides the scan buttons. The amount and name are
+/// found by [ReceiptTextParser], plain Dart.
 class ReceiptScannerService {
   static final ReceiptScannerService _instance =
       ReceiptScannerService._internal();
@@ -76,8 +78,10 @@ class ReceiptScannerService {
         'OCR: text recognized (${text.length} chars)',
         name: 'receipt_scanner',
       );
-      final result = _parseReceiptText(text);
-      return result;
+      return {
+        'amount': ReceiptTextParser.amount(text),
+        'description': ReceiptTextParser.description(text),
+      };
     } catch (e, st) {
       LoggerService.error(
         'OCR: failed to scan receipt',
@@ -87,67 +91,6 @@ class ReceiptScannerService {
       );
       rethrow;
     }
-  }
-
-  /// Parse receipt text to extract amount and description
-  Map<String, dynamic> _parseReceiptText(String text) {
-    double? amount;
-    String? description;
-
-    // Split text into lines for processing
-    final lines = text
-        .split('\n')
-        .map((line) => line.trim())
-        .where((line) => line.isNotEmpty)
-        .toList();
-
-    // Try to find amount - look for patterns like:
-    // - "TOTALE 12.50" or "TOTAL 12,50"
-    // - "€ 12.50" or "EUR 12,50"
-    // - Numbers with currency symbols or keywords
-    final amountPatterns = [
-      RegExp(
-        r'(?:totale|total|subtotal|tot\.?|somma)\s*[:=]?\s*€?\s*([0-9]+[.,][0-9]{2})',
-        caseSensitive: false,
-      ),
-      RegExp(r'€\s*([0-9]+[.,][0-9]{2})'),
-      RegExp(r'([0-9]+[.,][0-9]{2})\s*€'),
-      RegExp(r'([0-9]+[.,][0-9]{2})\s*eur', caseSensitive: false),
-      RegExp(r'\b([0-9]+[.,][0-9]{2})\b'),
-    ];
-
-    // Search for amount in lines
-    for (final line in lines) {
-      for (final pattern in amountPatterns) {
-        final match = pattern.firstMatch(line);
-        if (match != null && match.groupCount > 0) {
-          final amountStr = match.group(1)!.replaceAll(',', '.');
-          final parsedAmount = double.tryParse(amountStr);
-          if (parsedAmount != null && parsedAmount > 0) {
-            amount = parsedAmount;
-            break;
-          }
-        }
-      }
-      if (amount != null) break;
-    }
-
-    // Try to extract description from the first few lines
-    // Usually merchant name or item description is at the top
-    if (lines.isNotEmpty) {
-      // Take first non-empty line that doesn't look like a date or address
-      for (final line in lines.take(5)) {
-        // Skip lines that are mostly numbers or dates
-        if (line.length > 3 &&
-            !RegExp(r'^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}').hasMatch(line) &&
-            !RegExp(r'^\d+$').hasMatch(line)) {
-          description = line;
-          break;
-        }
-      }
-    }
-
-    return {'amount': amount, 'description': description};
   }
 
   /// Dispose of resources

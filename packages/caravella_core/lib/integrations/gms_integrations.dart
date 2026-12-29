@@ -120,8 +120,8 @@ class NoGmsIntegrations extends GmsIntegrations {
 
 /// Extracts the text of an image (a receipt photo).
 abstract class ReceiptTextRecognizer {
-  /// All text recognized in the image at [imagePath], lines separated by
-  /// `\n`. Empty when nothing was found.
+  /// All text recognized in the image at [imagePath], one printed row per
+  /// line (`receiptRows`). Empty when nothing was found.
   Future<String> recognizeText(String imagePath);
 
   /// Releases the recognizer's native resources.
