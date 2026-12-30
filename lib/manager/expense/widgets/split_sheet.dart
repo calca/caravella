@@ -72,6 +72,7 @@ class SplitSheet extends StatelessWidget {
       title: gloc.split_title,
       spacing: 0,
       titleTrailing: PillSegmentedControl(
+        cornerRadius: AppRadius.md,
         labels: ['=', '½', '%', symbol],
         semanticLabels: [
           gloc.split_mode_equal,
@@ -82,14 +83,7 @@ class SplitSheet extends StatelessWidget {
         selectedIndex: _modes.indexOf(split?.mode),
         onChanged: (i) => controller.setSplitMode(_modes[i], participants),
       ),
-      footer: SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 52)),
-          child: Text(gloc.done),
-        ),
-      ),
+      footer: const SheetDoneButton(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

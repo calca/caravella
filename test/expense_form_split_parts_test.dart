@@ -7,7 +7,7 @@ import 'package:io_caravella_egm/manager/details/export/csv_exporter.dart';
 import 'package:io_caravella_egm/manager/expense/components/expense_form_component.dart';
 import 'package:io_caravella_egm/manager/expense/components/expense_form_config.dart';
 import 'package:io_caravella_egm/manager/expense/state/split_entry.dart';
-import 'package:io_caravella_egm/manager/expense/widgets/part_field.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/paid_by_sheet.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/split_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -174,7 +174,6 @@ void main() {
                 currency: '€',
                 groupId: 'g',
                 autoLocationEnabled: false,
-                editHeader: true,
               ),
             ),
           ),
@@ -184,8 +183,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder field(String name, [Type row = SplitPersonRow]) => find.descendant(
-    of: find.ancestor(of: find.text(name).last, matching: find.byType(row)),
+  Finder field(String name) => find.descendant(
+    of: find.ancestor(
+      of: find.text(name).last,
+      matching: find.byType(SplitPersonRow),
+    ),
     matching: find.byType(TextField),
   );
 
@@ -318,7 +320,7 @@ void main() {
     expect(find.text('€42.00'), findsOneWidget);
     expect(tester.getTopLeft(find.text('Marco').last).dy, lessThan(before.dy));
     await done(tester);
-    expect(find.textContaining('Paid by Anna · by shares'), findsOneWidget);
+    expect(find.text('Split by shares'), findsOneWidget);
     expect(valid, isTrue);
   });
 
@@ -379,24 +381,37 @@ void main() {
 
   testWidgets('several people: the untyped one gets the rest', (tester) async {
     await pumpForm(tester);
+    await tester.tap(find.text('Paid by'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Several people'));
     await tester.pumpAndSettle();
-    expect(find.byType(PartRow), findsNothing);
-    await tester.tap(find.text('Marco'));
-    await tester.pumpAndSettle();
-    expect(find.byType(PartRow), findsNWidgets(2));
-    await tester.enterText(field('Anna', PartRow), '50');
+    final fields = find.descendant(
+      of: find.byType(PaidBySheet),
+      matching: find.byType(TextField),
+    );
+    expect(fields, findsNothing);
+    await tick(tester, 'Marco');
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(field('Anna'), '50');
     await tester.pumpAndSettle();
     expect(find.text('The rest, by itself'), findsOneWidget);
     expect(find.text('34.00'), findsOneWidget);
-    expect(find.textContaining('Paid by Anna and Marco'), findsOneWidget);
+    // On the page behind too.
+    expect(find.text('Anna €50.00 · Marco €34.00'), findsOneWidget);
     expect(valid, isTrue);
 
-    // Back to one person: the first one stays.
+    // Back to one person: the first one stays, and picking another closes.
     await tester.tap(find.text('One person'));
     await tester.pumpAndSettle();
-    expect(find.byType(PartRow), findsNothing);
-    expect(find.textContaining('Paid by Anna ·'), findsOneWidget);
+    expect(fields, findsNothing);
+    await tester.tap(find.text('Luca'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaidBySheet), findsNothing);
+    expect(find.text('Luca'), findsOneWidget);
+    save!();
+    await tester.pumpAndSettle();
+    expect(saved.single.paidBy.id, 'luca');
+    expect(saved.single.payers, isNull);
   });
 
   testWidgets('an expense with parts opens as it was, not changed', (
@@ -433,11 +448,14 @@ void main() {
     tester,
   ) async {
     await pumpForm(tester);
+    await tester.tap(find.text('Paid by'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Several people'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Marco'));
+    await tick(tester, 'Marco');
+    await tester.enterText(field('Anna'), '30');
     await tester.pumpAndSettle();
-    await tester.enterText(field('Anna', PartRow), '30');
+    await done(tester);
     await openSplit(tester);
     await tester.tap(mode('½'));
     await tester.pumpAndSettle();
@@ -524,9 +542,13 @@ void main() {
       final gloc = gen.AppLocalizations.of(
         tester.element(find.byType(ExpenseFormComponent)),
       );
+      await tester.tap(find.text(gloc.paid_by));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(gloc.payers_several));
       await tester.tap(find.text(gloc.payers_several));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Marco'));
+      await tick(tester, 'Marco');
+      await tester.tap(find.text(gloc.done));
       await tester.pumpAndSettle();
       await openSplit(tester, gloc.split_everyone);
       for (final symbol in ['€', '%', '½', '=']) {

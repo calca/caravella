@@ -5,9 +5,8 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:io_caravella_egm/manager/expense/pages/expense_form_page.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The expense page's header when editing: the expense is the title, the
-/// amount has its currency after it, who paid and each one's share are
-/// under it, share and delete are in the ⋯ menu, and Save waits for a
+/// The expense page when editing (canvas Det29A): the same as a new one, the
+/// amount and description in a card, who paid and each one's share in rows, share and delete are in the ⋯ menu, and Save waits for a
 /// change.
 void main() {
   final anna = ExpenseParticipant(id: 'a', name: 'Anna');
@@ -51,24 +50,25 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the expense is the title, no "Edit expense" on screen', (
-    tester,
-  ) async {
+  testWidgets('a short title, no "Edit expense" on screen', (tester) async {
     final handle = tester.ensureSemantics();
     await open(tester);
     expect(find.text('Edit expense'), findsNothing);
     // Still the page's heading for screen readers.
     expect(find.bySemanticsLabel('Edit expense'), findsOneWidget);
-    expect(find.text('Norway · Tue, Nov 17'), findsOneWidget);
+    expect(find.text('Norway'), findsOneWidget);
+    expect(find.text('Tuesday, November 17'), findsOneWidget);
     expect(find.text('Pizza'), findsOneWidget);
     handle.dispose();
   });
 
-  testWidgets('who paid and each one\'s share are under the amount', (
+  testWidgets('who paid and each one\'s share are rows under the amount', (
     tester,
   ) async {
     await open(tester);
-    expect(find.text('Paid by Anna · €21.00 per person'), findsOneWidget);
+    expect(find.text('Paid by'), findsOneWidget);
+    expect(find.text('Anna'), findsOneWidget);
+    expect(find.text('€21.00 per person'), findsOneWidget);
     // The amount, with its currency before it, as English writes it.
     final amount = tester.getRect(
       find.byWidgetPredicate(

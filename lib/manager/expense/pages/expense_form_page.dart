@@ -51,7 +51,8 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
   VoidCallback? _voiceCallback;
   VoidCallback? _scanCallback;
   VoidCallback? _scanFromGalleryCallback;
-  bool _income = false;
+  VoidCallback? _kindCallback;
+  late bool _income = widget.initialExpense?.isIncome ?? false;
   RepeatEdit? _repeat;
 
   /// The page's scroll: the form scrolls a focused field (the note, all of
@@ -235,6 +236,12 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     }
   }
 
+  void _updateKindCallback(VoidCallback? callback) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _kindCallback = callback);
+    });
+  }
+
   void _handleSave() {
     _saveCallback?.call();
   }
@@ -284,25 +291,44 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
     }
   }
 
+  /// "New expense ▾" over the group's name; "Expense ▾" for a saved one,
+  /// which screen readers hear as "Edit expense".
+  Widget _title(BuildContext context, gen.AppLocalizations gloc) {
+    final theme = Theme.of(context);
+    final readOnly = widget.group.archived;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_isEdit && !readOnly)
+          Semantics(
+            header: true,
+            label: _income ? gloc.edit_income : gloc.edit_expense,
+            child: const SizedBox.shrink(),
+          ),
+        ExpenseKindTitle(
+          text: _isEdit || readOnly
+              ? (_income ? gloc.kind_income : gloc.kind_expense)
+              : (_income ? gloc.new_income : gloc.new_expense),
+          header: !_isEdit || readOnly,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          under: widget.group.title,
+          onTap: readOnly ? null : _kindCallback,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final gloc = gen.AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
+    final scheme = Theme.of(context).colorScheme;
     final isReadOnly = widget.group.archived;
     final isEdit = _isEdit;
     final viewInsetsBottom = MediaQuery.of(context).viewInsets.bottom;
     final padding = MediaQuery.paddingOf(context);
     final syncOrchestrator = context.watch<SyncOrchestrator?>();
-    final income = _shown?.isIncome ?? false;
-    final title = isReadOnly
-        ? (income ? gloc.kind_income : gloc.expense)
-        : (isEdit
-              ? (income ? gloc.edit_income : gloc.edit_expense)
-              : gloc.new_expense);
-    // A new one: the form draws "New expense ▾" (money in, #877).
-    final formTitle = !isEdit && !isReadOnly;
-
     return AppSystemUI.edgeToEdge(
       child: Scaffold(
         backgroundColor: scheme.surfaceContainer,
@@ -324,13 +350,29 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                       children: [
                         // maybePop (inside RoundBackButton) respects
                         // ExpenseFormComponent's unsaved-changes guard.
-                        const RoundBackButton(),
-                        const Spacer(),
-                        // Share and delete are rare: in the ⋯ menu, so the
-                        // top of the page is the expense itself.
+                        const RoundBackButton(raised: false),
+                        const SizedBox(width: AppSpacing.xxs),
+                        Expanded(child: _title(context, gloc)),
+                        if (!isEdit && !isReadOnly) ...[
+                          if (_voiceCallback case final onVoice?)
+                            IconButton(
+                              tooltip: gloc.voice_input_button,
+                              color: scheme.onSurface,
+                              onPressed: onVoice,
+                              icon: const Icon(Icons.mic_none_rounded),
+                            ),
+                          if (_scanCallback case final onScan?)
+                            ScanReceiptButton(
+                              raised: false,
+                              onTap: onScan,
+                              onFromGallery: _scanFromGalleryCallback,
+                            ),
+                        ],
+                        // Share and delete are rare: in the ⋯ menu.
                         if (isEdit)
                           RoundMenuButton(
                             tooltip: gloc.more_options,
+                            background: Colors.transparent,
                             items: [
                               RoundMenuItem(
                                 Icons.share_outlined,
@@ -349,42 +391,7 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    // Editing, the expense is its own title (the form's
-                    // header): the page's name is for screen readers only.
-                    if (isEdit)
-                      Semantics(
-                        header: true,
-                        label: title,
-                        child: const SizedBox.shrink(),
-                      )
-                    else if (!formTitle)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              widget.group.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: theme.textTheme.headlineMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    if (!isEdit && !formTitle) const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.sm),
                     if (_changedElsewhere case final change?) ...[
                       _ChangedElsewhereNotice(
                         change: change,
@@ -394,56 +401,46 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                       ),
                       const SizedBox(height: 16),
                     ],
-                    // The form at 20, with the title: labels, pills and
-                    // fields on one line (the sheet's margin is 20 too).
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: ExpenseFormComponent(
-                        key: ValueKey(_formGeneration),
-                        config: ExpenseFormConfig(
-                          initialExpense: _shown,
-                          participants: widget.group
-                              .getParticipantsByLastUsed(),
-                          categories: widget.group.getCategoriesByLastUsed(),
-                          tripStartDate: widget.group.startDate,
-                          tripEndDate: widget.group.endDate,
-                          shouldAutoClose: true,
-                          autofocusAmount: widget.autofocusAmount,
-                          scrollController: _scroll,
-                          fullEdit: true,
-                          showGroupHeader: false,
-                          showActionsRow: false,
-                          currency: widget.group.currency,
-                          secondCurrency: widget.group.secondCurrency,
-                          defaultSplit: widget.group.defaultSplit,
-                          startInSecondCurrency:
-                              widget.group.lastExpenseInSecondCurrency,
-                          autoLocationEnabled: widget.group.autoLocationEnabled,
-                          repeatGroup: widget.group,
-                          onRepeatSaved: (edit) => _repeat = edit,
-                          onExpenseAdded: (expense) =>
-                              widget.onExpenseSaved(expense, _repeat),
-                          onCategoryAdded: widget.onCategoryAdded,
-                          onParticipantAdded: widget.onParticipantAdded,
-                          onDelete: widget.onDelete,
-                          onFormValidityChanged: _updateFormValidity,
-                          onSaveCallbackChanged: _updateSaveCallback,
-                          onVoiceCallbackChanged: _updateVoiceCallback,
-                          onScanReceiptCallbackChanged: _updateScanCallback,
-                          onScanReceiptFromGalleryCallbackChanged:
-                              _updateScanFromGalleryCallback,
-                          groupId: widget.group.id,
-                          isReadOnly: isReadOnly,
-                          editHeader: isEdit,
-                          headerGroupName: widget.group.title,
-                          kindTitle: formTitle
-                              ? ExpenseKindTitleMode.page
-                              : ExpenseKindTitleMode.none,
-                          onIncomeChanged: (income) =>
-                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                if (mounted) setState(() => _income = income);
-                              }),
-                        ),
+                    ExpenseFormComponent(
+                      key: ValueKey(_formGeneration),
+                      config: ExpenseFormConfig(
+                        initialExpense: _shown,
+                        participants: widget.group.getParticipantsByLastUsed(),
+                        categories: widget.group.getCategoriesByLastUsed(),
+                        tripStartDate: widget.group.startDate,
+                        tripEndDate: widget.group.endDate,
+                        shouldAutoClose: true,
+                        autofocusAmount: widget.autofocusAmount,
+                        scrollController: _scroll,
+                        fullEdit: true,
+                        showGroupHeader: false,
+                        showActionsRow: false,
+                        currency: widget.group.currency,
+                        secondCurrency: widget.group.secondCurrency,
+                        defaultSplit: widget.group.defaultSplit,
+                        startInSecondCurrency:
+                            widget.group.lastExpenseInSecondCurrency,
+                        autoLocationEnabled: widget.group.autoLocationEnabled,
+                        repeatGroup: widget.group,
+                        onRepeatSaved: (edit) => _repeat = edit,
+                        onExpenseAdded: (expense) =>
+                            widget.onExpenseSaved(expense, _repeat),
+                        onCategoryAdded: widget.onCategoryAdded,
+                        onParticipantAdded: widget.onParticipantAdded,
+                        onDelete: widget.onDelete,
+                        onFormValidityChanged: _updateFormValidity,
+                        onSaveCallbackChanged: _updateSaveCallback,
+                        onVoiceCallbackChanged: _updateVoiceCallback,
+                        onScanReceiptCallbackChanged: _updateScanCallback,
+                        onScanReceiptFromGalleryCallbackChanged:
+                            _updateScanFromGalleryCallback,
+                        groupId: widget.group.id,
+                        isReadOnly: isReadOnly,
+                        onPickKindCallbackChanged: _updateKindCallback,
+                        onIncomeChanged: (income) =>
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) setState(() => _income = income);
+                            }),
                       ),
                     ),
                     // Who added it, at the end: details, not the expense.
@@ -485,10 +482,6 @@ class _ExpenseFormPageState extends State<ExpenseFormPage> {
                           isEdit: isEdit,
                           income: _income,
                           showExpandButton: false,
-                          showVoiceButton: !isEdit,
-                          onVoiceTap: _voiceCallback,
-                          onScanReceipt: _scanCallback,
-                          onScanReceiptFromGallery: _scanFromGalleryCallback,
                         ),
                       ),
                     ),

@@ -4,14 +4,13 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import '../location_service.dart';
-import '../constants.dart';
 import '../../pages/place_search_page.dart';
 
-/// The expense's place as a pill: dashed "Place" when empty (tap searches
-/// a place, current location included), the locality once set (tap shows
-/// the details sheet: current location, search, remove), a spinner while
-/// the position is being detected — by this widget or, via [isRetrieving],
-/// by the form's automatic detection.
+/// The expense's place as a row of the page: "Place +" when empty (tap
+/// searches a place, current location included), its name and address once
+/// set (tap shows the details sheet: current location, search, remove), a
+/// spinner while the position is being detected — by this widget or, via
+/// [isRetrieving], by the form's automatic detection.
 class LocationInputWidget extends StatefulWidget {
   final ExpenseLocation? initialLocation;
   final Function(ExpenseLocation?) onLocationChanged;
@@ -19,10 +18,6 @@ class LocationInputWidget extends StatefulWidget {
   final bool isRetrieving;
   final Function(bool)? onRetrievalStatusChanged;
   final bool enabled;
-
-  /// Once there is a place, a row of the Details card (name and address)
-  /// instead of a pill.
-  final bool asRow;
 
   const LocationInputWidget({
     super.key,
@@ -32,7 +27,6 @@ class LocationInputWidget extends StatefulWidget {
     this.isRetrieving = false,
     this.onRetrievalStatusChanged,
     this.enabled = true,
-    this.asRow = false,
   });
 
   @override
@@ -44,7 +38,7 @@ class _LocationInputWidgetState extends State<LocationInputWidget> {
   bool _isResolvingAddress = false;
   ExpenseLocation? _currentLocation;
 
-  /// Why the last "current location" found nothing: the empty pill says
+  /// Why the last "current location" found nothing: the empty row says
   /// it instead of "Place" (tap it to search, or try again from there).
   LocationProblem? _problem;
 
@@ -211,20 +205,14 @@ class _LocationInputWidgetState extends State<LocationInputWidget> {
   @override
   Widget build(BuildContext context) {
     final gloc = gen.AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
 
     if (widget.isRetrieving || _isGettingLocation || _isResolvingAddress) {
-      return FormPill(
-        leading: SizedBox.square(
-          dimension: LocationConstants.loaderSize,
-          child: CircularProgressIndicator(
-            strokeWidth: LocationConstants.loaderStrokeWidth,
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
+      return DetailAddRow(
+        icon: Icons.place_outlined,
         label: _isResolvingAddress
             ? gloc.address_resolved
             : gloc.getting_location,
+        busy: true,
       );
     }
 
@@ -237,25 +225,16 @@ class _LocationInputWidgetState extends State<LocationInputWidget> {
           (location.latitude != null && location.longitude != null
               ? '${location.latitude!.toStringAsFixed(4)}, ${location.longitude!.toStringAsFixed(4)}'
               : gloc.location);
-      if (widget.asRow) {
-        final address = location.address;
-        return DetailRow(
-          icon: Icons.place_outlined,
-          semanticsLabel: '${gloc.location}: $displayText',
-          onTap: widget.enabled ? _showLocationDetails : null,
-          child: DetailText(
-            displayText,
-            sub: address != null && address != displayText ? address : null,
-          ),
-        );
-      }
-      return ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 240),
-        child: FormPill(
-          icon: Icons.place_outlined,
-          label: displayText,
-          semanticsLabel: '${gloc.location}: $displayText',
-          onTap: widget.enabled ? _showLocationDetails : null,
+      final address = location.address;
+      return DetailRow(
+        icon: Icons.place_outlined,
+        semanticsLabel: '${gloc.location}: $displayText',
+        chevron: widget.enabled,
+        onTap: widget.enabled ? _showLocationDetails : null,
+        child: DetailText(
+          displayText,
+          label: gloc.location,
+          sub: address != null && address != displayText ? address : null,
         ),
       );
     }
@@ -268,13 +247,12 @@ class _LocationInputWidgetState extends State<LocationInputWidget> {
       LocationProblem.deniedForever => gloc.location_not_allowed_short,
       LocationProblem.notFound => gloc.location_not_found_short,
     };
-    return FormPill(
+    return DetailAddRow(
       icon: problem == null
           ? Icons.place_outlined
           : Icons.location_disabled_outlined,
       label: label,
       semanticsLabel: problem == null ? null : '${gloc.location}: $label',
-      style: FormPillStyle.add,
       onTap: widget.enabled ? _showPlaceSearch : null,
     );
   }

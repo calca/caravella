@@ -23,6 +23,9 @@ class PillSegmentedControl extends StatelessWidget {
   /// symbols ("=", "%").
   final List<String>? semanticLabels;
 
+  /// Soft corners instead of a pill (the expense's sheets).
+  final double? cornerRadius;
+
   const PillSegmentedControl({
     super.key,
     required this.labels,
@@ -31,7 +34,15 @@ class PillSegmentedControl extends StatelessWidget {
     this.expand = false,
     this.disabled = const {},
     this.semanticLabels,
+    this.cornerRadius,
   });
+
+  OutlinedBorder _shape([double inset = 0]) => switch (cornerRadius) {
+    final r? => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(r - inset),
+    ),
+    null => const StadiumBorder(),
+  };
 
   // 48 dp: Material's minimum touch target.
   static const double _height = 48;
@@ -74,7 +85,7 @@ class PillSegmentedControl extends StatelessWidget {
       }
       return DecoratedBox(
         decoration: ShapeDecoration(
-          shape: const StadiumBorder(),
+          shape: _shape(),
           color: FloatingNavBar.pillColor(s),
         ),
         child: Padding(
@@ -95,7 +106,7 @@ class PillSegmentedControl extends StatelessWidget {
                   bottom: 0,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
+                      shape: _shape(_padding),
                       color: FloatingNavBar.selectedColor(s),
                     ),
                   ),

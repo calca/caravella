@@ -7,17 +7,6 @@ import 'package:material_ui/material_ui.dart';
 /// (#838).
 enum ExpenseKind { expense, income }
 
-/// Where the form shows its title, "New expense ▾", which opens
-/// [ExpenseKindSheet]. Not in the quick-add sheet: the kind sheet would
-/// open on top of it.
-enum ExpenseKindTitleMode {
-  /// No title (the page draws its own, or the form is in the sheet).
-  none,
-
-  /// The full page: the group's name above, the title large.
-  page,
-}
-
 /// Opens [ExpenseKindSheet] with [current] ticked; returns the kind
 /// chosen, or null when dismissed.
 Future<ExpenseKind?> showExpenseKindSheet(
@@ -108,6 +97,9 @@ class ExpenseKindSheet extends StatelessWidget {
 class ExpenseKindTitle extends StatelessWidget {
   final String text;
   final TextStyle? style;
+
+  /// A quiet line under it: the group's name.
+  final String? under;
   final VoidCallback? onTap;
 
   /// Whether it is the page's title for screen readers (not in the
@@ -118,6 +110,7 @@ class ExpenseKindTitle extends StatelessWidget {
     super.key,
     required this.text,
     this.style,
+    this.under,
     this.onTap,
     this.header = true,
   });
@@ -125,13 +118,48 @@ class ExpenseKindTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gloc = gen.AppLocalizations.of(context);
-    final label = Text(text, style: style);
     final onTap = this.onTap;
+    final title = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            text,
+            style: style,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        if (onTap != null) ...[
+          const SizedBox(width: 2),
+          Icon(
+            Icons.arrow_drop_down_rounded,
+            size: (style?.fontSize ?? 22) * 1.1,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ],
+      ],
+    );
+    final label = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        title,
+        if (under case final under?)
+          Text(
+            under,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.subtle(context),
+          ),
+      ],
+    );
     if (onTap == null) return Semantics(header: header, child: label);
     return Semantics(
       header: header,
       button: true,
-      label: text,
+      label: under == null ? text : '$text, $under',
       hint: gloc.kind_change,
       onTap: onTap,
       excludeSemantics: true,
@@ -140,18 +168,7 @@ class ExpenseKindTitle extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.sm),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: label),
-              const SizedBox(width: 2),
-              Icon(
-                Icons.arrow_drop_down_rounded,
-                size: (style?.fontSize ?? 22) * 1.1,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ],
-          ),
+          child: label,
         ),
       ),
     );

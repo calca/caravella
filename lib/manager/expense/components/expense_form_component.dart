@@ -21,6 +21,8 @@ import 'expense_form_fields.dart';
 import 'expense_form_extended_fields.dart';
 import 'expense_form_compact_header.dart';
 import '../../../services/receipt_scanner_service.dart';
+import '../widgets/expense_kind.dart';
+import '../widgets/payer_category_rows.dart';
 import '../widgets/receipt_scan_line.dart';
 
 /// The expense form: amount, name, who paid and category, then the details,
@@ -113,6 +115,10 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
           _notifyScanReceiptCallback();
         }
 
+        if (!widget.config.isReadOnly) {
+          widget.config.onPickKindCallbackChanged?.call(_pickKind);
+        }
+
         // Setup focus listeners for scroll coordination
         _setupFocusListeners();
 
@@ -181,6 +187,18 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
     widget.config.onSaveCallbackChanged?.call(callback);
   }
 
+  Future<void> _pickKind() async {
+    final kind = await showExpenseKindSheet(
+      context,
+      current: _controller.state.income
+          ? ExpenseKind.income
+          : ExpenseKind.expense,
+    );
+    if (kind != null && mounted) {
+      _controller.setIncome(kind == ExpenseKind.income);
+    }
+  }
+
   void _notifyVoiceCallback() {
     final callback = _showVoice ? () => _showVoiceCapture(context) : null;
     widget.config.onVoiceCallbackChanged?.call(callback);
@@ -240,6 +258,9 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
               groupTitle: widget.config.groupTitle,
               showGroupHeader: widget.config.showGroupHeader,
             ),
+            // The buttons are outside the form, in the sheet's or the page's
+            // own bar: what they open is up here, in sight.
+            if (!widget.config.showActionsRow) _buildVoice(context),
             if (_scanLine case final status?)
               ReceiptScanLine(
                 status: status,
@@ -265,14 +286,7 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
               secondCurrency: widget.config.secondCurrency,
               onSaveExpense: () => _orchestrator.saveExpense(context),
               isReadOnly: widget.config.isReadOnly,
-              // One line of pills each, in the sheet and on the full page
-              // alike: "+N" opens the rest in place (no sheet on top).
-              compactPills: true,
-              // Several people paid (#879): on the full page only.
-              allowSeveralPayers: !_isQuickAdd,
-              editHeader: widget.config.editHeader,
-              groupTitle: widget.config.headerGroupName,
-              kindTitle: widget.config.kindTitle,
+              rows: !_isQuickAdd,
             ),
             ListenableBuilder(
               listenable: _controller,
@@ -286,6 +300,21 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
                 isReadOnly: widget.config.isReadOnly,
                 onMoreDetails: _isQuickAdd ? _orchestrator.expand : null,
                 participants: _lifecycleManager.participants,
+                paidBy: PaidByRow(
+                  controller: _controller,
+                  participants: () => _lifecycleManager.participants,
+                  currency: widget.config.currency ?? '',
+                  onAdd: widget.config.onParticipantAdded == null
+                      ? null
+                      : _onParticipantAdded,
+                  enabled: !widget.config.isReadOnly,
+                ),
+                category: CategoryRow(
+                  controller: _controller,
+                  categories: _lifecycleManager.categories,
+                  onAdd: _onCategoryAdded,
+                  enabled: !widget.config.isReadOnly,
+                ),
                 currency: widget.config.currency ?? '',
                 repeatGroup: widget.config.repeatGroup,
                 expense: widget.config.initialExpense,
@@ -495,17 +524,18 @@ class _ExpenseFormComponentState extends State<ExpenseFormComponent> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
-      children: [
-        AnimatedSize(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: _voiceOpen ? _buildVoicePanel(context) : const SizedBox(),
-        ),
-        actions,
-      ],
+      children: [_buildVoice(context), actions],
     );
   }
+
+  Widget _buildVoice(BuildContext context) => AnimatedSize(
+    duration: const Duration(milliseconds: 240),
+    curve: Curves.easeOutCubic,
+    alignment: Alignment.topCenter,
+    child: _voiceOpen
+        ? _buildVoicePanel(context)
+        : const SizedBox(width: double.infinity),
+  );
 
   Widget _buildVoicePanel(BuildContext context) {
     final locale =

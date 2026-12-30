@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:caravella_core/caravella_core.dart';
 import '../state/expense_form_state.dart';
-import '../widgets/expense_kind.dart';
 
 /// Everything [ExpenseFormComponent] needs: the expense and group, the
 /// callbacks and how the form shows.
@@ -28,6 +27,10 @@ class ExpenseFormConfig {
   final void Function(VoidCallback?)? onScanReceiptCallbackChanged;
   final void Function(VoidCallback?)? onScanReceiptFromGalleryCallbackChanged;
 
+  /// Given what asks for an expense or money in (#877): the page's title
+  /// opens it.
+  final void Function(VoidCallback?)? onPickKindCallbackChanged;
+
   // Display options
   final bool fullEdit;
   final bool showGroupHeader;
@@ -38,21 +41,6 @@ class ExpenseFormConfig {
   /// the page opens from the quick-add sheet's "More details": the amount is
   /// already there and the user came for the date, place or note.
   final bool autofocusAmount;
-
-  /// The expense page's header (an expense being edited or looked at): the
-  /// group and date on a line, the description as the title, the amount at
-  /// the start with its currency after, who paid and each one's share; and
-  /// Save only once something changed ([onFormValidityChanged] reports the
-  /// form valid only then).
-  final bool editHeader;
-
-  /// The group's name on [editHeader]'s first line. Not [groupTitle], which
-  /// also names the folder new attachments are saved in.
-  final String? headerGroupName;
-
-  /// Where a new expense shows "New expense ▾", which turns it into money
-  /// in (#877).
-  final ExpenseKindTitleMode kindTitle;
 
   /// Whether the form is money in, each time it changes: the Add button
   /// outside the form says so.
@@ -107,6 +95,7 @@ class ExpenseFormConfig {
     this.onVoiceCallbackChanged,
     this.onScanReceiptCallbackChanged,
     this.onScanReceiptFromGalleryCallbackChanged,
+    this.onPickKindCallbackChanged,
 
     // Display options
     this.fullEdit = false,
@@ -114,9 +103,6 @@ class ExpenseFormConfig {
     this.showActionsRow = true,
     this.shouldAutoClose = true,
     this.autofocusAmount = true,
-    this.editHeader = false,
-    this.headerGroupName,
-    this.kindTitle = ExpenseKindTitleMode.none,
     this.onIncomeChanged,
 
     // Group context

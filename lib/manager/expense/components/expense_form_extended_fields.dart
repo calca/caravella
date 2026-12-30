@@ -18,12 +18,10 @@ import '../pages/attachment_viewer_page.dart';
 import '../state/expense_form_controller.dart';
 import '../state/split_entry.dart';
 
-/// The "Details" part of the expense form (canvas Fix26 C): the date first,
-/// under its title; then what isn't there yet as dashed pills under
-/// "Details" (place, attachment, note, who it is for, #733); then what is,
-/// each under its own title: first the ones a pill opens right here (note,
-/// for whom), so they appear under the finger, then place and attachments. A note or split opened and left empty folds back
-/// into its pill.
+/// Everything about the expense but its amount and name (canvas Det29A), as
+/// rows alike: who paid, for whom and the category in a card; when, the
+/// place, attachments and note in the next. Each keeps its place whether it
+/// is set or not. In the quick-add sheet, only "More details".
 class ExpenseFormExtendedFields extends StatefulWidget {
   final ExpenseFormController controller;
   final DateTime? tripStartDate;
@@ -42,6 +40,10 @@ class ExpenseFormExtendedFields extends StatefulWidget {
   final List<ExpenseParticipant> participants;
   final String currency;
 
+  /// The rows of who paid and of the category, around "For whom".
+  final Widget? paidBy;
+  final Widget? category;
+
   /// The group, when the expense can be made to repeat (#602), and the
   /// expense being edited.
   final ExpenseGroup? repeatGroup;
@@ -58,6 +60,8 @@ class ExpenseFormExtendedFields extends StatefulWidget {
     this.isReadOnly = false,
     this.onMoreDetails,
     this.participants = const [],
+    this.paidBy,
+    this.category,
     this.currency = '',
     this.repeatGroup,
     this.expense,
@@ -111,7 +115,7 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     super.dispose();
   }
 
-  // Leaving the note empty folds it back into the "Note" pill.
+  // Leaving the note empty folds it back into its "Note +" row.
   void _onNoteFocus() {
     if (!_controller.noteFocus.hasFocus &&
         _noteOpened &&
@@ -198,11 +202,6 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
       );
     }
 
-    // Canvas Full28A (2026-12-28): the page stays still. A card with a row
-    // per detail, its content in words: for whom and when are always there
-    // and open a sheet; place, attachments and note once they are set. What
-    // isn't there yet is a small dashed pill under the card.
-    final hasPlace = state.location != null;
     final among = ExpenseDetails.splitOf(state.sharedWith, widget.participants);
     final amount = state.groupAmount;
     final each = amount == null || amount <= 0 || among.isEmpty
@@ -230,29 +229,8 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
     final repeatPreview = repeatGroup == null
         ? null
         : _repeatPreview(repeatGroup);
-    final missing = <Widget>[
-      if (!hasPlace && enabled) _place(enabled),
-      if (!hasAttachments && enabled)
-        AttachmentInputWidget(
-          asPill: true,
-          pillLabel: gloc.attachment_short,
-          groupId: widget.groupId,
-          groupName: widget.groupName,
-          attachments: state.attachments,
-          onAttachmentAdded: _controller.addAttachment,
-          onAttachmentRemoved: _removeAttachment,
-          onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
-        ),
-      if (!showNote && enabled)
-        FormPill(
-          icon: Icons.sticky_note_2_outlined,
-          label: gloc.note,
-          style: FormPillStyle.add,
-          onTap: _openNote,
-        ),
-    ];
-
-    final rows = <Widget>[
+    final who = <Widget>[
+      ?widget.paidBy,
       if (canSplit)
         DetailRow(
           icon: Icons.groups_outlined,
@@ -267,10 +245,16 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               : null,
           child: DetailText(
             splitTitle,
+            label: gloc.split_title,
             sub: splitUnder,
             problem: !state.isSplitValid,
           ),
         ),
+      // Money in has no category: it is kept (a valid one is stored) but
+      // not asked.
+      if (!state.income) ?widget.category,
+    ];
+    final details = <Widget>[
       DetailRow(
         icon: Icons.event_outlined,
         chevron: enabled,
@@ -287,11 +271,15 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               )
             : null,
         child: DetailText(
-          WhenSheet.dayText(gloc, state.date),
-          sub: repeatGroup == null ? null : _repeatLine(gloc, repeatPreview),
+          WhenSheet.rowText(gloc, state.date),
+          label: gloc.when_title,
+          // One that doesn't repeat says nothing: the sheet offers it.
+          sub: repeatGroup == null || (state.repeat == null && _rule == null)
+              ? null
+              : _repeatLine(gloc, repeatPreview),
         ),
       ),
-      if (hasPlace) _place(enabled, asRow: true),
+      if (state.location != null || enabled) _place(enabled),
       if (hasAttachments)
         DetailRow(
           icon: Icons.attach_file_rounded,
@@ -306,6 +294,16 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
             onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
             enabled: enabled,
           ),
+        )
+      else if (enabled)
+        AttachmentInputWidget(
+          asAddRow: true,
+          groupId: widget.groupId,
+          groupName: widget.groupName,
+          attachments: state.attachments,
+          onAttachmentAdded: _controller.addAttachment,
+          onAttachmentRemoved: _removeAttachment,
+          onAttachmentTapped: (path) => _openAttachmentViewer(context, path),
         ),
       if (showNote)
         DetailRow(
@@ -320,23 +318,22 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
               enabled: enabled,
             ),
           ),
+        )
+      else if (enabled)
+        DetailAddRow(
+          icon: Icons.sticky_note_2_outlined,
+          label: gloc.note,
+          onTap: _openNote,
         ),
     ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SizedBox(height: AppSpacing.md),
-        SmoothSize(child: DetailsCard(children: rows)),
-        if (missing.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(
-              spacing: AppSpacing.xs,
-              runSpacing: 0,
-              children: missing,
-            ),
-          ),
+        const SizedBox(height: AppSpacing.sm),
+        SmoothSize(child: DetailsCard(children: who)),
+        const SizedBox(height: AppSpacing.sm),
+        SmoothSize(child: DetailsCard(children: details)),
       ],
     );
   }
@@ -383,11 +380,9 @@ class _ExpenseFormExtendedFieldsState extends State<ExpenseFormExtendedFields> {
         : SplitText.each(preview, widget.participants, money);
   }
 
-  /// The place: a dashed pill while there is none, its row once set.
-  Widget _place(bool enabled, {bool asRow = false}) => KeyedSubtree(
+  Widget _place(bool enabled) => KeyedSubtree(
     key: _controller.locationFieldKey,
     child: LocationInputWidget(
-      asRow: asRow,
       initialLocation: _controller.state.location,
       onLocationChanged: _controller.updateLocation,
       isRetrieving: _controller.state.isRetrievingLocation,

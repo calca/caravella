@@ -64,6 +64,12 @@ class WhenSheet extends StatelessWidget {
         : long;
   }
 
+  /// The page's row, on one line: "Today, December 28", else the whole day.
+  static String rowText(gen.AppLocalizations gloc, DateTime date) =>
+      DateUtils.isSameDay(date, DateTime.now())
+      ? '${gloc.today}, ${DateFormat.MMMMd(gloc.localeName).format(date)}'
+      : dayText(gloc, date);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
@@ -82,14 +88,7 @@ class WhenSheet extends StatelessWidget {
     return CaravellaBottomSheetScaffold(
       title: gloc.when_title,
       subtitle: dayText(gloc, date),
-      footer: SizedBox(
-        width: double.infinity,
-        child: FilledButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: FilledButton.styleFrom(minimumSize: const Size(48, 52)),
-          child: Text(gloc.done),
-        ),
-      ),
+      footer: const SheetDoneButton(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'settings_list.dart';
 
+import '../themes/app_radius.dart';
 import '../themes/caravella_themes.dart';
 
 /// How a [FormPill] looks.
@@ -16,7 +17,7 @@ enum FormPillStyle {
   add,
 }
 
-/// Rounded pill used in forms: choices (who paid, category), set values
+/// Soft-cornered chip used in forms: choices (who paid, category), set values
 /// (date, place) and things still to add (dashed). Monochrome: an optional
 /// [icon] or [leading] widget, then [label].
 class FormPill extends StatelessWidget {
@@ -64,6 +65,7 @@ class FormPill extends StatelessWidget {
   /// (48dp in all), so laid out with no run spacing the pills sit 8dp apart.
   static const double height = 40;
   static const double touchMargin = 4;
+  static const double cornerRadius = AppRadius.md;
   static const double touchTarget = height + touchMargin * 2;
 
   @override
@@ -138,12 +140,15 @@ class FormPill extends StatelessWidget {
       ),
     );
 
-    const shape = StadiumBorder();
+    final radius = BorderRadius.circular(cornerRadius);
     Widget pill = Material(
       color: background,
       shape: dashed
-          ? shape
-          : StadiumBorder(side: BorderSide(color: borderColor)),
+          ? RoundedRectangleBorder(borderRadius: radius)
+          : RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: borderColor),
+            ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -160,7 +165,7 @@ class FormPill extends StatelessWidget {
     );
     if (dashed) {
       pill = CustomPaint(
-        foregroundPainter: _DashedStadiumPainter(borderColor),
+        foregroundPainter: _DashedOutlinePainter(borderColor),
         child: pill,
       );
     }
@@ -213,10 +218,10 @@ class FormPill extends StatelessWidget {
   }
 }
 
-class _DashedStadiumPainter extends CustomPainter {
+class _DashedOutlinePainter extends CustomPainter {
   final Color color;
 
-  _DashedStadiumPainter(this.color);
+  _DashedOutlinePainter(this.color);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -225,7 +230,7 @@ class _DashedStadiumPainter extends CustomPainter {
       ..addRRect(
         RRect.fromRectAndRadius(
           rect.deflate(0.5),
-          Radius.circular(size.height / 2),
+          const Radius.circular(FormPill.cornerRadius),
         ),
       );
     final paint = Paint()
@@ -243,7 +248,7 @@ class _DashedStadiumPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedStadiumPainter old) => old.color != color;
+  bool shouldRepaint(_DashedOutlinePainter old) => old.color != color;
 }
 
 /// Small uppercase label above a group of form pills or fields, like the

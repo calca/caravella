@@ -1,4 +1,5 @@
 import 'package:caravella_core_ui/caravella_core_ui.dart';
+import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:material_ui/material_ui.dart';
 
 /// The white card of the expense's details and of their sheets: rows
@@ -11,7 +12,7 @@ class DetailsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(AppRadius.md);
     return CardOutline(
       borderRadius: radius,
       child: Material(
@@ -109,15 +110,100 @@ class DetailRow extends StatelessWidget {
   }
 }
 
-/// A row's main text and, under it, a quieter line.
+/// A detail not set yet, in the same place it has once it is: its name and
+/// a + at the end.
+class DetailAddRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  /// Something is going on (looking for the place): a spinner, no +.
+  final bool busy;
+
+  /// It has to be set, or setting it went wrong.
+  final bool problem;
+  final String? semanticsLabel;
+
+  const DetailAddRow({
+    super.key,
+    required this.icon,
+    required this.label,
+    this.onTap,
+    this.busy = false,
+    this.problem = false,
+    this.semanticsLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = theme.colorScheme;
+    return DetailRow(
+      icon: icon,
+      onTap: busy ? null : onTap,
+      semanticsLabel: semanticsLabel,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: problem ? s.error : s.onSurfaceVariant,
+              ),
+            ),
+          ),
+          if (busy)
+            SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: s.onSurfaceVariant,
+              ),
+            )
+          else if (onTap != null)
+            Icon(Icons.add_rounded, color: s.onSurfaceVariant),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Done", at the foot of the expense page's sheets.
+class SheetDoneButton extends StatelessWidget {
+  const SheetDoneButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FilledButton(
+      onPressed: () => Navigator.of(context).pop(),
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(48, 52),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
+      child: Text(gen.AppLocalizations.of(context).done),
+    ),
+  );
+}
+
+/// A row's main text, its name above in small and a quieter line under it.
 class DetailText extends StatelessWidget {
   final String text;
+  final String? label;
   final String? sub;
 
   /// [sub] says what is wrong.
   final bool problem;
 
-  const DetailText(this.text, {super.key, this.sub, this.problem = false});
+  const DetailText(
+    this.text, {
+    super.key,
+    this.label,
+    this.sub,
+    this.problem = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +212,8 @@ class DetailText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (label case final label?)
+          Text(label, style: AppTextStyles.subtle(context)),
         Text(
           text,
           style: theme.textTheme.bodyLarge?.copyWith(

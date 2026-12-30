@@ -8,6 +8,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart';
 import 'package:io_caravella_egm/manager/details/widgets/expense_day_row.dart';
 import 'package:io_caravella_egm/manager/details/widgets/expense_entry_sheet.dart';
 import 'package:io_caravella_egm/manager/expense/pages/expense_form_page.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/voice_capture_bottom_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -73,9 +74,9 @@ void main() {
     await tester.pumpWidget(app(page(saved: saved.add)));
     await tester.pumpAndSettle();
     expect(find.text('New expense'), findsOneWidget);
-    expect(find.text('PAID BY'), findsOneWidget);
+    expect(find.text('Paid by'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('New expense'));
+    await tester.tap(find.text('New expense'));
     await tester.pumpAndSettle();
     expect(find.text('What are you adding?'), findsOneWidget);
     expect(find.text('Payment'), findsNothing);
@@ -83,8 +84,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('New money in'), findsOneWidget);
-    expect(find.text('RECEIVED BY'), findsOneWidget);
-    expect(find.text('PAID BY'), findsNothing);
+    expect(find.text('Received by'), findsOneWidget);
+    expect(find.text('Paid by'), findsNothing);
     expect(find.text('+'), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).first, '120');
@@ -124,6 +125,31 @@ void main() {
     expect(find.text('New expense'), findsNothing);
     expect(find.text('Add expense'), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the voice button opens its panel, in the sheet and the page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    for (final child in [
+      ExpenseEntrySheet(
+        group: group,
+        fullEdit: false,
+        showGroupHeader: false,
+        onExpenseSaved: (_) {},
+        onCategoryAdded: (_) {},
+      ),
+      page(),
+    ]) {
+      await tester.pumpWidget(app(child));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.mic_none_rounded));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(VoiceCaptureBottomSheet), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+    }
   });
 
   testWidgets('in the list: +, green, "Money in"', (tester) async {
