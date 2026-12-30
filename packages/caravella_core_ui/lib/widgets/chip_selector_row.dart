@@ -431,7 +431,7 @@ extension<T> on _ChipSelectorRowState<T> {
   }
 }
 
-/// Round dashed "+" pill.
+/// The "+" chip.
 class _AddPill extends StatelessWidget {
   final String? tooltip;
   final VoidCallback? onTap;
@@ -457,7 +457,8 @@ class _AddPill extends StatelessWidget {
             dimension: FormPill.height,
             child: Material(
               color: s.raisedSurface,
-              shape: CircleBorder(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(FormPill.cornerRadius),
                 side: BorderSide(
                   color: s.outlineVariant.withValues(alpha: 0.6),
                 ),

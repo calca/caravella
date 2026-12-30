@@ -6,11 +6,13 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:io_caravella_egm/manager/expense/components/expense_form_component.dart';
 import 'package:io_caravella_egm/manager/expense/components/expense_form_config.dart';
 import 'package:io_caravella_egm/manager/expense/state/expense_form_controller.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/detail_row.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/note_input_widget.dart';
+import 'package:io_caravella_egm/manager/expense/widgets/paid_by_sheet.dart';
 import 'package:io_caravella_egm/manager/expense/widgets/split_sheet.dart';
 
-/// Expense form, option C: who paid and category as pills under their
-/// labels, then date / place / attachments / note as "Details" pills.
+/// The full expense form (canvas Det29A): everything but the amount and the
+/// name is a row alike, set or not.
 void main() {
   Future<gen.AppLocalizations> pumpForm(
     WidgetTester tester, {
@@ -51,43 +53,50 @@ void main() {
     );
   }
 
-  FormPill pill(WidgetTester tester, String label) =>
-      tester.widget<FormPill>(find.widgetWithText(FormPill, label));
-
-  testWidgets('who paid and category are pills under their labels', (
+  testWidgets('who paid and category are rows that open their list', (
     tester,
   ) async {
-    final l10n = await pumpForm(tester);
+    final l10n = await pumpForm(
+      tester,
+      participants: [
+        ExpenseParticipant(id: 'p1', name: 'Anna'),
+        ExpenseParticipant(id: 'p2', name: 'Luca'),
+      ],
+    );
+    expect(find.byType(FormPill), findsNothing);
+    expect(find.text('Food'), findsOneWidget);
 
-    expect(find.text(l10n.paid_by.toUpperCase()), findsOneWidget);
-    expect(find.text(l10n.category.toUpperCase()), findsOneWidget);
-    expect(pill(tester, 'Anna').style, FormPillStyle.selected);
-    expect(pill(tester, 'Food').style, FormPillStyle.selected);
+    await tester.tap(find.text(l10n.paid_by));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaidBySheet), findsOneWidget);
+    await tester.tap(find.text('Luca'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PaidBySheet), findsNothing);
+    expect(find.text('Luca'), findsOneWidget);
+    expect(find.text('Anna'), findsNothing);
   });
 
-  testWidgets('a new expense: the date row, the rest as pills to add', (
+  testWidgets('a new expense: the rest are rows to add, in their place', (
     tester,
   ) async {
     final l10n = await pumpForm(tester);
 
-    // The date is always set: a row of the card ("Today, Saturday 17
-    // October"), not a pill (canvas D2-bis).
     expect(find.textContaining('${l10n.today}, '), findsOneWidget);
-    expect(find.widgetWithText(FormPill, l10n.today), findsNothing);
-    expect(pill(tester, l10n.location).style, FormPillStyle.add);
-    expect(pill(tester, l10n.attachment_short).style, FormPillStyle.add);
-    expect(pill(tester, l10n.note).style, FormPillStyle.add);
+    for (final name in [l10n.location, l10n.attachment_short, l10n.note]) {
+      expect(find.widgetWithText(DetailAddRow, name), findsOneWidget);
+    }
     expect(find.byType(NoteInputWidget), findsNothing);
   });
 
-  testWidgets('tapping the note pill opens the note field', (tester) async {
+  testWidgets('tapping the note row opens the note field', (tester) async {
     final l10n = await pumpForm(tester);
 
-    await tester.tap(find.widgetWithText(FormPill, l10n.note));
+    await tester.ensureVisible(find.text(l10n.note));
+    await tester.tap(find.text(l10n.note));
     await tester.pumpAndSettle();
 
     expect(find.byType(NoteInputWidget), findsOneWidget);
-    expect(find.widgetWithText(FormPill, l10n.note), findsNothing);
+    expect(find.widgetWithText(DetailAddRow, l10n.note), findsNothing);
   });
 
   testWidgets('an existing note shows the field right away', (tester) async {

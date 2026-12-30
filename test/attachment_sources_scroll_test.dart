@@ -1,10 +1,9 @@
-import 'package:caravella_core_ui/caravella_core_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:io_caravella_egm/manager/expense/widgets/attachment_input_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// With several details above, the attachment pill sits at the bottom of
+/// With several details above, the attachment row sits at the bottom of
 /// the page: its menu (photo, video, gallery, file) must open
 /// on screen, not under the bottom edge (2.6 rc.4 test).
 void main() {
@@ -29,7 +28,7 @@ void main() {
                 // The details already there, filling the page.
                 const SizedBox(height: 730),
                 AttachmentInputWidget(
-                  asPill: true,
+                  asAddRow: true,
                   groupId: 'g1',
                   groupName: 'Trip',
                   attachments: const [],
@@ -47,7 +46,7 @@ void main() {
       tester.element(find.byType(AttachmentInputWidget)),
     );
 
-    await tester.tap(find.widgetWithText(FormPill, l10n.attachment_source));
+    await tester.tap(find.text(l10n.attachment_short));
     await tester.pumpAndSettle();
 
     final file = find.text(l10n.from_files);

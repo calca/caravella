@@ -23,9 +23,8 @@ class AmountInputWidget extends StatelessWidget {
   final TextInputAction? textInputAction; // override default textInputAction
   final bool enabled;
 
-  /// Text mode: the field as the page's title (large, bold, no box, a
-  /// dashed line under it) instead of a card (the expense page's header).
-  final bool headline;
+  /// Text mode: no box, for a field already in a card (the expense page).
+  final bool plain;
 
   /// Amount mode: see [AmountField.alignStart].
   final bool alignStart;
@@ -50,7 +49,7 @@ class AmountInputWidget extends StatelessWidget {
     this.leading,
     this.textInputAction,
     this.enabled = true,
-    this.headline = false,
+    this.plain = false,
     this.alignStart = false,
     this.sign,
     this.color,
@@ -61,36 +60,15 @@ class AmountInputWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final gloc = gen.AppLocalizations.of(context);
     if (isText) {
-      final line = UnderlineInputBorder(
-        borderSide: BorderSide(color: theme.colorScheme.outlineVariant),
-      );
       final textField = TextFormField(
         controller: controller,
         focusNode: focusNode,
         enabled: enabled,
-        style: headline
-            ? theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                height: 1.15,
-              )
-            : textStyle ?? FormTheme.getFieldTextStyle(context),
-        maxLines: headline ? null : 1,
-        decoration: headline
-            ? InputDecoration(
+        style: textStyle ?? FormTheme.getFieldTextStyle(context),
+        maxLines: 1,
+        decoration: plain
+            ? FormTheme.getBorderlessDecoration(
                 hintText: label != null ? '${label!} *' : null,
-                isDense: true,
-                // 48 dp: a touch target, even with a short title.
-                constraints: const BoxConstraints(minHeight: 48),
-                contentPadding: const EdgeInsets.only(top: 4, bottom: 8),
-                border: line,
-                enabledBorder: line,
-                disabledBorder: InputBorder.none,
-                focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: theme.colorScheme.primary,
-                    width: 2,
-                  ),
-                ),
               )
             : FormTheme.getCardDecoration(
                 fillColor: theme.colorScheme.raisedSurface,

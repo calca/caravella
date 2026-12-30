@@ -179,9 +179,12 @@ class _AmountFieldState extends State<AmountField> {
                   Text(currencySymbol, style: currencyStyle),
                   const SizedBox(width: 6),
                 ],
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 300),
-                  child: IntrinsicWidth(child: amountField),
+                // Never past the edge, with a long amount in large text.
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 300),
+                    child: IntrinsicWidth(child: amountField),
+                  ),
                 ),
                 if (currencyAfter) ...[
                   const SizedBox(width: 8),

@@ -43,12 +43,16 @@ class ExpenseFormActionsWidget extends StatelessWidget {
     final gloc = gen.AppLocalizations.of(context);
     final colorScheme = Theme.of(context).colorScheme;
 
-    // Shared style for the round buttons left of Save: raised, monochrome.
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
+    // Shared style for the buttons left of Save: raised, monochrome.
     final iconButtonStyle = IconButton.styleFrom(
       backgroundColor: colorScheme.raisedSurface,
       foregroundColor: colorScheme.onSurface,
       side: BorderSide(color: CardOutline.colorFor(colorScheme.brightness)),
       minimumSize: const Size(52, 52),
+      shape: shape,
       padding: EdgeInsets.zero,
     );
 
@@ -71,42 +75,10 @@ class ExpenseFormActionsWidget extends StatelessWidget {
     // long-press — or the equivalent screen-reader custom action — picks an
     // existing photo instead, without going through an extra chooser sheet.
     if (!isEdit && onScanReceipt != null) {
-      final scanFromGallery = onScanReceiptFromGallery;
       leftButtons.add(
-        Semantics(
-          button: true,
-          label: gloc.scan_receipt,
-          customSemanticsActions: scanFromGallery != null
-              ? {
-                  CustomSemanticsAction(label: gloc.from_gallery):
-                      scanFromGallery,
-                }
-              : const {},
-          child: Tooltip(
-            message: gloc.scan_receipt,
-            child: Material(
-              color: colorScheme.raisedSurface,
-              shape: CircleBorder(
-                side: BorderSide(
-                  color: CardOutline.colorFor(colorScheme.brightness),
-                ),
-              ),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: onScanReceipt,
-                onLongPress: onScanReceiptFromGallery,
-                child: SizedBox(
-                  width: 52,
-                  height: 52,
-                  child: Icon(
-                    Icons.document_scanner_outlined,
-                    size: 24,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
-          ),
+        ScanReceiptButton(
+          onTap: onScanReceipt!,
+          onFromGallery: onScanReceiptFromGallery,
         ),
       );
     }
@@ -162,7 +134,7 @@ class ExpenseFormActionsWidget extends StatelessWidget {
               disabledForegroundColor: colorScheme.onSurfaceVariant,
               elevation: 0,
               minimumSize: const Size(52, 52),
-              shape: const StadiumBorder(),
+              shape: shape,
             ),
             child: Text(
               isEdit
@@ -179,6 +151,63 @@ class ExpenseFormActionsWidget extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Scans a receipt: a tap opens the camera, a long press (or the equivalent
+/// screen-reader action) picks a photo.
+class ScanReceiptButton extends StatelessWidget {
+  final VoidCallback onTap;
+  final VoidCallback? onFromGallery;
+
+  /// On its own surface (beside Save) or bare (at the top of the page).
+  final bool raised;
+
+  const ScanReceiptButton({
+    super.key,
+    required this.onTap,
+    this.onFromGallery,
+    this.raised = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final gloc = gen.AppLocalizations.of(context);
+    final s = Theme.of(context).colorScheme;
+    final size = raised ? 52.0 : 48.0;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      side: raised
+          ? BorderSide(color: CardOutline.colorFor(s.brightness))
+          : BorderSide.none,
+    );
+    return Semantics(
+      button: true,
+      label: gloc.scan_receipt,
+      customSemanticsActions: {
+        CustomSemanticsAction(label: gloc.from_gallery): ?onFromGallery,
+      },
+      child: Tooltip(
+        message: gloc.scan_receipt,
+        child: Material(
+          color: raised ? s.raisedSurface : Colors.transparent,
+          shape: shape,
+          child: InkWell(
+            customBorder: shape,
+            onTap: onTap,
+            onLongPress: onFromGallery,
+            child: SizedBox.square(
+              dimension: size,
+              child: Icon(
+                Icons.document_scanner_outlined,
+                size: 24,
+                color: s.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

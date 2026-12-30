@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app_bottom_sheet.dart';
 import 'package:caravella_core/caravella_core.dart';
 import 'app_toast.dart';
+import '../themes/app_radius.dart';
 import '../themes/form_theme.dart';
 import '../themes/caravella_themes.dart';
 import 'card_outline.dart';
@@ -405,7 +406,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
         : _currentItems
               .where((i) => widget.itemLabel(i).toLowerCase().contains(_query))
               .toList();
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(AppRadius.md);
 
     return DraggableScrollableSheet(
       expand: false,

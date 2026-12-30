@@ -178,7 +178,7 @@ class ExpenseFormOrchestrator {
 
   void _notifyFormValidity() {
     // Editing an expense, nothing to save until something changed.
-    final changed = !config.editHeader || controller.state.isDirty;
+    final changed = !config.isEditMode || controller.state.isDirty;
     config.onFormValidityChanged?.call(controller.isFormValid && changed);
   }
 

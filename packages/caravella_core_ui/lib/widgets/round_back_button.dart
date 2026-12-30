@@ -8,13 +8,16 @@ import '../themes/caravella_themes.dart';
 class RoundBackButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
-  const RoundBackButton({super.key, this.onPressed});
+  /// Without it, the arrow alone (the expense page).
+  final bool raised;
+
+  const RoundBackButton({super.key, this.onPressed, this.raised = true});
 
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     return Material(
-      color: s.raisedSurface,
+      color: raised ? s.raisedSurface : Colors.transparent,
       shape: const CircleBorder(),
       child: IconButton(
         icon: const Icon(Icons.arrow_back_rounded),

@@ -3,6 +3,7 @@ import 'package:io_caravella_egm/l10n/app_localizations.dart' as gen;
 import 'package:caravella_core_ui/caravella_core_ui.dart';
 
 import 'anchored_menu.dart';
+import 'detail_row.dart';
 import 'attachments/attachment_row.dart';
 import 'attachments/attachment_state_manager.dart';
 import '../errors/expense_error_handler.dart';
@@ -22,17 +23,13 @@ class AttachmentInputWidget extends StatefulWidget {
   final Function(String) onAttachmentTapped;
   final bool enabled;
 
-  /// Shows only a dashed "Attachments" pill that adds the first one (the
-  /// expense form swaps it for the full strip once there is one).
-  final bool asPill;
+  /// Shows only an "Attachment +" row that adds the first one (the page
+  /// swaps it for the full list once there is one).
+  final bool asAddRow;
 
-  /// In a row of the Details card: no title or outline, the rows and the
-  /// add pill only.
+  /// In a row of the Details card: no title or outline, the rows and an
+  /// "Add attachment +" one only.
   final bool bare;
-
-  /// The pill's label instead of "Add attachment" ("Attachment", next to
-  /// "Place" and "Note" in the Details card).
-  final String? pillLabel;
 
   const AttachmentInputWidget({
     super.key,
@@ -43,9 +40,8 @@ class AttachmentInputWidget extends StatefulWidget {
     required this.onAttachmentRemoved,
     required this.onAttachmentTapped,
     this.enabled = true,
-    this.asPill = false,
+    this.asAddRow = false,
     this.bare = false,
-    this.pillLabel,
   });
 
   @override
@@ -89,42 +85,8 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
     final loc = gen.AppLocalizations.of(context);
     final theme = Theme.of(context);
 
-    if (widget.asPill) {
-      final busy = _stateManager.isProcessing;
-      Widget pill(VoidCallback toggle) => FormPill(
-        icon: busy ? null : Icons.attach_file_rounded,
-        leading: busy
-            ? SizedBox.square(
-                dimension: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              )
-            : null,
-        // Same pill as under the list once there is one.
-        label: widget.pillLabel ?? loc.attachment_source,
-        style: FormPillStyle.add,
-        onTap: widget.enabled && !busy ? toggle : null,
-      );
-      // The sources in a menu over the page: nothing in it moves.
-      return Builder(
-        builder: (context) => pill(
-          () => showAnchoredMenu(context, [
-            for (final (icon, label, source, media) in _choices(loc))
-              (
-                label: label,
-                icon: icon,
-                selected: false,
-                onTap: () => _handleAttachmentSelection(
-                  this.context,
-                  source,
-                  mediaType: media,
-                ),
-              ),
-          ]),
-        ),
-      );
+    if (widget.asAddRow) {
+      return _addRow(loc.attachment_short, Icons.attach_file_rounded);
     }
 
     final attachments = _stateManager.attachments;
@@ -183,7 +145,10 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
             ),
           ),
         ],
-        if (widget.enabled && (_stateManager.canAddMore || busy))
+        if (widget.bare) ...[
+          if (widget.enabled && (_stateManager.canAddMore || busy))
+            _addText(loc),
+        ] else if (widget.enabled && (_stateManager.canAddMore || busy))
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Align(
@@ -205,9 +170,9 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
               ),
             ),
           ),
-        if (widget.enabled && _stateManager.canAddMore)
+        if (widget.enabled && _stateManager.canAddMore && !widget.bare)
           _sources(context)
-        else if (widget.enabled)
+        else if (widget.enabled && !_stateManager.canAddMore)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
             child: Text(
@@ -220,6 +185,60 @@ class _AttachmentInputWidgetState extends State<AttachmentInputWidget> {
       ],
     );
   }
+
+  /// "[label] +", opening the sources in a menu over the page: nothing in
+  /// it moves.
+  Widget _addRow(String label, IconData icon) {
+    final busy = _stateManager.isProcessing;
+    return Builder(
+      builder: (context) => DetailAddRow(
+        icon: icon,
+        label: label,
+        busy: busy,
+        onTap: widget.enabled ? () => _openSources(context) : null,
+      ),
+    );
+  }
+
+  /// "Add attachment", under the files in the page's row.
+  Widget _addText(gen.AppLocalizations loc) {
+    final busy = _stateManager.isProcessing;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Builder(
+        builder: (context) => TextButton.icon(
+          onPressed: busy ? null : () => _openSources(context),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsetsDirectional.only(end: AppSpacing.xs),
+            minimumSize: const Size(48, 48),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+          ),
+          icon: busy
+              ? const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.add_rounded, size: 20),
+          label: Text(loc.attachment_source),
+        ),
+      ),
+    );
+  }
+
+  void _openSources(BuildContext anchor) => showAnchoredMenu(anchor, [
+    for (final (icon, label, source, media) in _choices(
+      gen.AppLocalizations.of(context),
+    ))
+      (
+        label: label,
+        icon: icon,
+        selected: false,
+        onTap: () =>
+            _handleAttachmentSelection(context, source, mediaType: media),
+      ),
+  ]);
 
   void _toggleSources() {
     if (!_stateManager.canAddMore) return;

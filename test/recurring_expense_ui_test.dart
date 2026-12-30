@@ -147,7 +147,7 @@ void main() {
 
     testWidgets('made to repeat from the date\'s sheet', (tester) async {
       await open(tester, house(), expense: rent);
-      expect(find.text('Doesn’t repeat'), findsOneWidget);
+      expect(find.text('Doesn’t repeat'), findsNothing);
       await choose(tester, 'Never', 'Every month');
       expect(find.text('Repeats'), findsOneWidget);
       expect(find.textContaining('next: '), findsWidgets);
@@ -173,7 +173,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('No end'), findsNothing);
       await done(tester);
-      expect(find.text('Doesn’t repeat'), findsOneWidget);
+      expect(find.text('Doesn’t repeat'), findsNothing);
       await save(tester);
       expect(saved.single.$2, isNull);
     });
@@ -186,7 +186,7 @@ void main() {
       Future<void> change(String choice) async {
         await open(tester, repeating, expense: rent);
         expect(find.textContaining('Every month, on day 1'), findsOneWidget);
-        await tester.enterText(find.byType(TextField).at(1), '950');
+        await tester.enterText(find.byType(TextField).first, '950');
         await save(tester);
         expect(find.text('What do you want to change?'), findsOneWidget);
         expect(find.textContaining('stay at €900.00'), findsOneWidget);
